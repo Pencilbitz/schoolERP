@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -6,51 +7,29 @@ import { cn } from '@/lib/utils';
  * The product's mark and wordmark.
  *
  * ── The mark ───────────────────────────────────────────────────────────────
- * A deep-lilac tile with four modules on it: three squares and a dot, the two
- * on the diagonal solid and the other two faded. It reads as "a set of
- * modules in one place", which is what an ERP is, and it is plain enough to
- * survive a 16px favicon.
+ * A graduation cap over an open book, on a pale lilac tile. The tile is part of
+ * the mark: the cap is dark plum and disappears on a dark ground without it.
  *
- * It is drawn inline rather than loaded as an image: it is four shapes, it
- * stays crisp at any size, it costs no request, and it never reflows the
- * header while it loads.
- *
- * The same geometry is written to `public/brand/erp-mark.svg`, the favicon and
- * the app icons by `scripts/icons/generate-brand-icons.mjs`. Change it there
- * and here together. The tile is `lilac-deep` (#836489), the light theme's
- * `--primary`.
+ * `public/brand/erp-mark.png` carries it, and the favicon, app icons and link
+ * preview were cut from the same artwork by hand.
+ * `scripts/icons/generate-brand-icons.mjs` still draws the earlier four-module
+ * mark, so running it would overwrite this one.
  */
-/** The four modules on a 24-unit grid, in `currentColor`. */
-function Modules({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden focusable="false" className={className}>
-      <rect x="2" y="2" width="9" height="9" rx="2.5" fill="currentColor" />
-      <rect x="13" y="2" width="9" height="9" rx="2.5" fill="currentColor" opacity="0.55" />
-      <rect x="2" y="13" width="9" height="9" rx="2.5" fill="currentColor" opacity="0.55" />
-      <circle cx="17.5" cy="17.5" r="4.5" fill="currentColor" />
-    </svg>
-  );
-}
-
 /**
  * The mark on its tile, shaped by the caller.
  *
  * `className` sets the size and the corner: the callers match the slot they
- * fill, a circle in the mobile sidebar and a squircle in the rail. The modules
- * take a little over half the tile, the same proportion the app icon uses.
- *
- * The faint white ring keeps the tile's edge visible on the near-black
- * signed-out screens, where deep lilac alone sinks into the ground.
+ * fill, a circle in the mobile sidebar and a squircle in the rail.
  */
 export function MarkTile({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'flex shrink-0 items-center justify-center bg-lilac-deep text-white ring-1 ring-white/10',
+        'flex shrink-0 items-center justify-center overflow-hidden bg-[#f8f1fb] ring-1 ring-white/10',
         className,
       )}
     >
-      <Modules className="size-[56%]" />
+      <Image src="/brand/erp-mark.png" alt="" width={512} height={512} className="size-full" />
     </span>
   );
 }

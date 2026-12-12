@@ -21,16 +21,24 @@ export function BandHead({
   description,
   aside,
   lead,
+  bare = false,
 }: {
   title: ReactNode;
   description?: ReactNode;
   aside?: ReactNode;
   lead?: ReactNode;
+  /** No box of its own, for a heading that sits inside one. */
+  bare?: boolean;
 }) {
   return (
-    // A section heading set on the page (2026-12-12), not a boxed bar: the
-    // rule under it (`BandRule`) is what divides one band from the next.
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-0.5 pt-1">
+    // Two faces. `bare` is the heading inside a band's own box (`DashBand`);
+    // without it the heading sits on the page, and the rule under it
+    // (`BandRule`) is what divides one band from the next.
+    <div
+      className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 ${
+        bare ? 'px-3 py-2.5' : 'px-0.5 pt-1'
+      }`}
+    >
       {/* The chevron sits OUTSIDE the title block so the control stays one
           fixed column whether the heading wraps to one line or three. */}
       <div className="flex min-w-0 items-start gap-2">

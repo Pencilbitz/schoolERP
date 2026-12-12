@@ -2,8 +2,7 @@ import Link from 'next/link';
 import { ChevronRight, type AppIcon } from '@/components/icon-set';
 import type { ReactNode } from 'react';
 
-import { BandHead, BandRule } from '@/components/dashboard/band-head';
-import { FoldableBand } from '@/components/dashboard/band-fold';
+import { BandHead } from '@/components/dashboard/band-head';
 import { cn } from '@/lib/utils';
 
 /**
@@ -250,18 +249,17 @@ export interface DashBandProps {
   folded?: boolean;
 }
 
-export function DashBand({ foldKey, folded, ...props }: DashBandProps) {
-  // A band with a key is a client component, because folding is a click. One
-  // without stays a server component, which is what the fixed bands on a
-  // module dashboard want — there is nothing to fold a single grid into.
-  if (foldKey) return <FoldableBand foldKey={foldKey} folded={folded === true} {...props} />;
-
+export function DashBand(props: DashBandProps) {
+  // Every band is fixed open: no chevron and no folding (removed on request).
+  // `foldKey` and `folded` are still accepted, and ignored, so the pages that
+  // pass them need no change. To bring folding back, render `FoldableBand`
+  // from `./band-fold` here when there is a `foldKey`.
+  // Heading and content share one box, so the two read as one thing.
   const { title, description, aside, children, className } = props;
   return (
-    <section className={cn('space-y-3', className)}>
-      <BandHead title={title} description={description} aside={aside} />
-      <BandRule />
-      {children}
+    <section className={cn('dash-band-box rounded-lg border', className)}>
+      <BandHead title={title} description={description} aside={aside} bare />
+      <div className="space-y-3 px-3 pb-3">{children}</div>
     </section>
   );
 }

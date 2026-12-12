@@ -159,12 +159,12 @@ export default async function AdmissionDashboardPage() {
    */
   const counted = stats?.season ?? null;
   const seasonName = counted?.name ?? year.selected?.name ?? null;
+  const seasonDates =
+    counted?.starts_on && counted?.ends_on
+      ? `${formatDate(counted.starts_on)} to ${formatDate(counted.ends_on)}`
+      : null;
   const scopeLine = seasonName
-    ? `${seasonName}${
-        counted?.starts_on && counted?.ends_on
-          ? ` · ${formatDate(counted.starts_on)} to ${formatDate(counted.ends_on)}`
-          : ''
-      }`
+    ? `${seasonName}${seasonDates ? ` · ${seasonDates}` : ''}`
     : 'Every year on record';
 
   const { documents, evaluation, followups, siblings } = analytics;
@@ -1209,26 +1209,19 @@ export default async function AdmissionDashboardPage() {
         breadcrumbs={[{ label: 'Admission Desk', href: '/admission' }, { label: 'Dashboard' }]}
         actions={
           <>
-            {/*
-              The scope, on the page rather than only in a sentence.
-
-              Every figure below is one academic year's, and which year that is
-              was a clause in the middle of a description nobody reads twice. A
-              dashboard whose period is not plainly stated gets compared with
-              last year's printout by somebody who assumes both cover the same
-              months.
-            */}
-            <Badge variant="outline" className="h-10 gap-1.5 px-3 font-normal">
-              <CalendarClock className="size-3.5 text-muted-foreground" aria-hidden />
-              {scopeLine}
-            </Badge>
+            {/* Every figure below is one academic year's: the year on top,
+                its dates underneath. */}
+            <div className="text-end leading-tight">
+              <p className="text-base font-bold text-foreground">{seasonName ?? scopeLine}</p>
+              {seasonDates && <p className="text-xs text-muted-foreground">{seasonDates}</p>}
+            </div>
             {/* The two acts this page exists to send somebody to, drawn at the
                 size they are used at. A dashboard is read and then left: the
                 way back to the list and the way to take the next record are
                 the only things on it anybody clicks, and at the everyday
                 button size they sat level with the scope badge beside them —
                 furniture rather than the point. */}
-            <Button asChild variant="soft" size="lg">
+            <Button asChild variant="outline" size="lg" className="border-primary">
               <Link href="/admission">
                 <ListChecks className="size-4" aria-hidden />
                 Manage pipeline
