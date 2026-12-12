@@ -1,0 +1,11 @@
+-- =============================================================================
+-- 0077 — superseded.
+--
+-- Originally added financial columns and an atomic create-PO RPC on top of
+-- 0076's Purchase Order shape. That shape was retired in 0076 in favour of
+-- 0085's more complete one (suppliers, requirements, quotations, bills,
+-- returns); the useful pieces here — currency/shipping/reference-number
+-- columns, a numbered create-PO RPC — were folded into
+-- 0085_purchasing_tables.sql instead. Kept as an empty file rather than
+-- deleted so the migration history stays honest about what happened to it.
+-- =============================================================================

@@ -1,0 +1,2913 @@
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+@custom-variant dark (&:is(.dark *));
+
+/* =============================================================================
+ * Design tokens — "Emerald & Slate".
+ *
+ * A deep jade (#007f51) carries identity, over greys tinted toward the same
+ * hue so the neutrals sit beside the brand rather than fighting it. Values are
+ * set in OKLCH so lightness stays perceptually even when one is nudged, and
+ * every contrast figure quoted below is measured, not estimated.
+ *
+ * Three rules hold this together, and every value below follows from one of
+ * them:
+ *
+ *   1. Emerald carries identity, amber carries attention. The brand colour is
+ *      never used to mean "look here" — that job belongs to amber alone, so a
+ *      warning is never competing with a header for the same signal. A green
+ *      brand puts pressure on the one other green in the set: `--success` is
+ *      therefore pulled 21° toward grass and lightened, because two greens that
+ *      mean different things are two greens nobody can tell apart.
+ *   2. The page is a field; the content floats on it. The shell paints a soft
+ *      ambient wash (`.app-canvas`) and every surface above it — card, table,
+ *      panel, stat tile — is a rounded plane separated by a hairline AND a
+ *      short, wide, hue-tinted shadow.
+ *
+ *      This reverses the rule that stood here before ("surfaces are separated
+ *      by a hairline, not a shadow"), and the reversal is worth recording. The
+ *      old rule was written for a flat white page, where nine drop shadows on
+ *      nine white boxes on a white ground genuinely did read as grime. It stops
+ *      being true once the ground is no longer white: on a tinted field a card
+ *      with no shadow reads as a hole cut in the page rather than a sheet
+ *      resting on it, and the hairline alone has to carry a separation it was
+ *      never strong enough for.
+ *
+ *      What kept the old rule honest is kept here, in a different form. The
+ *      card shadow is deliberately ONE step (`--card-shadow`) and it is short
+ *      and very soft — it says "this is a sheet", not "this is above you".
+ *      Real elevation, the kind that means a thing has left the page and is
+ *      waiting for an answer, still belongs to menus, popovers and dialogs, and
+ *      they take `--elevation-3`/`-4`, which are several steps louder. The
+ *      distance between those two is what keeps elevation meaningful.
+ *   3. Density is the default. This is an ERP: the screens are tables and forms,
+ *      and a row that costs 52px costs the registrar four rows of visible data.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 10px base. `rounded-md` (8px) lands on controls, `rounded-lg` (10px) on
+     the small floating layers — menus, popovers, select lists.
+
+     It was 8px, chosen when the card was 8px too and everything on screen was
+     within 2px of everything else. The card is now `--card-radius` (14px), and
+     at the old base two things went wrong at once: a 6px button sat inside a
+     14px card looking machined out of a different material, and a dropdown
+     rounded LESS than the surface it opened over — which reads as the menu
+     being older than the page rather than above it.
+
+     Deliberately not raised to the card's own 14px. A menu is small, and a
+     radius that large on a 160px-wide list eats the corners of the first and
+     last row. The pair is meant to be close, not equal. */
+  --radius: 0.625rem;
+
+  /* ---- Neutrals: cool grey with an emerald lean, so greys sit beside the
+         brand rather than fighting it -------------------------------------- */
+  --background: oklch(0.984 0.004 163);
+  --foreground: oklch(0.255 0.030 163);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.255 0.030 163);
+
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.255 0.030 163);
+
+  /* A second surface for toolbars, table heads and inset panels — the thing
+     that used to be done with `bg-muted/50` at six different opacities. */
+  --surface: oklch(0.957 0.011 163);
+  --surface-foreground: oklch(0.345 0.035 163);
+
+  --secondary: oklch(0.950 0.013 163);
+  --secondary-foreground: oklch(0.315 0.033 163);
+
+  --muted: oklch(0.955 0.011 163);
+  --muted-foreground: oklch(0.520 0.038 163);
+
+  /* `--accent` is the neutral hover wash every primitive reaches for. It is
+     deliberately NOT the amber: a hover state is not an alert. */
+  --accent: oklch(0.938 0.028 163);
+  --accent-foreground: oklch(0.330 0.080 163);
+
+  --border: oklch(0.899 0.020 163);
+  --input: oklch(0.846 0.028 163);
+  --ring: oklch(0.520 0.128 163);
+
+  /* ---- Brand: emerald ---------------------------------------------------
+     #007f51. Deep enough to take white at 5.07:1, so the same value serves as
+     a solid button fill and as link text on a card — one brand colour, not a
+     fill variant and a text variant that drift apart. */
+  --primary: oklch(0.520 0.128 163);
+  --primary-foreground: oklch(0.995 0.003 163);
+  --primary-hover: oklch(0.458 0.118 163);
+  --primary-subtle: oklch(0.950 0.034 163);
+  --primary-subtle-foreground: oklch(0.425 0.112 163);
+
+  /* The brand as a HUE rather than as a colour, for the surfaces that build
+     their own paint out of one — `.nav-chip` below is the whole reason it
+     exists. A chip's ground, rim, sheen and ink are five oklch values sharing a
+     hue and a chroma, so it cannot be handed `--primary` and derive the rest;
+     it needs the two numbers.
+
+     These are what a school's saved theme moves (see `lib/brand-theme.ts`), and
+     moving them is what makes the menu's tiles change colour with the brand
+     instead of staying emerald under a rose application. One pair, so a tenant
+     theme cannot re-hue the buttons and leave the menu behind. */
+  --brand-h: 163;
+  --brand-c: 0.115;
+
+  /* ---- Attention: amber -------------------------------------------------
+     Amber is a *fill* colour. At the lightness that makes a good status fill it
+     scores 1.97:1 as text on white, so it may never be used as text — that is
+     what `--warning-strong` is for. Green gets the same treatment for the same
+     reason. Blue and red are dark enough to serve as both. */
+  --warning: oklch(0.79 0.152 74);
+  --warning-foreground: oklch(0.29 0.056 62);
+  --warning-subtle: oklch(0.965 0.045 82);
+  --warning-strong: oklch(0.505 0.117 62);
+
+  /* ---- Success: grass green ---------------------------------------------
+     Pulled 21° off the brand hue and lightened, because "good" must not be
+     mistakable for "this is the button". The pair reads as #007f51 against
+     #4ca23f — a jade and a grass, not two greens. It carries dark text rather
+     than white for the same reason amber does: at a lightness that works as a
+     fill, white on it scores 3.17:1. */
+  --success: oklch(0.640 0.150 142);
+  --success-foreground: oklch(0.245 0.058 145);
+  --success-subtle: oklch(0.955 0.042 142);
+  --success-strong: oklch(0.478 0.125 143);
+
+  /* ---- Info: blue -------------------------------------------------------
+     Blue is free now that identity is green, so info takes the hue people
+     already read as "note", and takes it at full strength rather than the
+     hedged cyan it needed when the brand was blue. */
+  --info: oklch(0.550 0.150 255);
+  --info-foreground: oklch(0.995 0.002 255);
+  --info-subtle: oklch(0.955 0.032 255);
+  --info-strong: oklch(0.470 0.145 254);
+
+  --destructive: oklch(0.552 0.203 27);
+  --destructive-foreground: oklch(0.99 0.005 20);
+  --destructive-subtle: oklch(0.958 0.028 25);
+
+  /* ---- Navigation -------------------------------------------------------
+     The shell is light, and the rail carries the brand. The rail is a deep
+     forest in both themes: it is the one strip that always means the same
+     thing, so it is the one strip that should not restyle itself underneath
+     somebody who has learned where things are. The panel beside it is a plain
+     surface, because its contents change on every module and colour there
+     would be noise. */
+  --rail: oklch(0.252 0.045 164);
+  --rail-foreground: oklch(0.870 0.024 163);
+  --rail-muted: oklch(0.700 0.038 163);
+  --rail-active: oklch(0.995 0.002 163);
+
+  /* The side menu's panel is white, and the green lives on what sits ON it.
+     
+     This went white -> forest -> light green -> back to white, and the round
+     trip is worth one sentence: the panel is the WRONG place to carry the
+     brand. Everything the menu is made of is already green — seventeen chips in
+     one hue, green renders on top of them, a green hover, a green rim — so a
+     green panel is a green thing behind green things, and the chips lose the
+     step in lightness that makes them read as separate objects at all. A forest
+     panel had the chips popping and read as a second, heavier shell competing
+     with the page; a light green panel sat too near the chips' own 0.945.
+     White gives them the most room and costs the brand nothing, because the
+     brand is the column of chips, not the board they are pinned to.
+     
+     It is not flat white on screen. `.glass-panel` takes it to 72% and blurs
+     what is behind, so this token is the TINT of a frosted pane rather than a
+     fill — which is also why it stays a pure white here: any chroma in it gets
+     multiplied by the saturate() in that utility. */
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.300 0.032 163);
+  --sidebar-primary: oklch(0.520 0.128 163);
+  --sidebar-primary-foreground: oklch(0.995 0.003 163);
+  --sidebar-accent: oklch(0.938 0.028 163);
+  --sidebar-accent-foreground: oklch(0.380 0.110 163);
+  --sidebar-border: oklch(0.905 0.020 163);
+  --sidebar-ring: oklch(0.520 0.128 163);
+
+  /* Hover is the rail's forest, dark enough to be unmistakable against a white
+     ground. A pale tint had the pointer say "something is here"; a dark row
+     says "this one", which is the whole job of a hover in a list of seventeen
+     near-identical rows. Kept off the selected row, which carries its own
+     fill. */
+  --sidebar-hover: oklch(0.285 0.042 164);
+  --sidebar-hover-foreground: oklch(0.975 0.006 163);
+
+  --header: oklch(1 0 0);
+  --header-border: oklch(0.899 0.020 163);
+
+  /* ---- Charts: emerald first, then hues far enough apart to survive being
+         read as small swatches in a legend. Grass green is deliberately absent
+         — it belongs to `--success`, and a series nobody can tell from a status
+         pill is a series nobody can read.
+
+         Slot 2 is amber taken darker than `--warning` (3.10:1 on a card, where
+         the warning fill scores 1.98). A status fill sits under its own dark
+         text and can afford to be pale; a chart mark is the thing being read,
+         and every slot here clears the 3:1 floor for graphical objects. ------ */
+  --chart-1: oklch(0.540 0.130 163);
+  --chart-2: oklch(0.670 0.158 66);
+  --chart-3: oklch(0.550 0.150 255);
+  --chart-4: oklch(0.62 0.170 330);
+  --chart-5: oklch(0.66 0.140 32);
+  --chart-6: oklch(0.56 0.180 295);
+
+  /* ---- Severity: an ordered ramp, not six unrelated hues ------------------
+     Discipline severity is minor → moderate → major, and a reader must be able
+     to rank two segments of a stacked bar without consulting the legend. Six
+     categorical slots cannot do that: they say "different", never "worse".
+
+     So this is one warm hue taken darker in three steps — 62° → 44° → 27°, a
+     35° spread, which is inside the 40° a ramp may span before it stops
+     reading as one family. Lightness falls 0.760 → 0.650 → 0.540, so the order
+     survives greyscale print and full colour-blindness alike; hue only says
+     "this is the severe end" to everyone who can see it.
+
+     Deliberately NOT `--warning`/`--destructive`: those are status fills sized
+     to sit under their own dark text and score 1.98:1 as a mark, and their
+     lightnesses are not monotone (`--warning-strong` is darker than
+     `--destructive`), so a bar built from them ranks moderate above major. The
+     badges keep the status tokens; the charts use these. ------------------- */
+  --severity-minor: oklch(0.760 0.140 62);
+  --severity-moderate: oklch(0.650 0.175 44);
+  --severity-major: oklch(0.540 0.200 27);
+
+  /* ---- Glass -------------------------------------------------------------
+     A dashboard is the one screen in this ERP that is not a table, so it is
+     the one screen where a translucent surface earns its keep: the figures
+     float over the school's own colour instead of sitting in another grid of
+     white boxes.
+
+     Three values, and every glass utility is built from them:
+
+       `--glass-tint`   how much card colour survives — the rest is whatever
+                        is behind the panel, blurred.
+       `--glass-edge`   the rim. Glass is legible at its edge, so the border is
+                        lifted off `--border` toward white rather than being it.
+       `--glass-sheen`  the inset top highlight that reads as thickness. One
+                        hairline, not a gradient — a gradient down the whole
+                        panel is a 2013 button, not glass.
+
+     `--glass-well` is the exception that keeps the charts honest. A chart drawn
+     on a translucent ground has no fixed surface colour, so its palette cannot
+     be contrast-checked. Chart wells therefore composite to a KNOWN colour
+     (#fbfdfc light, #0b1a13 dark) — the two surfaces the categorical palette in
+     `src/components/dashboard/palette.ts` was validated against.
+     -------------------------------------------------------------------------- */
+  --glass-tint: 74%;
+  --glass-edge: oklch(1 0 0 / 0.62);
+  --glass-sheen: oklch(1 0 0 / 0.55);
+  --glass-blur: 22px;
+  --glass-well: oklch(0.992 0.002 163);
+
+  /* The ambient field the glass has something to blur. Three washes, far
+     enough apart in hue to stay separate and weak enough to never compete with
+     a number set on top of them. */
+  --aurora-1: oklch(0.520 0.128 163 / 0.16);
+  --aurora-2: oklch(0.79 0.152 74 / 0.14);
+  --aurora-3: oklch(0.550 0.150 255 / 0.12);
+
+  /* The scrim behind a dialog, carrying the page's own hue for the same reason
+     the shadows do — a blue-grey wash over a green-grey app reads as dirt on
+     the screen rather than as depth. */
+  --overlay: oklch(0.175 0.030 163 / 0.45);
+
+  /* ---- Elevation: green-tinted, because a neutral-black shadow over a
+         green-grey page reads as dirt --------------------------------------- */
+  --shadow-color: 163 28% 22%;
+  --elevation-1: 0 1px 2px 0 hsl(var(--shadow-color) / 0.06);
+  --elevation-2:
+    0 1px 2px -1px hsl(var(--shadow-color) / 0.08),
+    0 2px 6px -1px hsl(var(--shadow-color) / 0.07);
+  --elevation-3:
+    0 2px 4px -2px hsl(var(--shadow-color) / 0.08),
+    0 8px 20px -4px hsl(var(--shadow-color) / 0.12);
+  --elevation-4:
+    0 4px 8px -4px hsl(var(--shadow-color) / 0.10),
+    0 16px 40px -8px hsl(var(--shadow-color) / 0.16);
+
+  /* ---- Canvas: the ground everything else floats on ----------------------
+     Three washes of the app's own three hues, laid on the shell rather than on
+     a section, so the whole product shares one field instead of the dashboards
+     having weather the register does not.
+
+     Weaker than `--aurora-*` on purpose. The aurora exists to give a
+     translucent pane something with structure to bend; this exists only to stop
+     the page being white, so that a white card resting on it has an edge even
+     where its hairline is at its faintest. A dashboard section paints its
+     aurora ON TOP of this and still reads as the livelier screen. */
+  --canvas-1: oklch(0.520 0.128 163 / 0.10);
+  --canvas-2: oklch(0.79 0.152 74 / 0.085);
+  --canvas-3: oklch(0.550 0.150 255 / 0.075);
+
+  /* ---- Card: the plane -------------------------------------------------
+     One radius and one shadow, read by `Card`, `.panel`, `.surface-card`, the
+     table frame and the stat tile — so "a surface in this app" is four values
+     in one place rather than a class string copied into a hundred files.
+
+     The rim is lifted off `--border`: on a tinted ground with a shadow under
+     it, the full-strength hairline reads as a drawn outline. The shadow is
+     wide and shallow (a 20px blur pulled in 12px, at 18% of a hue-tinted
+     black) — the ink lands under the card, not around it. */
+  --card-radius: 0.875rem;
+  --card-border: oklch(0.928 0.014 163);
+  --card-shadow:
+    0 1px 2px -1px hsl(var(--shadow-color) / 0.07),
+    0 8px 20px -12px hsl(var(--shadow-color) / 0.18);
+  --card-shadow-hover:
+    0 2px 4px -2px hsl(var(--shadow-color) / 0.08),
+    0 14px 30px -14px hsl(var(--shadow-color) / 0.26);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.175 0.024 163);
+  --foreground: oklch(0.968 0.005 163);
+
+  --card: oklch(0.215 0.026 163);
+  --card-foreground: oklch(0.968 0.005 163);
+
+  --popover: oklch(0.238 0.027 163);
+  --popover-foreground: oklch(0.968 0.005 163);
+
+  --surface: oklch(0.245 0.026 163);
+  --surface-foreground: oklch(0.905 0.015 163);
+
+  --secondary: oklch(0.268 0.028 163);
+  --secondary-foreground: oklch(0.958 0.006 163);
+
+  --muted: oklch(0.258 0.026 163);
+  --muted-foreground: oklch(0.715 0.030 163);
+
+  --accent: oklch(0.298 0.040 163);
+  --accent-foreground: oklch(0.958 0.012 163);
+
+  --border: oklch(0.312 0.030 163);
+  --input: oklch(0.345 0.034 163);
+  --ring: oklch(0.720 0.130 163);
+
+  --primary: oklch(0.720 0.130 163);
+  --primary-foreground: oklch(0.185 0.045 163);
+  --primary-hover: oklch(0.775 0.115 163);
+  --primary-subtle: oklch(0.302 0.058 163);
+  --primary-subtle-foreground: oklch(0.805 0.110 163);
+
+  /* On a dark surface the fill colours already clear 4.5:1, so the text
+     variants stay bright rather than inverting the light-theme trick. */
+  --warning: oklch(0.815 0.145 76);
+  --warning-foreground: oklch(0.24 0.052 62);
+  --warning-subtle: oklch(0.315 0.055 70);
+  --warning-strong: oklch(0.845 0.135 78);
+
+  /* The 21° hue gap that separates green-the-status from green-the-brand has
+     to survive the theme flip, so success is pulled the same distance here and
+     kept lighter than the brand rather than darker. */
+  --success: oklch(0.790 0.165 142);
+  --success-foreground: oklch(0.185 0.048 145);
+  --success-subtle: oklch(0.290 0.055 142);
+  --success-strong: oklch(0.825 0.155 142);
+
+  --info: oklch(0.700 0.125 255);
+  --info-foreground: oklch(0.170 0.038 255);
+  --info-subtle: oklch(0.298 0.058 255);
+  --info-strong: oklch(0.755 0.115 255);
+
+  /* Lightened past the point where white can sit on it, so the fill takes dark
+     text the way `--primary` already does in this theme. At the old value red
+     scored 3.80:1 as text on a card — the one semantic colour that failed. */
+  --destructive: oklch(0.715 0.168 26);
+  --destructive-foreground: oklch(0.19 0.045 25);
+  --destructive-subtle: oklch(0.302 0.062 25);
+
+  --rail: oklch(0.202 0.034 164);
+  --rail-foreground: oklch(0.800 0.026 163);
+  --rail-muted: oklch(0.630 0.032 163);
+  --rail-active: oklch(0.985 0.004 163);
+
+  --sidebar: oklch(0.212 0.026 163);
+  --sidebar-foreground: oklch(0.930 0.012 163);
+  --sidebar-primary: oklch(0.720 0.130 163);
+  --sidebar-primary-foreground: oklch(0.185 0.045 163);
+  --sidebar-accent: oklch(0.288 0.048 163);
+  --sidebar-accent-foreground: oklch(0.905 0.070 163);
+  --sidebar-border: oklch(0.308 0.030 163);
+  --sidebar-ring: oklch(0.720 0.130 163);
+
+  /* Darker than the panel it sits in rather than lighter, so the gesture reads
+     the same in both themes: the row under the pointer deepens. Lifting it
+     instead would have made hover and the tinted open-module state two shades
+     of the same lighter, which is the one pair nobody can tell apart. */
+  --sidebar-hover: oklch(0.168 0.026 163);
+  --sidebar-hover-foreground: oklch(0.965 0.008 163);
+
+  --header: oklch(0.200 0.025 163);
+  --header-border: oklch(0.308 0.030 163);
+
+  --chart-1: oklch(0.720 0.130 163);
+  --chart-2: oklch(0.815 0.145 76);
+  --chart-3: oklch(0.700 0.125 255);
+  --chart-4: oklch(0.70 0.155 330);
+  --chart-5: oklch(0.745 0.130 32);
+  --chart-6: oklch(0.700 0.150 295);
+
+  /* Stepped for the dark surface rather than flipped: the ramp still darkens
+     minor → major, but from a lighter start, so the light end stays clear of a
+     near-black card instead of sinking into it. */
+  --severity-minor: oklch(0.845 0.130 62);
+  --severity-moderate: oklch(0.765 0.160 44);
+  --severity-major: oklch(0.690 0.180 27);
+
+  /* Glass inverts what carries the edge. On a light page the rim is a lighter
+     white; on a near-black one white at 62% is a stripe, so the rim drops to a
+     whisper and the panel is separated by its own lightness step instead. The
+     tint goes DOWN, not up: a dark glass that keeps 74% of its card colour has
+     nothing left to show through it. */
+  --glass-tint: 62%;
+  --glass-edge: oklch(1 0 0 / 0.10);
+  --glass-sheen: oklch(1 0 0 / 0.07);
+  --glass-blur: 24px;
+  --glass-well: oklch(0.168 0.023 163);
+
+  --aurora-1: oklch(0.720 0.130 163 / 0.13);
+  --aurora-2: oklch(0.815 0.145 76 / 0.10);
+  --aurora-3: oklch(0.700 0.125 255 / 0.11);
+
+  /* Deeper here than in light: the panel that rises above it is itself dark, so
+     the scrim has to do more work to separate the two. */
+  --overlay: oklch(0.085 0.020 163 / 0.68);
+
+  /* Dark surfaces are separated by lightness, not by shade — a black shadow on
+     a near-black page is invisible, so it is deepened rather than tinted. */
+  --shadow-color: 165 40% 3%;
+  --elevation-1: 0 1px 2px 0 hsl(var(--shadow-color) / 0.4);
+  --elevation-2:
+    0 1px 2px -1px hsl(var(--shadow-color) / 0.5),
+    0 2px 6px -1px hsl(var(--shadow-color) / 0.45);
+  --elevation-3:
+    0 2px 4px -2px hsl(var(--shadow-color) / 0.5),
+    0 8px 20px -4px hsl(var(--shadow-color) / 0.55);
+  --elevation-4:
+    0 4px 8px -4px hsl(var(--shadow-color) / 0.55),
+    0 16px 40px -8px hsl(var(--shadow-color) / 0.65);
+
+  /* The field survives the theme flip; it just stops being pastel. At these
+     alphas over a 0.175 ground the washes read as a lit room rather than as
+     colour, which is what a dark canvas can carry without the cards on it
+     losing their own lightness step. */
+  --canvas-1: oklch(0.720 0.130 163 / 0.10);
+  --canvas-2: oklch(0.815 0.145 76 / 0.06);
+  --canvas-3: oklch(0.700 0.125 255 / 0.075);
+
+  /* The card is separated from a dark ground by its own lightness before the
+     shadow does anything, so the rim stays near `--border` and the shadow gets
+     deepened rather than tinted — the same trade the elevation ramp makes
+     above. */
+  --card-radius: 0.875rem;
+  --card-border: oklch(0.322 0.030 163);
+  --card-shadow:
+    0 1px 2px -1px hsl(var(--shadow-color) / 0.45),
+    0 8px 20px -12px hsl(var(--shadow-color) / 0.55);
+  --card-shadow-hover:
+    0 2px 4px -2px hsl(var(--shadow-color) / 0.5),
+    0 14px 30px -14px hsl(var(--shadow-color) / 0.7);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-subtle-foreground: var(--primary-subtle-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-strong: var(--warning-strong);
+  --color-success-strong: var(--success-strong);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-strong: var(--info-strong);
+
+  --color-border: var(--border);
+  --color-card-border: var(--card-border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-rail: var(--rail);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-active: var(--rail-active);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-hover-foreground: var(--sidebar-hover-foreground);
+  --color-header: var(--header);
+  --color-header-border: var(--header-border);
+  --color-overlay: var(--overlay);
+
+  --color-glass-well: var(--glass-well);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  --color-severity-minor: var(--severity-minor);
+  --color-severity-moderate: var(--severity-moderate);
+  --color-severity-major: var(--severity-major);
+
+  --radius-xs: calc(var(--radius) - 5px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  /* `rounded-card` — the product's surface radius, so a card, the frame round a
+     table and a stat tile round by the same amount without three literals. */
+  --radius-card: var(--card-radius);
+
+  /* Shadow means "floating". Cards do not float, so `shadow-xs` is genuinely
+     almost nothing and the real depth starts at `shadow-md`. */
+  --shadow-xs: var(--elevation-1);
+  --shadow-sm: var(--elevation-1);
+  --shadow-md: var(--elevation-2);
+  --shadow-lg: var(--elevation-3);
+  --shadow-xl: var(--elevation-4);
+  --shadow-2xl: var(--elevation-4);
+
+  --font-sans: var(--font-sans-family), 'Segoe UI', Roboto, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Above `xl` the stock scale stops at 1536px, so a 1080p monitor and a 4K one
+     were laid out identically — the shell's gutters never grew and the page sat
+     in the middle of the glass at the size it had on a laptop. One more step,
+     at the width a real desk monitor actually is.
+
+     Declared in `rem`, like the stock ones. Tailwind orders the breakpoint
+     variants by comparing these values, and a `px` length does not compare
+     against the built-in `rem` ones — a `3xl:` rule then lands BEFORE `2xl:` in
+     the sheet and loses to it on exactly the screens it was written for. */
+  --breakpoint-3xl: 120rem; /* 1920px */
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  /* Numbers in an ERP are read in columns — totals under totals, roll numbers
+     under roll numbers. Lining figures everywhere means they line up without
+     every caller remembering `tabular-nums`. */
+  th,
+  td,
+  input[type="number"],
+  output,
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+}
+
+/* =============================================================================
+ * `grid-fill-N` — a card grid that keeps counting past the last breakpoint.
+ *
+ * A fixed column count is a statement about the SCREEN, and the stock scale
+ * stops at 1536px — so from a 1080p monitor to a 4K one every card grid froze
+ * at the count it was given and the cards simply grew, four of them stretched
+ * across two metres of glass with the text still huddled top-left.
+ *
+ * `auto-fit` alone is the obvious fix and it is a trap: a breakpoint measures
+ * the WINDOW, but these grids are nested, and inside a 740px panel on a 4K
+ * screen `minmax(19rem, 1fr)` fits ONE track. The three tiles that used to sit
+ * side by side stack. So the minimum here is the designed count's own share of
+ * the box — `100% / N` — whenever that is the smaller of the two:
+ *
+ *   wide box   → `Nrem` wins   → as many columns as genuinely fit
+ *   narrow box → `100%/N` wins → exactly N, which is what it had before
+ *
+ * so the count can only ever go UP. The `- 1rem` is headroom for the gap, which
+ * `100%` does not account for and which would otherwise cost the last track.
+ * Empty tracks collapse, so a three-item row still fills the width instead of
+ * leaving two holes on the right.
+ *
+ * Applied at `2xl:` and above — below that the grids keep the hand-tuned steps
+ * they already carry, which is where the phone and tablet cases live.
+ * ========================================================================== */
+@utility grid-fill-3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(25rem, calc(100% / 3 - 1rem)), 1fr));
+}
+@utility grid-fill-4 {
+  grid-template-columns: repeat(auto-fit, minmax(min(19rem, calc(100% / 4 - 1rem)), 1fr));
+}
+@utility grid-fill-5 {
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, calc(100% / 5 - 1rem)), 1fr));
+}
+@utility grid-fill-6 {
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, calc(100% / 6 - 1rem)), 1fr));
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Small-caps section label. Used on table heads, stat tiles and the group
+     headings in the navigation, so those three read as the same rank. */
+  .eyebrow {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  /* ===========================================================================
+   * Nav chip — the tile every module glyph sits in.
+   *
+   * ── What it replaced, and why ─────────────────────────────────────────────
+   * Eighteen 3D emoji renders. They solved a real problem — eighteen grey line
+   * drawings are eighteen things nobody can tell apart — but they solved it
+   * with somebody else's asset pack, so the product's own menu looked like a
+   * phone keyboard, and every glyph had its colours baked into the pixels and
+   * could not follow the theme.
+   *
+   * The chip keeps the thing that worked and drops the thing that did not. The
+   * glyph goes back to a Lucide stroke in `currentColor` — crisp at any size,
+   * themed for free — and the identity moves into the SURFACE: each module owns
+   * one hue, and the tile is built from it.
+   *
+   * ── One hue in, four values out ──────────────────────────────────────────
+   * A caller sets `--nav-h` (and optionally `--nav-c`) and the chip derives
+   * everything from that pair: a diagonal ground, a rim, the glyph's own ink,
+   * and the sheen that makes it read as a lit surface rather than a swatch.
+   * That is what keeps eighteen modules to eighteen numbers rather than
+   * seventy-two hand-picked colours nobody can keep in step.
+   *
+   * ── Why oklch and not a token per module ─────────────────────────────────
+   * Lightness in oklch is perceptual, so one lightness figure holds across the
+   * whole wheel: the yellow chip and the violet chip are the same brightness,
+   * which is exactly what a row of them has to be or the eye reads the bright
+   * ones as selected. Doing this with hex would mean eyeballing eighteen
+   * families and getting it wrong on the yellows.
+   * ======================================================================== */
+  .nav-chip {
+    /* Falls back to the BRAND's hue, not to a literal. A chip that names its
+       own hue keeps it — the settings hub's coloured areas, the six tone
+       buckets — and a chip that names none follows the school's theme, which
+       is what the module tiles in the rail, the dock and the grid now do. */
+    --_h: var(--nav-h, var(--brand-h, 163));
+    --_c: var(--nav-c, var(--brand-c, 0.115));
+
+    background-image: linear-gradient(
+      145deg,
+      oklch(0.945 calc(var(--_c) * 0.5) var(--_h)),
+      oklch(0.988 calc(var(--_c) * 0.17) var(--_h))
+    );
+    color: oklch(0.47 calc(var(--_c) * 1.02) var(--_h));
+    /* Rim and sheen as insets rather than a border, so the chip can be dropped
+       into any box without changing that box's size — every caller already
+       sized these tiles, and a 1px border would move all of them. */
+    box-shadow:
+      inset 0 0 0 1px oklch(0.62 var(--_c) var(--_h) / 0.24),
+      inset 0 1px 0 0 oklch(1 0 0 / 0.7);
+    transition:
+      box-shadow 160ms ease,
+      filter 160ms ease;
+  }
+
+  /* The shell's panels, as glass.
+     
+     One utility rather than the same six declarations pasted onto the rail, the
+     two sidebar widths and the dock — they are the same surface seen at
+     different sizes, and when the dock alone carried this it had already drifted
+     to a different blur and a different alpha from everything else.
+     
+     What actually makes it read as glass, in order of how much each matters:
+     
+     `backdrop-blur` is the whole effect. Transparency alone is a tint — you can
+     see the page through it, sharply, which reads as a bug. The blur is what
+     says "there is a pane here".
+     
+     `backdrop-saturate` compensates for what the blur costs. Averaging
+     neighbouring pixels pulls colour toward grey, so a panel over the app's
+     pale ground goes slightly dead without it. Pushing saturation back up is
+     what keeps the green looking like green rather than like fog.
+     
+     The inset highlight along the top edge is the lit rim of a physical pane,
+     and it is the cheapest part of the illusion: a single white inset line at
+     low alpha does more for "this is glass" than another 10% of transparency.
+     
+     The alpha stops at 0.72 rather than going further. Below roughly 0.6 the
+     content sliding under the rail starts to read THROUGH the chips, and a menu
+     you cannot read while scrolling is a worse menu than an opaque one.
+     
+     The blur goes through `@apply` rather than being written as
+     `backdrop-filter:` directly, and that is not a style preference. Lightning
+     CSS — which Tailwind v4 runs over this file — SILENTLY DROPS a hand-written
+     `backdrop-filter` here, prefixed and unprefixed alike: the compiled rule
+     came out carrying the background and the box-shadow and nothing else, so
+     the panel rendered as a flat tint with no pane. Tailwind's own generated
+     utility survives the same pass, so the effect is asked for in the one
+     dialect this pipeline is guaranteed not to discard. Anything else added to
+     this rule is worth checking in the compiled output rather than the
+     source. */
+  .glass-panel {
+    @apply backdrop-blur-xl backdrop-saturate-150;
+    background-color: color-mix(in oklch, var(--sidebar) 72%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 oklch(1 0 0 / 0.55),
+      inset 0 0 0 1px oklch(1 0 0 / 0.14),
+      0 8px 26px -14px oklch(0.3 0.05 163 / 0.45);
+  }
+
+  /* Dark has no white to catch: a 55%-white rim on a dark pane is a scratch,
+     and the ground behind it is near black, so the blur has less to work with.
+     The pane leans on its own colour instead, kept a touch more opaque. */
+  .dark .glass-panel {
+    background-color: color-mix(in oklch, var(--sidebar) 80%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 oklch(1 0 0 / 0.1),
+      inset 0 0 0 1px oklch(1 0 0 / 0.06),
+      0 10px 30px -16px oklch(0 0 0 / 0.7);
+  }
+
+  /* The lift. A coloured glow rather than a grey shadow, because the chip's own
+     hue is the thing being pointed at — a neutral drop under a violet tile just
+     looks like dirt. Kept to the hover of whatever owns it: in the rail and the
+     dock the chip IS the button, and in a sidebar row the parent group carries
+     the hover instead. */
+  .nav-chip:hover,
+  .group:hover .nav-chip {
+    box-shadow:
+      inset 0 0 0 1px oklch(0.62 var(--_c) var(--_h) / 0.4),
+      inset 0 1px 0 0 oklch(1 0 0 / 0.8),
+      0 0 0 3px oklch(0.62 var(--_c) var(--_h) / 0.1),
+      0 6px 14px -6px oklch(0.55 var(--_c) var(--_h) / 0.45);
+  }
+
+  /* Dark is not the light chip dimmed. The ground inverts — a dark, saturated
+     slab instead of a pale wash — the ink goes light, and the sheen drops to a
+     tenth, because a 70%-white hairline on a dark tile is a scratch. */
+  .dark .nav-chip {
+    background-image: linear-gradient(
+      145deg,
+      oklch(0.33 calc(var(--_c) * 0.62) var(--_h)),
+      oklch(0.245 calc(var(--_c) * 0.34) var(--_h))
+    );
+    color: oklch(0.845 calc(var(--_c) * 0.72) var(--_h));
+    box-shadow:
+      inset 0 0 0 1px oklch(0.68 var(--_c) var(--_h) / 0.28),
+      inset 0 1px 0 0 oklch(1 0 0 / 0.1);
+  }
+
+  .dark .nav-chip:hover,
+  .dark .group:hover .nav-chip {
+    box-shadow:
+      inset 0 0 0 1px oklch(0.72 var(--_c) var(--_h) / 0.45),
+      inset 0 1px 0 0 oklch(1 0 0 / 0.14),
+      0 0 0 3px oklch(0.68 var(--_c) var(--_h) / 0.14),
+      0 6px 16px -6px oklch(0.6 var(--_c) var(--_h) / 0.5);
+  }
+
+  /* Somebody who asked for stillness gets a chip that does not breathe either —
+     the rim still brightens, so hover is still legible, it just stops moving. */
+  @media (prefers-reduced-motion: reduce) {
+    .nav-chip {
+      transition: none;
+    }
+  }
+
+  /* ===========================================================================
+   * Dialog band — the coloured head every popup wears.
+   *
+   * The "Add New Route" dialog drew this by hand (emerald-600 → teal-700, an
+   * icon in a frosted tile, white title, softer subtitle) and it was the one
+   * popup in the ERP that looked finished. Two hundred others were a bold line
+   * of grey text in the corner of a white box. `DialogHeader` and
+   * `AlertDialogHeader` now paint this band by default, so every popup gets
+   * the same head without anyone pasting a gradient again.
+   *
+   * ── Built from the brand's hue, like `.nav-chip` ─────────────────────────
+   * Not `from-emerald-600`: a school that saved a rose theme gets a rose band,
+   * the same way its buttons and menu tiles already follow it. The far end
+   * walks `--band-shift` degrees round the wheel (163 → 185 is emerald → teal,
+   * which is exactly the hand-drawn pair), and is darker, so the gradient
+   * reads as light falling across the band rather than as two colours.
+   *
+   * ── Lightness is set for the ink, not for the swatch ─────────────────────
+   * The hand-drawn band started at emerald-600, which carries white at only
+   * 3.7:1 — fine for the bold title, under AA for the 13px subtitle. The band
+   * starts at L 0.52 instead (white 5.1:1), the lightest it can be and still
+   * carry the subtitle, which is a solid pale tint of the band's own hue rather
+   * than white at 80% alpha, so its contrast is a number this file decides and
+   * not whatever the blend works out to: 4.7:1 at the band's lightest end,
+   * more everywhere else, in every tone and both themes.
+   *
+   * ── Tones ────────────────────────────────────────────────────────────────
+   * `data-tone` swaps the hue and nothing else, so a delete confirmation is the
+   * same band in red, not a different component. Status hues are fixed — a
+   * school that picks red as its brand does not thereby make every form look
+   * like a deletion; only `brand` follows the theme.
+   * ======================================================================== */
+  .dialog-band {
+    --_h: var(--band-h, var(--brand-h, 163));
+    --_c: var(--band-c, var(--brand-c, 0.115));
+    --_s: var(--band-shift, 22);
+
+    --band-ink: oklch(0.995 0.004 var(--_h));
+    --band-ink-soft: oklch(0.965 0.02 var(--_h));
+
+    background-image:
+      radial-gradient(120% 160% at 0% 0%, oklch(1 0 0 / 0.05), transparent 45%),
+      linear-gradient(
+        100deg,
+        oklch(0.52 var(--_c) var(--_h)),
+        oklch(0.445 calc(var(--_c) * 0.9) calc(var(--_h) + var(--_s)))
+      );
+    background-color: oklch(0.48 var(--_c) var(--_h));
+    color: var(--band-ink);
+  }
+
+  /* Dark keeps the band a band. Its lightness drops with the rest of the
+     ladder so it does not glare off a near-black page, and it stays dark
+     enough that the same white ink still carries it. */
+  .dark .dialog-band {
+    --band-ink-soft: oklch(0.88 0.03 var(--_h));
+    background-image:
+      radial-gradient(120% 160% at 0% 0%, oklch(1 0 0 / 0.06), transparent 55%),
+      linear-gradient(
+        100deg,
+        oklch(0.42 calc(var(--_c) * 0.95) var(--_h)),
+        oklch(0.345 calc(var(--_c) * 0.75) calc(var(--_h) + var(--_s)))
+      );
+    background-color: oklch(0.38 var(--_c) var(--_h));
+  }
+
+  .dialog-band[data-tone='info'] {
+    --band-h: 255;
+    --band-c: 0.135;
+    --band-shift: 18;
+  }
+  /* Amber cannot hold white at the lightness it is a good fill at (see
+     `--warning` above), so the warning band is amber taken down to the
+     burnt-orange end, where it can. */
+  .dialog-band[data-tone='warning'] {
+    --band-h: 58;
+    --band-c: 0.12;
+    --band-shift: -12;
+  }
+  .dialog-band[data-tone='destructive'] {
+    --band-h: 25;
+    --band-c: 0.165;
+    --band-shift: -10;
+  }
+
+  /* The frosted tile the header's icon sits in. Insets rather than a border
+     for the same reason `.nav-chip` uses them: the tile is sized by its
+     caller and a border would move it. */
+  .dialog-band-tile {
+    background-color: oklch(1 0 0 / 0.13);
+    box-shadow:
+      inset 0 0 0 1px oklch(1 0 0 / 0.22),
+      inset 0 1px 0 0 oklch(1 0 0 / 0.2);
+  }
+
+  /* The standard page surface: hairline, no shadow, clipped so a table's own
+     scroll container cannot poke out of the corners. */
+  /* ===========================================================================
+   * The canvas, and the plane.
+   *
+   * Two utilities carry the whole shell's look, and everything else in the
+   * product inherits it by sitting inside one and being made of the other.
+   * ======================================================================== */
+
+  /* The ground. Painted `fixed` rather than `absolute`, so the washes stay put
+     while a 400-row register scrolls over them — an ambient field that scrolls
+     is a pattern, and a pattern behind a table is noise.
+
+     `isolation: isolate` keeps the ::before at z-index -1 behind the shell's
+     own content without it falling behind the page background itself; a fixed
+     child is positioned against the viewport regardless, so the rail and the
+     header keep their z-30/z-40 relationship untouched. */
+  .app-canvas {
+    position: relative;
+    isolation: isolate;
+  }
+  .app-canvas::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(58rem 34rem at 4% -8%, var(--canvas-1), transparent 62%),
+      radial-gradient(46rem 30rem at 99% 2%, var(--canvas-2), transparent 60%),
+      radial-gradient(54rem 34rem at 55% 106%, var(--canvas-3), transparent 62%);
+  }
+
+  @media screen {
+    .workspace-content {
+      --card-radius: 1rem;
+      --card-shadow:
+        0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent),
+        0 8px 24px -16px color-mix(in oklab, var(--primary) 40%, transparent);
+    }
+
+    .workspace-content .workspace-page-header,
+    .workspace-page-header.fee-page-header {
+      padding: clamp(0.875rem, 2vw, 1.5rem);
+      border: 1px solid var(--card-border);
+      border-inline-start: 4px solid var(--primary);
+      border-radius: var(--card-radius);
+      background-color: var(--card);
+      background-image: linear-gradient(
+        110deg,
+        color-mix(in oklab, var(--primary) 6%, transparent),
+        transparent 62%
+      );
+      box-shadow: var(--card-shadow);
+    }
+
+    .workspace-content .workspace-table-toolbar {
+      padding: 0.75rem;
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
+      background: var(--card);
+      box-shadow: var(--card-shadow);
+    }
+
+    .workspace-content .settings-workspace .workspace-page-header {
+      padding: 0.75rem 1rem;
+      border-inline-start-width: 1px;
+      background-image: none;
+      box-shadow: none;
+    }
+
+    .workspace-content .settings-workspace .workspace-page-header h1 {
+      font-size: clamp(1.25rem, 2vw, 1.5rem);
+    }
+
+    .workspace-content .settings-workspace .workspace-page-header :where(p) {
+      line-height: 1.4;
+    }
+
+    .workspace-content .settings-workspace .workspace-table-toolbar {
+      padding: 0.5rem 0.75rem;
+      box-shadow: none;
+    }
+
+    .settings-workspace {
+      --card-padding-inline: clamp(0.75rem, 2vw, 1rem);
+      --card-padding-block: 0.875rem;
+      --card-content-gap: 0.875rem;
+    }
+
+    .settings-workspace .settings-section-link {
+      @apply inline-flex min-h-11 items-center rounded-md border border-border bg-card px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none sm:min-h-8;
+    }
+
+    .workspace-content :where([data-slot='table-header']) {
+      background-image: linear-gradient(
+        100deg,
+        color-mix(in oklab, var(--primary) 9%, transparent),
+        transparent
+      );
+    }
+  }
+
+  @media (forced-colors: active) {
+    .workspace-content {
+      --card-shadow: none;
+    }
+    .workspace-content :is(.workspace-page-header, .workspace-table-toolbar),
+    .workspace-page-header.fee-page-header {
+      border-color: CanvasText;
+    }
+  }
+
+  /* The plane. A card, the frame around a table, a toolbar, a stat tile — one
+     declaration, so the four never drift apart by a pixel of radius. */
+  .surface-card {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+  }
+
+  /* A plane that answers to the pointer. The lift is 1px: enough that the
+     shadow visibly spreads, small enough that a grid of twelve does not appear
+     to breathe as the pointer crosses it. */
+  .surface-lift {
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease,
+      border-color 160ms ease;
+  }
+  .surface-lift:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--card-shadow-hover);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .surface-lift,
+    .surface-lift:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  /* `.panel` predates all of this and is used across the app for "a bordered
+     box with its contents clipped to the rounding". It is now the same plane as
+     everything else rather than a second, flatter one — which is the point of
+     putting the values in tokens: the old callers move with the new look
+     without being touched. */
+  .panel {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  /* Forced colours replaces both the ground and the ink; a wash left under them
+     is paint the reader has explicitly asked not to have, and a shadow there is
+     invisible anyway. */
+  @media (forced-colors: active) {
+    .app-canvas::before {
+      display: none;
+    }
+    .surface-card,
+    .panel {
+      box-shadow: none;
+      border-color: CanvasText;
+    }
+  }
+
+  /* ===========================================================================
+   * Glass — dashboards only.
+   *
+   * Rule 2 at the top of this file says surfaces are separated by a hairline and
+   * not a shadow, and every table and form in the ERP still obeys it. The
+   * dashboards are the deliberate exception, and the exception is what keeps the
+   * rule readable: when the overview screens are the only place with depth,
+   * depth still means something. Nothing behind a `.panel` is glass, so the
+   * registrar's day never becomes a stack of translucent tables.
+   * ======================================================================== */
+
+  /* The ambient field. Glass over a flat colour reads as a slightly grey box —
+     it needs something with structure behind it to bend. Painted on a section
+     wrapper rather than on `body` so it travels with the dashboards instead of
+     tinting every screen in the app. */
+  .aurora {
+    position: relative;
+    isolation: isolate;
+    /* The wash below bleeds 4rem past this box on each side, and an absolutely
+       positioned child that sticks out to the RIGHT counts toward the page's
+       scrollWidth — so every dashboard scrolled sideways by the bleed. It was
+       32px on a desktop and 64px on a phone, which is a whole page that slides
+       under the thumb on every swipe.
+
+       `clip`, not `hidden`. Both stop the bleed, but `hidden` makes this a
+       scroll container, which silently breaks `position: sticky` for every
+       descendant — and these pages have sticky table headers in them. `clip`
+       is also the only overflow value that lets the other axis stay `visible`,
+       so the page still grows downward normally. */
+    overflow-x: clip;
+  }
+  .aurora::before {
+    content: '';
+    position: absolute;
+    /* Bleeds past the content box, so the washes are cut off by the viewport
+       rather than ending on a visible edge inside the page. */
+    inset: -6rem -4rem;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(42rem 26rem at 8% -4%, var(--aurora-1), transparent 65%),
+      radial-gradient(34rem 22rem at 96% 6%, var(--aurora-2), transparent 62%),
+      radial-gradient(38rem 26rem at 62% 108%, var(--aurora-3), transparent 64%);
+  }
+
+  .aurora {
+    --aurora-1: light-dark(#16a34a2e, #4ade8026);
+    --aurora-2: light-dark(#84cc1629, #a3e63520);
+    --aurora-3: light-dark(#05966929, #34d39924);
+  }
+
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+    .aurora .dashboard-panel-header {
+      --panel-accent: var(--crown, var(--primary));
+      background-image: linear-gradient(
+        115deg,
+        color-mix(in oklab, var(--panel-accent) 22%, var(--card)),
+        var(--card)
+      );
+    }
+
+    .aurora :is(.dashboard-metric, .dashboard-summary-card) {
+      --dashboard-accent: var(--crown, var(--primary));
+      border-color: color-mix(in oklab, var(--dashboard-accent) 28%, var(--border));
+      background-image: linear-gradient(
+        145deg,
+        color-mix(in oklab, var(--dashboard-accent) 27%, var(--card)),
+        var(--card) 84%
+      );
+    }
+
+    .aurora .dashboard-summary-card:nth-child(3n + 2) {
+      --dashboard-accent: light-dark(#16a34a, #4ade80);
+    }
+
+    .aurora .dashboard-summary-card:nth-child(3n) {
+      --dashboard-accent: light-dark(#65a30d, #a3e635);
+    }
+  }
+
+  /* The pane itself. `color-mix` against `transparent` is what lets one token
+     drive the tint in both themes: the card colour is the same variable, only
+     how much of it survives changes. */
+  .glass {
+    background-color: color-mix(in oklab, var(--card) var(--glass-tint), transparent);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+    border: 1px solid var(--glass-edge);
+    border-radius: calc(var(--radius) + 4px);
+    /* Two shadows doing different jobs: the inset hairline is the thickness of
+       the pane, the outer pair is the height it sits at off the page. */
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-sheen),
+      var(--elevation-2);
+  }
+
+  /* Where a chart lives. Opaque by design — see `--glass-well`. */
+  .glass-well {
+    background-color: var(--glass-well);
+    border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
+    border-radius: calc(var(--radius) + 2px);
+    box-shadow: inset 0 1px 3px color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+
+  .dashboard-bar {
+    background-color: var(--bar-color);
+    background-image: linear-gradient(
+      var(--bar-direction, 90deg),
+      transparent 25%,
+      color-mix(in oklab, white 22%, transparent)
+    );
+  }
+
+  @media (forced-colors: active) {
+    .dashboard-bar {
+      background: Highlight;
+    }
+  }
+
+  /* A tone stripe along the top edge, for a tile that has to be findable by
+     colour before it is read. Sits inside the pane's rounding, which a
+     `border-top` cannot do without squaring off the corners. */
+  .glass-crown::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      var(--crown, var(--primary)),
+      color-mix(in oklab, var(--crown, var(--primary)) 22%, transparent)
+    );
+  }
+
+
+  /* ---------------------------------------------------------------------------
+   * A pane washed in its own crown colour.
+   *
+   * Opt-in, and that is the whole discipline of it. A wash is weight: on a page
+   * of twelve panels with all twelve tinted, the tint has stopped saying
+   * anything and every chart is being read against a different ground. It is
+   * for the two or three panels a reader is meant to land on first.
+   *
+   * It reuses `--crown` rather than taking a colour of its own, so a panel can
+   * never be washed in one tone and striped in another — the stripe and the
+   * wash are the same decision, made once by the caller's `tone`.
+   *
+   * The wash is a radial from the top-left corner and gone by two thirds
+   * across, which is where light entering coloured glass actually goes. A flat
+   * tint over the whole pane is paint; this is the pane being lit.
+   * ------------------------------------------------------------------------ */
+  .glass-wash {
+    background-image: radial-gradient(
+      125% 95% at 0% 0%,
+      color-mix(in oklab, var(--crown, var(--primary)) 15%, transparent) 0%,
+      color-mix(in oklab, var(--crown, var(--primary)) 5%, transparent) 36%,
+      transparent 70%
+    );
+  }
+
+  /* The wash never reaches a chart. `--glass-well` is opaque on purpose — the
+     palette's contrast figures were measured against exactly that colour — so a
+     well sitting inside a washed pane keeps its own measured ground. This is
+     belt and braces: `.glass-well` already paints an opaque background, and
+     this stops a future gradient on the well from being inherited into it. */
+  .glass-wash .glass-well {
+    background-image: none;
+  }
+
+  /* A pane that answers to the pointer, for one whose whole body is a link.
+     The lift is the panel acknowledging the cursor; the rim picking up its own
+     tone is what says which panel is being acknowledged. */
+  .glass-lift {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      border-color 180ms ease;
+  }
+  .glass-lift:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--crown, var(--primary)) 40%, var(--glass-edge));
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-sheen),
+      var(--elevation-3);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glass-lift,
+    .glass-lift:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  /* ---------------------------------------------------------------------------
+   * A glass tile — the settings menus, and nowhere else.
+   *
+   * The settings hub is the one menu in the app that is nothing BUT cards:
+   * eighty-odd destinations with no table, no form and no figures on the page
+   * to compete with. That is what makes the dashboards' treatment legal here
+   * and still illegal on a register — the rule at the top of this file is that
+   * depth means "this screen is an overview", and a hub of doorways is one.
+   *
+   * Two layers, and they do different jobs. `.glass` supplies the pane: the
+   * tint, the blur, the rim and the sheen, so a tile is made of exactly the
+   * same material as a dashboard panel and inherits its whole fallback stack
+   * for free. `.glass-tile` adds the tone — a diagonal wash from the tile's own
+   * colour, strongest at the corner the icon sits in and gone by the middle of
+   * the description, so the colour is a landmark rather than a background the
+   * text has to be read against.
+   *
+   * The wash is driven by `--tile-tone` rather than by a per-tone class,
+   * because `color-mix` on one custom property is six gradients that cannot
+   * drift apart, and Tailwind never sees a class name it has to have generated.
+   * ------------------------------------------------------------------------ */
+  .glass-tile {
+    position: relative;
+    isolation: isolate;
+    background-image: linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--tile-tone, var(--primary)) 16%, transparent) 0%,
+      color-mix(in oklab, var(--tile-tone, var(--primary)) 5%, transparent) 42%,
+      transparent 68%
+    );
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      background-image 180ms ease,
+      border-color 180ms ease;
+  }
+
+  /* Hover deepens the same wash and floats the pane, rather than introducing a
+     second colour: the tile is answering "yes, this one", not becoming a
+     different tile. */
+  .glass-tile-interactive:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--tile-tone, var(--primary)) 45%, var(--glass-edge));
+    background-image: linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--tile-tone, var(--primary)) 26%, transparent) 0%,
+      color-mix(in oklab, var(--tile-tone, var(--primary)) 9%, transparent) 46%,
+      transparent 72%
+    );
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-sheen),
+      var(--elevation-3);
+  }
+
+  /* A tile nobody can open should not answer to the pointer, and the wash goes
+     quiet with it — colour here means "go", and a disabled tile does not. */
+  .glass-tile-muted {
+    background-image: linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--muted-foreground) 8%, transparent) 0%,
+      transparent 60%
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-tile,
+    .glass-tile-interactive:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  /* ---------------------------------------------------------------------------
+   * Somebody who has asked for less transparency gets none of it.
+   *
+   * Not a thinner blur — the honest answer to that preference is the opaque card
+   * the rest of the app already uses. The aurora goes with it: its whole job was
+   * to be the thing showing through.
+   * ------------------------------------------------------------------------ */
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background-color: var(--card);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-color: var(--border);
+      box-shadow: var(--elevation-1);
+    }
+    /* The wash was light coming through the pane. With the pane opaque there
+       is nothing for it to be the light in, so it goes with the blur. */
+    .glass-wash {
+      background-image: none;
+    }
+    .aurora::before {
+      display: none;
+    }
+  }
+
+  /* Without `backdrop-filter` the tint is flat see-through paint, and text would
+     sit on whatever the aurora happens to have put behind it. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background-color: var(--card);
+    }
+  }
+
+  /* Forced-colors drops the tint on its own; without this it drops the rim too
+     and the dashboard becomes one undivided sheet. */
+  @media (forced-colors: active) {
+    .glass {
+      border-color: CanvasText;
+      box-shadow: none;
+    }
+    /* Forced colours already replaced the text and the ground; a tone wash left
+       under them is paint the user has explicitly asked not to have. */
+    .glass-tile,
+    .glass-tile-muted,
+    .glass-tile-interactive:hover,
+    .glass-wash {
+      background-image: none;
+      box-shadow: none;
+    }
+    .aurora::before {
+      display: none;
+    }
+  }
+
+  /* A dashboard's lead number. Proportional figures on purpose: `tabular-nums`
+     gives every digit the width of a zero, which at 3rem makes "121" look as if
+     it has been kerned by a stranger. Columns of figures still get tabular
+     numerals from the base layer. */
+  .hero-figure {
+    font-size: clamp(2.25rem, 1.6rem + 2vw, 3rem);
+    line-height: 1;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    font-variant-numeric: proportional-nums;
+  }
+}
+
+/* Printable output: admission forms, fee receipts, student letters. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * Template surfaces (designer, preview, printed output).
+ *
+ * A school's designed HTML is rendered outside Tailwind's reset, so it needs
+ * plain document styling to look the way it will when printed.
+ * -------------------------------------------------------------------------- */
+.template-body {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 12pt;
+  line-height: 1.5;
+  color: #111;
+}
+.template-body h1 { font-size: 20pt; font-weight: 700; margin: 0 0 0.5em; }
+.template-body h2 { font-size: 16pt; font-weight: 700; margin: 0 0 0.4em; }
+.template-body h3 { font-size: 13pt; font-weight: 700; margin: 0 0 0.4em; }
+.template-body p { margin: 0 0 0.6em; }
+.template-body ul,
+.template-body ol { margin: 0 0 0.6em 1.4em; }
+.template-body ul { list-style: disc; }
+.template-body ol { list-style: decimal; }
+.template-body table { border-collapse: collapse; margin: 0 0 0.6em; }
+.template-body td,
+.template-body th { padding: 4px 6px; }
+.template-body hr { border: 0; border-top: 1px solid #999; margin: 0.8em 0; }
+.template-body img { max-width: 100%; }
+
+/*
+ * A reusable block, previewed at page scale in the editors' side panel.
+ *
+ * The content is laid out at the width of a printed page and scaled down to
+ * whatever the panel is. `overflow:hidden` is what keeps a scaled element,
+ * which still occupies its FULL unscaled box in layout, from pushing the panel
+ * sideways.
+ */
+.tpl-asset-shot {
+  overflow: hidden;
+  /* Height is set by the measurer in `template-side-panel.tsx`; this is only
+     what it looks like for the frame or two before that runs. */
+  height: 4rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+.tpl-asset-shot__page {
+  width: 720px;
+  padding: 10px;
+  transform-origin: top left;
+  color: #111;
+}
+
+/* -----------------------------------------------------------------------------
+ * The template editors — CKEditor's chrome, and the HTML source view.
+ *
+ * ── Why CKEditor is themed here and not left alone ──────────────────────────
+ * CKEditor ships its own light theme and does not read a single one of this
+ * product's tokens. Untouched, it put a grey-blue toolbar with 2px corners and
+ * its own blue focus ring in the middle of an emerald ERP — and in dark mode a
+ * white slab with black icons, which is not a styling opinion but an unreadable
+ * screen. Every variable below maps one of its own to one of ours, so the
+ * editor is the same material as the card it sits in, in both themes.
+ *
+ * The EDITABLE is deliberately exempt: it is the school's printed page and it
+ * stays white paper with black ink whatever the app's theme is, because that is
+ * what will come out of the printer.
+ * -------------------------------------------------------------------------- */
+.ck.ck-editor,
+.ck.ck-body,
+.ck-body-wrapper {
+  --ck-border-radius: 8px;
+  --ck-font-face: var(--font-sans);
+  --ck-font-size-base: 13px;
+  --ck-color-base-background: var(--card);
+  --ck-color-base-foreground: var(--muted);
+  --ck-color-base-border: var(--border);
+  --ck-color-base-text: var(--foreground);
+  --ck-color-base-active: var(--primary);
+  --ck-color-base-active-focus: var(--primary-hover, var(--primary));
+  --ck-color-text: var(--foreground);
+  --ck-color-shadow-drop: var(--elevation-3, 0 8px 24px rgb(0 0 0 / 0.12));
+  --ck-color-focus-border: var(--ring);
+  --ck-color-focus-outer-shadow: transparent;
+  --ck-color-toolbar-background: var(--muted);
+  --ck-color-toolbar-border: var(--border);
+  --ck-color-button-default-background: transparent;
+  --ck-color-button-default-hover-background: var(--accent);
+  --ck-color-button-default-active-background: var(--accent);
+  --ck-color-button-on-background: var(--primary-subtle);
+  --ck-color-button-on-hover-background: var(--primary-subtle);
+  --ck-color-button-on-active-background: var(--primary-subtle);
+  --ck-color-button-on-color: var(--primary);
+  --ck-color-button-save: var(--success-strong, var(--primary));
+  --ck-color-button-cancel: var(--destructive);
+  --ck-color-panel-background: var(--popover);
+  --ck-color-panel-border: var(--border);
+  --ck-color-dropdown-panel-background: var(--popover);
+  --ck-color-dropdown-panel-border: var(--border);
+  --ck-color-list-background: var(--popover);
+  --ck-color-list-button-hover-background: var(--accent);
+  --ck-color-list-button-on-background: var(--primary-subtle);
+  --ck-color-list-button-on-text: var(--primary);
+  --ck-color-input-background: var(--background);
+  --ck-color-input-border: var(--input);
+  --ck-color-input-text: var(--foreground);
+  --ck-color-input-disabled-background: var(--muted);
+  --ck-color-labeled-field-label-background: var(--card);
+  --ck-color-split-button-hover-background: var(--accent);
+  --ck-color-split-button-hover-border: var(--border);
+  --ck-color-tooltip-background: var(--popover);
+  --ck-color-tooltip-text: var(--popover-foreground);
+  --ck-color-widget-hover-border: var(--primary);
+  --ck-color-widget-editable-focus-background: transparent;
+  --ck-color-table-column-resizer-hover: var(--primary);
+}
+
+/* The frame. One hairline and one radius, matching every other input on screen. */
+.ck.ck-editor__top .ck-toolbar {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  /* The toolbar follows a long document down the page — a school laying out a
+     four-page report card should not have to scroll back up to reach Bold. */
+  padding: 0.25rem;
+}
+.ck.ck-editor__main > .ck-editor__editable {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  min-height: 18rem;
+  padding: 0;
+}
+
+/*
+  The page, as a sheet of paper.
+
+  Only the EDITABLE is the sheet. The toolbar above it spans the whole card, so
+  every tool stays on the bar instead of collapsing into a `⋮` overflow the
+  moment a design is laid out on A4 — which is what happened when the sheet
+  wrapped the editor rather than the page inside it.
+*/
+.tpl-editor--paper .ck.ck-editor__main {
+  padding: 1rem 0;
+  background: var(--surface);
+}
+.tpl-editor--paper .ck.ck-editor__main > .ck-editor__editable {
+  width: var(--tpl-paper-w);
+  min-height: var(--tpl-paper-h);
+  max-width: 100%;
+  margin-inline: auto;
+  /* The print margin, and the ink. White and black in both themes: this is the
+     page, not a panel, and it is what comes out of the printer. */
+  padding: 12mm;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+/* The bar is application chrome and keeps the application's typeface, even when
+   the surface sits inside `.template-body`, which is a serif document. */
+.tpl-editor .ck.ck-toolbar {
+  font-family: var(--font-sans);
+  color: var(--foreground);
+}
+@media print {
+  .tpl-editor--paper .ck.ck-editor__main > .ck-editor__editable {
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tpl-editor--paper .ck.ck-editor__main {
+    padding: 0;
+    background: transparent;
+  }
+}
+.ck.ck-editor__main > .ck-editor__editable.ck-focused {
+  border: 0;
+  box-shadow: none;
+}
+.ck.ck-editor__editable_inline > :first-child {
+  margin-top: 0;
+}
+/* CKEditor draws its own selection blue; ours is the brand's. */
+.ck.ck-editor__editable ::selection {
+  background: color-mix(in oklab, var(--primary) 25%, transparent);
+}
+
+/* -----------------------------------------------------------------------------
+ * The HTML source view (`features/templates/html-source-editor.tsx`).
+ *
+ * A transparent `<textarea>` lying exactly on top of a painted copy of the same
+ * text. The two layers MUST agree about font, size, line height, wrapping and
+ * horizontal padding — every shared value is declared once on `.tpl-src` and
+ * inherited by both, because a discrepancy of half a pixel per line is invisible
+ * at the top of the file and a whole line out by the bottom.
+ * -------------------------------------------------------------------------- */
+.tpl-src {
+  --tpl-src-line: 1.4rem;
+  --tpl-src-gutter: 4rem;
+  --tpl-src-pad: 0.75rem;
+  --tpl-src-size: 12.5px;
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+
+  /* Ink. Chosen for a light card first, then re-stated for dark below, because
+     a token colour that is legible on white is mud on near-black. */
+  --tpl-ink-tag: #0b6ba8;
+  --tpl-ink-attr: #8a4bbd;
+  --tpl-ink-value: #0e7a52;
+  --tpl-ink-comment: #7c8b86;
+  --tpl-ink-token: #b45309;
+  --tpl-ink-directive: #be123c;
+  --tpl-ink-doctype: #64748b;
+}
+.dark .tpl-src {
+  --tpl-ink-tag: #7cc4f5;
+  --tpl-ink-attr: #d6a6f5;
+  --tpl-ink-value: #6ee0a8;
+  --tpl-ink-comment: #7f918b;
+  --tpl-ink-token: #f0b657;
+  --tpl-ink-directive: #ff8fa8;
+  --tpl-ink-doctype: #94a3b8;
+}
+
+.tpl-src__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--muted);
+}
+.tpl-src__find {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.tpl-src__field {
+  flex: 1;
+  min-width: 0;
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--input);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.75rem;
+}
+.tpl-src__field:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+}
+
+.tpl-src__scroll {
+  position: relative;
+  overflow: auto;
+  padding-block: 0.4rem;
+  background: var(--card);
+}
+.tpl-src__stack {
+  position: relative;
+  min-height: 100%;
+  /* Sideways scrolling exists only when wrapping is off; with it on, the stack
+     is exactly the width of the viewport and nothing overflows. */
+  width: max-content;
+  min-width: 100%;
+}
+.tpl-src--wrap .tpl-src__stack {
+  width: 100%;
+}
+
+.tpl-src__grid {
+  display: grid;
+  grid-template-columns: var(--tpl-src-gutter) minmax(0, 1fr);
+  font-family: var(--font-mono);
+  font-size: var(--tpl-src-size);
+  line-height: var(--tpl-src-line);
+  tab-size: 2;
+}
+.tpl-src__no {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-right: 0.75rem;
+  text-align: right;
+  color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  background: var(--card);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.tpl-src__no--on {
+  color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 8%, var(--card));
+}
+.tpl-src__line {
+  min-height: var(--tpl-src-line);
+  padding-right: var(--tpl-src-pad);
+  white-space: pre;
+  color: var(--foreground);
+}
+.tpl-src--wrap .tpl-src__line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tpl-src__line--on {
+  background: color-mix(in oklab, var(--primary) 6%, transparent);
+}
+
+.tpl-src__input {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--tpl-src-gutter);
+  right: 0;
+  margin: 0;
+  padding: 0 var(--tpl-src-pad) 0 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--tpl-src-size);
+  line-height: var(--tpl-src-line);
+  tab-size: 2;
+  white-space: pre;
+  /* The text is painted by the layer underneath; this one contributes a caret
+     and a selection and nothing else. `-webkit-text-fill-color` is what hides
+     the glyphs in WebKit, where `color: transparent` alone is ignored for
+     form controls. */
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--foreground);
+}
+.tpl-src--wrap .tpl-src__input {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tpl-src__input::selection {
+  background: color-mix(in oklab, var(--primary) 28%, transparent);
+}
+.tpl-src__input:disabled {
+  cursor: not-allowed;
+}
+
+.tpl-src__status {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.25rem 0.6rem;
+  border-top: 1px solid var(--border);
+  background: var(--muted);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+/* The paint. */
+.tpl-src-text { color: var(--foreground); }
+.tpl-src-tag { color: var(--tpl-ink-tag); }
+.tpl-src-attr { color: var(--tpl-ink-attr); }
+.tpl-src-value { color: var(--tpl-ink-value); }
+.tpl-src-comment { color: var(--tpl-ink-comment); font-style: italic; }
+.tpl-src-doctype { color: var(--tpl-ink-doctype); }
+/* A merge field is the one thing on the page that is not HTML at all, so it is
+   the one thing given a background rather than just a colour. */
+.tpl-src-token {
+  color: var(--tpl-ink-token);
+  background: color-mix(in oklab, var(--tpl-ink-token) 12%, transparent);
+  border-radius: 3px;
+  font-weight: 600;
+}
+.tpl-src-directive {
+  color: var(--tpl-ink-directive);
+  font-weight: 700;
+}
+.tpl-src-hit {
+  background: color-mix(in oklab, var(--warning) 45%, transparent);
+  border-radius: 2px;
+}
+.tpl-src-hit--on {
+  background: color-mix(in oklab, var(--warning) 85%, transparent);
+  outline: 1px solid var(--warning-strong);
+}
+
+/* -----------------------------------------------------------------------------
+ * The sign-in mascot.
+ *
+ * Two motions, deliberately out of step with each other: the robot rises and
+ * falls on a 6s cycle while its glow breathes on 7s. Matching periods would
+ * read as one object pulsing — the slight drift is what makes it look like a
+ * thing hovering in air rather than a graphic being scaled.
+ *
+ * Kept as plain CSS rather than framer-motion because the auth shell is a
+ * server component. Animating an image is not worth opening a client boundary
+ * and shipping a motion runtime to the one page a signed-out user waits on.
+ * -------------------------------------------------------------------------- */
+@keyframes auth-mascot-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(-0.6deg);
+  }
+}
+
+/**
+ * The breathing glow, as a lamp behind the robot rather than a filter on it.
+ *
+ * It was `filter: drop-shadow()` animated between two radii, and that is the
+ * single most expensive thing this page did: a filter cannot be composited, so
+ * every frame of a 7s loop repainted the whole mascot layer — a 1024x1536 image
+ * — for the life of the session. The glow is now its own blurred element behind
+ * the art, animating `opacity` alone, which the compositor handles without
+ * touching the image at all. The robot keeps ONE static drop-shadow, rasterised
+ * once, so it still sits on the page rather than floating flat on it.
+ */
+@keyframes auth-mascot-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.auth-mascot-glow {
+  background: radial-gradient(closest-side, rgba(16, 163, 110, 0.55), transparent 72%);
+  animation: auth-mascot-glow 7s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.auth-mascot {
+  /* No hue rotation. An earlier mascot was drawn in royal blue and was turned
+     onto the brand jade at runtime; this art is already jade, so rotating it
+     would only take it back off-brand. */
+  filter: drop-shadow(0 0 45px rgba(16, 163, 110, 0.3));
+  animation: auth-mascot-float 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* The shadow on the floor tightens as the robot lifts, which is what sells the
+   height. It is a separate element because a box-shadow cannot be animated
+   independently of the drop-shadow above. */
+@keyframes auth-mascot-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleX(0.82);
+    opacity: 0.22;
+  }
+}
+
+.auth-mascot-shadow {
+  animation: auth-mascot-shadow 6s ease-in-out infinite;
+}
+
+/* The school medallion on a subdomain sign-in: it floats on the mascot's cycle,
+   and a ring of light turns slowly round its rim. Both on `transform` alone. */
+@keyframes auth-school-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.auth-school-float {
+  animation: auth-school-float 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes auth-school-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.auth-school-ring {
+  animation: auth-school-ring 9s linear infinite;
+  will-change: transform;
+}
+
+/* -----------------------------------------------------------------------------
+ * The sign-in ground: wash, aurora, radar, and the way the page arrives.
+ *
+ * Every class below was already being written by `auth-shell.tsx`, the auth
+ * layout and `login-form.tsx` — and none of them existed here. The markup named
+ * six animations and the stylesheet defined one, so the only thing moving on
+ * that screen was the mascot: the aurora sat still and the radar behind the
+ * robot was a frozen conic gradient.
+ *
+ * What moves, moves on `transform` or `opacity` alone — the two the compositor
+ * handles without repainting.
+ *
+ * What moves is also deliberately SMALL and deliberately on the left: the radar
+ * and the mascot. The full-screen layers are all held still, because the card
+ * on the right is `backdrop-blur-2xl` and a backdrop filter re-blurs its whole
+ * box on every frame anything behind it moves. Motion back there is not paid
+ * for where it is drawn — it is charged to the glass, and that bill is what
+ * made this page hang. Anything full-bleed added here should stay static.
+ * -------------------------------------------------------------------------- */
+
+/**
+ * The signed-out screens fit the window they are given.
+ *
+ * ── Why a set of variables and not a media query ───────────────────────────
+ * This page is one screenful by contract: the ground is `h-dvh` and nothing
+ * outside the card scrolls. That only holds if every fixed measure on it — the
+ * header padding, the field height, the mascot, the claim — is a function of the
+ * height available rather than a constant that happened to fit a 1080p browser.
+ * A breakpoint would step between two sets of constants and be wrong in the
+ * middle; `clamp()` against `dvh` is continuous, so a 1366x640 laptop and a
+ * 27-inch monitor each get the largest version of this page that fits.
+ *
+ * Each token is `clamp(floor, dvh, ceiling)`: the ceiling is what the screen was
+ * designed at and is what a tall window still gets, and the floor is the
+ * smallest the thing may become before it stops being legible. They live here
+ * rather than inline because three files read the same scale — the shell, the
+ * sign-in layout and the form inside it — and a scale restated per file is one
+ * that drifts a shade at a time.
+ *
+ * `dvh` and not `vh`: on a phone the toolbars are part of the answer, and `vh`
+ * measures the window as if they were never there.
+ *
+ * What this scale deliberately does NOT do is guarantee the card fits. A card
+ * carrying three saved accounts and an error notice is taller than a short
+ * landscape window whatever the type size, so the card body is the one thing on
+ * the page allowed to scroll — see the layout. Shrinking type further to avoid
+ * that would trade a scrollbar nobody minds for a form nobody can read.
+ */
+.auth-fit {
+  /* The page's outer breathing room: header top, footer bottom. */
+  --auth-edge: clamp(0.85rem, 2.4dvh, 2.25rem);
+  /* The rhythm between blocks inside the card, and the footer's rule. */
+  --auth-gap: clamp(0.5rem, 1.7dvh, 1.5rem);
+  --auth-gap-sm: clamp(0.35rem, 1dvh, 0.625rem);
+  /* Inputs and the sign-in button. One height, so they stay a set. */
+  --auth-field: clamp(2.5rem, 5.2dvh, 3rem);
+  --auth-card-pad: clamp(1.1rem, 3dvh, 2rem);
+  --auth-title: clamp(1.4rem, 3.6dvh, 2rem);
+  /*
+   * The lockup: the mark and the word scale together or the pair breaks.
+   *
+   * It is deliberately the largest thing in the header. The slogan used to
+   * hang underneath it and now sits over the card instead (see
+   * `(auth)/layout.tsx`), which left the header the height to say the name
+   * properly — this is a signed-out screen introducing the product, and the
+   * name is the first thing it says.
+   *
+   * ── The `vw` term, and why only this pair has one ────────────────────────
+   * "SchoolRadar" is one word, and one word cannot wrap. Every other measure
+   * here is free to be driven by height alone because it either wraps, or
+   * shrinks, or is decoration that may be clipped; the name is none of those,
+   * so on a tall narrow phone — 390x844, and worse at 360 — a height-only size
+   * runs it past the right edge of the screen. The `vw` ceiling binds there and
+   * nowhere else: at any ordinary window the `dvh` term is the smaller of the
+   * two and this reads as the plain height scale the rest of the page is on.
+   * The two `vw` figures hold the same mark-to-word ratio as the `dvh` ones, so
+   * the pair stays a lockup at both ends of the range.
+   *
+   * ── Worth knowing if either number looks wrong for what is on screen ─────
+   * Until recently `--auth-word` reached nothing. The class carrying it was
+   * `text-[var(--auth-word)]`, which Tailwind v4 reads as a COLOUR — so the
+   * name rendered at the inherited 16px while this line looked like it was
+   * driving it. `--auth-title` and `--auth-claim` were the same. All three are
+   * `text-[length:var(…)]` now.
+   *
+   * `--auth-mark` is the mark's SQUARE, and the artwork it now carries is a
+   * touch wider in its box than the drawn dish was, so the pair was re-judged
+   * against the real logo rather than carried over on the old numbers.
+   */
+  --auth-mark: clamp(3rem, min(7.4dvh, 15.2vw), 5.9rem);
+  --auth-word: clamp(2rem, min(5.35dvh, 11vw), 4.15rem);
+  /* The hero: the radar dish, the robot standing in it, and the claim under.
+   *
+   * `--auth-mascot` is the robot's WIDTH and the art is 2:3, so its height on
+   * screen is one and a half times this number — which is what makes it the
+   * measure most likely to be the thing that overflows. `--auth-dish` is the
+   * circle drawn around it and has to grow with it or the rings stop reading as
+   * something the robot is standing in. */
+  --auth-dish: clamp(20rem, 63dvh, 44rem);
+  --auth-mascot: clamp(10.5rem, 34dvh, 25rem);
+  /*
+   * The slogan over the sign-in card, and the air under it.
+   *
+   * These two are here rather than inline in the markup because they need a
+   * `min()` inside a `clamp()`, and Tailwind will not compile that in an
+   * arbitrary value — `text-[clamp(…,min(…),…)]` silently generates no rule at
+   * all, which looks exactly like a size that did not change. In a stylesheet
+   * it is just CSS.
+   *
+   * Why the `vw` term: height is the wrong question on a phone. A 390x844
+   * window has plenty of it, but no hero to spend it on and nothing on screen
+   * except this line and a card that needs every pixel left — so a slogan sized
+   * off `dvh` alone reaches desktop size on the one screen that cannot afford
+   * it and pushes the card's own body into a scroll. Width is what separates
+   * the two cases, and it binds on a phone and nowhere else.
+   */
+  /*
+   * The ceiling is 1.35rem and not higher for a reason that has nothing to do
+   * with taste: the slogan sits over the card, the card is a fixed 25.5rem, and
+   * at 21.6px the first sentence has to survive a 408px column. One step larger
+   * and it breaks mid-phrase, which turns a two-line slogan into three ragged
+   * ones on the biggest screens — the only place the ceiling binds at all.
+   *
+   * ── Re-measure here before changing that sentence ───────────────────────
+   * This is the tightest line of type on the signed-out screens, so the copy
+   * and this number are a pair. Two earlier versions sat on the boundary:
+   * "See your school smarter with SchoolRadar." measured 409px — one pixel
+   * INTO the 408px column, i.e. already over — and "See your whole school with
+   * SchoolRadar." measured 387px.
+   *
+   * The first half is now the brand's own "Smarter Schools." from
+   * `@/lib/brand`, which is far shorter than either and nowhere near the
+   * ceiling. The slack is no longer the binding constraint here, but the
+   * number stays as measured: put a longer lead back and this is the column it
+   * has to survive.
+   *
+   * Measure the pixels; do not count the characters. The two strings above are
+   * 41 and 39 characters, and the 41-character one was the one that overflowed
+   * — so a character budget derived from either lands within a pixel or two of
+   * the boundary and tells you nothing useful. Set the candidate on the real
+   * page at 1440x900 and read its width against the 408px column. The failure
+   * is silent: nothing warns, a third line simply appears.
+   */
+  --auth-slogan: clamp(0.95rem, min(2.4dvh, 3.8vw), 1.35rem);
+  --auth-slogan-gap: clamp(0.85rem, min(3.4dvh, 5vw), 2.5rem);
+  --auth-claim: clamp(1.35rem, 3.6dvh, 2.35rem);
+  --auth-crest: clamp(2.75rem, 7.5dvh, 6rem);
+  /* The school's medallion and name, which take the mascot's place on a school's
+     own subdomain. The medallion is smaller than the robot is tall, so the hero
+     that fits with the mascot fits with these. */
+  --auth-school-mark: clamp(7.5rem, 25dvh, 15rem);
+  --auth-school-name: clamp(1.35rem, 3.8dvh, 2.4rem);
+}
+
+/*
+ * Phones get a tighter card. A phone's window is tall in dvh terms, so the
+ * scale above hands it desktop-sized padding and gaps, and on a school's own
+ * address (welcome strip in the card) that was the ~100px the card face
+ * scrolled at 390x844. Width, not height, is the test: a narrow window is a
+ * single column whatever its height, and every pixel of it is the card's.
+ */
+@media (max-width: 639.98px) {
+  .auth-fit {
+    --auth-card-pad: clamp(0.9rem, 2dvh, 1.25rem);
+    --auth-gap: clamp(0.45rem, 1.3dvh, 0.9rem);
+    --auth-slogan-gap: clamp(0.5rem, 1.6dvh, 1rem);
+  }
+}
+
+/**
+ * The hero's module chips, and the row of them a short window cannot afford.
+ *
+ * Ten of them wrap to two rows, and the second row costs about 44px. Both
+ * conditions below were measured on the page rather than reasoned about, and
+ * each fails for a different reason.
+ *
+ * HEIGHT. The room left in the hero column after the robot, the claim and the
+ * sentence: 26px at 1440x900, 14px at 1440x800, 9px at 1366x765, and it goes
+ * negative below that. So two rows are affordable to roughly 760px of window
+ * and no further. The margin is thin on purpose — the mascot is deliberately
+ * large and it is what spends the height — so if anything in this column grows,
+ * re-measure rather than assuming there is room.
+ *
+ * WIDTH. Below 1152px the page's `max-w-6xl` stops being the constraint and the
+ * hero column narrows to 472px, at which point the same ten chips need THREE
+ * rows and overflow a window that was tall enough for two. The hero itself only
+ * appears from 1024px, so this band is 1024-1151.
+ *
+ * Either way the list falls back to the four modules the hero has always
+ * carried, which fit one row at every width the hero is drawn at.
+ *
+ * It is `display: none` rather than a shorter list on the server because the
+ * breakpoint is the WINDOW, not the request: the same page has to answer both
+ * when somebody resizes it.
+ */
+@media (max-height: 940px), (max-width: 1151.98px) {
+  .auth-usp > li:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+/**
+ * The first thing to MOVE before the card scrolls: the slogan.
+ *
+ * Measured, not guessed. The sign-in card fits whole down to about 680px of
+ * window — 700 fits, 660 is 19px over, 620 is 41px over — and the slogan plus
+ * its margin over the card is worth rather more than that.
+ *
+ * It used to be dropped here, and that was wrong in practice rather than in
+ * the arithmetic: a 1366x768 or 150%-scaled laptop, once the browser's tab
+ * strip, bookmarks bar and the taskbar have taken their share, lands at 600-680
+ * — the commonest window a school office has — so the slogan was missing on
+ * the very screens it is shown on, and was reported missing more than once.
+ *
+ * So below 680px it moves into the header's aside instead: the row beside the
+ * lockup, which is taller than two lines of slogan and costs no height at all.
+ * The header's aside only exists from `sm` (640px, Tailwind's own breakpoint),
+ * so on a narrow AND short window — a phone with its toolbars up — the slogan
+ * stays over the card with a tighter gap. It stays on its two lines: the whole
+ * of "Smarter Schools. One Intelligent Ecosystem." does not fit one line of a
+ * phone, and wrapped naturally it splits mid-phrase. The card face may scroll a
+ * little there; that is the box allowed to (see `(auth)/layout.tsx`).
+ *
+ * It also moves there on EVERY two-column window (from 1024px wide). Over the
+ * card it cost ~80px of the card's height while the header row beside the
+ * lockup sat empty — and on a school's own address, where the welcome strip
+ * makes the card taller, that was exactly the 64px the card face scrolled at
+ * 1470x835.
+ *
+ * One printing at every size: the header copy is off unless the card copy is.
+ */
+.auth-slogan-header {
+  display: none;
+}
+
+@media (max-height: 680px) and (min-width: 640px), (min-width: 1024px) {
+  .auth-slogan {
+    display: none;
+  }
+  .auth-slogan-header {
+    display: block;
+  }
+}
+
+@media (max-height: 680px) and (max-width: 639.98px) {
+  .auth-slogan {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* The shortest phones (an SE, or any phone with its toolbars up under 700px)
+   drop the slogan outright: there is no header aside to hand it to below
+   640px wide, and its two lines were what kept the card scrolling there. */
+@media (max-height: 700px) and (max-width: 639.98px) {
+  .auth-slogan {
+    display: none;
+  }
+}
+
+/**
+ * The last resort before the card scrolls: drop what is not the form.
+ *
+ * Under about 520px of window — a phone held sideways, a laptop with a video
+ * call parked over the top half — the scale above has already reached its
+ * floors and the card is still taller than the space. The choice at that point
+ * is between a form that scrolls to reach its own button and a form that loses
+ * its hints, and the hints go — they restate what the label and the placeholder
+ * already say, which is worth a line on a tall screen and not worth the button
+ * on a short one.
+ *
+ * Nothing load-bearing hides here. Labels, errors, the fields themselves, the
+ * button and the line about who may sign in all stay, at every height.
+ */
+@media (max-height: 520px) {
+  .auth-fit [data-slot='form-description'] {
+    display: none;
+  }
+}
+
+/**
+ * The static paint under the motion: the base wash and the grid.
+ *
+ * Both were 200-character arbitrary-value Tailwind strings in the markup. They
+ * are here instead for one reason — every OTHER layer of this ground is already
+ * in this file, and a backdrop half-defined in `className` and half in a
+ * stylesheet is one nobody can read the stacking order of. The markup now names
+ * four layers in order and says nothing about how any of them is painted.
+ */
+.auth-wash {
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(6, 95, 70, 0.45), transparent 60%),
+    radial-gradient(70% 60% at 15% 100%, rgba(4, 68, 49, 0.55), transparent 65%);
+}
+
+/**
+ * White hairlines on a 72px pitch at 5%, masked to fall away at the edges so
+ * they frame the middle of the screen instead of tiling to the corners.
+ *
+ * It was once taken to mint at 22% on the argument that white/5% over an ink
+ * this dark is under what most screens resolve. That is true of a swatch and
+ * wrong about this page: the grid is not meant to be read, it is what gives the
+ * wash something to fall across so the ground reads as a surface. At 22% in the
+ * page's own hue it stopped being texture and became a lattice — the first
+ * thing the eye finds, over the mascot it is supposed to sit behind. Faint is
+ * the setting, not a mistake to be corrected.
+ */
+.auth-grid {
+  opacity: 0.05;
+  background-image:
+    linear-gradient(to right, white 1px, transparent 1px),
+    linear-gradient(to bottom, white 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(85% 75% at 50% 40%, black, transparent);
+}
+
+/**
+ * The two aurora fields the shell has always placed, and still does not move.
+ *
+ * They were given drift in the same pass that added the smoke, and they are
+ * the same mistake for the same reason: 42rem discs carrying a 120px blur,
+ * translating across the area the card's backdrop filter samples. Held still
+ * they are free — the blur rasterises once and never again. The page keeps its
+ * motion where motion is cheap and out from behind the glass: the radar and
+ * the mascot, both in the left column.
+ */
+
+/**
+ * The radar behind the mascot: one arm turning, and rings going out from under
+ * it. The sweep is a conic gradient already masked to fade before the rim, so
+ * all it needs is to be turned; the pings scale from nothing to past the outer
+ * ring and fade as they go, which is what makes them read as leaving rather
+ * than as circles growing.
+ */
+@keyframes auth-radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes auth-radar-ping {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+
+.auth-radar-sweep {
+  animation: auth-radar-sweep 9s linear infinite;
+  will-change: transform;
+}
+
+.auth-radar-ping {
+  opacity: 0;
+  animation: auth-radar-ping 4.4s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+/**
+ * The card, lit.
+ *
+ * Layered and STATIC, deliberately. A glow that pulses would repaint the card's
+ * own layer every frame — and this card is `backdrop-blur`, so each of those
+ * repaints re-samples and re-blurs the whole ground behind it. That is the
+ * exact cost that made this page hang when the background was moving; putting
+ * it back on the card would be the same bill from the other side.
+ *
+ * Four shadows do the work: a deep drop that seats the card on the page, a wide
+ * jade bloom well outside it, a tighter brighter jade close in, and an inset
+ * hairline along the top edge so the frame reads as catching light from above
+ * rather than as a drawn border.
+ */
+.auth-card-glow {
+  box-shadow:
+    0 30px 80px -25px rgba(0, 0, 0, 0.85),
+    0 0 120px -40px rgba(16, 185, 129, 0.75),
+    0 0 45px -12px rgba(16, 185, 129, 0.35),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
+/**
+ * How the page arrives: each `auth-rise` element comes up a short distance,
+ * staggered by the `--rise-index` its own markup sets. `backwards` matters —
+ * without it every element paints at its final position for the length of its
+ * own delay and then jumps back to start, which looks like a rendering fault
+ * rather than an entrance.
+ */
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-rise {
+  animation: auth-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--rise-index, 0) * 90ms);
+}
+
+/**
+ * How a stat tile arrives: up a few pixels and in. The stagger is set inline by
+ * each tile from its own index, as `animation-delay`.
+ *
+ * CSS rather than framer-motion, and the difference is WHEN it starts. A
+ * `motion.div` is server-rendered with `opacity: 0` in its style attribute and
+ * stays invisible until the page's JavaScript has downloaded and hydrated —
+ * so on a slow office line the KPI band at the top of a dashboard was the last
+ * thing on the page to appear, after the tables underneath it. This starts at
+ * first paint, from the HTML alone. `backwards`, as above, so a delayed tile
+ * does not flash at its resting place first.
+ */
+@keyframes tile-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tile-rise {
+  animation: tile-rise 220ms ease-out backwards;
+}
+
+/** The sheen crossing the sign-in button, clipped by the button's own overflow. */
+@keyframes auth-sheen {
+  0% {
+    transform: translateX(0);
+  }
+  55%,
+  100% {
+    transform: translateX(420%);
+  }
+}
+
+.auth-sheen {
+  animation: auth-sheen 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/**
+ * The route indicator at the top of the window — the line, and the chip that
+ * joins it when the wait runs long. See `components/layout/route-progress.tsx`
+ * for when each appears; this file only says what they look like.
+ *
+ * The width is animated from the style attribute, so the transition lives here
+ * rather than in a utility: the component sets a number, and how that number
+ * becomes motion is a property of the bar, not of the state machine driving it.
+ *
+ * `overflow: hidden` is what clips the sheen. Without it the highlight runs off
+ * the end of a short bar and streaks across the empty track, which reads as a
+ * second, faster bar overtaking the first one.
+ */
+.route-progress-bar {
+  position: relative;
+  overflow: hidden;
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--primary) 45%, transparent) 0%,
+    var(--primary) 60%,
+    color-mix(in oklab, var(--primary) 65%, white) 100%
+  );
+  /* The bleed under the leading edge. A 3px line has no mass of its own on a
+     bright page; the glow is what makes it read as lit rather than as a border
+     somebody forgot to remove. */
+  box-shadow: 0 0 12px -2px color-mix(in oklab, var(--primary) 85%, transparent);
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/**
+ * The sweep, and the reason this is a radar and not a candy stripe: one pass of
+ * light crossing the line, on the period the wordmark's dish turns, rather than
+ * a repeating pattern sliding sideways. A stripe says "animated"; a single pass
+ * says "looking".
+ */
+.route-progress-sheen {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent 100%
+  );
+  animation: route-progress-sheen 1.15s linear infinite;
+  will-change: transform;
+}
+
+@keyframes route-progress-sheen {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(380%);
+  }
+}
+
+@keyframes route-progress-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.route-progress-chip {
+  animation: route-progress-chip-in 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/**
+ * Somebody who has asked for less motion gets none of it.
+ *
+ * Not a reduced version — a hovering logo, drifting smoke and a turning radar
+ * are all decoration, and the honest response to that preference is to stop,
+ * leaving every one of them exactly where it would have been at rest. The
+ * entrance is the one that must also be *undone* rather than merely stopped:
+ * `auth-rise` starts from `opacity: 0`, so cancelling the animation without
+ * restoring the end state would leave the card and the hero invisible.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .auth-mascot,
+  .auth-mascot-shadow,
+  .auth-mascot-glow,
+  .auth-school-float,
+  .auth-school-ring,
+  .auth-radar-sweep,
+  .auth-radar-ping,
+  .auth-sheen,
+  .route-progress-sheen,
+  .route-progress-chip,
+  .auth-rise,
+  .tile-rise {
+    animation: none;
+  }
+
+  .auth-rise,
+  .tile-rise,
+  .route-progress-chip {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* The bar itself stays — it is information, not decoration, and it still
+     grows because the width is a transition rather than an animation. Only the
+     light crossing it goes, and it is removed rather than parked: a highlight
+     held still at one end of the line is a bright block, which is a worse
+     artefact than the sweep it replaced. */
+  .route-progress-sheen {
+    display: none;
+  }
+
+  .auth-radar-ping {
+    opacity: 0.2;
+  }
+}
+
+/**
+ * A campaign body, read rather than previewed.
+ *
+ * ── Why this exists at all ────────────────────────────────────────────────
+ * `markup.ts` generates real HTML — paragraphs, headings, lists, bold — and
+ * Tailwind's preflight strips every default that would make them legible: a
+ * bulleted list arrives with no bullets and no indent, three paragraphs run
+ * together as one block, and a heading is the same weight as the sentence
+ * under it. The email a family receives is styled by the mail client and looks
+ * right; the same text on this screen did not, which made the reading page
+ * disagree with the message it was showing.
+ *
+ * Deliberately small: this styles exactly the five tags that module can emit,
+ * with the app's own rhythm, and nothing else. It is not a general prose
+ * class and must not become one — anything wider would start styling markup
+ * this application never generates.
+ */
+.message-body > * + * {
+  margin-top: 0.85em;
+}
+
+.message-body p {
+  line-height: 1.65;
+}
+
+.message-body h1,
+.message-body h2,
+.message-body h3 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.message-body h1 {
+  font-size: 1.15em;
+}
+
+.message-body h2 {
+  font-size: 1.08em;
+}
+
+.message-body h3 {
+  font-size: 1em;
+}
+
+.message-body ul,
+.message-body ol {
+  padding-inline-start: 1.35em;
+  list-style-position: outside;
+}
+
+.message-body ul {
+  list-style-type: disc;
+}
+
+.message-body ol {
+  list-style-type: decimal;
+}
+
+.message-body li + li {
+  margin-top: 0.3em;
+}
+
+.message-body strong {
+  font-weight: 650;
+}
+
+.message-body a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ========================================================================== */
+/* Marketing page motion                                                      */
+/* ========================================================================== */
+
+/**
+ * How the landing page moves as you scroll it.
+ *
+ * ── Why this is CSS and not a scroll library ──────────────────────────────
+ * `(marketing)` is the one route group on this deployment that ships zero
+ * bytes of JavaScript: every section is a server component and the FAQ is a
+ * `<details>`. It is also the only page a stranger loads cold, on a phone, on
+ * whatever connection a school office has — and the thing it is competing with
+ * for that first second is a login form that answers in milliseconds. Pulling
+ * in an intersection-observer library to fade some headings in would have cost
+ * that outright, and bought motion that stutters on exactly the hardware it was
+ * added to impress.
+ *
+ * Scroll-driven animations do the same work in the compositor, off the main
+ * thread, for nothing. `animation-timeline: view()` ties an animation's
+ * progress to where its own element sits in the viewport; `scroll()` ties it to
+ * how far the page has been scrolled. No listeners, no layout reads, no
+ * JavaScript at all.
+ *
+ * ── The two guards, and why both ──────────────────────────────────────────
+ * `@supports (animation-timeline: view())` is the enhancement gate. A browser
+ * without it ignores the whole block and gets the page exactly as it is laid
+ * out — fully visible, nothing hidden waiting for an animation that will never
+ * run. This ordering matters more than it looks: the `from` state here is
+ * `opacity: 0`, so a reveal that is declared OUTSIDE the `@supports` and only
+ * animated inside it would leave an unsupporting browser with a blank page.
+ *
+ * `prefers-reduced-motion: no-preference` is the consent gate, written as a
+ * positive match rather than as a `reduce` override further down for the same
+ * reason: somebody who has asked for less motion must never be shown a
+ * from-state at all, not even for the frame it takes a `reduce` rule to undo
+ * it. This is the opposite construction to the `auth-rise` block above, which
+ * has to undo itself because it is declared unconditionally.
+ *
+ * ── ⚠️ `view()` is measured against the nearest SCROLL CONTAINER ──────────
+ * And `overflow: hidden` makes one. An element inside a clipped box — a
+ * `BrowserFrame`'s figure, the parent-portal panel, the closing CTA — is
+ * permanently "in view" of a container that never scrolls, so its progress
+ * never advances and it sits frozen at the from-state: invisible, forever.
+ *
+ * That is why nothing below is applied inside a clipped box. The frames are
+ * animated by the wrapper OUTSIDE the figure, and the two tinted panels are
+ * animated as a whole from the column they sit in. If you add a reveal and the
+ * element never appears, look for an `overflow-hidden` ancestor before you look
+ * at the range.
+ */
+
+@keyframes mk-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.75rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/** The screenshots get a little scale with it, so they arrive rather than appear. */
+@keyframes mk-zoom {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 2.25rem, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/**
+ * Parallax: the element travels against the scroll across its whole pass
+ * through the viewport. `--mk-drift` is the distance EACH WAY, so the total
+ * travel is double it — keep it small. Past about 3rem the lag stops reading as
+ * depth and starts reading as the page failing to keep up with itself.
+ */
+@keyframes mk-drift {
+  from {
+    transform: translate3d(0, var(--mk-drift, 1.5rem), 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--mk-drift, 1.5rem) * -1), 0);
+  }
+}
+
+/**
+ * The app strip. Half of -100% because the track holds the list TWICE: at
+ * -50% the second copy is exactly where the first started, so the jump back to
+ * 0 is invisible and the strip reads as endless. Duplicate the list or this
+ * snaps.
+ */
+@keyframes mk-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/** How far down the page you are. Driven by `scroll()`, not by `view()`. */
+@keyframes mk-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/*
+  The strip is the one animation here that is NOT scroll-driven — it turns on
+  its own, so it lives outside the `@supports` and needs only the motion
+  consent. A browser with no scroll-timeline support still gets this.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .mk-marquee-track {
+    animation: mk-marquee 60s linear infinite;
+  }
+
+  /* Stop it while somebody is reading one. The strip is `pointer-events-none`
+     for dragging but still takes hover, which is all this needs. */
+  .mk-marquee:hover .mk-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /*
+      `linear` is not a style choice. With a scroll timeline the easing maps
+      progress to output, so an eased curve means the element moves at a
+      different rate than the finger does — which is the precise sensation of
+      a page that has stopped tracking the scroll. The duration is required
+      syntax and then ignored.
+    */
+    .mk-reveal,
+    .mk-stagger > * {
+      animation: mk-reveal 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 2% entry 58%;
+    }
+
+    .mk-zoom {
+      animation: mk-zoom 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 64%;
+    }
+
+    /*
+      A grid row enters the viewport all at once, so every card in it is at the
+      same progress and a plain reveal pops all four together. `animation-delay`
+      cannot help — on a scroll timeline a delay is a TIME, and there is no time
+      here. Offsetting each card's RANGE is the equivalent: the later ones start
+      their reveal further into the pass, which is a stagger you scrub by
+      scrolling rather than one that plays at you.
+    */
+    .mk-stagger > *:nth-child(4n + 2) {
+      animation-range: entry 7% entry 63%;
+    }
+
+    .mk-stagger > *:nth-child(4n + 3) {
+      animation-range: entry 12% entry 68%;
+    }
+
+    .mk-stagger > *:nth-child(4n + 4) {
+      animation-range: entry 17% entry 73%;
+    }
+
+    .mk-drift {
+      animation: mk-drift 1s linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    .mk-progress {
+      animation: mk-progress 1s linear both;
+      animation-timeline: scroll(root block);
+      transform-origin: 0 50%;
+    }
+  }
+}
+
+/**
+ * Sideways motion, driven by vertical scroll.
+ *
+ * ── ⚠️ A positive `translateX` makes the PAGE scroll sideways ─────────────
+ * Transforms are not free of layout the way they are often described: a child
+ * shifted right extends its ancestor's scrollable overflow area, so an element
+ * resting at `translateX(2.5rem)` before it animates in gives the whole
+ * document 2.5rem of horizontal scroll. On a phone that is a visible,
+ * draggable gutter down the side of the page — the single most common way an
+ * entrance animation wrecks a layout.
+ *
+ * Shifting LEFT is safe (browsers do not scroll into negative space) and
+ * shifting right is not, which is why these cannot simply be mirrored and
+ * forgotten. Every section using one must clip the axis.
+ *
+ * ── Clip, NOT hidden ──────────────────────────────────────────────────────
+ * `overflow-x: clip` is the one that works here. `overflow: hidden` would
+ * contain the overflow just as well and would also make the section a SCROLL
+ * CONTAINER, which `view()` then measures against instead of the viewport —
+ * freezing every animation inside it at its starting state. `clip` contains
+ * without creating a scrollport, so the timeline still reads the window. It is
+ * also the reason `overflow-x-clip` appears on these sections in the markup
+ * rather than `overflow-hidden`: the two look interchangeable and are not.
+ */
+
+@keyframes mk-in-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-2.5rem, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mk-in-right {
+  from {
+    opacity: 0;
+    transform: translate3d(2.5rem, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/**
+ * Sideways parallax. Travels `--mk-xdrift` EACH WAY across its pass, so the
+ * total sweep is double it. Used on bands that are already wider than the
+ * window, where the drift reveals a little more of them at each end.
+ */
+@keyframes mk-xdrift {
+  from {
+    transform: translate3d(var(--mk-xdrift, 2rem), 0, 0);
+  }
+  to {
+    transform: translate3d(calc(var(--mk-xdrift, 2rem) * -1), 0, 0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mk-in-l {
+      animation: mk-in-left 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 2% entry 62%;
+    }
+
+    .mk-in-r {
+      animation: mk-in-right 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 2% entry 62%;
+    }
+
+    /* Tied to the element's own pass through the viewport. */
+    .mk-xdrift {
+      animation: mk-xdrift 1s linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    /*
+      Tied to the WHOLE page instead — the band keeps drifting for as long as
+      the document scrolls, rather than resetting once it has passed. Layered
+      under the app strip's own time-based marquee, which runs on an inner
+      element: two animations on one element would fight over `transform`, so
+      the scroll drift is the parent and the marquee is the child.
+    */
+    .mk-xscroll {
+      animation: mk-xdrift 1s linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/**
+ * Justified body copy, and smooth anchor scrolling.
+ *
+ * ── Why `hyphens` is not optional next to `justify` ───────────────────────
+ * Justified text works by stretching the spaces in a line until both margins
+ * line up. In a wide column with short words that is invisible; in a narrow one
+ * — a phone, or a two-column card — a single long word that will not fit
+ * forces the four or five spaces before it to absorb the whole deficit, and the
+ * line opens into a row of gaps. Enough of those stacked vertically is the
+ * "river" that makes justified web text look broken.
+ *
+ * `hyphens: auto` is the fix the print world has always used: let the word
+ * break and the space stays normal. It needs `lang` on the document to pick a
+ * dictionary, which the root layout already sets.
+ *
+ * Applied to `.mk-prose` rather than to every `<p>`, because `text-align`
+ * cascades and would silently un-centre every centred intro on the page.
+ */
+.mk-prose {
+  text-align: justify;
+  hyphens: auto;
+}
+
+/**
+ * Anchor links glide rather than jump.
+ *
+ * Guarded, because this is exactly the motion somebody who asked for less of it
+ * is asking about: an instant jump is not a degraded smooth scroll, it is the
+ * correct behaviour for that preference. Declared on `html` because that is the
+ * scrolling element, and scoped to no page in particular — every route in this
+ * app benefits, and nothing outside the marketing group uses hash links enough
+ * to notice.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

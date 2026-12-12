@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The window Android paints before Flutter's first frame. It used to
+         carry a centred @mipmap/ic_launcher_foreground, which read as a
+         second splash in front of the app's own one. A flat canvas in the
+         app's own background colour hands over without a seam. -->
+    <item android:drawable="@color/sr_canvas" />
+</layer-list>

@@ -1,0 +1,123 @@
+# The scheduler the five sweepers never had.
+#
+# ── What was wrong ───────────────────────────────────────────────────────────
+# scripts/dispatch-sweep.mjs has existed, documented and working, with NOTHING
+# calling it. vercel.json had no "crons" key, there were no workflows, and the
+# machine's crontab was empty. Every scheduled campaign, every "at 09:00" alert,
+# every library due-reminder and the monthly attendance report were dead, while
+# the screens that configure them showed them armed. A school setting a send
+# time watched nothing happen and had no way to tell.
+#
+# ── Why GitHub Actions and not Vercel Cron ───────────────────────────────────
+# Vercel Cron is the obvious answer and it is the wrong one here, for two
+# reasons that both have to be false before it becomes right:
+#
+#   1. THE PLAN. This project's Vercel team is on the hobby plan, where cron is
+#      limited to two jobs and each fires ONCE PER DAY at a chosen hour —
+#      hourly is not offered, it is silently downgraded. The alerts sweep reads
+#      each rule's `send_hour` and does nothing in any other hour, so a
+#      once-a-day schedule keeps the "at 09:00" promise for exactly the schools
+#      that chose one hour and breaks it for every other.
+#
+#   2. THE SIGNATURE. Vercel Cron issues a plain GET carrying a static
+#      `Authorization: Bearer $CRON_SECRET`. The four routes want an HMAC of the
+#      current unix second, which expires in five minutes; a bearer path would
+#      mean a second, never-expiring credential on four endpoints that can spend
+#      a school's SMS balance. Taking that on to work around (1) is a bad trade.
+#
+# An external runner needs neither. It signs exactly what the routes already
+# ask for, and the routes do not change at all.
+#
+# ── What this costs and what it does not guarantee ───────────────────────────
+# ~15 seconds a run, 24 runs a day, no dependencies installed (the sweep script
+# imports only node builtins). Well inside the free minutes for a private repo.
+#
+# GitHub's scheduler is best-effort and runs LATE under load — minutes, not
+# seconds, and the top of the hour is the worst moment to ask for. Hence :17.
+# Nothing here sends twice if it runs late: the alerts sweep is bounded by
+# `send_hour` and every other route is guarded by its own log table.
+#
+# ONE THING TO KNOW: GitHub disables scheduled workflows in a repository with
+# no commits for 60 days, and it does so silently. If the sweeps ever stop,
+# check the Actions tab before you check anything in this codebase.
+#
+# ── The secrets this needs (Settings → Secrets → Actions) ────────────────────
+#   DISPATCH_BASE_URL                       https://school-radar-blue.vercel.app
+#   COMMUNICATION_DISPATCH_SECRET
+#   ALERTS_DISPATCH_SECRET
+#   LIBRARY_NOTIFICATIONS_DISPATCH_SECRET
+#   ATTENDANCE_REPORT_DISPATCH_SECRET
+#   CHAT_SCHEDULED_DISPATCH_SECRET
+#   OUTBOX_DRAIN_SECRET
+#
+# Each must be the SAME value the deployed app holds in its own environment —
+# the signature is a shared secret, and a mismatch reads as 401, not as a
+# configuration error. A secret missing here is reported as SKIPPED; all of
+# them missing exits non-zero, so a runner that holds nothing cannot look like
+# a runner with nothing to do.
+
+#
+# ── DISABLED 2026-09-21: pg_cron owns these now ──────────────────────────────
+# 0477 moved the outbox drain onto the database clock and 0479 moved the other
+# five sweepers with it, for the reason this file's own header describes —
+# GitHub's scheduler is best-effort and was dropping most runs. Both schedulers
+# were then live at once, so every sweep fired twice: harmless, because each
+# route is guarded by its own log table, but it doubles the calls and it is
+# actively misleading. Reading THESE run times is what produced a diagnosis of
+# "the 09:00 hour never comes up", which was true of GitHub and false of the
+# system, because pg_cron was hitting every hour from somewhere else entirely.
+#
+# The `schedule:` trigger is removed and `workflow_dispatch` is kept, so this
+# stays available as a manual lever — useful if the database clock is ever the
+# thing under suspicion. To hand the schedule back, restore the `cron:` line
+# and unschedule the matching pg_cron job; do not run both.
+
+name: dispatch sweep
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'One sweep only (campaigns | alerts | library | attendance | chat | outbox)'
+        required: false
+        default: ''
+
+# A slow sweep must not have the next hour's run land on top of it.
+concurrency:
+  group: dispatch-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # No `npm ci`. school-erp/scripts/dispatch-sweep.mjs imports node:fs and node:crypto
+      # and nothing else — installing 1,200 packages to send five signed POSTs
+      # would be most of this job's runtime and all of its risk.
+      - name: Sweep
+        env:
+          DISPATCH_BASE_URL: ${{ secrets.DISPATCH_BASE_URL }}
+          COMMUNICATION_DISPATCH_SECRET: ${{ secrets.COMMUNICATION_DISPATCH_SECRET }}
+          ALERTS_DISPATCH_SECRET: ${{ secrets.ALERTS_DISPATCH_SECRET }}
+          LIBRARY_NOTIFICATIONS_DISPATCH_SECRET: ${{ secrets.LIBRARY_NOTIFICATIONS_DISPATCH_SECRET }}
+          ATTENDANCE_REPORT_DISPATCH_SECRET: ${{ secrets.ATTENDANCE_REPORT_DISPATCH_SECRET }}
+          CHAT_SCHEDULED_DISPATCH_SECRET: ${{ secrets.CHAT_SCHEDULED_DISPATCH_SECRET }}
+          # Runs last in the sweep, so anything the four above queued in this
+          # run goes out in this run. It has its own five-minute schedule too —
+          # see .github/workflows/outbox-drain.yml.
+          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
+        run: |
+          if [ -z "$DISPATCH_BASE_URL" ]; then
+            echo "DISPATCH_BASE_URL is not set — refusing to sweep localhost from a runner."
+            exit 1
+          fi
+          ONLY=""
+          if [ -n "${{ inputs.only }}" ]; then ONLY="--only=${{ inputs.only }}"; fi
+          node school-erp/scripts/dispatch-sweep.mjs "$DISPATCH_BASE_URL" $ONLY

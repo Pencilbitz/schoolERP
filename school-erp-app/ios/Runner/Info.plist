@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>SchoolRadar</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>SchoolRadar</string>
+	<!-- Photographing a child's drawing for the report card's picture
+	     commentary (0367's `image` fields), from the Remarks tab of Mark
+	     entry, and the face check when a member of staff punches in or out
+	     (lib/face/, opened with `enableAudio: false`, so no microphone is
+	     asked for on its account). iOS KILLS the app rather than refusing the
+	     picker when these are absent, so they are not optional. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Used for the face check when you punch in or out, to photograph a pupil's work for their report card, and to scan an applicant's admission documents.</string>
+	<!-- Face attendance at a school that checks its campus: the location is
+	     read once, at the moment of a punch, and only when the school has
+	     switched that check on. Never in the background. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your school checks that you are on campus when you punch in or out with your face. Your location is read only at that moment.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photograph of a pupil's work to file against their report card, or of an applicant's admission document.</string>
+	<!-- A voice note in chat. Same rule as the camera keys above: iOS kills
+	     the app rather than refusing the recorder when this is absent. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record a voice note to send in a chat message.</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- HTTPS only, through the system's own TLS: exempt from export
+	     documentation, and saying so here spares every TestFlight upload the
+	     export-compliance question. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<!-- FCM's silent data messages wake the app to file a notification. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

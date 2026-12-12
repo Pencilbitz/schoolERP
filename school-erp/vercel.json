@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["bom1"],
+  "framework": "nextjs",
+  "functions": {
+    "src/app/api/documents/pdf/route.ts": { "memory": 2048 },
+    "src/app/api/portal/admission/document/route.ts": { "memory": 2048 },
+    "src/app/(dashboard)/exams/publish/page.tsx": { "memory": 2048 },
+    "src/app/api/communication/alerts-dispatch/route.ts": { "memory": 1024 },
+    "src/app/api/communication/dispatch/route.ts": { "memory": 1024 },
+    "src/app/api/communication/outbox-drain/route.ts": { "memory": 1024 },
+    "src/app/api/chat/scheduled-dispatch/route.ts": { "memory": 1024 },
+    "src/app/api/library/notifications-dispatch/route.ts": { "memory": 1024 },
+    "src/app/api/attendance/report-dispatch/route.ts": { "memory": 1024 }
+  }
+}

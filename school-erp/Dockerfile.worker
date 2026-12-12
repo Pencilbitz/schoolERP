@@ -1,0 +1,38 @@
+# The per-school job runner (SCALE-PLAN session F).
+#
+# This image is NOT the website. It holds one loop — claim a school, ask the
+# app to sweep it, write down how it went — and deliberately nothing else. The
+# sweep itself still executes in the Next.js app on Vercel, one HTTP request
+# per school, because that is where the templates, the audience resolution and
+# the messaging adapters live and a second copy of them is not a scaling design.
+#
+# What must be always-on is the thing that keeps asking, and that is all this is.
+#
+#   docker build -f Dockerfile.worker -t schoolradar-worker .
+#   docker run --env-file .env.local schoolradar-worker
+FROM node:22-alpine
+
+WORKDIR /app
+
+# Only the manifest first, so a change to the worker source does not re-install
+# the dependency tree on every build.
+COPY package.json package-lock.json* ./
+
+# The worker imports exactly one package — @supabase/supabase-js. Installing
+# the website's full tree (CKEditor, puppeteer, firebase, tailwind) into a
+# container that renders nothing would be a hundred times the image for no
+# behaviour, so it is asked for by name.
+RUN npm install --no-save --omit=dev @supabase/supabase-js@2
+
+COPY scripts/worker ./scripts/worker
+
+# Nothing is served. Fly's health checks are told as much in fly.toml; a port
+# here would only invite something to check it.
+ENV NODE_ENV=production
+ENV WORKER_CONCURRENCY=10
+
+# Not root. The process makes outbound HTTPS calls and reads environment
+# variables, which needs no privilege at all.
+USER node
+
+CMD ["node", "scripts/worker/school-run-worker.mjs"]

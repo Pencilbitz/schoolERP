@@ -1,0 +1,48 @@
+# The worker's home. The website stays on Vercel; this is the loop beside it.
+#
+# ── Why Fly, and why bom ───────────────────────────────────────────────────
+# The database is in ap-south-1 (Mumbai) and Vercel serves this product from
+# bom1, pinned there on purpose after the move measured 414ms down to 96ms.
+# Every claim this worker makes is a round trip to that database, ten times a
+# second across the fleet, so the worker belongs in the same city as the other
+# two. Fly has bom; the obvious alternative does not, and a worker in Virginia
+# would pay ~200ms on every claim to save nobody anything.
+#
+# ── Why two machines and not one ───────────────────────────────────────────
+# Not for throughput — one machine at a concurrency of ten already clears five
+# hundred schools inside a minute. For the deploy. A single machine is a gap in
+# coverage every time it is restarted, and `school_runs` would carry that gap
+# as a row that waits for the reaper rather than as work that simply went to
+# the other machine.
+#
+#   fly launch --no-deploy --copy-config
+#   fly secrets set NEXT_PUBLIC_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... \
+#                   DISPATCH_BASE_URL=https://... ALERTS_DISPATCH_SECRET=...
+#   fly deploy
+#
+# SUPABASE_SERVICE_ROLE_KEY is the key that bypasses every row policy in the
+# estate. It goes in `fly secrets`, never in this file.
+
+app = "schoolradar-worker"
+primary_region = "bom"
+
+[build]
+  dockerfile = "Dockerfile.worker"
+
+[env]
+  WORKER_CONCURRENCY = "10"
+  WORKER_POLL_MS = "5000"
+
+# No [http_service] and no [[services]] — nothing listens. Declaring a service
+# would make Fly health-check a port that will never answer and then restart a
+# perfectly healthy worker on a timer.
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+
+[deploy]
+  # Replace one machine at a time. The loop handles SIGTERM by finishing the
+  # schools it is holding and declining to claim more, so a rolling deploy
+  # costs nothing; killing both at once would leave up to twenty rows for the
+  # reaper to pick up three minutes later.
+  strategy = "rolling"

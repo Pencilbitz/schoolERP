@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Module-by-module delivery status for the School ERP: what is live, what is partly built, what has not been started, and the decisions holding work up.">
+<meta name="color-scheme" content="light dark">
+<title>School ERP Build Ledger</title>
+<style>
+  :root {
+    --paper: #F4F6F8;
+    --surface: #FFFFFF;
+    --surface-sunk: #EDF0F4;
+    --ink: #131B24;
+    --ink-soft: #46525F;
+    --ink-faint: #6D7885;
+    --rule: #DBE0E6;
+    --rule-strong: #C3CAD3;
+    --brass: #8A6410;
+    --brass-soft: #F0E7D3;
+    --live: #1D7A4F;
+    --live-bg: #E3F1E9;
+    --partial: #2C5FA8;
+    --partial-bg: #E2EAF6;
+    --open: #64707D;
+    --open-bg: #E8EBEF;
+    --decide: #A63232;
+    --decide-bg: #F7E5E4;
+
+    --display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --data: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #10151B;
+      --surface: #161D25;
+      --surface-sunk: #1C242E;
+      --ink: #E4E9EF;
+      --ink-soft: #AEB8C4;
+      --ink-faint: #8A95A2;
+      --rule: #262F39;
+      --rule-strong: #36414E;
+      --brass: #C79A3E;
+      --brass-soft: #2E2718;
+      --live: #45AC79;
+      --live-bg: #12291F;
+      --partial: #7AA5E6;
+      --partial-bg: #141F30;
+      --open: #8B949F;
+      --open-bg: #1D242C;
+      --decide: #DB6D66;
+      --decide-bg: #2C1A1A;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #10151B;
+    --surface: #161D25;
+    --surface-sunk: #1C242E;
+    --ink: #E4E9EF;
+    --ink-soft: #AEB8C4;
+    --ink-faint: #8A95A2;
+    --rule: #262F39;
+    --rule-strong: #36414E;
+    --brass: #C79A3E;
+    --brass-soft: #2E2718;
+    --live: #45AC79;
+    --live-bg: #12291F;
+    --partial: #7AA5E6;
+    --partial-bg: #141F30;
+    --open: #8B949F;
+    --open-bg: #1D242C;
+    --decide: #DB6D66;
+    --decide-bg: #2C1A1A;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 4.5rem) clamp(1.1rem, 4vw, 2.5rem) 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .eyebrow {
+    font-family: var(--data);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin: 0;
+  }
+
+  /* ---- masthead ---- */
+  .masthead { display: flex; flex-direction: column; gap: 0.9rem; }
+  .masthead h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(2.1rem, 6vw, 3.4rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .lede {
+    margin: 0;
+    max-width: 42rem;
+    font-size: 1.06rem;
+    color: var(--ink-soft);
+  }
+  .provenance {
+    margin: 0.4rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--data);
+    font-size: 0.76rem;
+    line-height: 1.7;
+    color: var(--ink-faint);
+    max-width: 46rem;
+  }
+
+  /* ---- summary figures ---- */
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .figure { background: var(--surface); padding: 1.15rem 1.2rem; }
+  .figure .n {
+    font-family: var(--data);
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    display: block;
+  }
+  .figure .k {
+    display: block;
+    margin-top: 0.45rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--ink-faint);
+  }
+  .figure.is-live .n { color: var(--live); }
+  .figure.is-partial .n { color: var(--partial); }
+  .figure.is-decide .n { color: var(--decide); }
+
+  /* ---- section ---- */
+  .section { display: flex; flex-direction: column; gap: 1.4rem; }
+  .section > h2 {
+    font-family: var(--display);
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0;
+    padding-bottom: 0.7rem;
+    border-bottom: 2px solid var(--brass);
+  }
+  .section-note {
+    margin: -0.5rem 0 0;
+    color: var(--ink-soft);
+    max-width: 46rem;
+    font-size: 0.95rem;
+  }
+
+  /* ---- legend ---- */
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.9rem 1.6rem;
+    background: var(--surface-sunk);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.15rem 1.3rem;
+  }
+  .legend div { font-size: 0.87rem; color: var(--ink-soft); }
+  .legend strong { color: var(--ink); font-weight: 600; }
+
+  /* ---- chips ---- */
+  .chip {
+    display: inline-block;
+    font-family: var(--data);
+    font-size: 0.66rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 0.26rem 0.55rem;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .chip-live { background: var(--live-bg); color: var(--live); }
+  .chip-partial { background: var(--partial-bg); color: var(--partial); }
+  .chip-open { background: var(--open-bg); color: var(--open); }
+  .chip-decide { background: var(--decide-bg); color: var(--decide); }
+
+  /* ---- module entries ---- */
+  .modules { display: flex; flex-direction: column; gap: 1.1rem; }
+
+  .module {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--stripe, var(--rule-strong));
+    border-radius: 3px;
+    padding: 1.3rem clamp(1.1rem, 3vw, 1.6rem) 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .module.s-live { --stripe: var(--live); }
+  .module.s-partial { --stripe: var(--partial); }
+  .module.s-open { --stripe: var(--open); }
+
+  .module-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem 0.9rem;
+  }
+  .module-head h3 {
+    font-family: var(--display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.005em;
+  }
+  .module-head .count {
+    margin-left: auto;
+    font-family: var(--data);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-faint);
+  }
+  .module > p {
+    margin: 0;
+    color: var(--ink-soft);
+    max-width: 48rem;
+    font-size: 0.95rem;
+  }
+
+  .bar {
+    height: 5px;
+    background: var(--surface-sunk);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--stripe, var(--partial));
+    border-radius: 999px;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1.2rem 2rem;
+  }
+  .col h4 {
+    font-family: var(--data);
+    font-size: 0.7rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 0.55rem;
+    font-weight: 600;
+  }
+  .col ul { margin: 0; padding-left: 1.05rem; display: flex; flex-direction: column; gap: 0.3rem; }
+  .col li { font-size: 0.91rem; color: var(--ink-soft); }
+  .col li::marker { color: var(--rule-strong); }
+  .col.done li::marker { color: var(--live); }
+  .col.todo li::marker { color: var(--open); }
+  .col p.none { margin: 0; font-size: 0.91rem; color: var(--ink-faint); font-style: italic; }
+
+  .flag {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    background: var(--decide-bg);
+    border-radius: 3px;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+  .flag .chip { flex: none; margin-top: 0.1rem; }
+
+  /* ---- decisions table ---- */
+  .table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; min-width: 40rem; background: var(--surface); }
+  caption { text-align: left; padding: 0 0 0.7rem; color: var(--ink-faint); font-size: 0.87rem; }
+  th, td { text-align: left; padding: 0.78rem 1rem; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 0.91rem; }
+  thead th {
+    font-family: var(--data);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 600;
+    background: var(--surface-sunk);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td strong { font-weight: 600; }
+
+  /* ---- sequenced plan: order carries meaning here ---- */
+  .plan { display: flex; flex-direction: column; gap: 0; counter-reset: step; }
+  .step {
+    display: grid;
+    grid-template-columns: 3.1rem 1fr;
+    gap: 0 1rem;
+    padding: 1.05rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .step:last-child { border-bottom: none; }
+  .step::before {
+    counter-increment: step;
+    content: counter(step, decimal-leading-zero);
+    font-family: var(--data);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--brass);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.1rem;
+  }
+  .step h4 { margin: 0 0 0.25rem; font-size: 1rem; font-weight: 600; }
+  .step p { margin: 0; font-size: 0.91rem; color: var(--ink-soft); max-width: 44rem; }
+
+  /* ---- diagrams ---- */
+  figure {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.3rem clamp(0.9rem, 3vw, 1.5rem) 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    color: var(--ink);
+  }
+  figure .canvas { overflow-x: auto; }
+  figure svg { display: block; max-width: 100%; height: auto; min-width: 30rem; }
+  figcaption {
+    font-size: 0.87rem;
+    color: var(--ink-soft);
+    max-width: 46rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.8rem;
+  }
+  figcaption b { color: var(--ink); font-weight: 600; }
+
+  .d-box { fill: var(--surface-sunk); stroke: var(--rule-strong); stroke-width: 1.5; }
+  .d-name { font-family: var(--body); font-size: 13px; font-weight: 600; fill: var(--ink); }
+  .d-state { font-family: var(--data); font-size: 9.5px; letter-spacing: 0.09em; }
+  .d-edge { stroke: currentColor; stroke-width: 1.4; opacity: 0.55; fill: none; }
+  .d-label { font-family: var(--data); font-size: 10.5px; fill: var(--ink-faint); }
+  .d-note { font-family: var(--body); font-size: 11.5px; fill: var(--ink-soft); }
+  .d-wrapper { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: 0.3; stroke-dasharray: 5 4; }
+  .d-key { fill: var(--live); }
+  .d-key-b { fill: var(--partial); }
+  .d-accent { stroke: var(--brass); stroke-width: 2; fill: var(--brass-soft); }
+
+  .foot {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.2rem;
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+    max-width: 44rem;
+  }
+
+  a { color: var(--brass); }
+  a:focus-visible, .module:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+</style></head>
+<body>
+
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Delivery status &middot; 17 August 2026</p>
+    <h1>School ERP Build Ledger</h1>
+    <p class="lede">
+      What is finished and usable today, what is partly built, and what has not been started —
+      module by module, in plain terms.
+    </p>
+    <p class="provenance">
+      Compiled from the codebase itself at commit <strong>ea2371e</strong>: every screen, database
+      migration and automated check was counted, not estimated. Fees, Students, Attendance and
+      Examinations were built and tested in the current cycle and are reported feature by feature. Older modules are reported
+      from their delivered screens; where a gap is listed it is one confirmed absent from the
+      system, not a guess.
+    </p>
+  </header>
+
+  <section class="section">
+    <h2>What changed since the 16 August version</h2>
+    <p class="section-note">
+      Six releases landed in one day. If you have already read the previous ledger, this is the
+      whole difference.
+    </p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Module</th>
+            <th scope="col">Then</th>
+            <th scope="col">Now</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Examinations</strong></td><td>Not started</td><td><b>Live</b> — exam, marks, lock, grades, report cards</td></tr>
+          <tr><td><strong>Attendance</strong></td><td>Marking only</td><td>Monthly register with a defensible percentage</td></tr>
+          <tr><td><strong>Fees</strong></td><td>Day Book and Dues only</td><td>Full reports pack, reconciling to the Day Book</td></tr>
+          <tr><td><strong>Students</strong></td><td>No ID cards</td><td>Identity cards, printed as an A4 sheet</td></tr>
+          <tr><td><strong>Academics</strong></td><td>1 gap (exams)</td><td>No gaps — exams became a module of its own</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="flag">
+      <span class="chip chip-decide">Correction</span>
+      <span>The previous version said <b>2</b> modules were partly built while listing <b>3</b>.
+      The figure below is now counted from the module list rather than typed.</span>
+    </p>
+  </section>
+
+  <section class="figures" aria-label="Headline figures">
+    <div class="figure is-live">
+      <span class="n">6</span>
+      <span class="k">modules live and in daily use</span>
+    </div>
+    <div class="figure is-partial">
+      <span class="n">3</span>
+      <span class="k">modules partly built</span>
+    </div>
+    <div class="figure">
+      <span class="n">147</span>
+      <span class="k">screens delivered</span>
+    </div>
+    <div class="figure">
+      <span class="n">72</span>
+      <span class="k">database releases</span>
+    </div>
+    <div class="figure">
+      <span class="n">12</span>
+      <span class="k">automated safety checks</span>
+    </div>
+    <div class="figure is-decide">
+      <span class="n">3</span>
+      <span class="k">decisions waiting on you</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>How to read this</h2>
+    <div class="legend">
+      <div><span class="chip chip-live">Live</span> &nbsp; <strong>Built, tested, ready to use.</strong> Staff can do this work in the system today.</div>
+      <div><span class="chip chip-partial">Partial</span> &nbsp; <strong>Core is working, more to come.</strong> Usable now; named gaps remain.</div>
+      <div><span class="chip chip-open">Not started</span> &nbsp; <strong>Planned, no work done.</strong> Needs to be scheduled.</div>
+      <div><span class="chip chip-decide">Needs a decision</span> &nbsp; <strong>Blocked on an answer,</strong> not on effort.</div>
+    </div>
+    <p class="section-note">
+      Every live module still carries open items. <b>Live</b> means the loop a school runs is
+      complete end to end, not that nothing is left to build.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>How the modules fit together</h2>
+    <p class="section-note">
+      Why the order of work matters: each module feeds the next, so a gap early on is felt
+      everywhere downstream.
+    </p>
+
+    <figure>
+      <div class="canvas">
+        <svg viewBox="0 0 880 400" role="img"
+             aria-label="Admissions feeds Students, which feeds Fees, Attendance and Examinations. Fees feeds Communication. Fee dues gate the transfer certificate. Access and administration wraps every module.">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" opacity="0.55" />
+            </marker>
+          </defs>
+
+          <rect class="d-wrapper" x="24" y="56" width="832" height="250" rx="6" />
+          <text class="d-label" x="30" y="44">ACCESS &amp; ADMINISTRATION — EVERY ACTION BELOW IS PERMISSION-CHECKED AND LOGGED</text>
+
+          <rect class="d-box" x="56" y="92" width="176" height="68" rx="4" />
+          <text class="d-name" x="144" y="122" text-anchor="middle">Admissions</text>
+          <text class="d-state d-key" x="144" y="140" text-anchor="middle">LIVE</text>
+
+          <rect class="d-box" x="352" y="92" width="176" height="68" rx="4" />
+          <text class="d-name" x="440" y="122" text-anchor="middle">Students</text>
+          <text class="d-state d-key" x="440" y="140" text-anchor="middle">LIVE</text>
+
+          <rect class="d-box" x="648" y="92" width="176" height="68" rx="4" />
+          <text class="d-name" x="736" y="122" text-anchor="middle">Fees</text>
+          <text class="d-state d-key" x="736" y="140" text-anchor="middle">LIVE</text>
+
+          <rect class="d-box" x="56" y="214" width="176" height="60" rx="4" />
+          <text class="d-name" x="144" y="240" text-anchor="middle">Attendance</text>
+          <text class="d-state d-key-b" x="144" y="257" text-anchor="middle">PARTIAL</text>
+
+          <rect class="d-box" x="352" y="214" width="176" height="60" rx="4" />
+          <text class="d-name" x="440" y="240" text-anchor="middle">Examinations</text>
+          <text class="d-state d-key" x="440" y="257" text-anchor="middle">LIVE</text>
+
+          <rect class="d-box" x="648" y="214" width="176" height="60" rx="4" />
+          <text class="d-name" x="736" y="240" text-anchor="middle">Communication</text>
+          <text class="d-state d-key-b" x="736" y="257" text-anchor="middle">PARTIAL</text>
+
+          <line class="d-edge" x1="232" y1="112" x2="346" y2="112" marker-end="url(#ar)" />
+          <text class="d-label" x="289" y="103" text-anchor="middle">applicant becomes a student</text>
+
+          <line class="d-edge" x1="528" y1="112" x2="642" y2="112" marker-end="url(#ar)" />
+          <text class="d-label" x="585" y="103" text-anchor="middle">who is charged</text>
+
+          <line class="d-edge" x1="642" y1="142" x2="534" y2="142" marker-end="url(#ar)" />
+          <text class="d-label" x="588" y="159" text-anchor="middle">dues gate the leaving certificate</text>
+
+          <line class="d-edge" x1="392" y1="160" x2="176" y2="208" marker-end="url(#ar)" />
+          <text class="d-label" x="278" y="176" text-anchor="middle">who is marked</text>
+
+          <line class="d-edge" x1="440" y1="160" x2="440" y2="208" marker-end="url(#ar)" />
+          <text class="d-label" x="452" y="188">who sits the paper</text>
+
+          <line class="d-edge" x1="736" y1="160" x2="736" y2="208" marker-end="url(#ar)" />
+          <text class="d-label" x="748" y="188">who to chase</text>
+
+          <text class="d-note" x="440" y="340" text-anchor="middle">
+            Payroll, Library, Transport, Hostel and Store would each attach here as further modules — none has been started.
+          </text>
+        </svg>
+      </div>
+      <figcaption>
+        The spine of the product. <b>Admissions</b> hands a confirmed applicant to <b>Students</b>,
+        which is what <b>Fees</b> charges, <b>Attendance</b> marks and <b>Examinations</b>
+        assesses. The one arrow pointing back is the important one: a family's outstanding balance is checked before a leaving
+        certificate can be issued.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="section">
+    <h2>Modules</h2>
+    <p class="section-note">
+      Ordered by how much of the school's day passes through them. The bar shows delivered
+      capabilities against everything identified for that module.
+    </p>
+
+    <div class="modules">
+
+      <article class="module s-live">
+        <div class="module-head">
+          <h3>Fees &amp; Collection</h3>
+          <span class="chip chip-live">Live</span>
+          <span class="count">21 delivered &middot; 7 open</span>
+        </div>
+        <div class="bar"><span style="width:75%"></span></div>
+        <p>
+          The money side of the school, end to end: what each child is charged, taking the payment
+          at the counter or online, the paper the parent walks away with, and the registers the
+          accountant reconciles against.
+        </p>
+        <div class="cols">
+          <div class="col done">
+            <h4>Working now</h4>
+            <ul>
+              <li>Fee heads, structures and instalment schedules</li>
+              <li>Price one class, then copy across the rest</li>
+              <li>Fee categories allocated to the roll</li>
+              <li>Concessions — request, assign, approve</li>
+              <li>Late fees (fixed, daily or percentage, with caps)</li>
+              <li>Collect Fee counter: find the child, part-pay any line, take the money</li>
+              <li>Eight payment modes including cheque, DD, challan and UPI</li>
+              <li>Fee receipt designer, numbering series and class mapping</li>
+              <li>Day Book with cash, collector and class splits</li>
+              <li><b>Fee reports: collection by head, by class, by mode and by day</b></li>
+              <li>Receipt register with spreadsheet export</li>
+              <li>Dues and defaulters by class, with reminders</li>
+              <li>Cancel a receipt, with a recorded reason</li>
+              <li>Refund process with approval and a voucher number</li>
+              <li>Bank challans: design, issue, whole class at once, reprint, withdraw</li>
+              <li>Challan register and settlement against a receipt</li>
+              <li>Paid Fee and Fee Due certificates</li>
+              <li>Bank accounts and reconciliation fields</li>
+              <li>Online payment, payment links and gateway confirmation</li>
+              <li>Fee settings — Collection, General and Global</li>
+              <li>Counter rules enforced on the server, not just the screen</li>
+            </ul>
+          </div>
+          <div class="col todo">
+            <h4>Not built yet</h4>
+            <ul>
+              <li>Tax / GST on fee heads</li>
+              <li>RTE collection</li>
+              <li>Accounting / Tally export</li>
+              <li>Student wallet</li>
+              <li>Recurring payments (e‑NACH)</li>
+              <li>EMI and lender options</li>
+              <li>A second payment gateway</li>
+            </ul>
+          </div>
+        </div>
+        <figure>
+          <div class="canvas">
+            <svg viewBox="0 0 900 372" role="img"
+                 aria-label="Money arrives at the counter, online or by bank challan, and every payment writes exactly one receipt. The day book, dues, fee card, certificates and reports all read from that receipt. Cancelling reverses it and a refund records money going back out.">
+              <defs>
+                <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" opacity="0.55" />
+                </marker>
+              </defs>
+
+              <text class="d-label" x="40" y="30">HOWEVER IT ARRIVES</text>
+              <rect class="d-box" x="40" y="46" width="150" height="42" rx="4" />
+              <text class="d-name" x="115" y="72" text-anchor="middle">At the counter</text>
+              <rect class="d-box" x="40" y="104" width="150" height="42" rx="4" />
+              <text class="d-name" x="115" y="130" text-anchor="middle">Online</text>
+              <rect class="d-box" x="40" y="162" width="150" height="42" rx="4" />
+              <text class="d-name" x="115" y="188" text-anchor="middle">Bank challan</text>
+
+              <path class="d-edge" d="M 190 67 C 260 67 270 110 336 122" marker-end="url(#ar2)" />
+              <path class="d-edge" d="M 190 125 L 336 125" marker-end="url(#ar2)" />
+              <path class="d-edge" d="M 190 183 C 260 183 270 140 336 128" marker-end="url(#ar2)" />
+
+              <rect class="d-accent" x="342" y="88" width="196" height="76" rx="4" />
+              <text class="d-name" x="440" y="118" text-anchor="middle">One receipt</text>
+              <text class="d-label" x="440" y="137" text-anchor="middle">THE ONLY PLACE</text>
+              <text class="d-label" x="440" y="151" text-anchor="middle">MONEY ENTERS</text>
+
+              <text class="d-label" x="700" y="30">EVERY FIGURE READS FROM IT</text>
+              <rect class="d-box" x="700" y="44" width="160" height="40" rx="4" />
+              <text class="d-name" x="780" y="69" text-anchor="middle">Day Book</text>
+              <rect class="d-box" x="700" y="96" width="160" height="40" rx="4" />
+              <text class="d-name" x="780" y="121" text-anchor="middle">Dues &amp; fee card</text>
+              <rect class="d-box" x="700" y="148" width="160" height="40" rx="4" />
+              <text class="d-name" x="780" y="173" text-anchor="middle">Certificates</text>
+              <rect class="d-box" x="700" y="200" width="160" height="40" rx="4" />
+              <text class="d-name" x="780" y="225" text-anchor="middle">Reports</text>
+
+              <path class="d-edge" d="M 538 116 C 610 116 620 70 694 64" marker-end="url(#ar2)" />
+              <path class="d-edge" d="M 538 122 L 694 116" marker-end="url(#ar2)" />
+              <path class="d-edge" d="M 538 132 C 610 132 620 162 694 168" marker-end="url(#ar2)" />
+              <path class="d-edge" d="M 538 140 C 610 145 620 212 694 220" marker-end="url(#ar2)" />
+
+              <path class="d-edge" d="M 400 164 L 400 246" marker-end="url(#ar2)" />
+              <rect class="d-box" x="286" y="252" width="140" height="46" rx="4" />
+              <text class="d-name" x="356" y="280" text-anchor="middle">Cancel</text>
+              <text class="d-label" x="392" y="212" text-anchor="end">reverses it</text>
+
+              <path class="d-edge" d="M 486 164 L 486 246" marker-end="url(#ar2)" />
+              <rect class="d-box" x="452" y="252" width="150" height="46" rx="4" />
+              <text class="d-name" x="527" y="280" text-anchor="middle">Refund</text>
+              <text class="d-label" x="496" y="212">records it going back out</text>
+
+              <path class="d-edge" d="M 360 88 C 300 56 236 196 196 196" marker-end="url(#ar2)" />
+              <text class="d-label" x="258" y="238" text-anchor="middle">settles the challan</text>
+
+              <text class="d-note" x="440" y="344" text-anchor="middle">
+                Because there is one entry point, the day book and the fee card can never disagree about what came in.
+              </text>
+            </svg>
+          </div>
+          <figcaption>
+            <b>Why this shape matters:</b> a school's usual failure is two sets of books — a
+            collection register saying one figure and a day book saying another. Here money is
+            recorded in exactly one place and every other screen reads from it, so cancelling a
+            receipt restores the dues everywhere at once, and a refund is recorded as money
+            leaving rather than as a payment that never happened.
+          </figcaption>
+        </figure>
+
+        <p class="flag">
+          <span class="chip chip-live">Worth knowing</span>
+          <span>The reports and the Day Book share one definition of where a school's day starts
+          and ends. They are not two calculations that happen to agree; they are the same
+          calculation, so a report can never quietly drift from the cash counted at close of
+          business.</span>
+        </p>
+
+        <p class="flag">
+          <span class="chip chip-decide">Decision</span>
+          <span>Tax is the last item in Fee Settings. It changes what every family is charged, so
+          we need your answer on whether tax is set per fee head — tuition exempt, transport and
+          books taxed — or as one rate for the whole school.</span>
+        </p>
+      </article>
+
+      <article class="module s-live">
+        <div class="module-head">
+          <h3>Students</h3>
+          <span class="chip chip-live">Live</span>
+          <span class="count">11 delivered &middot; 7 open</span>
+        </div>
+        <div class="bar"><span style="width:61%"></span></div>
+        <p>
+          The roll and the record behind each child — including the three things a school office is
+          asked for most: who a family's other children are, an identity card, and the transfer
+          certificate.
+        </p>
+        <div class="cols">
+          <div class="col done">
+            <h4>Working now</h4>
+            <ul>
+              <li>Student roll filtered by class, section, status and special needs</li>
+              <li>Search by name, admission number or parent — across years if needed</li>
+              <li>Student record in three views: overview, full record, siblings</li>
+              <li>The school chooses which fields it asks and under what headings</li>
+              <li>Siblings held as real links, so a family stays connected as classes change</li>
+              <li>Siblings at other schools recorded separately</li>
+              <li>Parent details reconciled side by side when siblings are linked</li>
+              <li>Letters and certificates per student</li>
+              <li><b>Identity cards: one design, printed as a sheet with cut guides</b></li>
+              <li>Exit process: request, approve, then issue</li>
+              <li>Transfer Certificate with its own number, design and reprint</li>
+            </ul>
+          </div>
+          <div class="col todo">
+            <h4>Not built yet</h4>
+            <ul>
+              <li>Student document locker</li>
+              <li>Health details</li>
+              <li>Leave applications</li>
+              <li>Houses and groups</li>
+              <li>Subject allocation per student</li>
+              <li>Bulk import and export of students</li>
+              <li>Report card from the student's own record (printed from Examinations today)</li>
+            </ul>
+          </div>
+        </div>
+        <figure>
+          <div class="canvas">
+            <svg viewBox="0 0 920 236" role="img"
+                 aria-label="A child moves from enquiry, to application, to a confirmed seat, onto the roll, then an exit request, an approval, and finally an issued transfer certificate which takes them off the roll. The outstanding balance is checked at the point of issue.">
+              <defs>
+                <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" opacity="0.55" />
+                </marker>
+              </defs>
+
+              <line class="d-edge" x1="66" y1="96" x2="856" y2="96" marker-end="url(#ar3)" />
+
+              <line class="d-edge" x1="66" y1="46" x2="334" y2="46" />
+              <text class="d-label" x="200" y="36" text-anchor="middle">ADMISSIONS</text>
+              <line class="d-edge" x1="468" y1="46" x2="866" y2="46" />
+              <text class="d-label" x="667" y="36" text-anchor="middle">STUDENTS</text>
+
+              <circle class="d-box" cx="66" cy="96" r="11" />
+              <text class="d-note" x="66" y="128" text-anchor="middle">Enquiry</text>
+
+              <circle class="d-box" cx="200" cy="96" r="11" />
+              <text class="d-note" x="200" y="128" text-anchor="middle">Application</text>
+
+              <circle class="d-box" cx="334" cy="96" r="11" />
+              <text class="d-note" x="334" y="128" text-anchor="middle">Seat confirmed</text>
+
+              <circle class="d-accent" cx="468" cy="96" r="13" />
+              <text class="d-note" x="468" y="128" text-anchor="middle">On the roll</text>
+              <text class="d-label" x="468" y="146" text-anchor="middle">CHARGED AND MARKED</text>
+
+              <circle class="d-box" cx="602" cy="96" r="11" />
+              <text class="d-note" x="602" y="128" text-anchor="middle">Exit requested</text>
+
+              <circle class="d-box" cx="736" cy="96" r="11" />
+              <text class="d-note" x="736" y="128" text-anchor="middle">Approved</text>
+
+              <circle class="d-box" cx="866" cy="96" r="11" />
+              <text class="d-note" x="866" y="128" text-anchor="middle">TC issued</text>
+              <text class="d-label" x="866" y="146" text-anchor="middle">OFF THE ROLL</text>
+
+              <line class="d-edge" x1="801" y1="96" x2="801" y2="182" />
+              <text class="d-note" x="795" y="200" text-anchor="end">Balance checked here — issuing over unpaid fees</text>
+              <text class="d-note" x="795" y="216" text-anchor="end">needs a recorded reason, kept on the certificate</text>
+            </svg>
+          </div>
+          <figcaption>
+            One child, from first enquiry to leaving. Approving an exit and issuing the certificate
+            are deliberately <b>separate steps on separate days</b> — until the certificate is
+            actually issued the child stays on the roll, in every class list, and billable.
+          </figcaption>
+        </figure>
+
+        <p class="flag">
+          <span class="chip chip-live">Worth knowing</span>
+          <span>A transfer certificate cannot be issued over an unpaid balance without somebody
+          recording why. The amount owed is printed on the certificate and kept on the record —
+          this is the school's last point of leverage on a family that is leaving.</span>
+        </p>
+      </article>
+
+      <article class="module s-live">
+        <div class="module-head">
+          <h3>Examinations</h3>
+          <span class="chip chip-live">Live</span>
+          <span class="count">6 delivered &middot; 5 open</span>
+        </div>
+        <div class="bar"><span style="width:55%"></span></div>
+        <p>
+          New this cycle, and the module a parent notices first. An exam is defined, marks are
+          keyed by subject, entry is closed, and report cards print — with the marks frozen at the
+          moment the school stopped accepting them.
+        </p>
+
+        <figure>
+          <div class="canvas">
+            <svg viewBox="0 0 880 210" role="img"
+                 aria-label="An exam moves from draft to open to locked to published. Re-opening a locked exam is a deliberate, recorded act. Once locked, the database itself refuses any change to a mark.">
+              <defs>
+                <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" opacity="0.55" />
+                </marker>
+              </defs>
+
+              <path class="d-edge" d="M 547 50 C 500 8, 380 8, 333 50" marker-end="url(#ar4)" />
+              <text class="d-label" x="440" y="22" text-anchor="middle">re-open — a deliberate act, recorded</text>
+
+              <rect class="d-box" x="34" y="56" width="170" height="58" rx="4" />
+              <text class="d-name" x="119" y="91" text-anchor="middle">DRAFT</text>
+
+              <rect class="d-box" x="248" y="56" width="170" height="58" rx="4" />
+              <text class="d-name" x="333" y="91" text-anchor="middle">OPEN</text>
+
+              <rect class="d-box" x="462" y="56" width="170" height="58" rx="4" />
+              <text class="d-name" x="547" y="91" text-anchor="middle">LOCKED</text>
+
+              <rect class="d-box" x="676" y="56" width="170" height="58" rx="4" />
+              <text class="d-name" x="761" y="91" text-anchor="middle">PUBLISHED</text>
+
+              <line class="d-edge" x1="204" y1="85" x2="242" y2="85" marker-end="url(#ar4)" />
+              <line class="d-edge" x1="418" y1="85" x2="456" y2="85" marker-end="url(#ar4)" />
+              <line class="d-edge" x1="632" y1="85" x2="670" y2="85" marker-end="url(#ar4)" />
+
+              <text class="d-label" x="119" y="134" text-anchor="middle">being set up</text>
+              <text class="d-label" x="333" y="134" text-anchor="middle">teachers key the marks</text>
+              <text class="d-label" x="547" y="134" text-anchor="middle">entry closed; marks frozen</text>
+              <text class="d-label" x="761" y="134" text-anchor="middle">results out; cards may print</text>
+
+              <text class="d-note" x="440" y="172" text-anchor="middle">
+                Once an exam is locked the database itself refuses a change to any mark — not the screen, the database.
+              </text>
+              <text class="d-note" x="440" y="192" text-anchor="middle">
+                “The marks were checked and then changed” is the one accusation a school cannot answer without it.
+              </text>
+            </svg>
+          </div>
+          <figcaption>
+            An exam, from setup to the card that goes home. <b>Locked</b> and <b>published</b> are
+            separate on purpose: a school checks a whole class before it tells a single parent, and
+            the checking has to happen against numbers that can no longer move.
+          </figcaption>
+        </figure>
+
+        <div class="cols">
+          <div class="col done">
+            <h4>Working now</h4>
+            <ul>
+              <li>Define exams per session, with a weightage for combining them later</li>
+              <li>Marks keyed a class-subject at a time, with absent kept separate from zero</li>
+              <li>Entry closed and re-opened as a deliberate, recorded act</li>
+              <li>Grade scale the school sets itself — bands, points and remarks</li>
+              <li>Report cards for a whole class-section, with totals, grade and rank</li>
+              <li>Report card and grade scale designed in the document editor</li>
+            </ul>
+          </div>
+          <div class="col todo">
+            <h4>Not built yet</h4>
+            <ul>
+              <li>Exam date sheet / timetable</li>
+              <li>Admit cards</li>
+              <li>Subject and class analysis reports</li>
+              <li>Combining several exams into one final result by weightage</li>
+              <li>Marks import from a spreadsheet</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="flag">
+          <span class="chip chip-live">Worth knowing</span>
+          <span>Three decisions inside the arithmetic, each one a thing a parent could otherwise
+          dispute. A paper the child did not sit is <b>excluded from the percentage</b>, not counted
+          as a zero — and the card says how many subjects the percentage covers. <b>Tied ranks share
+          a place</b>: two children on 91.4% are both second, and the next is fourth. And a mark
+          keeps <b>the total the paper was actually out of</b>, so changing a subject from 100 to 80
+          next year cannot turn last term's 92 into a percentage above 100.</span>
+        </p>
+      </article>
+
+      <article class="module s-live">
+        <div class="module-head">
+          <h3>Admissions</h3>
+          <span class="chip chip-live">Live</span>
+          <span class="count">12 delivered</span>
+        </div>
+        <div class="bar"><span style="width:100%"></span></div>
+        <p>
+          From a parent's first enquiry through to a confirmed seat, including the portal the
+          parent uses themselves.
+        </p>
+        <div class="cols">
+          <div class="col done">
+            <h4>Working now</h4>
+            <ul>
+              <li>Enquiries and applications with stages and follow-ups</li>
+              <li>Seat matrix by class and section</li>
+              <li>Merit list</li>
+              <li>Admission reports</li>
+              <li>Printable admission forms, designed in-house</li>
+              <li>Document checklist per applicant</li>
+              <li>Evaluation setup</li>
+              <li>Application fees, payable online</li>
+              <li>Parent portal: apply, upload, track status</li>
+              <li>Portal credentials and sign-in protection</li>
+              <li>Approval flow from portal to office</li>
+              <li>The school configures which questions the form asks</li>
+            </ul>
+          </div>
+          <div class="col todo">
+            <h4>Not re-audited this cycle</h4>
+            <p class="none">
+              Delivered earlier and in use. No gaps were confirmed in this review — a walkthrough
+              with the office would be the right way to surface any.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="module s-live">
+        <div class="module-head">
+          <h3>Academics &amp; Timetable</h3>
+          <span class="chip chip-live">Live</span>
+          <span class="count">8 delivered</span>
+        </div>
+        <div class="bar"><span style="width:100%"></span></div>
+        <p>
+          The shape of the school year: sessions, classes, subjects, the timetable, and moving
+          children up at the end of it.
+        </p>
+        <div class="cols">
+          <div class="col done">
+            <h4>Working now</h4>
+            <ul>
+              <li>Academic sessions</li>
+              <li>Classes and sections</li>
+              <li>Academic structure and streams</li>
+              <li>Subjects and subject groups</li>
+              <li>Subjects mapped to each class</li>
+              <li>Periods and the school calendar</li>
+              <li>Timetable</li>
+              <li>Student promotion between years</li>
+            </ul>
+          </div>
+          <div class="col todo">
+            <h4>No open items</h4>
+            <p class="none">
+              The one gap in the previous version — exams and marks entry — is now a module of its
+              own, listed above.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="module s-live">
+        <div class="module-head">
+          <h3>Access &amp; Administration</h3>
+          <span class="chip chip-live">Live</span>
+          <span class="count">10 delivered</span>
+        </div>
+        <div class="bar"><span style="width:100%"></span></div>
+        <p>
+          Who may see and do what — and the record of what they did. This is the part an auditor
+          asks about.
+        </p>
+        <div class="cols">
+          <div class="col done">
+            <h4>Working now</h4>
+            <ul>
+              <li>Roles with five separate permissions per area: view, edit, approve, export, print</li>
+              <li>22 permission areas covering every module, Examinations included</li>
+              <li>Users, invitations and bulk account activation</li>
+              <li>Every record separated by school, enforced in the database itself</li>
+              <li>Audit trail with reasons on sensitive actions</li>
+              <li>Activity log and deleted-entries report</li>
+              <li>School profile, branding and theme</li>
+              <li>Localisation and module switches</li>
+              <li>Integrations (payments, messaging)</li>
+              <li>Subscription and usage</li>
+            </ul>
+          </div>
+          <div class="col todo">
+            <h4>Also delivered</h4>
+            <ul>
+              <li>Separate operator console: tenants, plans, licences, billing, monitoring</li>
+              <li>25 console screens outside any single school</li>
+            </ul>
+          </div>
+        </div>
+        <p class="flag">
+          <span class="chip chip-live">Worth knowing</span>
+          <span>Examinations was given its own permission rather than being folded into Academics.
+          A class teacher who enters marks has no business changing the academic year, and an
+          examinations officer has no need of the timetable.</span>
+        </p>
+      </article>
+
+      <article class="module s-partial">
+        <div class="module-head">
+          <h3>Attendance</h3>
+          <span class="chip chip-partial">Partial</span>
+          <span class="count">2 delivered &middot; 4 open</span>
+        </div>
+        <div class="bar"><span style="width:33%"></span></div>
+        <p>
+          Daily marking works, and the monthly register a school actually files is now built. What
+          the school does <em>with</em> attendance afterwards — chasing it — is still to come.
+        </p>
+        <div class="cols">
+          <div class="col done">
+            <h4>Working now</h4>
+            <ul>
+              <li>Mark a class and section for a date</li>
+              <li><b>Monthly register: every child, every working day, with a percentage</b></li>
+            </ul>
+          </div>
+          <div class="col todo">
+            <h4>Not built yet</h4>
+            <ul>
+              <li>Attendance reports beyond the register (defaulters, trends, year to date)</li>
+              <li>Absence alerts to parents</li>
+              <li>Leave applications</li>
+              <li>Biometric or RFID import</li>
+            </ul>
+          </div>
+        </div>
+        <p class="flag">
+          <span class="chip chip-live">Worth knowing</span>
+          <span>The percentage is one a school can defend to a parent. A working day is a day the
+          class was actually marked, so a holiday cannot dilute anyone's figure; and a child's own
+          count starts on the day they were admitted, so a January joiner is not shown at 40% for a
+          year they were not in.</span>
+        </p>
+      </article>
+
+      <article class="module s-partial">
+        <div class="module-head">
+          <h3>Staff</h3>
+          <span class="chip chip-partial">Partial</span>
+          <span class="count">4 delivered &middot; 4 open</span>
+        </div>
+        <div class="bar"><span style="width:50%"></span></div>
+        <p>
+          Staff are on the system and can sign in. The employment side of HR is not built.
+        </p>
+        <div class="cols">
+          <div class="col done">
+            <h4>Working now</h4>
+            <ul>
+              <li>Staff directory, teaching and non-teaching</li>
+              <li>Add and edit a staff member</li>
+              <li>Departments and designations</li>
+              <li>Login accounts and activation status</li>
+            </ul>
+          </div>
+          <div class="col todo">
+            <h4>Not built yet</h4>
+            <ul>
+              <li>Payroll</li>
+              <li>Staff attendance and leave</li>
+              <li>Staff documents</li>
+              <li>Appraisals</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="module s-partial">
+        <div class="module-head">
+          <h3>Communication</h3>
+          <span class="chip chip-partial">Partial</span>
+          <span class="count">3 delivered &middot; 4 open</span>
+        </div>
+        <div class="bar"><span style="width:43%"></span></div>
+        <p>
+          Notices and campaigns go out to parents, students and staff. Scheduling and delivery
+          reporting are the gaps.
+        </p>
+        <div class="cols">
+          <div class="col done">
+            <h4>Working now</h4>
+            <ul>
+              <li>Notices and push campaigns by audience or class</li>
+              <li>Fee reminders to families who have not paid</li>
+              <li>Message log of what was sent</li>
+            </ul>
+          </div>
+          <div class="col todo">
+            <h4>Not built yet</h4>
+            <ul>
+              <li>Reusable message templates</li>
+              <li>Scheduled sends</li>
+              <li>Delivery and read reporting</li>
+              <li>WhatsApp channel</li>
+            </ul>
+          </div>
+        </div>
+        <p class="flag">
+          <span class="chip chip-decide">Decision</span>
+          <span>The email provider's sending address has never been confirmed against a live
+          account, so email delivery is untested. We need the account details to verify it.</span>
+        </p>
+      </article>
+
+      <article class="module s-open">
+        <div class="module-head">
+          <h3>Not started</h3>
+          <span class="chip chip-open">Not started</span>
+          <span class="count">5 areas</span>
+        </div>
+        <div class="bar"><span style="width:0%"></span></div>
+        <p>
+          Areas a school eventually asks for that have no work behind them yet. Listed so the plan
+          is complete, not because they are committed.
+        </p>
+        <div class="cols">
+          <div class="col todo">
+            <h4>Nothing built</h4>
+            <ul>
+              <li>Payroll</li>
+              <li>Library</li>
+              <li>Transport</li>
+              <li>Hostel</li>
+              <li>Inventory and store</li>
+            </ul>
+          </div>
+          <div class="col todo">
+            <h4>Why they are listed</h4>
+            <p class="none">
+              Each is a module in its own right, comparable in size to Attendance or larger.
+              None should be assumed in the current scope without being planned and priced.
+            </p>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>How the work is kept safe</h2>
+    <p class="section-note">
+      For the manager rather than the client: what stops a change in one place quietly breaking
+      another. These run on every build.
+    </p>
+    <div class="table-scroll">
+      <table>
+        <caption>Twelve automated checks, run before any change is accepted.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">What it proves</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Money arithmetic</strong></td><td>Charges, concessions, fines and balances add up, including part payments</td></tr>
+          <tr><td><strong>Counter rules</strong></td><td>The collection rules a school sets are enforced on the server, not just hidden in the form</td></tr>
+          <tr><td><strong>Receipt numbering</strong></td><td>A number comes from the right series and is never issued twice, even with two clerks at once</td></tr>
+          <tr><td><strong>Receipt templates</strong></td><td>A designed receipt prints what the school laid out</td></tr>
+          <tr><td><strong>Permission contract</strong></td><td>The database and the application agree on who may do what</td></tr>
+          <tr><td><strong>Data separation</strong></td><td>A teacher sees their own sections and no other school's data</td></tr>
+          <tr><td><strong>Sign-in safety</strong></td><td>A redirect cannot silently cost somebody their session</td></tr>
+          <tr><td><strong>Payment confirmation</strong></td><td>The gateway's confirmation reaches the system and is verified as genuine</td></tr>
+          <tr><td><strong>Spreadsheet exports</strong></td><td>Exports carry data, not content that could run when opened</td></tr>
+          <tr><td><strong>Audit coverage</strong></td><td>Sensitive actions leave a trail with a reason attached</td></tr>
+          <tr><td><strong>Module boundaries</strong></td><td>Server-only code cannot leak into the browser</td></tr>
+          <tr><td><strong>Live smoke test</strong></td><td>Key screens answer correctly for each role against the real system</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-note">
+      Beyond these, each feature in this cycle was driven through the running system as a real
+      user — an administrator and a teacher — with the arithmetic asserted on screen and every
+      test record removed afterwards.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Waiting on a decision</h2>
+    <p class="section-note">
+      These are not blocked on effort. Each needs an answer before the work can start.
+    </p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col">The question</th>
+            <th scope="col">What it holds up</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tax / GST on fees</strong></td>
+            <td>Per fee head — tuition exempt, transport and books taxed — or one rate for the school?</td>
+            <td>The final Fee Settings item, and every figure a parent is quoted</td>
+          </tr>
+          <tr>
+            <td><strong>Second payment gateway</strong></td>
+            <td>Which provider, and is one enough?</td>
+            <td>Schools that cannot or will not use the current provider</td>
+          </tr>
+          <tr>
+            <td><strong>Email delivery</strong></td>
+            <td>Which sending account should the system use?</td>
+            <td>Verifying that fee reminders and notices actually arrive</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Suggested order of work</h2>
+    <p class="section-note">
+      The previous plan's five steps are all delivered except the first, which is waiting on you.
+      This is what follows, sequenced so each step closes a loop the one before it opens.
+    </p>
+    <div class="plan">
+      <div class="step">
+        <div>
+          <h4>Tax on fees</h4>
+          <p>The last open item in a module that is otherwise complete, and the only one that changes
+            what a family is charged. Needs the decision above first.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h4>Attendance follow-up</h4>
+          <p>Absence alerts to parents and a defaulters report. The register now exists; this is what
+            turns it into something the school acts on rather than files.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h4>The rest of the student record</h4>
+          <p>Document locker, health details and leave applications. All three reuse machinery already
+            built, so they are small next to what they close off.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h4>The run-up to an exam</h4>
+          <p>Date sheet and admit cards. Examinations covers the result end to end; it does not yet
+            cover the fortnight before the paper.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h4>Communication properly</h4>
+          <p>Templates, scheduled sends and delivery reporting, so the school can see that a fee
+            reminder actually arrived. Blocked in part by the email decision above.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h4>Bulk import and export of students</h4>
+          <p>The thing every school needs on the day they move onto the system, and worth doing before
+            the first one does.</p>
+        </div>
+      </div>
+    </div>
+    <p class="section-note">
+      Payroll, Library, Transport, Hostel and Store sit behind all of these and should each be
+      planned and priced on their own.
+    </p>
+  </section>
+
+  <p class="foot">
+    Prepared 17 August 2026 from the delivered system. Figures are counted from the codebase, not
+    estimated. Anything described as live can be demonstrated on request.
+  </p>
+
+</div>
+
+</body>
+</html>

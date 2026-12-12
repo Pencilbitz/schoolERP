@@ -1,0 +1,5 @@
+What's new in 1.0.6
+
+- Parents: choosing which fees to pay now starts with nothing ticked, so a tap always means "pay this".
+- Payments are confirmed with the payment gateway straight away, so a paid fee no longer shows as pending.
+- Clearer buttons and labels in dark mode.

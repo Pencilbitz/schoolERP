@@ -1,0 +1,6 @@
+{
+  "deno.enablePaths": [
+    "school-erp/supabase/functions"
+  ],
+  "deno.path": "C:\\Users\\sanja\\AppData\\Roaming\\npm\\node_modules\\deno\\deno.exe"
+}

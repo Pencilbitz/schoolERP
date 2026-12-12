@@ -1,0 +1,1005 @@
+<!doctype html><html><head><meta charset='utf-8'>
+<title>SchoolRadar — Sales Deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #F3F8F5; }
+body {
+  font-family: 'Avenir Next', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #0C241C;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.slide {
+  position: relative; width: 1280px; height: 720px; overflow: hidden;
+  background:
+    radial-gradient(900px 520px at 88% -12%, rgba(15,157,110,.10), transparent 62%),
+    radial-gradient(680px 420px at -8% 108%, rgba(21,101,192,.07), transparent 60%),
+    #F3F8F5;
+  page-break-after: always; break-after: page;
+}
+.slide:last-child { page-break-after: auto; break-after: auto; }
+
+.pad { padding: 54px 64px 66px; height: 100%; display: flex; flex-direction: column; }
+
+.kicker {
+  font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: #0A7B55; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+}
+.kicker::before {
+  content: ''; width: 24px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, #0F9D6E, #7BD63C);
+}
+.title { font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -.016em; }
+.title.big { font-size: 48px; }
+.lead {
+  font-size: 16.5px; line-height: 1.52; color: #526F63;
+  max-width: 860px; margin-top: 14px;
+}
+.lead.narrow { max-width: 430px; margin-top: 0; font-size: 15px; }
+
+/* footer */
+.foot {
+  position: absolute; left: 64px; right: 64px; bottom: 24px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 10.5px; color: #526F63; opacity: .78;
+  border-top: 1px solid #D6E5DD; padding-top: 10px;
+}
+.foot strong { font-weight: 600; color: #0A7B55; }
+
+/* ── cover ───────────────────────────────────────────────────────────── */
+.cover, .closing {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  background: linear-gradient(135deg, #07301F 0%, #0B5F46 46%, #0D7A58 100%);
+  color: #fff;
+}
+.cover-glow {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(620px 380px at 78% 8%, rgba(123,214,60,.22), transparent 62%),
+    radial-gradient(520px 420px at 6% 96%, rgba(21,101,192,.30), transparent 64%);
+}
+.cover-left { position: absolute; left: 64px; top: 70px; width: 560px; z-index: 2; }
+.brandline { display: flex; align-items: center; gap: 13px; margin-bottom: 32px; }
+.brandline img { height: 50px; width: 50px; }
+.brandline strong {
+  display: block; font-size: 25px; font-weight: 600; letter-spacing: -.012em;
+  color: #fff; line-height: 1.05;
+}
+.brandline span {
+  display: block; font-size: 10px; letter-spacing: .20em; text-transform: uppercase;
+  color: #7BD63C; margin-top: 4px;
+}
+.cover-kicker {
+  font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  color: #7BD63C; margin-bottom: 14px;
+}
+.cover-title { font-size: 54px; line-height: 1.06; font-weight: 600; letter-spacing: -.022em; }
+.cover-sub {
+  font-size: 16.5px; line-height: 1.55; margin-top: 20px; color: rgba(255,255,255,.84);
+  max-width: 520px;
+}
+.cover-chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+.chip {
+  font-size: 12.5px; font-weight: 500; padding: 7px 14px; border-radius: 999px;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+  color: rgba(255,255,255,.94);
+}
+.cover-shot { position: absolute; right: -140px; top: 108px; width: 760px; z-index: 1; }
+.cover-shot img { width: 100%; display: block; }
+.cover-robot {
+  position: absolute; left: 64px; bottom: 58px; height: 196px; z-index: 3;
+  filter: drop-shadow(0 18px 26px rgba(0,0,0,.42));
+}
+.app-robot {
+  position: absolute; right: 168px; bottom: 182px; height: 178px;
+  filter: drop-shadow(0 14px 22px rgba(12,36,28,.26));
+}
+.close-robot {
+  position: absolute; right: 104px; bottom: 56px; height: 292px; z-index: 2;
+  filter: drop-shadow(0 20px 30px rgba(0,0,0,.42));
+}
+.cover-foot {
+  position: absolute; left: 252px; bottom: 34px; z-index: 2;
+  font-size: 11.5px; color: rgba(255,255,255,.62); letter-spacing: .03em;
+}
+
+/* ── cards ───────────────────────────────────────────────────────────── */
+.card-row { display: flex; gap: 16px; margin: auto 0; align-items: stretch; }
+.card {
+  flex: 1; background: #fff; border-radius: 16px; padding: 24px 22px 22px;
+  border: 1px solid #D6E5DD; position: relative; overflow: hidden;
+  box-shadow: 0 1px 2px rgba(12,36,28,.04), 0 14px 30px -22px rgba(12,36,28,.30);
+}
+.card::before {
+  content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 4px;
+  background: var(--accent);
+}
+.card-tag {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 12px;
+}
+.card h3 { font-size: 18.5px; font-weight: 600; line-height: 1.25; margin-bottom: 10px; }
+.card p { font-size: 14px; line-height: 1.52; color: #526F63; }
+.cards-foot {
+  margin-top: 20px; font-size: 13.5px; color: #526F63;
+  padding-left: 14px; border-left: 3px solid #0F9D6E;
+}
+
+/* ── statement ───────────────────────────────────────────────────────── */
+.statement-body { margin-top: 22px; max-width: 880px; }
+.statement-body p { font-size: 17px; line-height: 1.58; color: #526F63; margin-bottom: 12px; }
+.statement-body p:first-child {
+  font-size: 20px; color: #0C241C; font-weight: 500; line-height: 1.45;
+}
+.pillar-row { display: flex; gap: 18px; }
+.flow { display: flex; align-items: center; gap: 12px; margin: auto 0; flex-wrap: nowrap; }
+.flow-step {
+  flex: 1; background: #fff; border: 1px solid #D6E5DD; border-radius: 999px;
+  padding: 13px 18px; font-size: 13.5px; font-weight: 500; text-align: center;
+  box-shadow: 0 10px 22px -20px rgba(12,36,28,.45);
+}
+.flow-arrow {
+  width: 20px; height: 2px; flex-shrink: 0; position: relative;
+  background: #0F9D6E; opacity: .55;
+}
+.flow-arrow::after {
+  content: ''; position: absolute; right: -1px; top: -3px; width: 7px; height: 7px;
+  border-top: 2px solid #0F9D6E; border-right: 2px solid #0F9D6E;
+  transform: rotate(45deg);
+}
+.pillar {
+  flex: 1; background: #fff; border: 1px solid #D6E5DD; border-radius: 16px;
+  padding: 22px 20px; border-top: 4px solid #0F9D6E;
+  box-shadow: 0 14px 30px -24px rgba(12,36,28,.35);
+}
+.pillar:nth-child(2) { border-top-color: #1565C0; }
+.pillar:nth-child(3) { border-top-color: #E8940C; }
+.pillar h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.pillar p { font-size: 13.5px; line-height: 1.5; color: #526F63; }
+
+/* ── proof ───────────────────────────────────────────────────────────── */
+.fig-row { display: flex; gap: 18px; margin: auto 0; align-items: stretch; }
+.fig {
+  flex: 1; background: #fff; border: 1px solid #D6E5DD; border-radius: 18px;
+  padding: 34px 26px; display: flex; flex-direction: column;
+  box-shadow: 0 1px 2px rgba(12,36,28,.04), 0 18px 38px -26px rgba(12,36,28,.34);
+}
+.fig-value {
+  font-size: 62px; font-weight: 600; letter-spacing: -.03em; line-height: 1;
+  background: linear-gradient(135deg, #0F9D6E, #1565C0);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.fig-label {
+  font-size: 15px; font-weight: 600; margin-top: 14px; padding-bottom: 14px;
+  border-bottom: 1px solid #D6E5DD;
+}
+.fig p { font-size: 13.5px; line-height: 1.5; color: #526F63; margin-top: 14px; }
+
+/* ── hero ────────────────────────────────────────────────────────────── */
+.hero { padding-bottom: 0; }
+.hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+.hero-points { list-style: none; width: 540px; padding-top: 6px; }
+.hero-points li {
+  font-size: 13.5px; line-height: 1.5; color: #526F63; padding-left: 20px;
+  margin-bottom: 9px; position: relative;
+}
+.hero-points li::before {
+  content: ''; position: absolute; left: 0; top: 7px; width: 7px; height: 7px;
+  border-radius: 50%; background: #0F9D6E;
+}
+.hero-shot { margin-top: 10px; width: 1060px; align-self: center; }
+.hero-shot img { width: 100%; display: block; }
+
+/* ── module grid ─────────────────────────────────────────────────────── */
+.tile-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin: auto 0;
+}
+.tile {
+  background: #fff; border: 1px solid #D6E5DD; border-radius: 13px;
+  padding: 13px 14px; display: flex; align-items: center; gap: 11px;
+  box-shadow: 0 10px 22px -20px rgba(12,36,28,.40);
+}
+.tile img { width: 36px; height: 36px; flex-shrink: 0; }
+.tile h4 { font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+.tile p { font-size: 11px; line-height: 1.35; color: #526F63; margin-top: 3px; }
+
+/* ── feature ─────────────────────────────────────────────────────────── */
+.feature { flex-direction: row; align-items: center; gap: 44px; }
+.feature.flip { flex-direction: row-reverse; }
+.feature-text { width: 452px; flex-shrink: 0; }
+.feature .title { font-size: 36px; }
+.feature-shot { flex: 1; }
+.feature-shot img { width: 100%; display: block; }
+.ticks { list-style: none; margin-top: 22px; }
+.ticks li {
+  font-size: 13.8px; line-height: 1.46; color: #0C241C; padding-left: 26px;
+  margin-bottom: 13px; position: relative;
+}
+.ticks li::before {
+  content: ''; position: absolute; left: 0; top: 1px; width: 17px; height: 17px;
+  border-radius: 50%; background: #E7F1EC;
+  border: 1px solid rgba(15,157,110,.35);
+}
+.ticks li::after {
+  content: ''; position: absolute; left: 5.5px; top: 6px; width: 6px; height: 3px;
+  border-left: 2px solid #0A7B55; border-bottom: 2px solid #0A7B55;
+  transform: rotate(-45deg);
+}
+
+/* ── two up ──────────────────────────────────────────────────────────── */
+.panel-row { display: flex; gap: 28px; margin: auto 0; align-items: flex-start; }
+.panel { flex: 1; display: flex; flex-direction: column; }
+.panel-shot img { width: 100%; display: block; }
+.panel h3 { font-size: 19px; font-weight: 600; margin-top: 6px; }
+.panel p { font-size: 13.5px; line-height: 1.5; color: #526F63; margin-top: 8px; }
+
+/* ── phones ──────────────────────────────────────────────────────────── */
+.phone-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+.phone-row {
+  display: flex; gap: 8px; margin: auto 0;
+  align-items: flex-start; justify-content: center;
+}
+.phone-row figure { width: 185px; text-align: center; }
+.phone-row.wide figure { width: 238px; }
+.phone-row img { width: 100%; display: block; }
+.phone-row figcaption {
+  font-size: 12px; font-weight: 500; color: #526F63; margin-top: -10px;
+}
+
+/* ── the app ─────────────────────────────────────────────────────────── */
+.app-top { display: flex; gap: 40px; align-items: flex-start; margin-bottom: 26px; }
+.app-text { width: 580px; flex-shrink: 0; }
+.app-text .title { font-size: 36px; }
+.app-text .lead { font-size: 15.5px; max-width: 560px; }
+.app-text .ticks li { margin-bottom: 10px; font-size: 13.5px; }
+.app-banner { flex: 1; padding-top: 34px; }
+.app-banner img {
+  width: 100%; display: block; border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(12,36,28,.06), 0 22px 44px -28px rgba(12,36,28,.50);
+}
+.fact-row { display: flex; gap: 14px; margin-top: auto; }
+.fact {
+  flex: 1; background: #fff; border: 1px solid #D6E5DD; border-radius: 14px;
+  padding: 18px 18px 20px; border-top: 3px solid #0F9D6E;
+  box-shadow: 0 12px 26px -24px rgba(12,36,28,.40);
+}
+.fact:nth-child(2) { border-top-color: #1565C0; }
+.fact:nth-child(3) { border-top-color: #E8940C; }
+.fact:nth-child(4) { border-top-color: #7BD63C; }
+.fact h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.fact p { font-size: 12.5px; line-height: 1.45; color: #526F63; }
+
+/* ── reason (the switching deck) ─────────────────────────────────────── */
+.reason-title { font-size: 36px; }
+.reason-main { display: flex; flex-direction: column; margin: auto 0; }
+.reason-cards { display: flex; gap: 22px; margin-top: 20px; }
+.reason-visual { margin-top: 24px; display: flex; justify-content: center; }
+.reason.has-shot .reason-main { flex-direction: row; gap: 32px; align-items: center; }
+.reason.has-shot .reason-cards {
+  flex-direction: column; width: 476px; flex-shrink: 0; gap: 14px; margin-top: 0;
+}
+.reason.has-shot .reason-visual { margin-top: 0; flex: 1; min-width: 0; }
+.reason.has-shot .reason-visual img { width: 100%; display: block; }
+.reason.has-shot .rbody { font-size: 13.6px; }
+.reason.has-shot .rresult p { font-size: 12.6px; }
+.rcard { flex: 1; border-radius: 16px; padding: 20px 22px 22px; }
+.rcard.frust { background: #FDF4F2; border: 1px solid #F0D9D4; border-left: 4px solid #D1495B; }
+.rcard.appr { background: #E7F1EC; border: 1px solid #D6E5DD; border-left: 4px solid #0F9D6E; }
+.rlabel {
+  display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.frust .rlabel { color: #D1495B; }
+.appr .rlabel { color: #0A7B55; }
+.rbody { font-size: 14.5px; line-height: 1.5; color: #0C241C; font-weight: 500; }
+.appr .rbody { font-weight: 400; color: #0C241C; }
+.rresult { margin-top: 13px; padding-top: 12px; border-top: 1px dashed #E3C9C3; }
+.rresult span {
+  display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; color: #526F63; margin-bottom: 5px;
+}
+.rresult p { font-size: 13.2px; line-height: 1.45; color: #526F63; }
+
+.chip-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.rchip {
+  background: #fff; border: 1px solid #D6E5DD; border-radius: 999px;
+  padding: 12px 22px; font-size: 13.5px; font-weight: 500; color: #0C241C;
+  box-shadow: 0 10px 22px -20px rgba(12,36,28,.45);
+}
+
+.rnote {
+  font-size: 12px; line-height: 1.45; color: #526F63;
+  padding-left: 12px; border-left: 3px solid #D6E5DD;
+}
+
+/* ── side-by-side variants: a screenshot beside the content ──────────── */
+.slide-mascot {
+  position: absolute; right: 58px; top: 44px; z-index: 4;
+  filter: drop-shadow(0 16px 24px rgba(12,36,28,.24));
+}
+.cards-main, .steps-main, .compare-main {
+  display: flex; gap: 30px; align-items: center; margin: auto 0;
+}
+/* with a footnote under it the band cannot also claim the slack, or the note
+   lands on top of the page footer */
+.cards.has-shot .cards-main { margin: 12px 0 0; }
+.cards.has-shot .cards-foot { margin-top: auto; }
+.cards.has-shot .card-row {
+  flex-direction: column; width: 468px; flex-shrink: 0; gap: 11px; margin: 0;
+}
+.cards.has-shot .card { padding: 15px 18px 16px; }
+.cards.has-shot .card h3 { font-size: 15.5px; margin-bottom: 6px; }
+.cards.has-shot .card p { font-size: 12.6px; line-height: 1.45; }
+.cards.has-shot .card-tag { margin-bottom: 7px; }
+.steps.has-shot .step-grid {
+  grid-template-columns: repeat(2, 1fr); width: 500px; flex-shrink: 0;
+  gap: 11px; margin: 0;
+}
+.steps.has-shot .step { padding: 14px 16px; }
+.steps.has-shot .step-n { width: 25px; height: 25px; font-size: 12.5px; margin-bottom: 9px; }
+.steps.has-shot .step h4 { font-size: 14px; margin-bottom: 5px; }
+.steps.has-shot .step p { font-size: 11.8px; line-height: 1.42; }
+.compare.has-shot .crow-grid {
+  grid-template-columns: 1fr; width: 500px; flex-shrink: 0; gap: 13px; margin: 0;
+}
+.compare.has-shot .crow h4 { font-size: 15px; }
+.compare.has-shot .crow p { font-size: 12.4px; }
+.cards-visual, .steps-visual, .compare-visual { flex: 1; min-width: 0; }
+.cards-visual img, .steps-visual img, .compare-visual img { width: 100%; display: block; }
+
+/* ── steps ───────────────────────────────────────────────────────────── */
+.step-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: auto 0;
+}
+.step {
+  background: #fff; border: 1px solid #D6E5DD; border-radius: 16px; padding: 22px 20px;
+  box-shadow: 0 14px 30px -24px rgba(12,36,28,.34);
+}
+.step-n {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 9px; font-size: 14px; font-weight: 600;
+  color: #fff; background: linear-gradient(135deg, #0F9D6E, #0A7B55);
+  margin-bottom: 13px;
+}
+.step h4 { font-size: 16px; font-weight: 600; margin-bottom: 7px; }
+.step p { font-size: 13.2px; line-height: 1.5; color: #526F63; }
+
+/* ── compare ─────────────────────────────────────────────────────────── */
+.crow-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px 34px; margin: auto 0;
+}
+.crow { display: flex; gap: 14px; align-items: flex-start; }
+.ctick {
+  width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0; position: relative;
+  background: linear-gradient(135deg, #0F9D6E, #7BD63C);
+}
+.ctick::after {
+  content: ''; position: absolute; left: 7px; top: 8px; width: 8px; height: 4px;
+  border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg);
+}
+.crow h4 { font-size: 16px; font-weight: 600; margin-bottom: 5px; }
+.crow p { font-size: 13.2px; line-height: 1.48; color: #526F63; }
+
+/* ── pricing ─────────────────────────────────────────────────────────── */
+.term-row { display: flex; gap: 16px; margin-top: auto; }
+.term {
+  flex: 1; background: #fff; border: 1px solid #D6E5DD; border-radius: 16px;
+  padding: 22px 20px; border-left: 4px solid #0F9D6E;
+  box-shadow: 0 14px 30px -24px rgba(12,36,28,.34);
+}
+.term:nth-child(2) { border-left-color: #1565C0; }
+.term:nth-child(3) { border-left-color: #E8940C; }
+.term h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.term p { font-size: 13.2px; line-height: 1.5; color: #526F63; }
+.formula {
+  margin-top: 20px; padding: 18px 22px; border-radius: 14px; text-align: center;
+  background: linear-gradient(135deg, #07301F, #0B5F46);
+  color: #fff; font-size: 15.5px; font-weight: 500; letter-spacing: .005em;
+}
+.notes { list-style: none; margin: 18px 0 auto; columns: 2; column-gap: 34px; }
+.notes li {
+  font-size: 12.8px; line-height: 1.5; color: #526F63; padding-left: 16px;
+  margin-bottom: 7px; position: relative; break-inside: avoid;
+}
+.notes li::before {
+  content: ''; position: absolute; left: 0; top: 7px; width: 5px; height: 5px;
+  border-radius: 50%; background: #0F9D6E;
+}
+
+/* review helper: deck.html#s7 shows slide 7 alone, on screen only */
+@media screen {
+  body:has(.slide:target) .slide { display: none; }
+  .slide:target { display: block !important; }
+}
+
+/* ── close ───────────────────────────────────────────────────────────── */
+.close-inner { position: absolute; left: 64px; top: 92px; width: 740px; z-index: 2; }
+.act-row { display: flex; gap: 16px; margin-top: 34px; }
+.act {
+  flex: 1; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.20);
+  border-radius: 14px; padding: 20px;
+}
+.act h4 { font-size: 16px; font-weight: 600; margin-bottom: 7px; }
+.act p { font-size: 13.2px; line-height: 1.48; color: rgba(255,255,255,.80); }
+.con-row { display: flex; gap: 46px; margin-top: 40px; }
+.con span {
+  display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+  color: #7BD63C; margin-bottom: 5px;
+}
+.con strong { font-size: 15px; font-weight: 500; color: #fff; }
+.close-logo { position: absolute; right: 96px; bottom: 96px; height: 190px; width: 190px; z-index: 2; opacity: .95; }
+</style></head><body>
+<section class="slide" id="s1">
+    <div class="cover">
+      <div class="cover-glow"></div>
+      <div class="cover-left">
+        <div class="brandline">
+          <img src="mark.png" alt="">
+          <div><strong>schoolradar</strong><span>Smarter schools. Brighter tomorrow.</span></div>
+        </div>
+        <p class="cover-kicker">School management platform</p>
+        <h1 class="cover-title">One place to run<br>your whole school</h1>
+        <p class="cover-sub">Admissions, attendance, fees, exams, transport and payroll — all in one system. And an app that gives every parent their own window into it.</p>
+        <div class="cover-chips">
+          <span class="chip">Your data stays yours</span><span class="chip">Parent app included</span><span class="chip">Set up in days, not months</span>
+        </div>
+      </div>
+      <div class="cover-shot"><img src="img/win-overview.png" alt=""></div>
+      <img class="cover-robot" src="img/mascot.png" alt="">
+      <div class="cover-foot">EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</div>
+    </div></section>
+<section class="slide" id="s2">
+    <div class="pad cards">
+      <p class="kicker">The problem</p>
+      <h2 class="title">How most schools run today</h2>
+      <p class="lead">Nothing here is anybody&#x27;s fault. It is what happens when the school&#x27;s record lives in six different places.</p>
+      <div class="card-row">
+        <div class="card" style="--accent:#D1495B">
+          <span class="card-tag">01</span>
+          <h3>Registers and spreadsheets</h3>
+          <p>Attendance in a book. Fees in one sheet. Marks in another. When two of them disagree, somebody has to decide which is right.</p>
+        </div>
+        <div class="card" style="--accent:#E8940C">
+          <span class="card-tag">02</span>
+          <h3>The office phone never stops</h3>
+          <p>What is the fee? When does the bus come? What did my child score? Every answer costs a clerk ten minutes.</p>
+        </div>
+        <div class="card" style="--accent:#1565C0">
+          <span class="card-tag">03</span>
+          <h3>Dues are chased by hand</h3>
+          <p>Somebody writes out the defaulter list each month. Some families get called twice and some are never called at all.</p>
+        </div>
+        <div class="card" style="--accent:#0F9D6E">
+          <span class="card-tag">04</span>
+          <h3>Nobody knows what was sent</h3>
+          <p>A notice goes out on WhatsApp. There is no record of who received it, who read it, or who never got it.</p>
+        </div></div>
+      
+      <img class="slide-mascot" src="img/mascot.png" alt="" style="height:150px">
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>2 / 25</span></div></section>
+<section class="slide" id="s3">
+    <div class="pad">
+      <p class="kicker">What SchoolRadar is</p>
+      <h2 class="title big">One record. Everybody looking<br>at the same thing.</h2>
+      <div class="statement-body"><p>Your office, your teachers and your parents all work on the same record.</p><p>A teacher marks a child absent at 9 am and the parent knows by 9.05. The counter takes a fee and the receipt is already on the parent&#x27;s phone. Nobody re-types anything, so nothing disagrees.</p></div>
+      <div class="flow"><span class="flow-step">A teacher marks the register</span><span class="flow-arrow"></span><span class="flow-step">The office sees it</span><span class="flow-arrow"></span><span class="flow-step">The parent is told</span><span class="flow-arrow"></span><span class="flow-step">It lands on the report card</span></div>
+      <div class="pillar-row">
+      <div class="pillar">
+        <h4>For the office</h4>
+        <p>Admissions, fees, staff, payroll, stores and reports — on screens built for the work, not spreadsheets with a login.</p>
+      </div>
+      <div class="pillar">
+        <h4>For teachers</h4>
+        <p>Mark the register, enter marks, approve leave. From a computer or from a phone, in under a minute.</p>
+      </div>
+      <div class="pillar">
+        <h4>For parents</h4>
+        <p>Attendance, fees, results, the bus and a line to the class teacher. In their own app, free.</p>
+      </div></div>
+      <img class="slide-mascot" src="img/mascot.png" alt="" style="height:168px">
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>3 / 25</span></div></section>
+<section class="slide" id="s4">
+    <div class="pad">
+      <p class="kicker">In numbers</p>
+      <h2 class="title">What you are buying</h2>
+      <div class="fig-row">
+      <div class="fig">
+        <div class="fig-value">16</div>
+        <div class="fig-label">Modules</div>
+        <p>From admissions to payroll. One login opens all of them.</p>
+      </div>
+      <div class="fig">
+        <div class="fig-value">550+</div>
+        <div class="fig-label">Working screens</div>
+        <p>Real screens your staff work in — not reports bolted onto a spreadsheet.</p>
+      </div>
+      <div class="fig">
+        <div class="fig-value">1</div>
+        <div class="fig-label">App, two workspaces</div>
+        <p>Parents and staff use the same app. Each sees only their own side.</p>
+      </div>
+      <div class="fig">
+        <div class="fig-value">100%</div>
+        <div class="fig-label">Your own data</div>
+        <p>No other school on SchoolRadar can read a single row of yours.</p>
+      </div></div>
+      <img class="slide-mascot" src="img/mascot.png" alt="" style="height:172px">
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>4 / 25</span></div></section>
+<section class="slide" id="s5">
+    <div class="pad hero">
+      <div class="hero-head">
+        <div>
+          <p class="kicker">The School Overview</p>
+          <h2 class="title">The whole school on one screen</h2>
+        </div>
+        <ul class="hero-points"><li>Students on the roll, staff, fees collected and fees still due — live, not last month&#x27;s report.</li><li>Forty-three panels from every module. Drag them, resize them, switch off the ones you do not want.</li><li>Each head teacher arranges it their own way and it stays that way.</li></ul>
+      </div>
+      <div class="hero-shot"><img src="img/win-overview-top.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>5 / 25</span></div></section>
+<section class="slide" id="s6">
+    <div class="pad">
+      <p class="kicker">The menu</p>
+      <h2 class="title">Everything the school does, in one place</h2>
+      <p class="lead">One login opens every one of these. What a person can open is decided by their role.</p>
+      <div class="tile-grid">
+      <div class="tile">
+        <img src="glyphs/admission.png" alt="">
+        <div>
+          <h4>Admission Desk</h4>
+          <p>Enquiry to joined student</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/students.png" alt="">
+        <div>
+          <h4>Student Hub</h4>
+          <p>Every student and their family</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/attendance.png" alt="">
+        <div>
+          <h4>Attendance Register</h4>
+          <p>Children and staff, daily</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/fees.png" alt="">
+        <div>
+          <h4>Fee Counter</h4>
+          <p>Bills, receipts, dues, online pay</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/exams.png" alt="">
+        <div>
+          <h4>Examinations</h4>
+          <p>Marks, grades and report cards</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/transport.png" alt="">
+        <div>
+          <h4>Transport Yard</h4>
+          <p>Buses, routes, stops, fares</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/communication.png" alt="">
+        <div>
+          <h4>SMS &amp; Notices</h4>
+          <p>SMS, email, app and WhatsApp</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/chat.png" alt="">
+        <div>
+          <h4>Chat Room</h4>
+          <p>Office, teachers and parents</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/staff.png" alt="">
+        <div>
+          <h4>Staff Room</h4>
+          <p>Records, leave and logins</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/payroll.png" alt="">
+        <div>
+          <h4>Payroll Office</h4>
+          <p>Salary, runs and payslips</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/front-office.png" alt="">
+        <div>
+          <h4>Front Desk</h4>
+          <p>Visitors, calls and gate passes</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/library.png" alt="">
+        <div>
+          <h4>Library</h4>
+          <p>Books, issues and fines</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/inventory.png" alt="">
+        <div>
+          <h4>Inventory Store</h4>
+          <p>Stock and who has what</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/purchases.png" alt="">
+        <div>
+          <h4>Purchases</h4>
+          <p>Requests, orders and bills</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/transactions.png" alt="">
+        <div>
+          <h4>Transactions</h4>
+          <p>Money in and money out</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/health.png" alt="">
+        <div>
+          <h4>Health &amp; Medical</h4>
+          <p>Clinic visits and conditions</p>
+        </div>
+      </div></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>6 / 25</span></div></section>
+<section class="slide" id="s7">
+    <div class="pad feature ">
+      <div class="feature-text">
+        <p class="kicker">Admission Desk</p>
+        <h2 class="title">From the first enquiry<br>to a joined student</h2>
+        <p class="lead">Every enquiry for the year on one list, each showing the step it has reached. Your staff work one step at a time instead of searching a register.</p>
+        <ul class="ticks"><li>Four steps — enquiry, application, test, confirmed — each with its own count</li><li>An online admission form on your own web address — you choose the dates it is open</li><li>Tells you if the applicant already has a brother or sister in the school</li><li>Application fee, documents and entrance test all on the same row</li></ul>
+      </div>
+      <div class="feature-shot"><img src="img/win-admission.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>7 / 25</span></div></section>
+<section class="slide" id="s8">
+    <div class="pad feature flip">
+      <div class="feature-text">
+        <p class="kicker">Student Hub</p>
+        <h2 class="title">Every student, and<br>everything kept about them</h2>
+        <p class="lead">One list for the year. Filter it by class, section or status. Open a student and you have their family, documents and full history.</p>
+        <ul class="ticks"><li>Brothers and sisters, ID cards, letters and transfer certificates</li><li>Upload many students at once, and move the whole school up a class each year</li><li>When a student leaves, they stop appearing in the registers</li><li>A photo view, for when a face is quicker than a name</li></ul>
+      </div>
+      <div class="feature-shot"><img src="img/win-students.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>8 / 25</span></div></section>
+<section class="slide" id="s9">
+    <div class="pad feature ">
+      <div class="feature-text">
+        <p class="kicker">Attendance Register</p>
+        <h2 class="title">A register a teacher can<br>finish before the bell</h2>
+        <p class="lead">Everyone starts marked present. The teacher taps only the children who are away, then saves. Those parents are told the same morning.</p>
+        <ul class="ticks"><li>Mark quickly, or in detail for late, leave and a remark</li><li>Staff attendance and fingerprint machines on the same register</li><li>Today&#x27;s leave requests shown beside the class, approved or still waiting</li><li>A monthly register, and the percentage that goes on the report card</li></ul>
+      </div>
+      <div class="feature-shot"><img src="img/win-attendance.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>9 / 25</span></div></section>
+<section class="slide" id="s10">
+    <div class="pad feature flip">
+      <div class="feature-text">
+        <p class="kicker">Fee Counter</p>
+        <h2 class="title">Find the student, take<br>the money, print a receipt</h2>
+        <p class="lead">The counter is one search box. Type a name, an admission number or a parent&#x27;s name. Open the student and every fee they owe is on the screen.</p>
+        <ul class="ticks"><li>Part payments, discounts, cancelled amounts and old dues carried from last year</li><li>One receipt can take cash, card and cheque together</li><li>Parents can pay online, and it lands on the same fee account</li><li>A receipt is never deleted — it is cancelled, and both names are kept</li></ul>
+      </div>
+      <div class="feature-shot"><img src="img/win-collect.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>10 / 25</span></div></section>
+<section class="slide" id="s11">
+    <div class="pad feature ">
+      <div class="feature-text">
+        <p class="kicker">Fees, the whole picture</p>
+        <h2 class="title">What came in, from whom,<br>and what is still owed</h2>
+        <p class="lead">Twenty-seven panels over the year&#x27;s collection, and thirty-two reports behind them — from the day book to a full dues register.</p>
+        <ul class="ticks"><li>Collected today, last month, average receipt, late fees — each one live</li><li>Challans awaiting payment and challans the bank will no longer accept</li><li>Refunds, waivers and cancellations wait for a signature before they happen</li><li>Every figure opens the list of receipts behind it</li></ul>
+      </div>
+      <div class="feature-shot"><img src="img/win-fees.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>11 / 25</span></div></section>
+<section class="slide" id="s12">
+    <div class="pad feature flip">
+      <div class="feature-text">
+        <p class="kicker">Examinations</p>
+        <h2 class="title">From setting an exam to<br>handing out report cards</h2>
+        <p class="lead">Each exam shows its term, the classes sitting it, what it is worth, how many marks are entered and the step it has reached — all on one row.</p>
+        <ul class="ticks"><li>Enter marks subject by subject, with approval before they are final</li><li>Set your own grades, rank rules and pass rules per class and per exam</li><li>Report cards you design yourself, down to the subject columns</li><li>Publish to the parent app in one click, instead of emailing a PDF</li></ul>
+      </div>
+      <div class="feature-shot"><img src="img/win-exams.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>12 / 25</span></div></section>
+<section class="slide" id="s13">
+    <div class="pad feature ">
+      <div class="feature-text">
+        <p class="kicker">Transport Yard</p>
+        <h2 class="title">Buses, stops and drivers —<br>with the fare on the fee bill</h2>
+        <p class="lead">Each stop has its own fare. Put a child on a stop and the fare is added to their fee bill. Change the stop later and only the payments still to come move.</p>
+        <ul class="ticks"><li>Buses, drivers and attenders, set per trip where they change</li><li>Stop fares split across the instalments still to come</li><li>Fuel and service records kept for every bus</li><li>A fare a family has already paid cannot be changed quietly</li></ul>
+      </div>
+      <div class="feature-shot"><img src="img/win-transport.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>13 / 25</span></div></section>
+<section class="slide" id="s14">
+    <div class="pad feature flip">
+      <div class="feature-text">
+        <p class="kicker">SMS &amp; Notices</p>
+        <h2 class="title">What the school sent,<br>and whether it arrived</h2>
+        <p class="lead">Send notices to parents, students and staff. Each message shows how it went, who received it, and the result — delivered, read, or failed with the reason.</p>
+        <ul class="ticks"><li>Choose SMS, email, the app or WhatsApp for each message</li><li>Ask for approval before a message goes out, if you want that</li><li>Automatic alerts for an absence, a payment or a new result</li><li>Email goes from your school&#x27;s own address, not a shared one</li></ul>
+      </div>
+      <div class="feature-shot"><img src="img/win-notices.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>14 / 25</span></div></section>
+<section class="slide" id="s15">
+    <div class="pad feature ">
+      <div class="feature-text">
+        <p class="kicker">Library</p>
+        <h2 class="title">Books out, fines, and what<br>is overdue right now</h2>
+        <p class="lead">The book list, who has what, and what they owe. Overdue books and their fines sit at the top, so nobody has to run a report to find them.</p>
+        <ul class="ticks"><li>Books issued and returned, day by day across the last thirty days</li><li>Fines building on books still out, and owed on books already back</li><li>Books reserved and waiting to be collected</li><li>Every copy accounted for, by where it is</li></ul>
+      </div>
+      <div class="feature-shot"><img src="img/win-library.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>15 / 25</span></div></section>
+<section class="slide" id="s16">
+    <div class="pad">
+      <p class="kicker">And the rest of the office</p>
+      <h2 class="title">Payroll and the front desk</h2>
+      <div class="panel-row">
+      <div class="panel">
+        <div class="panel-shot"><img src="img/win-payroll.png" alt=""></div>
+        <h3>Payroll Office</h3>
+        <p>Monthly runs, salary structures and payslips. Attendance and approved unpaid leave feed the day count on their own. A draft run can be re-run as often as you like; locking freezes the figures.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-shot"><img src="img/win-frontdesk.png" alt=""></div>
+        <h3>Front Desk</h3>
+        <p>Visitors, gate passes, phone calls and enquiries as they come in. The desk knows who is on campus right now, who is past the time they said they would leave, and who was refused entry before.</p>
+      </div></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>16 / 25</span></div></section>
+<section class="slide" id="s17">
+    <div class="pad feature flip">
+      <div class="feature-text">
+        <p class="kicker">The parent portal</p>
+        <h2 class="title">The answer, before they<br>ring the office</h2>
+        <p class="lead">Every parent gets their own login. It shows their children and nobody else&#x27;s — even if they have children in two schools that both use SchoolRadar.</p>
+        <ul class="ticks"><li>This month&#x27;s attendance, exactly as the class teacher marked it</li><li>Fees due and paid, with receipts that print</li><li>Exam results and the report card, the minute the school publishes them</li><li>The bus, its route and the stop — and a thread to the class teacher</li></ul>
+      </div>
+      <div class="feature-shot"><img src="img/win-parent-home.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>17 / 25</span></div></section>
+<section class="slide" id="s18">
+    <div class="pad">
+      <div class="app-top">
+        <div class="app-text">
+          <p class="kicker">The app</p>
+          <h2 class="title">One app — parents on one side,<br>staff on the other</h2>
+          <p class="lead">Free on Android. The school issues the login; nobody signs themselves up.</p>
+          <ul class="ticks"><li>A parent sees their own children — fees, attendance, results, the bus, notices and a thread to the class teacher</li><li>A member of staff marks the register, enters marks, works the approvals queue and takes a fee at the desk</li><li>A teacher who is also a parent uses one login for both, and switches side without signing out</li><li>Replies, results and alerts arrive as notifications, so the office does not have to ring round</li><li>Chat carries photos, files and voice notes; a leave application carries its certificate</li><li>Several logins live on one phone, and sign-in survives a dropped network</li></ul>
+        </div>
+        <div class="app-banner"><img src="img/app-banner.png" alt=""></div>
+      </div>
+      <img class="app-robot" src="img/mascot.png" alt="">
+      <div class="fact-row">
+      <div class="fact"><h4>Free</h4><p>For every parent and every member of staff. Not a paid add-on.</p></div>
+      <div class="fact"><h4>On Android</h4><p>On Google Play. One install, whichever side you are on.</p></div>
+      <div class="fact"><h4>No sign-up</h4><p>Accounts are created by the school, never by the public.</p></div>
+      <div class="fact"><h4>Demo mode</h4><p>Tap “Explore with demo data” and look before you sign in.</p></div></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>18 / 25</span></div></section>
+<section class="slide" id="s19">
+    <div class="pad">
+      <div class="phone-head">
+        <div>
+          <p class="kicker">The parent app</p>
+          <h2 class="title">The school, in a parent&#x27;s pocket</h2>
+        </div>
+        <p class="lead narrow">Free on Android. The school issues the login — there is nothing for a parent to set up, and more than one child switches without signing out.</p>
+      </div>
+      <div class="phone-row">
+      <figure>
+        <img src="img/ph-parent-home.png" alt="">
+        <figcaption>Home</figcaption>
+      </figure>
+      <figure>
+        <img src="img/ph-parent-fees.png" alt="">
+        <figcaption>Fees — and pay online</figcaption>
+      </figure>
+      <figure>
+        <img src="img/ph-parent-results.png" alt="">
+        <figcaption>Results</figcaption>
+      </figure>
+      <figure>
+        <img src="img/ph-parent-attendance.png" alt="">
+        <figcaption>Attendance</figcaption>
+      </figure>
+      <figure>
+        <img src="img/ph-parent-transport.png" alt="">
+        <figcaption>The bus</figcaption>
+      </figure>
+      <figure>
+        <img src="img/ph-parent-chat.png" alt="">
+        <figcaption>Message the school</figcaption>
+      </figure></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>19 / 25</span></div></section>
+<section class="slide" id="s20">
+    <div class="pad">
+      <div class="phone-head">
+        <div>
+          <p class="kicker">The staff app</p>
+          <h2 class="title">And the same app for your staff</h2>
+        </div>
+        <p class="lead narrow">A teacher who is also a parent uses one login for both. They pick a workspace after signing in, and both stay signed in on the phone.</p>
+      </div>
+      <div class="phone-row wide">
+      <figure>
+        <img src="img/ph-staff-home.png" alt="">
+        <figcaption>What they can open</figcaption>
+      </figure>
+      <figure>
+        <img src="img/ph-staff-attendance.png" alt="">
+        <figcaption>Mark the register</figcaption>
+      </figure>
+      <figure>
+        <img src="img/ph-staff-counter.png" alt="">
+        <figcaption>Take a fee at the desk</figcaption>
+      </figure>
+      <figure>
+        <img src="img/ph-staff-approvals.png" alt="">
+        <figcaption>Approvals waiting</figcaption>
+      </figure></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>20 / 25</span></div></section>
+<section class="slide" id="s21">
+    <div class="pad cards has-shot">
+      <p class="kicker">Your data</p>
+      <h2 class="title">One school cannot see another</h2>
+      <p class="lead">This is not a setting somebody can forget to switch on. It is how the database itself is built, and it is checked again on every page.</p>
+      
+      <div class="cards-main">
+        <div class="card-row">
+        <div class="card" style="--accent:#0F9D6E">
+          <span class="card-tag">01</span>
+          <h3>Locked at the data itself</h3>
+          <p>Every row carries the school it belongs to. A request that does not say which school it is for gets nothing back — never another school&#x27;s students.</p>
+        </div>
+        <div class="card" style="--accent:#1565C0">
+          <span class="card-tag">02</span>
+          <h3>Checked on every page</h3>
+          <p>Each page checks your role on the server before it loads. If you are not allowed in, the page is refused — not simply hidden from the menu.</p>
+        </div>
+        <div class="card" style="--accent:#E8940C">
+          <span class="card-tag">03</span>
+          <h3>Parents see only their children</h3>
+          <p>A parent login shows that parent&#x27;s own children and no one else&#x27;s. Pupil, parent and staff data is stored in India.</p>
+        </div></div>
+        <div class="cards-visual"><img src="img/win-roles.png" alt=""></div>
+      </div>
+      <p class="cards-foot">The school owns its records. We hold them on the school&#x27;s instruction, do not sell them, and never use them for advertising.</p>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>21 / 25</span></div></section>
+<section class="slide" id="s22">
+    <div class="pad steps has-shot">
+      <p class="kicker">Getting started</p>
+      <h2 class="title">From signature to first register</h2>
+      <p class="lead">We do the setting up. Your staff learn the screens they actually use, not all 550.</p>
+      
+      <div class="steps-main">
+        <div class="step-grid">
+      <div class="step">
+        <span class="step-n">1</span>
+        <h4>A walkthrough</h4>
+        <p>Forty minutes on a call or at your school. You see the real system with real data — not slides.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">2</span>
+        <h4>Your school is created</h4>
+        <p>Classes, sections, subjects and the academic year. Your logo, your colours, your own web address.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">3</span>
+        <h4>Your records come across</h4>
+        <p>Students, staff and fee structures loaded from whatever you have now — a spreadsheet is enough.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">4</span>
+        <h4>Logins go out</h4>
+        <p>Staff accounts are minted in bulk. Parent logins are created by relation — one phone number, one login.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">5</span>
+        <h4>Training, by role</h4>
+        <p>The counter clerk learns the counter. The class teacher learns the register. An hour each.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">6</span>
+        <h4>You go live</h4>
+        <p>We stay on the phone through your first fee cycle and your first exam.</p>
+      </div></div>
+        <div class="steps-visual"><img src="img/win-bulkupload.png" alt=""></div>
+      </div>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>22 / 25</span></div></section>
+<section class="slide" id="s23">
+    <div class="pad compare has-shot">
+      <p class="kicker">Why schools choose us</p>
+      <h2 class="title">What is different about SchoolRadar</h2>
+      
+      <div class="compare-main">
+        <div class="crow-grid">
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>The parent app is included</h4><p>Not a paid add-on, not a cut-down version. Every parent in the school, free.</p></div>
+      </div>
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>Email from your own address</h4><p>Notices leave from your school&#x27;s address, which you verify. No shared sender, no spam folder.</p></div>
+      </div>
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>The modules actually connect</h4><p>A stop fare lands on the fee bill. Unpaid leave lands on the payslip. Attendance lands on the report card.</p></div>
+      </div>
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>Nothing is deleted quietly</h4><p>Receipts are cancelled, not removed. Approvals are signed. Every money decision keeps who did it and when.</p></div>
+      </div>
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>Built for Indian schools</h4><p>Rupee formatting, Indian academic years, GST on the invoice, data stored in India.</p></div>
+      </div>
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>You talk to the people who built it</h4><p>Two founders. The person who shows you the demo is the person you call afterwards.</p></div>
+      </div></div>
+        <div class="compare-visual"><img src="img/win-parent-home.png" alt=""></div>
+      </div>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>23 / 25</span></div></section>
+<section class="slide" id="s24">
+    <div class="pad">
+      <p class="kicker">Commercials</p>
+      <h2 class="title">You pay for the children on the roll</h2>
+      <p class="lead">One simple basis. No module licences, no per-user charge, and the parent app costs nothing extra.</p>
+      <div class="term-row">
+      <div class="term">
+        <h4>A rate per student</h4>
+        <p>One agreed rate for each child on the roll. Every module, every screen and the app are inside it.</p>
+      </div>
+      <div class="term">
+        <h4>A minimum roll</h4>
+        <p>A floor we agree together, so a small school is quoted fairly and a growing one is not re-negotiated every term.</p>
+      </div>
+      <div class="term">
+        <h4>You choose the cycle</h4>
+        <p>Billed monthly, half-yearly or yearly — whichever suits how your school handles money.</p>
+      </div></div>
+      <div class="formula">What you are invoiced  =  the larger of (children on the roll, the agreed minimum)  ×  the agreed rate</div>
+      <ul class="notes"><li>The roll is counted on the invoice date, so a child who left is not billed for.</li><li>Terms are agreed once, written into the order, and then locked — the rate cannot drift.</li><li>Invoices carry GST and your HSN/SAC. Payment terms are on the order.</li><li>Setting up, loading your records and training your staff are part of going live.</li></ul>
+      <img class="slide-mascot" src="img/mascot.png" alt="" style="height:150px">
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>24 / 25</span></div></section>
+<section class="slide" id="s25">
+    <div class="closing">
+      <div class="cover-glow"></div>
+      <div class="close-inner">
+        <p class="cover-kicker">Next step</p>
+        <h1 class="cover-title">See it with your own<br>school&#x27;s data</h1>
+        <p class="cover-sub">Give us a class list and a fee structure. We will load it and show you your own school on the screen — not a demo of somebody else&#x27;s.</p>
+        <div class="act-row">
+      <div class="act">
+        <h4>Book a walkthrough</h4>
+        <p>Forty minutes. On a call, or at your school.</p>
+      </div>
+      <div class="act">
+        <h4>Try the app first</h4>
+        <p>Install SchoolRadar and tap “Explore with demo data” — no login needed.</p>
+      </div></div>
+        <div class="con-row">
+      <div class="con"><span>Website</span><strong>www.schoolradar.in</strong></div>
+      <div class="con"><span>Email</span><strong>info@schoolradar.in</strong></div>
+      <div class="con"><span>Made by</span><strong>EduOrbiq</strong></div></div>
+      </div>
+      <img class="close-robot" src="img/mascot.png" alt="SchoolRadar">
+    </div></section>
+</body></html>

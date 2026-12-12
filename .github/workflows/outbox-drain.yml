@@ -1,0 +1,80 @@
+# The thing that empties `message_outbox`.
+#
+# ── Why this is not part of the hourly sweep ─────────────────────────────────
+# It is, as well — `dispatch-sweep.yml` runs the drain last so that anything the
+# alert sweep queues at :17 goes out at :17 rather than at :22. But an hourly
+# drain would mean an hour of latency on every message this system sends, which
+# is worse than the inline sending the outbox replaced. A queue is only as fast
+# as the thing that empties it.
+#
+# ── Five minutes is GitHub's floor, and it is not a guarantee ────────────────
+# `*/5` is the shortest interval GitHub Actions accepts, and its scheduler is
+# best-effort: under load a run lands minutes late, and a repository with no
+# commits for 60 days has its schedules disabled silently. So the honest promise
+# this schedule makes for a rung-1 message — an OTP, a closure, a health
+# incident — is MINUTES, not the seconds SCALE-PLAN asks for.
+#
+# Closing that gap needs something that can be triggered the moment a row is
+# written rather than something that asks every five minutes. That is Session F
+# (the per-school job runner), and until it exists this file is the whole of the
+# drain's schedule and this comment is the whole of the disclosure.
+#
+# ── Why overlapping runs are safe ────────────────────────────────────────────
+# Claims are `for update skip locked`. A run that is still going when the next
+# one starts is stepped over, not waited for and not duplicated. So there is no
+# `concurrency` group here on purpose: cancelling an in-flight drain would leave
+# its claims on a lease for five minutes, and queueing behind it would turn one
+# slow run into a growing backlog of runs.
+#
+# ── The secrets this needs (Settings → Secrets → Actions) ────────────────────
+#   DISPATCH_BASE_URL     https://school-radar-blue.vercel.app
+#   OUTBOX_DRAIN_SECRET   the same value the deployed app holds
+#
+# A mismatch reads as 401, not as a configuration error. A missing secret is
+# reported as SKIPPED and exits non-zero, because a drain that never runs is
+# exactly the failure this whole session exists to make impossible.
+
+#
+# ── DISABLED 2026-09-21: pg_cron owns these now ──────────────────────────────
+# 0477 moved the outbox drain onto the database clock and 0479 moved the other
+# five sweepers with it, for the reason this file's own header describes —
+# GitHub's scheduler is best-effort and was dropping most runs. Both schedulers
+# were then live at once, so every sweep fired twice: harmless, because each
+# route is guarded by its own log table, but it doubles the calls and it is
+# actively misleading. Reading THESE run times is what produced a diagnosis of
+# "the 09:00 hour never comes up", which was true of GitHub and false of the
+# system, because pg_cron was hitting every hour from somewhere else entirely.
+#
+# The `schedule:` trigger is removed and `workflow_dispatch` is kept, so this
+# stays available as a manual lever — useful if the database clock is ever the
+# thing under suspicion. To hand the schedule back, restore the `cron:` line
+# and unschedule the matching pg_cron job; do not run both.
+
+name: outbox drain
+
+on:
+  workflow_dispatch:
+
+jobs:
+  drain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # No `npm ci`. school-erp/scripts/dispatch-sweep.mjs imports node:fs and node:crypto
+      # and nothing else.
+      - name: Drain
+        env:
+          DISPATCH_BASE_URL: ${{ secrets.DISPATCH_BASE_URL }}
+          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
+        run: |
+          if [ -z "$DISPATCH_BASE_URL" ]; then
+            echo "DISPATCH_BASE_URL is not set — refusing to drain localhost from a runner."
+            exit 1
+          fi
+          node school-erp/scripts/dispatch-sweep.mjs "$DISPATCH_BASE_URL" --only=outbox

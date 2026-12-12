@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- TEMPORARY: aps-environment removed so a free personal team can sign
+	     the app for on-device testing. Restore it once the paid Apple
+	     Developer account exists, or iOS push will not work:
+	<key>aps-environment</key>
+	<string>development</string>
+	-->
+</dict>
+</plist>

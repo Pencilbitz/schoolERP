@@ -1,0 +1,26 @@
+# Rules for the whole repository. Each part keeps its own on top of these:
+# school-erp/.gitignore, school-erp-app/.gitignore.
+
+# Keys never enter the repo: env files, private keys, signing keystores.
+# The .env.example templates (names only, no values) are the exception.
+.env*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+key.properties
+
+# Dependencies and build output, wherever they sit
+node_modules/
+.next/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# OS and Office droppings
+.DS_Store
+~$*
+
+# Supabase CLI cache (linked project, CLI version): per machine, rewritten by the CLI
+supabase/.temp/

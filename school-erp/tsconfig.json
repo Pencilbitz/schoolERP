@@ -1,0 +1,58 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    // scripts/ci/money-rules.ts is run by `node --experimental-strip-types`,
+    // which resolves imports as written and therefore needs the `.ts` on the
+    // end. `noEmit` is on, so nothing is emitted that could carry it.
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  // One-off codemod and scratch scripts that live at the repo root. Nothing in
+  // `src` imports them, they are not shipped, and `include: **/*.ts` was
+  // sweeping them into the build's type check — so a throwaway script written
+  // to rename an import could, and did, stop `next build` outright.
+  "exclude": [
+    "node_modules",
+    "supabase/functions",
+    "scratch",
+    // Deliberately-wrong sample code. `scripts/ci/cache-keys.mjs` is pointed at
+    // these to prove it still catches each failure it claims to — a guard that
+    // has never been seen to fail is one nobody should trust. They are not
+    // source, nothing imports them, and two of them would not type-check by
+    // design.
+    "scripts/ci/cache-keys.fixtures",
+    "fix-types.ts",
+    "insert-student.ts",
+    "replace-sheet-dialog.ts",
+    "restore-imports.ts",
+    "test-*.ts",
+    "test-*.js"
+  ]
+}

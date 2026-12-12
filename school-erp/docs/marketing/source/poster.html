@@ -1,0 +1,303 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SchoolRadar — launch poster</title>
+<style>
+/*FONT*/
+
+:root {
+  --ink:   #0C241C;
+  --deep:  #0B5F46;
+  --brand: #0F9D6E;
+  --lime:  #7BD63C;
+  --blue:  #1565C0;
+  --muted: #526F63;
+  --wash:  #F3F8F5;
+  --wash2: #E7F1EC;
+  --line:  #D6E5DD;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+@page { size: 297mm 420mm; margin: 0; }
+
+html, body { background: #fff; }
+
+body {
+  font-family: Outfit, 'Avenir Next', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+}
+
+.poster {
+  position: relative;
+  width: 297mm;
+  height: 420mm;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 85% -10%, #EDF6F1 0%, rgba(237,246,241,0) 60%),
+    linear-gradient(180deg, #F7FBF9 0%, #FFFFFF 42%);
+}
+
+/* ── the radar, drawn faintly behind everything ───────────────────────── */
+.arcs { position: absolute; inset: 0; }
+.arcs svg { position: absolute; }
+.arcs .top { top: -120mm; right: -98mm; width: 300mm; height: 300mm; }
+
+.sheet { position: relative; padding: 20mm 20mm 0; }
+
+/* ── header ───────────────────────────────────────────────────────────── */
+header { display: flex; align-items: flex-start; justify-content: space-between; }
+
+.brandline { display: flex; align-items: center; gap: 5.4mm; }
+.brandline img { width: 24mm; height: 24mm; display: block; }
+.wordmark { font-size: 14mm; font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
+.wordmark .r { color: var(--brand); }
+.tagline {
+  margin-top: 2mm;
+  font-size: 4mm; font-weight: 500;
+  letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+.by {
+  text-align: right;
+  padding-top: 2.5mm;
+  font-size: 4.4mm; line-height: 1.7;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted);
+}
+.by strong { display: block; color: var(--ink); font-weight: 700; }
+
+/* ── the announcement ─────────────────────────────────────────────────── */
+.pill {
+  display: inline-flex; align-items: center; gap: 2.4mm;
+  margin-top: 10mm;
+  padding: 2.4mm 5.6mm 2.4mm 4.2mm;
+  border-radius: 99mm;
+  background: var(--brand);
+  color: #fff;
+  font-size: 4.9mm; font-weight: 600;
+  letter-spacing: 0.26em; text-transform: uppercase;
+}
+.pill i { width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--lime); }
+
+h1 {
+  margin-top: 6mm;
+  font-size: 22mm; font-weight: 700;
+  line-height: 0.98; letter-spacing: -0.035em;
+}
+h1 .grad {
+  background: linear-gradient(96deg, var(--blue) 0%, var(--brand) 46%, var(--lime) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.said { display: flex; align-items: flex-end; justify-content: space-between; gap: 10mm; margin-top: 6mm; }
+
+.sub {
+  max-width: 178mm;
+  font-size: 7.2mm; font-weight: 400; line-height: 1.5;
+  color: var(--muted);
+}
+.sub b { color: var(--ink); font-weight: 600; }
+
+.chips { display: flex; flex-direction: column; gap: 2.4mm; flex: none; }
+.chip {
+  display: flex; align-items: center; gap: 2.6mm;
+  padding: 2.6mm 5mm 2.6mm 4mm;
+  border: 0.3mm solid var(--line);
+  border-radius: 99mm;
+  background: #fff;
+  font-size: 5.4mm; font-weight: 500;
+  white-space: nowrap;
+}
+.chip::before {
+  content: ''; flex: none;
+  width: 2.6mm; height: 2.6mm; border-radius: 50%;
+  background: var(--brand);
+}
+.chip b { font-weight: 700; color: var(--brand); }
+
+/* ── the product, on screens ──────────────────────────────────────────── */
+.shots { position: relative; height: 80mm; margin-top: 7mm; }
+.shots img { position: absolute; bottom: 0; }
+.shots .win { left: 0; width: 118mm; }
+.shots .ph1 { left: 146mm; height: 66mm; }
+.shots .ph2 { left: 211mm; height: 76mm; }
+
+.caption {
+  margin-top: 5mm;
+  font-size: 4.8mm; font-weight: 500;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--muted);
+}
+.caption b { color: var(--ink); font-weight: 600; }
+.caption span { color: var(--line); padding: 0 2.5mm; }
+
+/* ── sixteen modules, each with its own icon ──────────────────────────── */
+.modules { margin-top: 6mm; }
+.modules h2 {
+  display: flex; align-items: baseline; gap: 4mm;
+  font-size: 7.2mm; font-weight: 700; letter-spacing: -0.01em;
+  padding-bottom: 3.5mm;
+  border-bottom: 0.3mm solid var(--line);
+}
+.modules h2 em { font-style: normal; font-weight: 500; font-size: 5.4mm; color: var(--muted); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.5mm;
+  margin-top: 4mm;
+}
+.mod {
+  display: flex; align-items: center; gap: 2.8mm;
+  padding: 2.2mm 3.2mm;
+  border: 0.3mm solid var(--line);
+  border-radius: 2.6mm;
+  background: #fff;
+}
+.mod img { width: 10.5mm; height: 10.5mm; flex: none; }
+.mod span { font-size: 5.2mm; font-weight: 500; line-height: 1.15; }
+
+/* ── the band at the foot ─────────────────────────────────────────────── */
+footer {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 62mm;
+  padding: 0 20mm;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(104deg, #0B5F46 0%, #0C241C 74%);
+  color: #fff;
+  overflow: hidden;
+}
+footer::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1.4mm;
+  background: linear-gradient(90deg, var(--blue), var(--brand) 46%, var(--lime));
+}
+footer .glow {
+  position: absolute; left: 20mm; top: -40mm;
+  width: 150mm; height: 150mm; border-radius: 50%;
+  background: radial-gradient(circle, rgba(123,214,60,0.18) 0%, rgba(123,214,60,0) 64%);
+}
+
+.band-left { position: relative; display: flex; align-items: center; gap: 3mm; }
+.band-left .robot { height: 52mm; display: block; }
+.cta { padding-bottom: 4mm; }
+.cta .eyebrow {
+  font-size: 4.6mm; font-weight: 600;
+  letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--lime);
+}
+.cta h3 { margin-top: 2.6mm; font-size: 11mm; font-weight: 700; letter-spacing: -0.02em; }
+.cta .contact {
+  margin-top: 3.4mm;
+  font-size: 6mm; font-weight: 400;
+  color: rgba(255,255,255,0.82);
+}
+.cta .contact span { color: rgba(255,255,255,0.35); padding: 0 2.2mm; }
+
+.qr { position: relative; display: flex; align-items: center; gap: 4.5mm; }
+.qr .label {
+  text-align: right; white-space: nowrap;
+  font-size: 4.4mm; font-weight: 500;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.8;
+}
+.qr .label b { display: block; color: #fff; font-weight: 600; letter-spacing: 0.06em; font-size: 5.6mm; }
+.qr .card {
+  /* 4mm of white around a 24mm code is the four-module quiet zone a scanner wants */
+  width: 32mm; height: 32mm;
+  padding: 4mm;
+  border-radius: 3mm;
+  background: #fff;
+}
+.qr .card svg { width: 100%; height: 100%; display: block; }
+</style>
+
+<div class="poster">
+  <div class="arcs">
+    <svg class="top" viewBox="0 0 400 400" fill="none">
+      <g stroke="#CFE6DA" stroke-width="1.1">
+        <circle cx="200" cy="200" r="90"/>
+        <circle cx="200" cy="200" r="132"/>
+        <circle cx="200" cy="200" r="174"/>
+        <circle cx="200" cy="200" r="216"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="sheet">
+    <header>
+      <div class="brandline">
+        <img src="{{img:public/brand/schoolradar-mark.png:360}}" alt="">
+        <div>
+          <div class="wordmark">school<span class="r">radar</span></div>
+          <div class="tagline">Smarter schools. Brighter tomorrow.</div>
+        </div>
+      </div>
+      <div class="by">A platform by<strong>EduOrbiq</strong></div>
+    </header>
+
+    <div class="pill"><i></i>Now live</div>
+
+    <h1>Your whole school.<br><span class="grad">One platform.</span></h1>
+
+    <div class="said">
+      <p class="sub">Admissions, attendance, fees, exams, transport, payroll —
+        and <b>a free app for every parent.</b></p>
+      <div class="chips">
+        <div class="chip">Your data stays yours</div>
+        <div class="chip">Parent app included</div>
+        <div class="chip">Set up in <b>days</b>, not months</div>
+      </div>
+    </div>
+
+    <div class="shots">
+      <img class="win" src="{{img:docs/sales/source/img/win-overview.png}}" alt="">
+      <img class="ph1" src="{{img:docs/sales/source/img/ph-staff-home.png}}" alt="">
+      <img class="ph2" src="{{img:docs/sales/source/img/ph-parent-home.png}}" alt="">
+    </div>
+
+    <p class="caption"><b>School Overview</b><span>/</span>Staff app<span>/</span>Parent app
+      <span>—</span>real screens, not mock-ups</p>
+
+    <div class="modules">
+      <h2>Sixteen modules. One login. <em>Every one of them included.</em></h2>
+      <div class="grid">
+        <div class="mod"><img src="{{img:public/nav-3d/admission.png}}" alt=""><span>Admission Desk</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/students.png}}" alt=""><span>Student Hub</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/attendance.png}}" alt=""><span>Attendance</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/fees.png}}" alt=""><span>Fee Counter</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/exams.png}}" alt=""><span>Examinations</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/transport.png}}" alt=""><span>Transport Yard</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/communication.png}}" alt=""><span>SMS &amp; Notices</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/chat.png}}" alt=""><span>Chat Room</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/staff.png}}" alt=""><span>Staff Room</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/payroll.png}}" alt=""><span>Payroll Office</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/front-office.png}}" alt=""><span>Front Desk</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/library.png}}" alt=""><span>Library</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/inventory.png}}" alt=""><span>Inventory Store</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/purchases.png}}" alt=""><span>Purchases</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/transactions.png}}" alt=""><span>Transactions</span></div>
+        <div class="mod"><img src="{{img:public/nav-3d/health.png}}" alt=""><span>Health Centre</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="glow"></div>
+    <div class="band-left">
+      <img class="robot" src="{{img:public/brand/mascot-robot-graduate.png:620}}" alt="">
+      <div class="cta">
+        <div class="eyebrow">Now taking demos</div>
+        <h3>See it on your own data.</h3>
+        <div class="contact">www.schoolradar.in<span>·</span>info@schoolradar.in</div>
+      </div>
+    </div>
+    <div class="qr">
+      <div class="label">Scan to<b>Book a demo</b></div>
+      <div class="card">/*QR*/</div>
+    </div>
+  </footer>
+</div>

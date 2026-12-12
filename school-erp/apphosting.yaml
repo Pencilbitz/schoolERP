@@ -1,0 +1,136 @@
+# Firebase App Hosting — how this app is run on Cloud Run.
+#
+# A second home beside Vercel (`vercel.json`), not a replacement for it. Both
+# hosts build the same `next build`; nothing here is read in development.
+#
+# ── Why App Hosting and not Firebase Hosting ───────────────────────────────
+# Firebase Hosting serves files. This app is server-rendered end to end: every
+# page reads a Supabase session through `src/lib/supabase/middleware.ts`, every
+# write is a server action, and `/api/iclock/*` answers attendance terminals
+# over POST. App Hosting runs the Node server on Cloud Run and puts a CDN in
+# front of the static assets, which is the shape this app actually has.
+#
+# ── The region is not a preference ─────────────────────────────────────────
+# The database is in Mumbai, and the round trip to it dominates every page.
+# `vercel.json` pins `bom1` for that reason; the backend here must be created
+# in `asia-south1`, the same city. A backend in us-central serves Mumbai data
+# across an ocean twice per query and will be slower than what it replaces:
+#
+#   firebase apphosting:backends:create --primary-region asia-south1 …
+runConfig:
+  # ── Sized for headless Chromium, not for the HTML ────────────────────────
+  # Most requests need a fraction of this. The PDF renderer does not: every
+  # Download button in the app goes through `src/lib/documents/pdf.ts`, which
+  # launches a real Chromium from `@sparticuz/chromium`. That package is a
+  # browser shipped as brotli archives it UNPACKS TO `/tmp` before it can run —
+  # and on Cloud Run `/tmp` is a tmpfs, so those ~150 MB are charged against
+  # this number, on top of the browser process laying out the page.
+  #
+  # 512 MB (the platform default) cannot hold that. The container is killed
+  # mid-render, which reaches the clerk as a download that produced nothing and
+  # reaches the log as an exit code rather than an error anybody can read.
+  memoryMiB: 2048
+  cpu: 2
+
+  # Chromium is why this is not the default 80.
+  #
+  # Concurrency is how many requests SHARE one container. A single document
+  # being laid out can hold several hundred megabytes, so 80 of them on one
+  # 2 GB instance is an out-of-memory kill — and it takes the other 79
+  # requests, ordinary page loads included, down with it. 20 keeps a batch of
+  # report cards from evicting the school browsing the app.
+  concurrency: 20
+
+  # A cost ceiling, deliberately low for a project that has just been put on a
+  # paid plan. Raise it before a real intake: at 20 concurrent requests each,
+  # 10 instances is ~200 in flight, and the 11th waits.
+  maxInstances: 10
+
+  # ── The one line to change if this is meant to feel fast ─────────────────
+  # 0 means the first visitor after an idle spell waits for a cold start: a
+  # container, then Node, then this app's first render — seconds, not
+  # milliseconds, and exactly the sort of pause that reads as "the site is
+  # slow". 1 keeps one instance warm and removes that pause, and bills for
+  # that instance around the clock whether anybody visits or not.
+  #
+  # Left at 0 because it is the honest default for a host nobody depends on
+  # yet. Set it to 1 the moment a school is pointed here.
+  minInstances: 0
+
+env:
+  # Not a credential — the project's public REST endpoint, already written into
+  # `next.config.ts` as an allowed image host. Plain value so the build is
+  # reproducible from the repo alone.
+  #
+  # BUILD as well as RUNTIME: `NEXT_PUBLIC_*` is INLINED into the client bundle
+  # at compile time, so a value supplied only at runtime arrives after the
+  # decision that needed it. Every variable below that the browser reads is
+  # listed for both phases for this reason.
+  - variable: NEXT_PUBLIC_SUPABASE_URL
+    value: https://qyjgjphpeghjnsqvmqzj.supabase.co
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # Public by design — it ships in the client bundle and RLS is what makes it
+  # safe — but held in Secret Manager anyway, so that no key material at all
+  # lives in this file.
+  - variable: NEXT_PUBLIC_SUPABASE_ANON_KEY
+    secret: supabase-anon-key
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # ── Server-only from here down ───────────────────────────────────────────
+  # The service role key bypasses RLS completely. RUNTIME only: nothing at
+  # build time may read it, and listing BUILD would hand it to the bundler.
+  #
+  # It is also, today, the seed the account vault derives its encryption key
+  # from — `src/lib/auth/account-vault.ts` falls back to it when
+  # AUTH_VAULT_SECRET is unset. Changing this value would make every stored
+  # staff credential undecryptable, so it must be the key for the SAME Supabase
+  # project the URL above names.
+  - variable: SUPABASE_SERVICE_ROLE_KEY
+    secret: supabase-service-role-key
+    availability:
+      - RUNTIME
+
+  # The shared secrets that authenticate machines and schedulers rather than
+  # people: the four dispatch sweeps `npm run sweep` drives.
+  - variable: ALERTS_DISPATCH_SECRET
+    secret: alerts-dispatch-secret
+    availability:
+      - RUNTIME
+  - variable: COMMUNICATION_DISPATCH_SECRET
+    secret: communication-dispatch-secret
+    availability:
+      - RUNTIME
+  - variable: LIBRARY_NOTIFICATIONS_DISPATCH_SECRET
+    secret: library-notifications-dispatch-secret
+    availability:
+      - RUNTIME
+  - variable: ATTENDANCE_REPORT_DISPATCH_SECRET
+    secret: attendance-report-dispatch-secret
+    availability:
+      - RUNTIME
+
+  # ── Deliberately not listed ──────────────────────────────────────────────
+  # NEXT_PUBLIC_TENANT_DOMAIN / NEXT_PUBLIC_APP_HOST
+  #   Only needed once a custom domain is attached. On the generated
+  #   `*.hosted.app` address `labelFromHost` finds no label beneath the
+  #   deployment domain, so `resolveHostScope` answers `neutral` and
+  #   `hostVerdict` passes: the app serves unbranded and `/master` is reachable
+  #   by path, exactly as on a Vercel preview. Set BOTH (to the apex and to the
+  #   host that serves the plain app) when a real domain is pointed here —
+  #   setting the apex alone makes every redirect in `hostVerdict` point at
+  #   `app.<apex>`, which must then actually be served.
+  #
+  # NEXT_PUBLIC_FIREBASE_*
+  #   Push notification config. Empty in `.env.local` too, so it is unset here
+  #   rather than half-set — `src/lib/push` treats absent config as "push is
+  #   off", which is the current state everywhere.
+  #
+  # CHROME_EXECUTABLE_PATH
+  #   Must stay unset. `localChrome()` returns undefined on Linux, which is
+  #   what makes `pdf.ts` fall through to the bundled Chromium. Pointing this
+  #   at anything on Cloud Run breaks every download.

@@ -1,0 +1,27 @@
+@media screen {
+  .editor :global(.ck.ck-toolbar) {
+    background: var(--card);
+    padding: 0.2rem 0.375rem;
+  }
+
+  .editor :global(.tpl-editor--paper .ck.ck-editor__main) {
+    display: flex;
+    max-height: clamp(19rem, 60dvh, 48rem);
+    overflow: auto;
+    padding: 0.75rem;
+  }
+
+  .editor :global(.tpl-editor--paper .ck.ck-editor__main > .ck-editor__editable) {
+    flex: none;
+    max-width: none;
+  }
+
+  .cardPaper :global(.tpl-editor--paper .ck.ck-editor__main > .ck-editor__editable) {
+    padding: 0;
+  }
+
+  .preview {
+    width: max-content;
+    min-width: 100%;
+  }
+}

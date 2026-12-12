@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "734593868785",
+    "project_id": "schoolradar-erp",
+    "storage_bucket": "schoolradar-erp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:734593868785:android:6660d328334ff208859a50",
+        "android_client_info": {
+          "package_name": "com.eduorbiq.schoolradar_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBO_rLxf3VEyTPbur2Up8UC4XfEthbjnNw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

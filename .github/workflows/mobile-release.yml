@@ -1,0 +1,116 @@
+# Builds a Play-Store-signed bundle from the upload key held in encrypted
+# repository secrets.
+#
+# The keystore is never in the tree. It arrives base64 in a secret, is written
+# to the runner's temp directory for the length of the job, and goes with the
+# runner. `key.properties` is generated the same way — the committed file by
+# that name does not exist and must not.
+name: mobile release
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_apk:
+        description: 'Also build a sideloadable APK'
+        type: boolean
+        default: true
+  push:
+    tags:
+      - 'mobile-v*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: stable
+          cache: true
+
+      - name: Restore the upload key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is empty — the build would"
+            echo "::error::silently fall back to the debug key and produce a"
+            echo "::error::bundle the Play Store refuses. Set the secrets first."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          cat > school-erp-app/android/key.properties <<EOF
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=$RUNNER_TEMP/upload.jks
+          EOF
+
+      # The runner for a private repo has about 7 GB of memory. The project's
+      # gradle.properties gives Gradle an 8 GB heap (sized for a laptop), and the
+      # Kotlin daemon starts a second JVM of the same size. The runner was
+      # killed partway through the bundle. A user-level gradle.properties
+      # overrides the project's file, so this changes CI only.
+      - name: Fit Gradle in the runner's memory
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8
+          kotlin.daemon.jvmargs=-Xmx1536m
+          org.gradle.workers.max=2
+          EOF
+
+      - name: Resolve packages
+        working-directory: school-erp-app
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: school-erp-app
+        run: flutter analyze lib
+
+      - name: Build the app bundle
+        working-directory: school-erp-app
+        run: flutter build appbundle --release
+
+      - name: Build the APK
+        if: inputs.build_apk || startsWith(github.ref, 'refs/tags/')
+        working-directory: school-erp-app
+        run: flutter build apk --release
+
+      # Proof the artefact carries the upload key and not Android's debug one,
+      # which is the failure this whole workflow exists to prevent.
+      - name: Check what signed it
+        working-directory: school-erp-app
+        run: |
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          CERT=$(unzip -l "$AAB" | grep -oE 'META-INF/[A-Z0-9_]+\.(RSA|DSA|EC)' | head -1)
+          OWNER=$(unzip -p "$AAB" "$CERT" | keytool -printcert | grep -m1 'Owner:')
+          echo "$OWNER"
+          if echo "$OWNER" | grep -q 'Android Debug'; then
+            echo "::error::Signed with the Android debug key — not publishable."
+            exit 1
+          fi
+
+      - name: Shred the key material
+        if: always()
+        run: rm -f school-erp-app/android/key.properties "$RUNNER_TEMP/upload.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schoolradar-mobile
+          retention-days: 14
+          path: |
+            school-erp-app/build/app/outputs/bundle/release/app-release.aab
+            school-erp-app/build/app/outputs/flutter-apk/app-release.apk

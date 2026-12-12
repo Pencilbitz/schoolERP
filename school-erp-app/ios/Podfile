@@ -1,0 +1,91 @@
+# ==============================================================================
+# 15.5, and it is not a preference.
+#
+# google_mlkit_face_detection and google_mlkit_commons (face attendance,
+# lib/face/) pin `s.platform = :ios, '15.5'` in their podspecs — the highest
+# floor in this app; firebase_core and firebase_messaging want 15.0,
+# file_picker 14.0, camera 13.0. CocoaPods does not reconcile a dependency's
+# floor against a lower project target: it fails the install, minutes in, with
+# "specifies an iOS deployment target which is lower than the deployment target
+# of its dependency". (At 13.0 the Firebase pods alone would already refuse.)
+#
+# Whatever is set here must also be set in Runner.xcodeproj, or the project's
+# own target silently wins for the Runner target itself. Both say 15.5. The
+# CRM app (eduorbiq-crm/crm-app) runs the same face pods on the same floor.
+# ==============================================================================
+platform :ios, '15.5'
+
+# CocoaPods analytics sends network stats synchronously affecting flutter build latency.
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. If you're running pod install manually, make sure flutter pub get is executed first"
+  end
+
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}. Try deleting Generated.xcconfig, then run flutter pub get"
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+flutter_ios_podfile_setup
+
+target 'Runner' do
+  use_frameworks!
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+# ==============================================================================
+# Simulator builds on an Intel Mac (the CRM app's fix, for the same ML Kit).
+#
+# ML Kit ships MLImage/MLKitCommon as fat frameworks holding x86_64 and arm64,
+# but their arm64 slice is built for an iOS *device*, not for the simulator. An
+# Intel Mac's simulator is x86_64, so a build that still lists arm64 picks that
+# device slice and the link fails with "Building for 'iOS-simulator', but
+# linking in object file built for 'iOS'".
+#
+# Excluding arm64 for the simulator SDK leaves x86_64, which every pod here has.
+# Guarded on the host so an Apple Silicon Mac — whose simulator is arm64, where
+# this exclusion would be exactly wrong — is left alone. Device builds (and the
+# App Store archive) are never touched by it.
+# ==============================================================================
+INTEL_HOST = `uname -m`.strip == 'x86_64'
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+
+    target.build_configurations.each do |config|
+      # See the note at the top. flutter_additional_ios_build_settings sets a
+      # floor of its own that is lower than ML Kit's, so this comes after it.
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
+
+      # See the note above the post_install block.
+      config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'arm64' if INTEL_HOST
+    end
+  end
+
+  if INTEL_HOST
+    installer.aggregate_targets.each do |aggregate_target|
+      aggregate_target.xcconfigs.each do |config_name, config_file|
+        config_file.attributes['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'arm64'
+        config_file.save_as(aggregate_target.xcconfig_path(config_name))
+      end
+    end
+  end
+end

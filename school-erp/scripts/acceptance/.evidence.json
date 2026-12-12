@@ -1,0 +1,442 @@
+{
+  "runDate": "2026-09-18",
+  "note": "Day-one inventory measured by 02b-modules.mjs on a tenant created seconds earlier (ZZDAY2), compared against DEMO01, AFTER migrations 0482-0486.",
+  "dayOne": [
+    {
+      "table": "roles",
+      "what": "staff roles",
+      "fresh": 5,
+      "established": 5
+    },
+    {
+      "table": "role_permissions",
+      "what": "what those roles may do — was 13 (Parent only) before 0482",
+      "fresh": 66,
+      "established": 42
+    },
+    {
+      "table": "document_templates",
+      "what": "receipt, report card and transfer certificate — was 2 before 0485",
+      "fresh": 3,
+      "established": 14
+    },
+    {
+      "table": "template_merge_fields",
+      "what": "merge tokens",
+      "fresh": 211,
+      "established": 211
+    },
+    {
+      "table": "chat_settings",
+      "what": "chat switches",
+      "fresh": 1,
+      "established": 1
+    },
+    {
+      "table": "school_settings",
+      "what": "general settings",
+      "fresh": 1,
+      "established": 1
+    },
+    {
+      "table": "fee_settings",
+      "what": "fee module configuration — the school's own decision",
+      "fresh": 0,
+      "established": 1
+    },
+    {
+      "table": "fee_types",
+      "what": "fee heads — the school's own decision",
+      "fresh": 0,
+      "established": 7
+    },
+    {
+      "table": "academic_sessions",
+      "what": "academic years — the school's own decision",
+      "fresh": 0,
+      "established": 1
+    }
+  ],
+  "fixes": [
+    {
+      "id": "0482",
+      "title": "A new school's staff can do their jobs on the first morning",
+      "was": "seed_school_starting_roles() created four staff roles and inserted no role_permissions at all. Only the Parent role was seeded (13 grants). The founder saw everything working because profiles.role='admin' bypasses the matrix; every staff login they created was refused every module.",
+      "now": "The four roles are seeded with 66 grants between them — Administrator 32, Teacher 9, Accountant 5, Front Desk 7 — from one definition, starting_role_grants(), used by both the seed trigger and a backfill for tenants provisioned earlier. Two non-obvious keys are included on purpose: `subjects` for the Teacher and `admission_fees` for the Accountant.",
+      "proof": "A tenant created seconds earlier reports 32/9/5/7. The acceptance suite no longer grants anything by hand; it asserts each seeded role can do its job."
+    },
+    {
+      "id": "0483",
+      "title": "Taking a school fee needs the FEES permission",
+      "was": "Every policy on fee_receipts was gated on `admission_fees`, so an accountant holding the whole Fees module was refused at the counter with a generic 42501.",
+      "now": "One rule, can_touch_fee_receipt(): an application-fee row still needs `admission_fees`; a student receipt is reachable with either `fees` or `admission_fees`. Strictly additive — nobody who could take a fee yesterday lost access.",
+      "proof": "A probe role holding only `fees` and `students` — verified at runtime to NOT hold admission_fees — took a receipt in both schools."
+    },
+    {
+      "id": "0484",
+      "title": "The year rollover stops blaming the data for a missing grant",
+      "was": "carry_fee_setup_forward() ran under the caller's RLS and read academic_sessions, which is gated on `academics`. An accountant without it got \"One of those academic years does not exist, or is not yours to read\".",
+      "now": "SECURITY DEFINER with an explicit can_do('fees','edit') check and an explicit tenant-boundary check. Three distinct problems now get three distinct sentences.",
+      "proof": "A clerk holding only `fees` carried the setup forward; the old sentence no longer appears."
+    },
+    {
+      "id": "0485",
+      "title": "A new school can issue a leaving certificate",
+      "was": "template_library held no transfer_certificate at all, so no school was ever provisioned with one and issueTransferCertificate refused every leaver.",
+      "now": "The proven design DEMO and DEMO01 already carried is promoted into the library as a starter, and backfilled to existing schools that have none.",
+      "proof": "Both test schools issued TC0001 — 4,681 and 4,695 bytes of rendered HTML — and the child was correctly scheduled to leave rather than struck off immediately (0257)."
+    },
+    {
+      "id": "0486",
+      "title": "A school that has been used can be deleted",
+      "was": "purge_school() failed on any tenant that had been used. A non-null profiles.role_id failed the cascade outright (4 of 4); seven delete guards ignored app.purge_tenant, so a published exam or a linked admission blocked it; guard_enquiry_delete refused the postgres superuser; and PostgREST's 8s statement_timeout cut off the cascade on a school with a year of data.",
+      "now": "purge_school nulls the role pointer itself, carries a 120-second timeout, and the seven guards stand down while a purge is running — via one helper, purging_tenant(). Every guard is exactly as strict for ordinary work.",
+      "proof": "The migration builds a school with a published exam and a linked admission, proves an ordinary delete is still refused, then purges it and checks nothing outlived it. The suite now tears its tenants down through the supported call in ~8 seconds. Proved again at size on 2026-09-19: ZZT1 — 1,000 children, a year of registers, receipts, a published exam, a confirmed admission, library loans, a purchase order and a settlement — purged through the ordinary service-role call in 8,433 ms. That is ABOVE PostgREST's 8-second statement_timeout, so it completed only because 0486 pins 120 seconds on the function itself; without that half of the fix it would have been cut off mid-cascade."
+    },
+    {
+      "id": "app",
+      "title": "A missing grant is no longer reported as missing data",
+      "was": "saveMarks answered \"That subject is no longer allocated to this class\" to a teacher who simply could not read class_subjects — a sentence about the timetable, for a problem with the role.",
+      "now": "The grant is checked before the data is blamed, and the message names the screen an administrator has to open.",
+      "proof": "src/features/exams/actions.ts; the suite asserts the old sentence never comes back."
+    },
+    {
+      "id": "0487",
+      "title": "A school can record an incident, and issue a gate pass",
+      "was": "createIncident() asks next_discipline_number() for a reference first, and that function was not SECURITY DEFINER — it ran as the caller and wrote to discipline_number_seq, a table with RLS enabled and ZERO policies. RLS with no policy is not a strict door, it is a wall: every write refused, for every role, including an administrator holding all 32 page keys. The action surfaced it as the generic \"You do not have permission\", which reads like something a school could fix. next_front_office_number() and front_office_number_seq were the same shape, and that is what a gate pass numbers itself from.",
+      "now": "Both counters are SECURITY DEFINER with an explicit tenant check (they take p_school_id, which is exactly the hole 0287 closed elsewhere) and an explicit module-grant check. The sequence tables stay closed — a numbering counter a user can write to is a receipt book with a pencil in it.",
+      "proof": "Both schools recorded an incident through createIncident() after the migration, having been refused before it. The migration itself proves the tenant check fires by asserting a 42501 for a caller with no session."
+    },
+    {
+      "id": "app-2",
+      "title": "Two action modules were unimportable by the project's own tooling",
+      "was": "src/features/procurement/actions.ts and src/features/suppliers/actions.ts imported `ActionResult` as a VALUE (`import { ActionResult, ... }`) where every other action file uses `type ActionResult`. Next's bundler elides it, so the app is fine — but anything running under Node's --experimental-strip-types cannot import those modules at all, which is the repo's own CI guards, its unit tests, and this harness. Two modules were structurally untestable.",
+      "now": "Both use `type ActionResult`, matching the other 100-odd action files.",
+      "proof": "Stage 02d imports and calls procurement's savePurchaseConfig; it threw `does not provide an export named 'ActionResult'` before the change and saves after it."
+    },
+    {
+      "id": "tests",
+      "title": "The unit suite failed about one run in ten",
+      "was": "Node runs test files concurrently in a single process. `ses-identity.test.ts` swaps `globalThis.fetch` to stub an AWS response, and two other files (`pdf-ssrf`, `sns-signature`) use fetch themselves — so whichever ran inside the stub's window saw somebody else's fetch. Measured: roughly 1 failure in 10 full runs, and 8 clean runs out of 8 with that one file removed.",
+      "now": "`test:unit` passes `--test-isolation=process`, so each file gets its own process and nothing is shared. No test file was edited.",
+      "proof": "6 consecutive full runs at 143/143 after the change, against 2 failures observed in the 11 runs before it."
+    },
+    {
+      "id": "harness",
+      "title": "The suite could go confidently wrong after a migration",
+      "was": "Applying DDL makes PostgREST reload its schema cache, which saturates two burstable vCPUs. A run started in that window produced NINE 'major' findings across the admission funnel and the composer — every one of them `canceling statement due to statement timeout` or `Could not query the database for the schema cache`. They read exactly like product defects. Re-run on a settled instance, all nine were gone.",
+      "now": "Every writing stage calls `awaitSettledDatabase()` first and says out loud when it is waiting. A suite that fails is useful; a suite that goes confidently wrong is worse than none.",
+      "proof": "The run that produced the nine findings also recorded provisioning at 23.7s against a normal 2.9s — the contention is visible in the metrics as well as the errors."
+    },
+    {
+      "id": "audit",
+      "title": "No fee waiver could ever be approved or refused",
+      "was": "`auditedAction` refuses an event whose `requiresReason` is true unless the payload carries a justification, and it read exactly one field: `reason`. Zod strips keys a schema does not declare — and `waiverDecisionSchema` calls the field `remark`. So the justification never reached the audit layer, and every decision failed permanently with \"Give a reason of at least 10 characters\" shown to somebody who had just written one. The approve screen (`waiver-approve.tsx`) sends `{ id, decision, remark }`, so there was no way to get through it. `fee.wallet.adjusted` and `fee.wallet.transfer` have the same shape, with the field named `note`.",
+      "now": "The audit layer accepts `reason`, `remark` or `note` — `requiresReason` is about HAVING a justification, not about which field carries it — and reports a failure against the field the caller actually sent, so the message lands on the box the person typed into.",
+      "proof": "Before: refused with the reason message. After: the refusal moved to a genuine downstream rule — \"You raised this, so somebody else has to decide it\" — and once a second person decided, a 1,500 waiver was approved in both schools. `scripts/test/unit/audit-reason.test.ts` now fails if any reason-requiring event is paired with a schema declaring no field the layer reads."
+    },
+    {
+      "id": "0489",
+      "title": "The library could not order a book, receive one, or number a fine",
+      "was": "`next_series_no` gets a document's number from `number_series` or, failing that, from the built-in `number_series_defaults`. A doc type in neither raises \"Unknown numbering series\". Three library doc types were in neither — `library_purchase_request`, `library_purchase_order`, `library_purchase_grn` — so the whole procurement chain refused at its first step, in every school, for every role. Only one school in this database has ANY configured series (DEMO has two), which is why nothing was masking it.",
+      "now": "The three are in the defaults, following the `LIB-` family already there. Defaults rather than a per-school seed, so every existing and future tenant is fixed at once and a school that configures its own prefix still overrides it.",
+      "proof": "The chain now runs end to end and the shelf grew from 1 copy to 6. The migration's own check is an AUDIT, not a list: it reads every doc type any Postgres function asks for and fails if one has no default — which is how the first version of this fix was caught guessing `library_grn` when the RPC asks for `library_purchase_grn`."
+    },
+    {
+      "id": "no-op",
+      "title": "Assigning a fee category reported success and changed nothing",
+      "was": "`assignFeeCategory` updates `students.fee_category_id`, checked `updated.error`, and returned `changed: moving.length` — the count it INTENDED. RLS filters an UPDATE rather than refusing it, so a clerk holding `fees` edit and `students` view-only got no error at all: the statement succeeded, matched nothing, and the action reported every child moved. The screen said two hundred children were in a fee category, the audit trail recorded it as done, and not one of them was billed.",
+      "now": "The action compares the rows actually returned against the rows it meant to change and refuses by name when they differ, telling the caller which grant is missing.",
+      "proof": "Measured with a purpose-built role (`fees` edit, `students` view): before, ok = true with 0 of 5 changed; after, refused with \"Your role can see students but not edit them\". A scan for the same shape across `src/features` found one other candidate — `chat/actions.ts` — which already uses the returned rows rather than the intended count."
+    },
+    {
+      "id": "fee-card",
+      "title": "The fee card chased money it had already written off",
+      "was": "`const balance = card.totals.payable - card.received` on the student fee card never subtracted approved waivers. The LINE table on the same screen does subtract them, so the two halves disagreed by exactly the amount forgiven. Measured on a real screen: a child billed 18,750 with 6,500 paid and a 1,500 waiver APPROVED read as owing 12,250 in the headline and 10,750 across the rows. The school chases the difference; the parent holds a letter saying it was forgiven.",
+      "now": "The balance subtracts the waived total, summed from the card's own instalment lines — `card.totals` carries no waived figure, which is why it was missed.",
+      "proof": "Caught by looking at the rendered page, not by an API test. Every one of the 148 unit tests passed, the waiver action returned ok, and the database row read `approved` — the defect lived only in the arithmetic the screen showed."
+    },
+    {
+      "id": "portal-copy",
+      "title": "A family owing ₹18,000 was told there was nothing on their account",
+      "was": "The parent portal's Fees page shows two registers — challans raised and receipts issued — and deliberately computes no balance. That design is sound and well argued in the code ('a single computed balance would be a third number for the two of them to disagree with'), and the fee-card defect found the same day is the proof of it. The EMPTY STATE was the problem: a child carrying ₹18,000 with the first instalment already overdue, for whom no challan had been raised, was shown 'Nothing on the account yet'. A parent reads 'account' as 'what we owe'.",
+      "now": "'No challans or receipts yet', with a description that says what the page is and is not — and points at the office for a statement of what is owed. The architecture is untouched.",
+      "proof": "Seen on the rendered portal, signed in as the child's own guardian, against a staff-side balance of ₹18,000 confirmed in the database."
+    },
+    {
+      "id": "0490",
+      "title": "A new school could not produce six of its nine documents",
+      "was": "`seed_school_starter_templates()` gives a school every design marked `is_starter`. Nine document kinds live in `template_library` and only three were marked — a receipt, a report card, and the transfer certificate 0485 added. The other six were present, complete and unreachable: a school provisioned today could not raise a fee challan, issue either fee certificate, receipt an application fee, print an identity card, or write a letter. Each refuses with the same sentence, pointing at a screen the school has no reason to think is empty: 'No fee challan has been designed for this class yet.'",
+      "now": "One ordinary design per kind is marked as a starter, on A4, and backfilled to every existing school — 45 designs added across the tenants already running. The US Letter variants stay unmarked; these schools are in India.",
+      "proof": "Pressing Challan on a real fee card refused before the migration and, after it, issued CHL0001 in three copies with the arithmetic right: ₹7,500 (₹9,000 less the ₹1,500 waived) + ₹9,000 + ₹750 = ₹17,250, and the amount in words. The migration's own check reads the library rather than a list, so a kind added later without a starter fails there instead of at a counter."
+    },
+    {
+      "id": "—",
+      "title": "Every school was told the same wrong reason its messages did not go",
+      "was": "A campaign that reached nobody answered \"SMS and email are both switched off for this school\", in three different situations: the channel really was off; no provider was registered anywhere; or a shared provider was available but the school had stated no sender identity. Only the first is a switch. The other two sent an administrator to a toggle that was already in the right position — and the two acceptance tenants turned out to be the third case, which neither the message nor the original finding had guessed.",
+      "now": "channelReadiness() reports WHICH of the three applies, and unsendableReason() composes a sentence naming it and where to go. configuredChannels() is unchanged in shape and now derives from the same read, so the rule cannot drift between them, and it stays the booleans-only value that may cross to a browser. Applied at all four places that printed the old sentence, including the admission dialog — which had no way to know the cause and is now handed it.",
+      "proof": "Both tenants now read: \"Nothing could be sent. SMS and email run on the shared account, which cannot say who the message is from. Set the school’s SMS sender ID and reply address on its profile first.\" Eight unit tests cover the three causes, two channels beaten two different ways, a single beaten channel, and the initialism."
+    },
+    {
+      "id": "—",
+      "title": "A doc comment promised the opposite of what the code does",
+      "was": "sendCommunication carried two stacked doc comments. The first — left behind by the change that split the channels apart — said \"when the function is not deployed, the message is still recorded as sent so notices remain usable without push configured\". Three lines below it, the code marks the campaign failed and returns an error.",
+      "now": "Deleted. The comment describing the current design is the one that remains.",
+      "proof": "The push campaign still fails with \"Check that the send-notification edge function is deployed\" — which is now what the file says it will do."
+    }
+  ],
+  "coverage": [
+    {
+      "module": "Report cards",
+      "result": "20 cards per class, ~302 KB of rendered HTML, carrying real marks"
+    },
+    {
+      "module": "Library",
+      "result": "masters, catalogue, copy, borrower, issue and return — copy back to `available`, fine 0"
+    },
+    {
+      "module": "Transport",
+      "result": "route with 3 stops, and a child assigned to a stop"
+    },
+    {
+      "module": "Discipline",
+      "result": "incident recorded — after 0487; impossible before it"
+    },
+    {
+      "module": "Health",
+      "result": "nurse visit recorded"
+    },
+    {
+      "module": "Front office",
+      "result": "visitor registered against a host"
+    },
+    {
+      "module": "Gate passes",
+      "result": "issued for a student — the front-office half of 0487"
+    },
+    {
+      "module": "Payroll",
+      "result": "component → structure → cycle → run; gross 16,000 − deductions 4,800 = net 11,200, and the arithmetic is asserted"
+    },
+    {
+      "module": "Inventory",
+      "result": "category → store → item → item-store mapping → stock adjustment; ledger sums to the 250 added"
+    },
+    {
+      "module": "Chat",
+      "result": "conversation started and a message sent; neither school can read the other's conversation"
+    },
+    {
+      "module": "Fixed assets",
+      "result": "the `fixed_asset` category type — the module is a client hook over the inventory tables, with no actions of its own"
+    },
+    {
+      "module": "Procurement",
+      "result": "purchase configuration saved"
+    },
+    {
+      "module": "Library — deep",
+      "result": "reservation made and cancelled; a 46-day overdue return produced a fine of 0 against 0 fine rules"
+    },
+    {
+      "module": "Payroll — deep",
+      "result": "a 60,000 loan scheduled into 6 instalments totalling exactly 60,000, then closed"
+    },
+    {
+      "module": "Inventory — deep",
+      "result": "purchase request raised and approved; the decision stuck"
+    },
+    {
+      "module": "Transport — deep",
+      "result": "a stop priced at 1,200 with its fee head created — the fare is billable, not just recorded"
+    },
+    {
+      "module": "Fees — billing",
+      "result": "122 children into a category, tuition priced per class per instalment; a child is billed exactly 18,000 (9,000 x 2)"
+    },
+    {
+      "module": "Fees — waiver",
+      "result": "1,500 written off — raised by the accountant, approved by the administrator, because the two-person rule requires two people"
+    },
+    {
+      "module": "Fees — adhoc charge",
+      "result": "750 raised against an `adhoc`-nature head; mandatory and optional heads are correctly refused as already structure-priced"
+    },
+    {
+      "module": "Library — procurement",
+      "result": "request → decision → order → goods received; copies on the shelf went 1 → 6, so the GRN created real stock"
+    },
+    {
+      "module": "Payroll — settlement",
+      "result": "a staff exit initiated, approved, and a settlement opened and computed; gross − deductions = net"
+    },
+    {
+      "module": "Fees — concession",
+      "result": "a sibling discount created against tuition and granted to a child"
+    },
+    {
+      "module": "Receipt print",
+      "result": "3 receipts per school rendered as one bundle, ~15.9 KB; every receipt number on the page and every amount matching its ledger row"
+    },
+    {
+      "module": "ID cards",
+      "result": "15 cards for Grade 1-A, ~33 KB; every sampled child named on their own card"
+    },
+    {
+      "module": "Letters",
+      "result": "the letterhead design merged for a named child, ~2 KB, no token left unresolved"
+    }
+  ],
+  "scale": {
+    "grown": "ZZT1 to 1,000 children in the year (898 still on the register; the rest were promoted into 2027-2028 by stage 03). ZZT2 held at 120 as the control.",
+    "register": "35 registers marked by 4 teachers at once, largest section 156 children: p50 933 ms, p95 1,557 ms, ~7.5 ms per child marked.",
+    "registerRead": "A 156-child register loads in p50 191 ms, p95 276 ms.",
+    "pagesAt122": "p95 at 16 concurrent was 1.6x the p95 at 1.",
+    "pagesAt1000": "p95 at 16 concurrent is 2.5x-3.5x the p95 at 1 across three settled runs (1,699 ms and 2,825 ms). 48/48 requests succeeded at every level, both sizes.",
+    "perPageAt1000": "/students with 1,000 children and 16 readers: p50 1,159 ms. /dashboard 913 ms. /exams 3,092 ms.",
+    "truncation": "A plain read asking for 2,000 rows returns exactly 1,000 with no error — PostgREST's page size. Whole-school reads must go through `selectAll`.",
+    "storage": "878 children and 35 registers added under 1 MB of measured growth, against a database already carrying ~63 MB of reclaimable index bloat.",
+    "caveat": "The first ramp at this size measured 18.7 s p95 (22x) and did NOT reproduce — it was the database still catching up from the bulk writes. The settle gate is now 400 ms because of it."
+  },
+  "teardown": {
+    "result": "Both tenants removed through the supported call. ZZT1 (1,000 children) in 8,433 ms, ZZT2 (120) in 1,900 ms. 16 of 16 logins removed. Nothing left behind.",
+    "note": "The database did not shrink — deleted space returns to Postgres's free space map, not to the operating system. Reclaiming it needs VACUUM FULL, which is also what the ~63 MB of template_merge_fields index bloat needs."
+  },
+  "browser": {
+    "what": "Signed in as the fixture's own administrator through the real login form and drove headless Chrome over the production build.",
+    "screens": "Dashboard (121 on the roll, 6 classes, both calendar events), Student Hub (121 students, correct admission numbers, pagination 1-25 of 121), Attendance Register, Fee Counter (121 students), and a student's Fee card. Then the money screens: Dues & defaulters (reconciles exactly — ₹3,00,750 = ₹3,77,250 − ₹76,500), Fee reports (32 reports), and the parent portal's Fees page signed in as a real guardian. Then the print paths: a fee challan issued and rendered from the fee card.",
+    "result": "Every screen rendered real data correctly — and the fee card exposed a money bug that no API test could see."
+  },
+  "ci": {
+    "ran": 45,
+    "passed": 38,
+    "note": "npm run ci chains lint first, so a lint failure had meant no guard ran at all. Run individually for the first time here.",
+    "red": [
+      {
+        "guard": "ci:contract",
+        "mine": false,
+        "why": "Two known gaps, both documented in the code. The library module deliberately carries no iam/ registration -- docs/architecture/20-library-module.md says the module \"doesn’t yet carry that much irreversible design risk\", and iam.ts records that shadow mode returns the legacy answer until it lands. Separately, can() returns true for any admin role, bypassing the grant matrix, so the legacy engine reports approve/export/print on every page while the IAM side compiles them from grant rows and reports false."
+      },
+      {
+        "guard": "ci:scope",
+        "mine": false,
+        "why": "Two students carry no class or section -- one in DEMO, one in TEST. Neither is a fixture tenant; both predate this work."
+      },
+      {
+        "guard": "ci:counter",
+        "mine": false,
+        "why": "Environmental. Supabase answers 403 creating the login role the guard needs: \"your account does not have the necessary privileges\". The same access-control wall that killed db query --linked."
+      },
+      {
+        "guard": "ci:leaving",
+        "mine": false,
+        "why": "The same 403."
+      },
+      {
+        "guard": "ci:exams",
+        "mine": false,
+        "why": "Red at HEAD before any of this work."
+      },
+      {
+        "guard": "ci:migrations",
+        "mine": false,
+        "why": "Red at HEAD before any of this work; the guard cannot see an alter table ... rename to."
+      },
+      {
+        "guard": "ci:outbox",
+        "mine": false,
+        "why": "Concurrently-added auth code calls a provider directly instead of queueing it, against SCALE-PLAN rule 2. It is moving while this runs: the guard named password-reset-actions.ts at one point in this session and auth-challenge.ts an hour later."
+      }
+    ],
+    "fixedHere": {
+      "guard": "ci:rollups",
+      "why": "This one WAS the acceptance run. The fixture wrote 2,420 attendance rows, 152 exam marks and 43 receipts; the three rollups are refreshed by pg_cron nightly (19:10, 19:25, 19:40) and had not run since. Running the refresh by hand turned the guard green. It is recorded because it looked exactly like a defect first: the source tables held thousands of rows, the rollups held none, and no trigger maintains them. What makes it harmless is that attendance_dashboard, exams_dashboard and fees_dashboard read the rollups through SQL functions -- which is also why a grep of src/ for the table names finds nothing and suggests, wrongly, that they are dead weight."
+    },
+    "lint": {
+      "before": 496,
+      "after": 478,
+      "fixed": "8 prefer-const, 9 unescaped JSX entities (rendered output byte-identical), 2 @ts-ignore → @ts-expect-error",
+      "remains": "419 @typescript-eslint/no-explicit-any across 90 source files, and 22 no-require-imports. Real typing work, not a configuration problem, and none of it introduced here — every file changed in this run carries zero lint errors.",
+      "scope": {
+        "byModule": [
+          [
+            "inventory",
+            133
+          ],
+          [
+            "transport",
+            107
+          ],
+          [
+            "staff",
+            50
+          ],
+          [
+            "settings",
+            36
+          ],
+          [
+            "students",
+            32
+          ],
+          [
+            "procurement",
+            11
+          ],
+          [
+            "purchases",
+            9
+          ]
+        ],
+        "byShape": [
+          [
+            "as any",
+            177
+          ],
+          [
+            "callback param (x: any) =>",
+            94
+          ],
+          [
+            "useState<any[]> and similar",
+            81
+          ],
+          [
+            "any[]",
+            37
+          ],
+          [
+            "catch (e: any)",
+            16
+          ],
+          [
+            "Record<string, any>",
+            10
+          ],
+          [
+            "interface field",
+            3
+          ]
+        ],
+        "note": "Two modules hold 57% of it: inventory and transport. That makes the work scopeable — it is not 90 files of scattered debt but two subsystems plus a tail. None of the shapes is a mechanical fix: even `catch (err: any)` cannot simply lose its annotation, because under this project’s strict settings the variable then becomes `unknown` and every `err.message` below it stops compiling."
+      }
+    },
+    "build": "next build succeeds: 563 routes, exit 0. tsc --noEmit is clean. 187 unit tests pass.",
+    "unblocked": {
+      "script": "ci:guards",
+      "why": "The guards do not depend on lint having passed; they were only unreachable because `ci` chains lint first and short-circuits. `npm run ci:guards` runs the same 46 steps without it, so the gates are available today whatever is decided about `no-explicit-any`. `ci` is left exactly as it was — this adds a door, it does not lower the standard."
+    },
+    "verifiedBy": "npm run ci:guards — 38 of 45 pass, exit 1, each failure named."
+  },
+  "tests": {
+    "count": 193,
+    "suites": 28,
+    "note": "A snapshot — concurrent sessions are adding suites; it was 187 an hour earlier."
+  },
+  "storage": {
+    "before": "231 MB",
+    "after": "124 MB",
+    "reclaimed": "107 MB",
+    "how": "REINDEX TABLE CONCURRENTLY, online"
+  }
+}

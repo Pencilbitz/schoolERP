@@ -1,0 +1,14 @@
+# Copy to `key.properties` and fill in. That file is gitignored, and the
+# keystore it points at must live OUTSIDE the repository.
+#
+# Create the keystore once:
+#   keytool -genkeypair -v -keystore ~/keys/schoolradar-upload.jks \
+#     -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 \
+#     -alias schoolradar
+#
+# Losing this keystore means no further update of the app can ever be
+# published under the same listing. Back it up somewhere that is not a laptop.
+storePassword=
+keyPassword=
+keyAlias=schoolradar
+storeFile=/absolute/path/to/schoolradar-upload.jks

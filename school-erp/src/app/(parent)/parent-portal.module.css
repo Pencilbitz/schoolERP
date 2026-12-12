@@ -1,0 +1,32 @@
+.frame {
+  width: 100%;
+  max-width: 90rem;
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2.7vw, 2rem);
+}
+
+@media screen {
+  .content {
+    --card-radius: 1rem;
+  }
+
+  .content :global(.workspace-page-header) {
+    padding: clamp(1rem, 2.4vw, 1.625rem);
+    border-inline-start-width: 1px;
+    background-image: linear-gradient(
+      115deg,
+      color-mix(in oklab, var(--primary) 12%, var(--card)),
+      var(--card) 70%
+    );
+  }
+
+  .content :global(.workspace-page-header) h1 {
+    font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+    overflow-wrap: anywhere;
+  }
+
+  .content :global(.workspace-page-header) p {
+    overflow-wrap: anywhere;
+  }
+}

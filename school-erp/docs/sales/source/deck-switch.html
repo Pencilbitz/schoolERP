@@ -1,0 +1,1020 @@
+<!doctype html><html><head><meta charset='utf-8'>
+<title>SchoolRadar — Sales Deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #F3F8F5; }
+body {
+  font-family: 'Avenir Next', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #0C241C;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.slide {
+  position: relative; width: 1280px; height: 720px; overflow: hidden;
+  background:
+    radial-gradient(900px 520px at 88% -12%, rgba(15,157,110,.10), transparent 62%),
+    radial-gradient(680px 420px at -8% 108%, rgba(21,101,192,.07), transparent 60%),
+    #F3F8F5;
+  page-break-after: always; break-after: page;
+}
+.slide:last-child { page-break-after: auto; break-after: auto; }
+
+.pad { padding: 54px 64px 66px; height: 100%; display: flex; flex-direction: column; }
+
+.kicker {
+  font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: #0A7B55; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+}
+.kicker::before {
+  content: ''; width: 24px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, #0F9D6E, #7BD63C);
+}
+.title { font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -.016em; }
+.title.big { font-size: 48px; }
+.lead {
+  font-size: 16.5px; line-height: 1.52; color: #526F63;
+  max-width: 860px; margin-top: 14px;
+}
+.lead.narrow { max-width: 430px; margin-top: 0; font-size: 15px; }
+
+/* footer */
+.foot {
+  position: absolute; left: 64px; right: 64px; bottom: 24px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 10.5px; color: #526F63; opacity: .78;
+  border-top: 1px solid #D6E5DD; padding-top: 10px;
+}
+.foot strong { font-weight: 600; color: #0A7B55; }
+
+/* ── cover ───────────────────────────────────────────────────────────── */
+.cover, .closing {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  background: linear-gradient(135deg, #07301F 0%, #0B5F46 46%, #0D7A58 100%);
+  color: #fff;
+}
+.cover-glow {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(620px 380px at 78% 8%, rgba(123,214,60,.22), transparent 62%),
+    radial-gradient(520px 420px at 6% 96%, rgba(21,101,192,.30), transparent 64%);
+}
+.cover-left { position: absolute; left: 64px; top: 70px; width: 560px; z-index: 2; }
+.brandline { display: flex; align-items: center; gap: 13px; margin-bottom: 32px; }
+.brandline img { height: 50px; width: 50px; }
+.brandline strong {
+  display: block; font-size: 25px; font-weight: 600; letter-spacing: -.012em;
+  color: #fff; line-height: 1.05;
+}
+.brandline span {
+  display: block; font-size: 10px; letter-spacing: .20em; text-transform: uppercase;
+  color: #7BD63C; margin-top: 4px;
+}
+.cover-kicker {
+  font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  color: #7BD63C; margin-bottom: 14px;
+}
+.cover-title { font-size: 54px; line-height: 1.06; font-weight: 600; letter-spacing: -.022em; }
+.cover-sub {
+  font-size: 16.5px; line-height: 1.55; margin-top: 20px; color: rgba(255,255,255,.84);
+  max-width: 520px;
+}
+.cover-chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+.chip {
+  font-size: 12.5px; font-weight: 500; padding: 7px 14px; border-radius: 999px;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+  color: rgba(255,255,255,.94);
+}
+.cover-shot { position: absolute; right: -140px; top: 108px; width: 760px; z-index: 1; }
+.cover-shot img { width: 100%; display: block; }
+.cover-robot {
+  position: absolute; left: 64px; bottom: 58px; height: 196px; z-index: 3;
+  filter: drop-shadow(0 18px 26px rgba(0,0,0,.42));
+}
+.app-robot {
+  position: absolute; right: 168px; bottom: 182px; height: 178px;
+  filter: drop-shadow(0 14px 22px rgba(12,36,28,.26));
+}
+.close-robot {
+  position: absolute; right: 104px; bottom: 56px; height: 292px; z-index: 2;
+  filter: drop-shadow(0 20px 30px rgba(0,0,0,.42));
+}
+.cover-foot {
+  position: absolute; left: 252px; bottom: 34px; z-index: 2;
+  font-size: 11.5px; color: rgba(255,255,255,.62); letter-spacing: .03em;
+}
+
+/* ── cards ───────────────────────────────────────────────────────────── */
+.card-row { display: flex; gap: 16px; margin: auto 0; align-items: stretch; }
+.card {
+  flex: 1; background: #fff; border-radius: 16px; padding: 24px 22px 22px;
+  border: 1px solid #D6E5DD; position: relative; overflow: hidden;
+  box-shadow: 0 1px 2px rgba(12,36,28,.04), 0 14px 30px -22px rgba(12,36,28,.30);
+}
+.card::before {
+  content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 4px;
+  background: var(--accent);
+}
+.card-tag {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 12px;
+}
+.card h3 { font-size: 18.5px; font-weight: 600; line-height: 1.25; margin-bottom: 10px; }
+.card p { font-size: 14px; line-height: 1.52; color: #526F63; }
+.cards-foot {
+  margin-top: 20px; font-size: 13.5px; color: #526F63;
+  padding-left: 14px; border-left: 3px solid #0F9D6E;
+}
+
+/* ── statement ───────────────────────────────────────────────────────── */
+.statement-body { margin-top: 22px; max-width: 880px; }
+.statement-body p { font-size: 17px; line-height: 1.58; color: #526F63; margin-bottom: 12px; }
+.statement-body p:first-child {
+  font-size: 20px; color: #0C241C; font-weight: 500; line-height: 1.45;
+}
+.pillar-row { display: flex; gap: 18px; }
+.flow { display: flex; align-items: center; gap: 12px; margin: auto 0; flex-wrap: nowrap; }
+.flow-step {
+  flex: 1; background: #fff; border: 1px solid #D6E5DD; border-radius: 999px;
+  padding: 13px 18px; font-size: 13.5px; font-weight: 500; text-align: center;
+  box-shadow: 0 10px 22px -20px rgba(12,36,28,.45);
+}
+.flow-arrow {
+  width: 20px; height: 2px; flex-shrink: 0; position: relative;
+  background: #0F9D6E; opacity: .55;
+}
+.flow-arrow::after {
+  content: ''; position: absolute; right: -1px; top: -3px; width: 7px; height: 7px;
+  border-top: 2px solid #0F9D6E; border-right: 2px solid #0F9D6E;
+  transform: rotate(45deg);
+}
+.pillar {
+  flex: 1; background: #fff; border: 1px solid #D6E5DD; border-radius: 16px;
+  padding: 22px 20px; border-top: 4px solid #0F9D6E;
+  box-shadow: 0 14px 30px -24px rgba(12,36,28,.35);
+}
+.pillar:nth-child(2) { border-top-color: #1565C0; }
+.pillar:nth-child(3) { border-top-color: #E8940C; }
+.pillar h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.pillar p { font-size: 13.5px; line-height: 1.5; color: #526F63; }
+
+/* ── proof ───────────────────────────────────────────────────────────── */
+.fig-row { display: flex; gap: 18px; margin: auto 0; align-items: stretch; }
+.fig {
+  flex: 1; background: #fff; border: 1px solid #D6E5DD; border-radius: 18px;
+  padding: 34px 26px; display: flex; flex-direction: column;
+  box-shadow: 0 1px 2px rgba(12,36,28,.04), 0 18px 38px -26px rgba(12,36,28,.34);
+}
+.fig-value {
+  font-size: 62px; font-weight: 600; letter-spacing: -.03em; line-height: 1;
+  background: linear-gradient(135deg, #0F9D6E, #1565C0);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.fig-label {
+  font-size: 15px; font-weight: 600; margin-top: 14px; padding-bottom: 14px;
+  border-bottom: 1px solid #D6E5DD;
+}
+.fig p { font-size: 13.5px; line-height: 1.5; color: #526F63; margin-top: 14px; }
+
+/* ── hero ────────────────────────────────────────────────────────────── */
+.hero { padding-bottom: 0; }
+.hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+.hero-points { list-style: none; width: 540px; padding-top: 6px; }
+.hero-points li {
+  font-size: 13.5px; line-height: 1.5; color: #526F63; padding-left: 20px;
+  margin-bottom: 9px; position: relative;
+}
+.hero-points li::before {
+  content: ''; position: absolute; left: 0; top: 7px; width: 7px; height: 7px;
+  border-radius: 50%; background: #0F9D6E;
+}
+.hero-shot { margin-top: 10px; width: 1060px; align-self: center; }
+.hero-shot img { width: 100%; display: block; }
+
+/* ── module grid ─────────────────────────────────────────────────────── */
+.tile-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin: auto 0;
+}
+.tile {
+  background: #fff; border: 1px solid #D6E5DD; border-radius: 13px;
+  padding: 13px 14px; display: flex; align-items: center; gap: 11px;
+  box-shadow: 0 10px 22px -20px rgba(12,36,28,.40);
+}
+.tile img { width: 36px; height: 36px; flex-shrink: 0; }
+.tile h4 { font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+.tile p { font-size: 11px; line-height: 1.35; color: #526F63; margin-top: 3px; }
+
+/* ── feature ─────────────────────────────────────────────────────────── */
+.feature { flex-direction: row; align-items: center; gap: 44px; }
+.feature.flip { flex-direction: row-reverse; }
+.feature-text { width: 452px; flex-shrink: 0; }
+.feature .title { font-size: 36px; }
+.feature-shot { flex: 1; }
+.feature-shot img { width: 100%; display: block; }
+.ticks { list-style: none; margin-top: 22px; }
+.ticks li {
+  font-size: 13.8px; line-height: 1.46; color: #0C241C; padding-left: 26px;
+  margin-bottom: 13px; position: relative;
+}
+.ticks li::before {
+  content: ''; position: absolute; left: 0; top: 1px; width: 17px; height: 17px;
+  border-radius: 50%; background: #E7F1EC;
+  border: 1px solid rgba(15,157,110,.35);
+}
+.ticks li::after {
+  content: ''; position: absolute; left: 5.5px; top: 6px; width: 6px; height: 3px;
+  border-left: 2px solid #0A7B55; border-bottom: 2px solid #0A7B55;
+  transform: rotate(-45deg);
+}
+
+/* ── two up ──────────────────────────────────────────────────────────── */
+.panel-row { display: flex; gap: 28px; margin: auto 0; align-items: flex-start; }
+.panel { flex: 1; display: flex; flex-direction: column; }
+.panel-shot img { width: 100%; display: block; }
+.panel h3 { font-size: 19px; font-weight: 600; margin-top: 6px; }
+.panel p { font-size: 13.5px; line-height: 1.5; color: #526F63; margin-top: 8px; }
+
+/* ── phones ──────────────────────────────────────────────────────────── */
+.phone-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+.phone-row {
+  display: flex; gap: 8px; margin: auto 0;
+  align-items: flex-start; justify-content: center;
+}
+.phone-row figure { width: 185px; text-align: center; }
+.phone-row.wide figure { width: 238px; }
+.phone-row img { width: 100%; display: block; }
+.phone-row figcaption {
+  font-size: 12px; font-weight: 500; color: #526F63; margin-top: -10px;
+}
+
+/* ── the app ─────────────────────────────────────────────────────────── */
+.app-top { display: flex; gap: 40px; align-items: flex-start; margin-bottom: 26px; }
+.app-text { width: 580px; flex-shrink: 0; }
+.app-text .title { font-size: 36px; }
+.app-text .lead { font-size: 15.5px; max-width: 560px; }
+.app-text .ticks li { margin-bottom: 10px; font-size: 13.5px; }
+.app-banner { flex: 1; padding-top: 34px; }
+.app-banner img {
+  width: 100%; display: block; border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(12,36,28,.06), 0 22px 44px -28px rgba(12,36,28,.50);
+}
+.fact-row { display: flex; gap: 14px; margin-top: auto; }
+.fact {
+  flex: 1; background: #fff; border: 1px solid #D6E5DD; border-radius: 14px;
+  padding: 18px 18px 20px; border-top: 3px solid #0F9D6E;
+  box-shadow: 0 12px 26px -24px rgba(12,36,28,.40);
+}
+.fact:nth-child(2) { border-top-color: #1565C0; }
+.fact:nth-child(3) { border-top-color: #E8940C; }
+.fact:nth-child(4) { border-top-color: #7BD63C; }
+.fact h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.fact p { font-size: 12.5px; line-height: 1.45; color: #526F63; }
+
+/* ── reason (the switching deck) ─────────────────────────────────────── */
+.reason-title { font-size: 36px; }
+.reason-main { display: flex; flex-direction: column; margin: auto 0; }
+.reason-cards { display: flex; gap: 22px; margin-top: 20px; }
+.reason-visual { margin-top: 24px; display: flex; justify-content: center; }
+.reason.has-shot .reason-main { flex-direction: row; gap: 32px; align-items: center; }
+.reason.has-shot .reason-cards {
+  flex-direction: column; width: 476px; flex-shrink: 0; gap: 14px; margin-top: 0;
+}
+.reason.has-shot .reason-visual { margin-top: 0; flex: 1; min-width: 0; }
+.reason.has-shot .reason-visual img { width: 100%; display: block; }
+.reason.has-shot .rbody { font-size: 13.6px; }
+.reason.has-shot .rresult p { font-size: 12.6px; }
+.rcard { flex: 1; border-radius: 16px; padding: 20px 22px 22px; }
+.rcard.frust { background: #FDF4F2; border: 1px solid #F0D9D4; border-left: 4px solid #D1495B; }
+.rcard.appr { background: #E7F1EC; border: 1px solid #D6E5DD; border-left: 4px solid #0F9D6E; }
+.rlabel {
+  display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.frust .rlabel { color: #D1495B; }
+.appr .rlabel { color: #0A7B55; }
+.rbody { font-size: 14.5px; line-height: 1.5; color: #0C241C; font-weight: 500; }
+.appr .rbody { font-weight: 400; color: #0C241C; }
+.rresult { margin-top: 13px; padding-top: 12px; border-top: 1px dashed #E3C9C3; }
+.rresult span {
+  display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; color: #526F63; margin-bottom: 5px;
+}
+.rresult p { font-size: 13.2px; line-height: 1.45; color: #526F63; }
+
+.chip-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.rchip {
+  background: #fff; border: 1px solid #D6E5DD; border-radius: 999px;
+  padding: 12px 22px; font-size: 13.5px; font-weight: 500; color: #0C241C;
+  box-shadow: 0 10px 22px -20px rgba(12,36,28,.45);
+}
+
+.rnote {
+  font-size: 12px; line-height: 1.45; color: #526F63;
+  padding-left: 12px; border-left: 3px solid #D6E5DD;
+}
+
+/* ── side-by-side variants: a screenshot beside the content ──────────── */
+.slide-mascot {
+  position: absolute; right: 58px; top: 44px; z-index: 4;
+  filter: drop-shadow(0 16px 24px rgba(12,36,28,.24));
+}
+.cards-main, .steps-main, .compare-main {
+  display: flex; gap: 30px; align-items: center; margin: auto 0;
+}
+/* with a footnote under it the band cannot also claim the slack, or the note
+   lands on top of the page footer */
+.cards.has-shot .cards-main { margin: 12px 0 0; }
+.cards.has-shot .cards-foot { margin-top: auto; }
+.cards.has-shot .card-row {
+  flex-direction: column; width: 468px; flex-shrink: 0; gap: 11px; margin: 0;
+}
+.cards.has-shot .card { padding: 15px 18px 16px; }
+.cards.has-shot .card h3 { font-size: 15.5px; margin-bottom: 6px; }
+.cards.has-shot .card p { font-size: 12.6px; line-height: 1.45; }
+.cards.has-shot .card-tag { margin-bottom: 7px; }
+.steps.has-shot .step-grid {
+  grid-template-columns: repeat(2, 1fr); width: 500px; flex-shrink: 0;
+  gap: 11px; margin: 0;
+}
+.steps.has-shot .step { padding: 14px 16px; }
+.steps.has-shot .step-n { width: 25px; height: 25px; font-size: 12.5px; margin-bottom: 9px; }
+.steps.has-shot .step h4 { font-size: 14px; margin-bottom: 5px; }
+.steps.has-shot .step p { font-size: 11.8px; line-height: 1.42; }
+.compare.has-shot .crow-grid {
+  grid-template-columns: 1fr; width: 500px; flex-shrink: 0; gap: 13px; margin: 0;
+}
+.compare.has-shot .crow h4 { font-size: 15px; }
+.compare.has-shot .crow p { font-size: 12.4px; }
+.cards-visual, .steps-visual, .compare-visual { flex: 1; min-width: 0; }
+.cards-visual img, .steps-visual img, .compare-visual img { width: 100%; display: block; }
+
+/* ── steps ───────────────────────────────────────────────────────────── */
+.step-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: auto 0;
+}
+.step {
+  background: #fff; border: 1px solid #D6E5DD; border-radius: 16px; padding: 22px 20px;
+  box-shadow: 0 14px 30px -24px rgba(12,36,28,.34);
+}
+.step-n {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 9px; font-size: 14px; font-weight: 600;
+  color: #fff; background: linear-gradient(135deg, #0F9D6E, #0A7B55);
+  margin-bottom: 13px;
+}
+.step h4 { font-size: 16px; font-weight: 600; margin-bottom: 7px; }
+.step p { font-size: 13.2px; line-height: 1.5; color: #526F63; }
+
+/* ── compare ─────────────────────────────────────────────────────────── */
+.crow-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px 34px; margin: auto 0;
+}
+.crow { display: flex; gap: 14px; align-items: flex-start; }
+.ctick {
+  width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0; position: relative;
+  background: linear-gradient(135deg, #0F9D6E, #7BD63C);
+}
+.ctick::after {
+  content: ''; position: absolute; left: 7px; top: 8px; width: 8px; height: 4px;
+  border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg);
+}
+.crow h4 { font-size: 16px; font-weight: 600; margin-bottom: 5px; }
+.crow p { font-size: 13.2px; line-height: 1.48; color: #526F63; }
+
+/* ── pricing ─────────────────────────────────────────────────────────── */
+.term-row { display: flex; gap: 16px; margin-top: auto; }
+.term {
+  flex: 1; background: #fff; border: 1px solid #D6E5DD; border-radius: 16px;
+  padding: 22px 20px; border-left: 4px solid #0F9D6E;
+  box-shadow: 0 14px 30px -24px rgba(12,36,28,.34);
+}
+.term:nth-child(2) { border-left-color: #1565C0; }
+.term:nth-child(3) { border-left-color: #E8940C; }
+.term h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.term p { font-size: 13.2px; line-height: 1.5; color: #526F63; }
+.formula {
+  margin-top: 20px; padding: 18px 22px; border-radius: 14px; text-align: center;
+  background: linear-gradient(135deg, #07301F, #0B5F46);
+  color: #fff; font-size: 15.5px; font-weight: 500; letter-spacing: .005em;
+}
+.notes { list-style: none; margin: 18px 0 auto; columns: 2; column-gap: 34px; }
+.notes li {
+  font-size: 12.8px; line-height: 1.5; color: #526F63; padding-left: 16px;
+  margin-bottom: 7px; position: relative; break-inside: avoid;
+}
+.notes li::before {
+  content: ''; position: absolute; left: 0; top: 7px; width: 5px; height: 5px;
+  border-radius: 50%; background: #0F9D6E;
+}
+
+/* review helper: deck.html#s7 shows slide 7 alone, on screen only */
+@media screen {
+  body:has(.slide:target) .slide { display: none; }
+  .slide:target { display: block !important; }
+}
+
+/* ── close ───────────────────────────────────────────────────────────── */
+.close-inner { position: absolute; left: 64px; top: 92px; width: 740px; z-index: 2; }
+.act-row { display: flex; gap: 16px; margin-top: 34px; }
+.act {
+  flex: 1; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.20);
+  border-radius: 14px; padding: 20px;
+}
+.act h4 { font-size: 16px; font-weight: 600; margin-bottom: 7px; }
+.act p { font-size: 13.2px; line-height: 1.48; color: rgba(255,255,255,.80); }
+.con-row { display: flex; gap: 46px; margin-top: 40px; }
+.con span {
+  display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+  color: #7BD63C; margin-bottom: 5px;
+}
+.con strong { font-size: 15px; font-weight: 500; color: #fff; }
+.close-logo { position: absolute; right: 96px; bottom: 96px; height: 190px; width: 190px; z-index: 2; opacity: .95; }
+</style></head><body>
+<section class="slide" id="s1">
+    <div class="cover">
+      <div class="cover-glow"></div>
+      <div class="cover-left">
+        <div class="brandline">
+          <img src="mark.png" alt="">
+          <div><strong>schoolradar</strong><span>Smarter schools. Brighter tomorrow.</span></div>
+        </div>
+        <p class="cover-kicker">A better ERP experience</p>
+        <h1 class="cover-title">Already using an ERP?<br>You can expect more.</h1>
+        <p class="cover-sub">The system itself is rarely what schools complain about. It is the help afterwards — who answers, how fast, and whether anybody ever checks that your staff are actually using what you pay for.</p>
+        <div class="cover-chips">
+          <span class="chip">A support person who knows you</span><span class="chip">Visits, not just calls</span><span class="chip">Your brand, not ours</span>
+        </div>
+      </div>
+      <div class="cover-shot"><img src="img/win-overview.png" alt=""></div>
+      <img class="cover-robot" src="img/mascot.png" alt="">
+      <div class="cover-foot">EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</div>
+    </div></section>
+<section class="slide" id="s2">
+    <div class="pad">
+      <p class="kicker">Who is behind SchoolRadar</p>
+      <h2 class="title big">Meet EduOrbiq.</h2>
+      <div class="statement-body"><p>World-class technology. Within everyone&#x27;s reach.</p><p>Schools of every size deserve reliable digital tools, a strong identity, and a team that stays involved long after the system goes live. That last part is the one most schools find missing.</p></div>
+      <div class="flow"><span class="flow-step">We build the platform</span><span class="flow-arrow"></span><span class="flow-step">We set your school up</span><span class="flow-arrow"></span><span class="flow-step">We train your staff</span><span class="flow-arrow"></span><span class="flow-step">We keep visiting</span></div>
+      <div class="pillar-row">
+      <div class="pillar">
+        <h4>Quality</h4>
+        <p>Advanced features, made approachable. A clerk should not need training to use a screen twice.</p>
+      </div>
+      <div class="pillar">
+        <h4>Access</h4>
+        <p>Technology within reach of more schools, priced on the children you actually have.</p>
+      </div>
+      <div class="pillar">
+        <h4>Service</h4>
+        <p>People who stay involved — the person who demonstrates it is the person you call afterwards.</p>
+      </div></div>
+      <img class="slide-mascot" src="img/mascot.png" alt="" style="height:168px">
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>2 / 22</span></div></section>
+<section class="slide" id="s3">
+    <div class="pad hero">
+      <div class="hero-head">
+        <div>
+          <p class="kicker">The platform</p>
+          <h2 class="title">One connected school workspace</h2>
+        </div>
+        <ul class="hero-points"><li>Not another collection of screens — admin, academics and operations on one record that agrees with itself.</li><li>Students on the roll, staff, fees collected and fees still due, live rather than as last month&#x27;s report.</li><li>Role-based: what a person can open is decided by their job, and refused on the server if it is not theirs.</li></ul>
+      </div>
+      <div class="hero-shot"><img src="img/win-overview-top.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>3 / 22</span></div></section>
+<section class="slide" id="s4">
+    <div class="pad">
+      <p class="kicker">What is already available</p>
+      <h2 class="title">Sixteen modules. One system.</h2>
+      <p class="lead">Built for the work school teams do every day. No module is a separate licence, and one login opens all of them.</p>
+      <div class="tile-grid">
+      <div class="tile">
+        <img src="glyphs/admission.png" alt="">
+        <div>
+          <h4>Admission Desk</h4>
+          <p>Enquiry to joined student</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/students.png" alt="">
+        <div>
+          <h4>Student Hub</h4>
+          <p>Every student and their family</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/attendance.png" alt="">
+        <div>
+          <h4>Attendance Register</h4>
+          <p>Children and staff, daily</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/fees.png" alt="">
+        <div>
+          <h4>Fee Counter</h4>
+          <p>Bills, receipts, dues, online pay</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/exams.png" alt="">
+        <div>
+          <h4>Examinations</h4>
+          <p>Marks, grades and report cards</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/transport.png" alt="">
+        <div>
+          <h4>Transport Yard</h4>
+          <p>Buses, routes, stops, fares</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/communication.png" alt="">
+        <div>
+          <h4>SMS &amp; Notices</h4>
+          <p>SMS, email, app and WhatsApp</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/chat.png" alt="">
+        <div>
+          <h4>Chat Room</h4>
+          <p>Office, teachers and parents</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/staff.png" alt="">
+        <div>
+          <h4>Staff Room</h4>
+          <p>Records, leave and logins</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/payroll.png" alt="">
+        <div>
+          <h4>Payroll Office</h4>
+          <p>Salary, runs and payslips</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/front-office.png" alt="">
+        <div>
+          <h4>Front Desk</h4>
+          <p>Visitors, calls and gate passes</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/library.png" alt="">
+        <div>
+          <h4>Library</h4>
+          <p>Books, issues and fines</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/inventory.png" alt="">
+        <div>
+          <h4>Inventory Store</h4>
+          <p>Stock and who has what</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/purchases.png" alt="">
+        <div>
+          <h4>Purchases</h4>
+          <p>Requests, orders and bills</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/transactions.png" alt="">
+        <div>
+          <h4>Transactions</h4>
+          <p>Money in and money out</p>
+        </div>
+      </div>
+      <div class="tile">
+        <img src="glyphs/health.png" alt="">
+        <div>
+          <h4>Health &amp; Medical</h4>
+          <p>Clinic visits and conditions</p>
+        </div>
+      </div></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>4 / 22</span></div></section>
+<section class="slide" id="s5">
+    <div class="pad cards has-shot">
+      <p class="kicker">The real question</p>
+      <h2 class="title">Your ERP is running. Is it working for you?</h2>
+      <p class="lead">Changing ERP should settle everyday frustrations, not create a new set. Three questions worth asking before you renew.</p>
+      
+      <div class="cards-main">
+        <div class="card-row">
+        <div class="card" style="--accent:#D1495B">
+          <span class="card-tag">01</span>
+          <h3>Support after go-live</h3>
+          <p>When something breaks in the middle of a fee day, can your team reach somebody who already knows your school — or do they open a ticket and start from the beginning?</p>
+        </div>
+        <div class="card" style="--accent:#E8940C">
+          <span class="card-tag">02</span>
+          <h3>Real everyday adoption</h3>
+          <p>Are your teams using the modules you are already paying for? Most schools buy twelve and work in four, and nobody from the vendor ever notices.</p>
+        </div>
+        <div class="card" style="--accent:#1565C0">
+          <span class="card-tag">03</span>
+          <h3>Your school&#x27;s identity</h3>
+          <p>Does your ERP strengthen your school&#x27;s name with parents — or does every school on it look and feel exactly the same?</p>
+        </div></div>
+        <div class="cards-visual"><img src="img/win-overview.png" alt=""></div>
+      </div>
+      <p class="cards-foot">A better experience begins after the login screen, not at it.</p>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>5 / 22</span></div></section>
+<section class="slide" id="s6">
+    <div class="pad reason has-shot">
+      <p class="kicker">Reason 01 &nbsp;·&nbsp; Dedicated support</p>
+      <h2 class="title reason-title">A real support person who<br>knows your school</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">New ticket. New agent. Explain the whole thing again.</p>
+            <div class="rresult"><span>The result</span><p>Time lost repeating the same background, every single time.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">One named support contact follows your school&#x27;s questions, priorities and open issues — so the second call starts where the first one ended.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><img src="img/win-helpdesk.png" alt=""></div>
+      </div>
+      <p class="rnote">From anonymous tickets to an ongoing working relationship.</p>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>6 / 22</span></div></section>
+<section class="slide" id="s7">
+    <div class="pad reason">
+      <p class="kicker">Reason 02 &nbsp;·&nbsp; Clear communication</p>
+      <h2 class="title reason-title">Support your team can<br>actually understand</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">Language barriers and technical answers make simple things hard.</p>
+            <div class="rresult"><span>The result</span><p>Confusion, hesitation, and staff quietly going back to the register.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">Clear, practical walkthroughs in the language your team works in, arranged around how they prefer to be helped.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><div class="chip-row"><span class="rchip">Plain language</span><span class="rchip">Guided demos</span><span class="rchip">Team confidence</span></div></div>
+      </div>
+      <p class="rnote">Communication preferences are agreed during onboarding.</p>
+      <img class="slide-mascot" src="img/mascot.png" alt="" style="height:176px">
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>7 / 22</span></div></section>
+<section class="slide" id="s8">
+    <div class="pad reason">
+      <p class="kicker">Reason 03 &nbsp;·&nbsp; Field support</p>
+      <h2 class="title reason-title">Sometimes the best answer<br>is a school visit</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">A screenshare does not show you how the office actually works.</p>
+            <div class="rresult"><span>The result</span><p>On-the-ground problems stay unresolved far longer than they should.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">Offline visits are included when they are needed, so a problem can be understood at the counter where it happens.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><div class="chip-row"><span class="rchip">On-site, at your school</span><span class="rchip">The real desk, the real queue</span><span class="rchip">Planned around the issue</span></div></div>
+      </div>
+      <p class="rnote">Visit scheduling and scope are agreed in the service plan.</p>
+      <img class="slide-mascot" src="img/mascot.png" alt="" style="height:176px">
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>8 / 22</span></div></section>
+<section class="slide" id="s9">
+    <div class="pad reason">
+      <p class="kicker">Reason 04 &nbsp;·&nbsp; Proactive service</p>
+      <h2 class="title reason-title">We visit even when<br>nothing is broken</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">If no complaint is raised, some schools never see their ERP team again.</p>
+            <div class="rresult"><span>The result</span><p>Adoption gaps stay hidden until renewal, when it is too late to fix them.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">One planned review visit is included even when there is nothing wrong — for prevention and improvement, not only repair.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><div class="chip-row"><span class="rchip">A planned check-in</span><span class="rchip">Even when everything is running well</span><span class="rchip">Prevention, not just fixes</span></div></div>
+      </div>
+      <p class="rnote">Visit timing is agreed with each school.</p>
+      <img class="slide-mascot" src="img/mascot.png" alt="" style="height:176px">
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>9 / 22</span></div></section>
+<section class="slide" id="s10">
+    <div class="pad reason has-shot">
+      <p class="kicker">Reason 05 &nbsp;·&nbsp; Usage reviews</p>
+      <h2 class="title reason-title">Making sure the platform<br>is actually being used</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">Schools pay for modules that some teams rarely open.</p>
+            <div class="rresult"><span>The result</span><p>Features sit idle, and the value you signed for is quietly missed.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">On each visit we go through module usage, where staff are struggling, and what would get a screen used — and leave you with an action list.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><img src="img/win-overview.png" alt=""></div>
+      </div>
+      <p class="rnote">A school visit should end with a clear action list, not a thank-you.</p>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>10 / 22</span></div></section>
+<section class="slide" id="s11">
+    <div class="pad reason has-shot">
+      <p class="kicker">Reason 06 &nbsp;·&nbsp; Switchover help</p>
+      <h2 class="title reason-title">Move from your existing<br>ERP with a plan</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">Changing vendor can mean messy records, retraining and uncertainty.</p>
+            <div class="rresult"><span>The result</span><p>The office fears a disruptive change, so a bad fit gets renewed instead.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">We guide the data review, the configuration, a feasible migration, the checks and the staff training, end to end — phased around your school calendar.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><img src="img/win-bulkupload.png" alt=""></div>
+      </div>
+      <p class="rnote">Data transfer depends on export access from your current system and on compatibility.</p>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>11 / 22</span></div></section>
+<section class="slide" id="s12">
+    <div class="pad reason has-shot">
+      <p class="kicker">Reason 07 &nbsp;·&nbsp; Report card design</p>
+      <h2 class="title reason-title">Stop chasing your vendor<br>before every results day</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">Every exam means an email to the vendor and a week of waiting — and a folder holding “Grade 1 RC”, “Grade 1 RC Final” and “Grade 1 RC Final Final”.</p>
+            <div class="rresult"><span>The result</span><p>Nobody is sure which file is the real one, and the card still gets corrected by hand on the morning it goes out.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">We rebuild the exact report card format you already use. Our team is beside you through your first one. After that you change it yourself — drag the blocks, and the card is built for you.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><img src="img/win-rc-designer.png" alt=""></div>
+      </div>
+      <p class="rnote">Your school’s grading, format and identity matter more than ours.</p>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>12 / 22</span></div></section>
+<section class="slide" id="s13">
+    <div class="pad feature flip">
+      <div class="feature-text">
+        <p class="kicker">Report cards, start to finish</p>
+        <h2 class="title">Design it once.<br>Print it every term.</h2>
+        <p class="lead">Four steps on one screen, and the school owns all four. No ticket, no vendor in the middle, no version of the file nobody trusts.</p>
+        <ul class="ticks"><li>Design the card — drag blocks onto it: school header, child’s details, marks table, subject bars, grade key, remarks, signatures</li><li>Say who uses it — which classes, which terms, which assessments; the most specific card wins</li><li>Build the cards — a whole class laid out from the marks already entered</li><li>Release to families — parents read it in the app the moment you publish</li></ul>
+      </div>
+      <div class="feature-shot"><img src="img/win-rc-builder.png" alt=""></div>
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>13 / 22</span></div></section>
+<section class="slide" id="s14">
+    <div class="pad reason">
+      <p class="kicker">Reason 08 &nbsp;·&nbsp; Website care</p>
+      <h2 class="title reason-title">Your school website should<br>not become a burden</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">Every small website change means a vendor follow-up, or another bill.</p>
+            <div class="rresult"><span>The result</span><p>Out-of-date pages, and announcements that go up a week late.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">Website maintenance at no additional cost, with unlimited routine content updates — admissions, events, notices and achievements kept current.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><div class="chip-row"><span class="rchip">Admissions</span><span class="rchip">Events &amp; news</span><span class="rchip">Notices</span><span class="rchip">Achievements</span></div></div>
+      </div>
+      <p class="rnote">Within the agreed website service scope.</p>
+      <img class="slide-mascot" src="img/mascot.png" alt="" style="height:176px">
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>14 / 22</span></div></section>
+<section class="slide" id="s15">
+    <div class="pad reason has-shot">
+      <p class="kicker">Reason 09 &nbsp;·&nbsp; Branded mobile app</p>
+      <h2 class="title reason-title">Your school&#x27;s own app —<br>without a separate app fee</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">A custom school app is usually quoted separately, at ₹50,000 or more.</p>
+            <div class="rresult"><span>The result</span><p>The school gives up on a branded app and settles for the vendor&#x27;s.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">A custom-branded school app is part of our offer, so your name and your logo sit on the family&#x27;s home screen rather than ours.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><img src="img/app-banner.png" alt=""></div>
+      </div>
+      <p class="rnote">Subject to the agreed app scope. ₹50K+ is an indicative comparison; vendor quotes vary.</p>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>15 / 22</span></div></section>
+<section class="slide" id="s16">
+    <div class="pad reason has-shot">
+      <p class="kicker">Reason 10 &nbsp;·&nbsp; School reputation</p>
+      <h2 class="title reason-title">Your brand should shine,<br>not the ERP vendor&#x27;s</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">A generic system makes every school&#x27;s digital experience look alike.</p>
+            <div class="rresult"><span>The result</span><p>Nothing about the parent&#x27;s screen says which school it belongs to.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">A school-branded app and website mean families recognise your institution at every point they touch it.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><img src="img/win-schoolprofile.png" alt=""></div>
+      </div>
+      <p class="rnote">A professional digital presence supports school trust and visibility.</p>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>16 / 22</span></div></section>
+<section class="slide" id="s17">
+    <div class="pad reason has-shot">
+      <p class="kicker">Reason 11 &nbsp;·&nbsp; Admissions visibility</p>
+      <h2 class="title reason-title">Technology can also<br>support your growth</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">An ERP alone does nothing to build awareness beyond enrolled parents.</p>
+            <div class="rresult"><span>The result</span><p>Your admissions outreach stays disconnected from your systems.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">Optional digital marketing improves discovery and visibility, and the enquiries it raises land straight on the Admission Desk.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><img src="img/win-admission.png" alt=""></div>
+      </div>
+      <p class="rnote">Digital marketing is an additional paid service; admissions are not guaranteed.</p>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>17 / 22</span></div></section>
+<section class="slide" id="s18">
+    <div class="pad reason">
+      <p class="kicker">Reason 12 &nbsp;·&nbsp; One partner</p>
+      <h2 class="title reason-title">One relationship across<br>school technology</h2>
+      <div class="reason-main">
+        <div class="reason-cards">
+          <div class="rcard frust">
+            <span class="rlabel">A common ERP frustration</span>
+            <p class="rbody">ERP, app, website and support handled by unrelated teams leaves gaps.</p>
+            <div class="rresult"><span>The result</span><p>More vendors to chase, and each one blaming the other.</p></div>
+          </div>
+          <div class="rcard appr">
+            <span class="rlabel">The SchoolRadar approach</span>
+            <p class="rbody">EduOrbiq coordinates the ERP, the branded digital services, the implementation and the ongoing support — one partnership, one person answerable for the whole thing.</p>
+          </div>
+        </div>
+        <div class="reason-visual"><div class="chip-row"><span class="rchip">ERP</span><span class="rchip">Website</span><span class="rchip">App</span><span class="rchip">Support</span></div></div>
+      </div>
+      <p class="rnote">Fewer handoffs, and more ownership of the overall school experience.</p>
+      <img class="slide-mascot" src="img/mascot.png" alt="" style="height:176px">
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>18 / 22</span></div></section>
+<section class="slide" id="s19">
+    <div class="pad steps has-shot">
+      <p class="kicker">Switching without disruption</p>
+      <h2 class="title">A practical transition, not a risky overnight switch</h2>
+      <p class="lead">The rollout is planned around your data, your staff routines and your school calendar — not around our delivery schedule.</p>
+      
+      <div class="steps-main">
+        <div class="step-grid">
+      <div class="step">
+        <span class="step-n">1</span>
+        <h4>Understand</h4>
+        <p>We go through your current ERP, what hurts, and what must not change.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">2</span>
+        <h4>Prepare</h4>
+        <p>Confirm what data can be exported, map it across, and set roles and configuration.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">3</span>
+        <h4>Validate</h4>
+        <p>Check the migrated records and the workflows that matter, together, before anybody relies on them.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">4</span>
+        <h4>Train</h4>
+        <p>Office staff, teachers and administrators, each on the screens they will actually use.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">5</span>
+        <h4>Go live</h4>
+        <p>In phases, between terms where possible, with follow-up support through the first fee cycle.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">6</span>
+        <h4>Stay with you</h4>
+        <p>Your support contact, the planned visit and the usage review all start from here.</p>
+      </div></div>
+        <div class="steps-visual"><img src="img/win-rc-builder.png" alt=""></div>
+      </div>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>19 / 22</span></div></section>
+<section class="slide" id="s20">
+    <div class="pad compare has-shot">
+      <p class="kicker">The SchoolRadar difference</p>
+      <h2 class="title">More than a change of system</h2>
+      
+      <div class="compare-main">
+        <div class="crow-grid">
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>A dedicated contact</h4><p>One familiar support person, not a ticket queue and a new agent each time.</p></div>
+      </div>
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>Planned field visits</h4><p>On-site help when it is needed, plus a proactive check-in when nothing is wrong.</p></div>
+      </div>
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>Usage discussions</h4><p>We follow up on real adoption, module by module, and leave an action list.</p></div>
+      </div>
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>Transition support</h4><p>Configuration and a feasible data migration, phased around your calendar.</p></div>
+      </div>
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>Brand-led services</h4><p>Website, a custom-branded app and report card design built to your format.</p></div>
+      </div>
+      <div class="crow">
+        <span class="ctick"></span>
+        <div><h4>Growth options</h4><p>Optional paid digital marketing, with enquiries landing on the Admission Desk.</p></div>
+      </div></div>
+        <div class="compare-visual"><img src="img/win-helpdesk.png" alt=""></div>
+      </div>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>20 / 22</span></div></section>
+<section class="slide" id="s21">
+    <div class="pad steps has-shot">
+      <p class="kicker">Let us show, not just tell</p>
+      <h2 class="title">Let&#x27;s review your current ERP together</h2>
+      <p class="lead">A demonstration worth your time starts with your school&#x27;s actual processes, not with our feature list.</p>
+      
+      <div class="steps-main">
+        <div class="step-grid">
+      <div class="step">
+        <span class="step-n">1</span>
+        <h4>Show us the gaps</h4>
+        <p>Tell us what is difficult today — support, reports, training, adoption, or anything else.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">2</span>
+        <h4>See the flow live</h4>
+        <p>We work the matching SchoolRadar screens in front of you, on realistic records.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">3</span>
+        <h4>Agree the path</h4>
+        <p>You get a school-specific switch, support and service proposal — with the commercials on it.</p>
+      </div></div>
+        <div class="steps-visual"><img src="img/win-collect.png" alt=""></div>
+      </div>
+      
+    </div><div class="foot"><strong>SchoolRadar</strong><span>EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in</span><span>21 / 22</span></div></section>
+<section class="slide" id="s22">
+    <div class="closing">
+      <div class="cover-glow"></div>
+      <div class="close-inner">
+        <p class="cover-kicker">EduOrbiq  ·  SchoolRadar</p>
+        <h1 class="cover-title">Don&#x27;t just change systems.<br>Upgrade the experience.</h1>
+        <p class="cover-sub">A responsive team. A connected platform. And a digital presence that looks and feels like your school, not like your vendor.</p>
+        <div class="act-row">
+      <div class="act">
+        <h4>Book a school-specific demo</h4>
+        <p>We open your current process, not our slide deck.</p>
+      </div>
+      <div class="act">
+        <h4>Ask for a switch plan</h4>
+        <p>What moves, what cannot, and when — written down before you commit.</p>
+      </div></div>
+        <div class="con-row">
+      <div class="con"><span>Website</span><strong>www.schoolradar.in</strong></div>
+      <div class="con"><span>Email</span><strong>info@schoolradar.in</strong></div>
+      <div class="con"><span>Made by</span><strong>EduOrbiq</strong></div></div>
+      </div>
+      <img class="close-robot" src="img/mascot.png" alt="SchoolRadar">
+    </div></section>
+</body></html>
