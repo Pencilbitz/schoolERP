@@ -2063,9 +2063,7 @@
    * driving it. `--auth-title` and `--auth-claim` were the same. All three are
    * `text-[length:var(…)]` now.
    *
-   * `--auth-mark` is the mark's SQUARE, and the artwork it now carries is a
-   * touch wider in its box than the drawn dish was, so the pair was re-judged
-   * against the real logo rather than carried over on the old numbers.
+   * `--auth-mark` is the mark's SQUARE: the lilac tile fills it edge to edge.
    */
   --auth-mark: clamp(3rem, min(7.4dvh, 15.2vw), 5.9rem);
   --auth-word: clamp(2rem, min(5.35dvh, 11vw), 4.15rem);

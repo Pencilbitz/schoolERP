@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { AlertTriangle, IdCard, Users, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, IdCard, Users, type AppIcon } from '@/components/icon-set';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState, type ReactNode } from 'react';
 
@@ -57,7 +57,7 @@ interface DeskMeta {
   title: string;
   /** What this desk mints, in the words that keep it apart from the other. */
   detail: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   count: number;
   /** How many of `count` can already sign in — the tally beside the title. */
   active: number;

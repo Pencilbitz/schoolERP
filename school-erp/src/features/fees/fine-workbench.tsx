@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarClock, CircleDollarSign, Gauge, HandCoins, Plus, ShieldOff, Target } from 'lucide-react';
+import { CalendarClock, CircleDollarSign, Gauge, HandCoins, Plus, ShieldOff, Target } from '@/components/icon-set';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 

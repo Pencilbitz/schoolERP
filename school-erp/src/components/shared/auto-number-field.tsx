@@ -1,6 +1,6 @@
 'use client';
 
-import { Hash, PenLine } from 'lucide-react';
+import { Hash, PenLine } from '@/components/icon-set';
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
 
 import { TextField } from '@/components/shared/form-fields';

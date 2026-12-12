@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -42,7 +42,7 @@ interface DashHeroProps {
   value: ReactNode;
   /** One line under the figure: the period, the caveat, what it excludes. */
   caption?: ReactNode;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   tone?: keyof typeof CROWN;
   /** Up to four short label/value pairs down the right-hand side. */
   facts?: HeroFact[];

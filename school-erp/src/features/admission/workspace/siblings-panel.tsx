@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, RefreshCw, Users } from 'lucide-react';
+import { Loader2, RefreshCw, Users } from '@/components/icon-set';
 import Link from 'next/link';
 import { toast } from 'sonner';
 

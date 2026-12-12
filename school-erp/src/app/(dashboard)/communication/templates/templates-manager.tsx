@@ -9,8 +9,8 @@ import {
   Siren,
   Trash2,
   TriangleAlert,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -220,7 +220,7 @@ function Figure({
   value,
   tone = 'neutral',
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   label: string;
   value: number | string;
   tone?: 'neutral' | 'good' | 'warn' | 'info';

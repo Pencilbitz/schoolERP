@@ -26,7 +26,7 @@ import {
   Trash2,
   Upload,
   Users,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';

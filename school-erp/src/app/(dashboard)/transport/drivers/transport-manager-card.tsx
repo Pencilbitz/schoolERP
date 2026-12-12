@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Phone, UserCog } from 'lucide-react';
+import { Loader2, Phone, UserCog } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

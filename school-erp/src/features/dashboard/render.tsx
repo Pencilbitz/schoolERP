@@ -28,7 +28,7 @@ import {
   Search,
   Sparkles,
 } from '@/components/icons';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 import { EmptyState } from '@/components/shared/states';
 import {
   ADMISSION_OUTCOME_LABELS,
@@ -120,7 +120,7 @@ const WELL = 'h-full';
  * `Record<AdmissionStage, …>` cannot drift the same way: adding a stage to the
  * union is a type error here until it is given a glyph.
  */
-const STAGE_ICONS: Record<AdmissionStage, LucideIcon> = {
+const STAGE_ICONS: Record<AdmissionStage, AppIcon> = {
   enquiry: Search,
   application: FileText,
   evaluation: ClipboardCheck,

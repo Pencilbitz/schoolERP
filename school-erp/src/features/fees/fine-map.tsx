@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Lock } from 'lucide-react';
+import { Check, Lock } from '@/components/icon-set';
 import { useMemo } from 'react';
 
 import { cn } from '@/lib/utils';

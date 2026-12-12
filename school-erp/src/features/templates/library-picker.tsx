@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Check, Loader2 } from "lucide-react";
+import { BookOpen, Check, Loader2 } from "@/components/icon-set";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";

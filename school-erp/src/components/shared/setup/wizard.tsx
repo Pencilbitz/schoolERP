@@ -9,8 +9,8 @@ import {
   MinusCircle,
   TriangleAlert,
   X,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
@@ -49,7 +49,7 @@ import { readinessScore, type ReadinessStatus, type ReadinessStep } from './read
  * save path per card. Finish here means "I have been through them all".
  */
 
-const STATUS_ICONS: Record<ReadinessStatus, LucideIcon> = {
+const STATUS_ICONS: Record<ReadinessStatus, AppIcon> = {
   done: Check,
   attention: TriangleAlert,
   todo: CircleDashed,

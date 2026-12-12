@@ -1,6 +1,6 @@
 'use client';
 
-import { Info, PlayCircle, TriangleAlert } from 'lucide-react';
+import { Info, PlayCircle, TriangleAlert } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

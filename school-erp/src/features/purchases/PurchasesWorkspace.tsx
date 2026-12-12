@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Plus, Filter } from 'lucide-react';
+import { Search, Plus, Filter } from '@/components/icon-set';
 import { PurchasesTable } from './PurchasesTable';
 import { PurchaseDetailDrawer } from './PurchaseDetailDrawer';
 import type { VwPurchaseWorkflowRow } from '@/types/database';

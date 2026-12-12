@@ -1,6 +1,6 @@
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { Clock, UserCog } from '@/components/icons';
@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { ShiftTab } from './tabs';
 import { cn } from '@/lib/utils';
 
-const TABS: { value: ShiftTab; label: string; icon: LucideIcon }[] = [
+const TABS: { value: ShiftTab; label: string; icon: AppIcon }[] = [
   { value: 'shifts', label: 'Shifts', icon: Clock },
   { value: 'roster', label: 'Who Works When', icon: UserCog },
 ];

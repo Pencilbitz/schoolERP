@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, KeyRound, Pencil, Plus } from 'lucide-react';
+import { Archive, KeyRound, Pencil, Plus } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

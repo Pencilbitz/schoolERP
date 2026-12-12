@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus, type LucideIcon } from '@/components/icons';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus, type AppIcon } from '@/components/icons';
 import { consoleHue } from '@/features/platform/console-hues';
 import type { ConsoleModule } from '@/features/platform/permissions';
 import { chip, crown, ink } from '@/lib/hue';
@@ -14,7 +14,7 @@ export interface StatItem {
   label: string;
   value: string | number;
   hint?: string;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   tone?: 'primary' | 'success' | 'warning' | 'destructive' | 'info' | 'neutral';
   /** Percentage change against the previous period. */
   delta?: number | null;

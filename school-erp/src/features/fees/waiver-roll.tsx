@@ -1,6 +1,6 @@
 'use client';
 
-import { HandCoins, Loader2, Plus } from 'lucide-react';
+import { HandCoins, Loader2, Plus } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

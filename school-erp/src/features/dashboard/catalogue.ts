@@ -44,7 +44,7 @@ import {
   Warehouse,
   Wrench,
 } from '@/components/icons';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import type { PageKey, PermissionAction } from '@/lib/auth/permissions';
 import type { WidgetSpan } from '@/lib/dashboard-layout';
@@ -129,7 +129,7 @@ export interface WidgetFamily {
   page: PageKey;
   /** Where "open the full dashboard" goes — also the family's quick path. */
   href: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** The token the family's rows and tiles are toned with. */
   tone: string;
 }
@@ -280,7 +280,7 @@ export interface WidgetDef {
   /** Every loader this widget needs. Empty means it needs no query at all. */
   source: WidgetSource[];
   span: WidgetSpan;
-  icon: LucideIcon;
+  icon: AppIcon;
   /**
    * A figure tile rather than a panel.
    *

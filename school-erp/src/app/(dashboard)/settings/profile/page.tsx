@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { Bell, CalendarDays, Mail, Phone, School, UserRound } from 'lucide-react';
+import { Bell, CalendarDays, Mail, Phone, School, UserRound } from '@/components/icon-set';
 
 import { PageHeader } from '@/components/shared/page-header';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';

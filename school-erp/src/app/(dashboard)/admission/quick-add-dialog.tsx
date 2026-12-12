@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Settings2, Zap } from 'lucide-react';
+import { Loader2, Settings2, Zap } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';

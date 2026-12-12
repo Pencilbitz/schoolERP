@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Check, X, AlertTriangle } from 'lucide-react';
+import { Check, X, AlertTriangle } from '@/components/icon-set';
 import { Badge } from '@/components/ui/badge';
 
 export function PhysicalVerificationForm({ assetId }: { assetId?: string }) {

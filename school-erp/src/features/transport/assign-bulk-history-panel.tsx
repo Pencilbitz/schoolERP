@@ -1,6 +1,6 @@
 /*
- * From the icons barrel, not 'lucide-react' directly: this is a server
- * component and `EmptyState` is a client one, so a raw lucide function cannot
+ * From the icons barrel, not '@/components/icon-set' directly: this is a server
+ * component and `EmptyState` is a client one, so a raw icon function cannot
  * cross that boundary (G2.3).
  */
 import { ArrowRight, Clock, Download, FileSpreadsheet } from '@/components/icons';

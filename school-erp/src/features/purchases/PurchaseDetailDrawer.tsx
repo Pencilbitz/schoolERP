@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { formatCurrency, formatDate } from '@/lib/format';
-import { Printer, Download, CheckCircle2, Circle, ArrowRight } from 'lucide-react';
+import { Printer, Download, CheckCircle2, Circle, ArrowRight } from '@/components/icon-set';
 import type { VwPurchaseWorkflowRow } from '@/types/database';
 
 interface PurchaseDetailDrawerProps {

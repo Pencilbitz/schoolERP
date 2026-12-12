@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Star } from 'lucide-react';
+import { Loader2, Star } from '@/components/icon-set';
 import { useEffect, useState } from 'react';
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';

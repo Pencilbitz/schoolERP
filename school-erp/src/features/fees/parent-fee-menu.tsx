@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { ChevronRight, type LucideIcon } from '@/components/icons';
+import { ChevronRight, type AppIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 /**
@@ -57,7 +57,7 @@ export function FeeOption({
   figure,
 }: {
   href: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   tone: FeeOptionTone;
   label: string;
   /** One line saying what is behind the tap, in a parent's words. */

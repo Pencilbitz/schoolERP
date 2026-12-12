@@ -12,8 +12,8 @@ import {
   UserMinus,
   UserPlus,
   Users,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+} from '@/components/icon-set';
+import type { AppIcon } from '@/components/icon-set';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -50,7 +50,7 @@ function PermissionRow({
   checked,
   onCheckedChange,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   title: string;
   hint: string;
   checked: boolean;

@@ -1,20 +1,33 @@
 import {
+  ArrowRightLeft,
+  BadgeCheck,
+  Banknote,
+  BookMarked,
   BookOpen,
+  BookOpenCheck,
   Bus,
   CalendarCheck,
   Check,
   ClipboardList,
+  GraduationCap,
+  HeartPulse,
+  IdCard,
   KeyRound,
   Mail,
+  Megaphone,
+  MessageCircle,
   MessageSquare,
+  Package,
   Quote,
   ReceiptIndianRupee,
   ShieldCheck,
+  ShoppingCart,
   Smartphone,
   Sparkles,
   UserRoundPlus,
   Users,
-} from 'lucide-react';
+  Wallet,
+} from '@/components/icon-set';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 
@@ -419,14 +432,9 @@ function Hero() {
                 glyph.position,
               )}
             >
-              <Image
-                src={glyph.src}
-                alt=""
-                width={96}
-                height={96}
-                sizes="2rem"
-                className="size-8 object-contain"
-              />
+              <span className="grid size-8 place-items-center rounded-lg bg-lilac/10 text-lilac-deep">
+                <glyph.icon className="size-5" />
+              </span>
               <span className="text-xs font-semibold whitespace-nowrap text-slate-600">
                 {glyph.label}
               </span>
@@ -545,14 +553,9 @@ function Modules() {
                 aria-hidden
                 className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lilac/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100"
               />
-              <Image
-                src={module.glyph}
-                alt=""
-                width={96}
-                height={96}
-                sizes="3rem"
-                className="size-11 object-contain"
-              />
+              <span className="grid size-11 place-items-center rounded-xl bg-lilac/10 text-lilac-deep ring-1 ring-inset ring-lilac/20">
+                <module.icon className="size-6" />
+              </span>
               <h3 className="mt-4 text-sm font-semibold text-slate-900">{module.title}</h3>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{module.body}</p>
             </li>
@@ -1283,12 +1286,12 @@ const HERO_CHIPS = [
  */
 const HERO_GLYPHS = [
   {
-    src: '/nav-3d/fees.png',
+    icon: Banknote,
     label: 'Fee Counter',
     position: '-top-5 -left-5 lg:-top-6 lg:-left-10',
   },
   {
-    src: '/nav-3d/attendance.png',
+    icon: ClipboardList,
     label: 'Attendance Register',
     position: 'top-1/3 -right-4 lg:-right-10',
   },
@@ -1297,90 +1300,91 @@ const HERO_GLYPHS = [
 /**
  * The modules, named as the product names them.
  *
- * The titles are `PRIMARY_NAV`'s labels verbatim and the glyphs are the entries
- * in `NAV_GLYPH_3D` — see `components/layout/nav-icon.tsx`. Keeping both in
+ * The titles are `PRIMARY_NAV`'s labels verbatim and the icons are the ones the
+ * menu draws for each module (`lib/navigation.ts`), so the grid shows the same
+ * Hugeicons glyph a signed-in user sees in the sidebar. Keeping both in
  * step with the menu is what makes this grid a preview of the sidebar rather
  * than a marketing department's parallel vocabulary. If a module is renamed in
  * the navigation, rename it here.
  */
 const MODULES = [
   {
-    glyph: '/nav-3d/admission.png',
+    icon: BookOpenCheck,
     title: 'Admission Desk',
     body: "See who asked about joining. Follow each application until the student joins.",
   },
   {
-    glyph: '/nav-3d/students.png',
+    icon: Users,
     title: 'Student Hub',
     body: "See student details, family contacts and documents.",
   },
   {
-    glyph: '/nav-3d/attendance.png',
+    icon: ClipboardList,
     title: 'Attendance Register',
     body: "Mark who came to school. Send a message when a child is absent.",
   },
   {
-    glyph: '/nav-3d/fees.png',
+    icon: Banknote,
     title: 'Fee Counter',
     body: "Set the school fees. Take payments and give receipts. Check how much each student still has to pay.",
   },
   {
-    glyph: '/nav-3d/exams.png',
+    icon: GraduationCap,
     title: 'Examinations',
     body: 'Exams, marks, grades, results and report cards.',
   },
   {
-    glyph: '/nav-3d/transport.png',
+    icon: Bus,
     title: 'Transport Yard',
     body: 'See bus routes, stops and drivers. Add the bus charge to the school fee bill.',
   },
   {
-    glyph: '/nav-3d/communication.png',
+    icon: Megaphone,
     title: 'SMS & Notices',
     body: 'Send school news by SMS, email, app or WhatsApp. Staff can check and approve it before it goes out.',
   },
   {
-    glyph: '/nav-3d/chat.png',
+    icon: MessageCircle,
     title: 'Chat Room',
     body: 'Chat between staff, and between the office and parents.',
   },
   {
-    glyph: '/nav-3d/staff.png',
+    icon: BadgeCheck,
     title: 'Staff Room',
     body: "See staff details, leave, notes and login details.",
   },
   {
-    glyph: '/nav-3d/payroll.png',
+    icon: Wallet,
     title: 'Payroll Office',
     body: "Set salaries, pay staff each month and make payslips.",
   },
   {
-    glyph: '/nav-3d/front-office.png',
+    icon: IdCard,
     title: 'Front Desk',
     body: "Record visitors, calls, questions and letters.",
   },
   {
-    glyph: '/nav-3d/library.png',
+    icon: BookMarked,
     title: 'Library',
     body: "See which books are lent out, returned or still due.",
   },
   {
-    glyph: '/nav-3d/inventory.png',
+    icon: Package,
     title: 'Inventory Store',
     body: "See what is in stock and who received each item.",
   },
   {
-    glyph: '/nav-3d/purchases.png',
+    icon: ShoppingCart,
     title: 'Purchases',
     body: "Track requests, orders and bills.",
   },
   {
-    glyph: '/nav-3d/transactions.png',
+    icon: ArrowRightLeft,
     title: 'Transactions',
     body: 'Money in and money out, in one list.',
   },
   {
-    glyph: '/nav-3d/health.png',
+    icon: HeartPulse,
     title: 'Health & Medical',
     body: 'Record visits to the school clinic. Keep health notes for teachers. Keep forms signed by parents.',
   },

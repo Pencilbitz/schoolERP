@@ -13,7 +13,7 @@ import {
   Plus,
   Power,
   RefreshCw,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { toast } from 'sonner';
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';

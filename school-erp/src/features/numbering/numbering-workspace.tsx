@@ -9,7 +9,7 @@ import {
   Search,
   UserPlus,
   X,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 

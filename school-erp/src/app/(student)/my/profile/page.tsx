@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ChevronRight, Lock } from 'lucide-react';
+import { ChevronRight, Lock } from '@/components/icon-set';
 
 import { BellRing, KeyRound, UserRound, UserRoundX } from '@/components/icons';
 import { PageHeader } from '@/components/shared/page-header';

@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, CheckCircle2, KeyRound, Loader2, MailCheck, MessageSquare, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2, MailCheck, MessageSquare, ShieldCheck } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createContext, useContext, useState } from 'react';

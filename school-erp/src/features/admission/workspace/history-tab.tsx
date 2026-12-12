@@ -8,8 +8,8 @@ import {
   PencilLine,
   Plus,
   Workflow,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/shared/states';
@@ -17,7 +17,7 @@ import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { AdmissionHistoryRow } from '@/types/database';
 
-const EVENT_STYLE: Record<string, { icon: LucideIcon; tone: string; label: string }> = {
+const EVENT_STYLE: Record<string, { icon: AppIcon; tone: string; label: string }> = {
   created: { icon: Plus, tone: 'bg-primary-subtle text-primary', label: 'Created' },
   updated: { icon: PencilLine, tone: 'bg-muted text-muted-foreground', label: 'Edited' },
   stage_changed: { icon: Workflow, tone: 'bg-info-subtle text-info-strong', label: 'Stage changed' },

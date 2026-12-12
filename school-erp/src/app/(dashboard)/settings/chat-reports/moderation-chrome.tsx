@@ -1,5 +1,5 @@
-import { Flag, SlidersHorizontal } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { Flag, SlidersHorizontal } from '@/components/icon-set';
+import type { AppIcon } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { cn } from '@/lib/utils';
@@ -12,7 +12,7 @@ import { MODERATION_TAB_BY_KEY, MODERATION_TAB_DEFS, type ModerationTab } from '
  * A server component, deliberately: the rail is two anchors and nothing on the
  * card has state, so opening a client boundary here would ship the header to
  * the browser to do what an anchor already does. It imports the icons from
- * `lucide-react` directly rather than through `@/components/icons` for the same
+ * `@/components/icon-set` directly rather than through `@/components/icons` for the same
  * reason — nothing is being handed across the boundary as a prop.
  *
  * The colour changes with the tab, and that is the point: the queue is ember,
@@ -22,7 +22,7 @@ import { MODERATION_TAB_BY_KEY, MODERATION_TAB_DEFS, type ModerationTab } from '
  * in cannot drift into two different colours.
  */
 
-const TAB_ICONS: Record<ModerationTab, LucideIcon> = {
+const TAB_ICONS: Record<ModerationTab, AppIcon> = {
   queue: Flag,
   words: SlidersHorizontal,
 };

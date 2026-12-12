@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { BadgeCheck, CircleSlash, Clock, TriangleAlert } from 'lucide-react';
+import { BadgeCheck, CircleSlash, Clock, TriangleAlert } from '@/components/icon-set';
 import { useMemo } from 'react';
 
 import { Badge } from '@/components/ui/badge';

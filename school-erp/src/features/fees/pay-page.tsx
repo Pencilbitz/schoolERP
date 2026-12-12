@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Loader2, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, Loader2, ShieldCheck, TriangleAlert } from '@/components/icon-set';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';

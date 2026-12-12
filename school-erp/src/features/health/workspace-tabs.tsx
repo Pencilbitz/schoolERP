@@ -7,8 +7,8 @@ import {
   Package,
   Stethoscope,
   Syringe,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
@@ -16,7 +16,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SCOPE_PARAMS, type HealthTab } from '@/features/health/tabs';
 import { cn } from '@/lib/utils';
 
-const TABS: { value: HealthTab; label: string; icon: LucideIcon }[] = [
+const TABS: { value: HealthTab; label: string; icon: AppIcon }[] = [
   { value: 'overview', label: 'Overview', icon: HeartPulse },
   { value: 'visits', label: 'Nurse Visits', icon: Stethoscope },
   { value: 'immunizations', label: 'Immunisations', icon: Syringe },

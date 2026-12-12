@@ -1,4 +1,4 @@
-import { FileQuestion } from 'lucide-react';
+import { FileQuestion } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';

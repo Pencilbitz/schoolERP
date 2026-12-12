@@ -14,7 +14,7 @@ import {
   PowerOff,
   RefreshCw,
   ShieldAlert,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 

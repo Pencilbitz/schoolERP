@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from '@/components/icon-set';
 
 import { getKioskByToken } from '@/features/face/kiosk/queries';
 import { KioskScreen } from '@/features/face/kiosk/components/kiosk-screen';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Mic, Square } from 'lucide-react';
+import { Mic, Square } from '@/components/icon-set';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 

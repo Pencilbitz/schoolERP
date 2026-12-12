@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search } from 'lucide-react';
+import { Search } from '@/components/icon-set';
 import { approverSchema, ApproverInput } from '../schema';
 import { saveApprover, fetchUsers } from '../actions';
 import { Checkbox } from '@/components/ui/checkbox';

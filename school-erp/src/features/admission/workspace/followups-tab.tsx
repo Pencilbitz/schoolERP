@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CalendarClock, Loader2, Plus, Trash2 } from 'lucide-react';
+import { CalendarClock, Loader2, Plus, Trash2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

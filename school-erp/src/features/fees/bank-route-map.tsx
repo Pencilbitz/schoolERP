@@ -1,6 +1,6 @@
 'use client';
 
-import { Landmark, Pencil, Plus, Route as RouteIcon, Trash2 } from 'lucide-react';
+import { Landmark, Pencil, Plus, Route as RouteIcon, Trash2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

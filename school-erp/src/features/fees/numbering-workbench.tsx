@@ -8,7 +8,7 @@ import {
   Receipt,
   ScrollText,
   Undo2,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useState } from 'react';
 

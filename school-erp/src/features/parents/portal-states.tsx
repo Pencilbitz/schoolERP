@@ -5,9 +5,9 @@ import { EmptyState } from '@/components/shared/states';
 /**
  * What an administrator previewing the portal sees on a page that needs a child.
  *
- * The icon comes from `@/components/icons`, not from `lucide-react`. This file
+ * The icon comes from `@/components/icons`, not from `@/components/icon-set`. This file
  * has no `'use client'` of its own, but `EmptyState` does — so the icon crosses
- * a boundary here, and a raw lucide function cannot. G2.3 catches exactly this,
+ * a boundary here, and a raw icon function cannot. G2.3 catches exactly this,
  * and caught it on the first run of this file.
  *
  * Every portal page draws this rather than inventing a fake family, for the same

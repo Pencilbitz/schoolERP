@@ -3,7 +3,7 @@
 import { useFieldArray, useFormContext } from 'react-hook-form';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Trash2, Plus } from 'lucide-react';
+import { Trash2, Plus } from '@/components/icon-set';
 import { SelectField, TextField, type Option } from '@/components/shared/form-fields';
 import type { AdjustmentInput } from '@/features/inventory/schema';
 import type { ItemOption, StockRow } from './AdjustmentForm';

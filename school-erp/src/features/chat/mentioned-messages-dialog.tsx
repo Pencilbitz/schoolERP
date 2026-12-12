@@ -1,6 +1,6 @@
 'use client';
 
-import { AtSign, Loader2 } from 'lucide-react';
+import { AtSign, Loader2 } from '@/components/icon-set';
 import { useEffect, useState } from 'react';
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';

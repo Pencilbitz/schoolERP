@@ -1,5 +1,5 @@
 import { IndianRupee, TriangleAlert } from "@/components/icons";
-import { HandCoins } from "lucide-react";
+import { HandCoins } from "@/components/icon-set";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";

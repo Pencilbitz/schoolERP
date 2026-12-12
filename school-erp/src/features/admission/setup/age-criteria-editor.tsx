@@ -1,7 +1,7 @@
 'use client';
 
 import { differenceInMonths, format, isValid, parse, subMonths } from 'date-fns';
-import { CalendarDays, Eraser, Hash, Loader2, ShieldOff, TriangleAlert } from 'lucide-react';
+import { CalendarDays, Eraser, Hash, Loader2, ShieldOff, TriangleAlert } from '@/components/icon-set';
 import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Package, Download, FileText, MoreVertical, Plus, Search, Filter, Calendar as CalendarIcon, Hash } from 'lucide-react';
+import { Package, Download, FileText, MoreVertical, Plus, Search, Filter, Calendar as CalendarIcon, Hash } from '@/components/icon-set';
 import { format } from 'date-fns';
 import Link from 'next/link';
 import { requirePage } from '@/lib/auth/session';

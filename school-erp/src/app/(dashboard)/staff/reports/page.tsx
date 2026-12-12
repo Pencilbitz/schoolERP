@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Cake, Sliders } from 'lucide-react';
+import { BarChart3, BookOpen, Cake, Sliders } from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Loader2, Undo2, UserCheck } from 'lucide-react';
+import { Loader2, Undo2, UserCheck } from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 import { keepStaffAtKiosk, restoreStaffAtKiosk } from '@/features/face/kiosk/actions';

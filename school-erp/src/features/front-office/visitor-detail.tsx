@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, Car, Clock, IdCard, Phone, Printer, type LucideIcon } from 'lucide-react';
+import { Building2, Car, Clock, IdCard, Phone, Printer, type AppIcon } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 
 import { Badge } from '@/components/ui/badge';
@@ -190,7 +190,7 @@ export function VisitorDetail({
   );
 }
 
-function InfoRow({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
+function InfoRow({ icon: Icon, label, value }: { icon: AppIcon; label: string; value: string }) {
   return (
     <div className="flex items-start gap-2.5 text-sm">
       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />

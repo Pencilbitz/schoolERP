@@ -8,7 +8,7 @@ import {
   Loader2,
   Printer,
   Receipt,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

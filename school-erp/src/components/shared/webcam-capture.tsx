@@ -2,7 +2,7 @@
 
 import { useRef, useState, useCallback } from 'react';
 import Webcam from 'react-webcam';
-import { Camera, RefreshCw, Check } from 'lucide-react';
+import { Camera, RefreshCw, Check } from '@/components/icon-set';
 import {
   Dialog,
   DialogContent,

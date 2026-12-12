@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import { navTile, NavIcon, TONE_INK } from '@/components/layout/nav-icon';
 import { canView, type AccessContext } from '@/lib/auth/permissions';
@@ -40,7 +40,7 @@ export interface ModuleDestination {
   /** The sentence a Settings group carries. Module links have none. */
   detail?: string;
   /** The row's glyph, where its module has been given them. See `NavLink.icon`. */
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /**
    * What the glyph is coloured with — the row's own tone where it states one,
    * the module's otherwise, resolved here so both callers get the same answer.

@@ -13,7 +13,7 @@ import {
   SlidersHorizontal,
   X,
   UserSearch,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';

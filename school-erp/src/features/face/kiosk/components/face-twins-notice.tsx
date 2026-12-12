@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Users } from 'lucide-react';
+import { Users } from '@/components/icon-set';
 
 import {
   KeepStaffButtons,

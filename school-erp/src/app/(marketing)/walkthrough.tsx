@@ -16,8 +16,8 @@ import {
   UserRound,
   UserRoundCog,
   X,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { DESIGNATION_GROUPS, OTHER_DESIGNATION } from '@/features/marketing/designations';
@@ -71,7 +71,7 @@ interface Field {
   name: string;
   label: string;
   placeholder: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   required: boolean;
   /** Full-width on the `sm` grid. Short answers pair up; addresses do not. */
   wide?: boolean;
@@ -483,7 +483,7 @@ function Labelled({
 }: {
   htmlFor: string;
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   optional?: boolean;
   className?: string;
   children: React.ReactNode;

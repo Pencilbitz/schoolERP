@@ -1,4 +1,4 @@
-import { History } from 'lucide-react';
+import { History } from '@/components/icon-set';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/format';

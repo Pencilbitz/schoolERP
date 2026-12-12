@@ -11,7 +11,7 @@ import {
   Send,
   ShieldAlert,
   Users,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 

@@ -9,8 +9,8 @@ import {
   MessageCircle,
   MessageSquare,
   MinusCircle,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import { useEffect, useMemo, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -47,14 +47,14 @@ import { formatDateTime } from '@/lib/format';
  * situation somebody opened it to investigate.
  */
 
-const CHANNEL_ICONS: Record<string, LucideIcon> = {
+const CHANNEL_ICONS: Record<string, AppIcon> = {
   sms: MessageSquare,
   email: Mail,
   push: Bell,
   whatsapp: MessageCircle,
 };
 
-const STATUS_TONE: Record<string, { icon: LucideIcon; label: string; className: string }> = {
+const STATUS_TONE: Record<string, { icon: AppIcon; label: string; className: string }> = {
   sent: {
     icon: CheckCircle2,
     label: 'Accepted',

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-// Through the client re-export, not `lucide-react`: these are handed to
+// Through the client re-export, not `@/components/icon-set`: these are handed to
 // `StatCard`, which is a client component, and a plain function has no wire
 // representation. See `components/icons.ts`.
 import { CalendarClock, CircleCheck, Clock, LogOut } from '@/components/icons';

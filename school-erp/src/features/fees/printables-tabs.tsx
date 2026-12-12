@@ -1,4 +1,4 @@
-import { FileText, Receipt, ReceiptText, ScrollText, type LucideIcon } from 'lucide-react';
+import { FileText, Receipt, ReceiptText, ScrollText, type AppIcon } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { FEE_PRINTABLES, feePrintableHref } from '@/features/fees/printables';
@@ -18,11 +18,11 @@ import type { TemplateKind } from '@/types/database';
  * school actually arrives with is "have we designed our challan yet" — and the
  * old four-screen version answered that only by opening all four.
  *
- * Icons are imported from `lucide-react` and not from `@/components/icons`:
+ * Icons are imported from `@/components/icon-set` and not from `@/components/icons`:
  * this renders them itself rather than handing them to a client component, so
  * there is nothing to serialize and no boundary worth opening.
  */
-const ICONS: Record<TemplateKind | string, LucideIcon> = {
+const ICONS: Record<TemplateKind | string, AppIcon> = {
   receipt: ReceiptText,
   fee_challan: FileText,
   fee_paid_certificate: Receipt,

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Check, PenLine, RotateCcw, Wand2 } from 'lucide-react';
+import { Check, PenLine, RotateCcw, Wand2 } from '@/components/icon-set';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

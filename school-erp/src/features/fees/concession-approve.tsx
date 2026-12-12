@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Clock, X } from 'lucide-react';
+import { Check, Clock, X } from '@/components/icon-set';
 import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';

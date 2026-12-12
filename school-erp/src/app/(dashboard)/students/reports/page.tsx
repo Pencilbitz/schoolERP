@@ -6,7 +6,7 @@ import {
   Settings,
   Sliders,
   UserPlus,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';

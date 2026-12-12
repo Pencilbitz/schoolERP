@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Inbox, Loader2, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Inbox, Loader2, type AppIcon } from '@/components/icon-set';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 /* -------------------------------------------------------------------------- */
 
 interface EmptyStateProps {
-  icon?: LucideIcon;
+  icon?: AppIcon;
   title: string;
   description?: string;
   action?: ReactNode;

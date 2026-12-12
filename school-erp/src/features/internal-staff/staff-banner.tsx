@@ -1,4 +1,4 @@
-import { Eye, PencilLine } from 'lucide-react';
+import { Eye, PencilLine } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { STAFF_ACCESS_ROUTE } from '@/lib/auth/internal-staff';

@@ -8,8 +8,8 @@ import {
   Loader2,
   Paperclip,
   Trash2,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -63,7 +63,7 @@ const GROUPS: {
   key: DocumentChecklistKind | 'other';
   title: string;
   blurb: string;
-  icon: LucideIcon;
+  icon: AppIcon;
 }[] = [
   {
     key: 'admission',

@@ -1,4 +1,4 @@
-import { BarChart3, FileText, Megaphone, Send, Siren } from 'lucide-react';
+import { BarChart3, FileText, Megaphone, Send, Siren } from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';

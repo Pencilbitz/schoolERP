@@ -13,7 +13,7 @@ import {
   TriangleAlert,
   X,
 } from '@/components/icons';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -444,7 +444,7 @@ const TABS: {
   value: string;
   label: string;
   hint: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   tone: keyof typeof WASH;
   count: (counts: ExitCounts) => number;
 }[] = [

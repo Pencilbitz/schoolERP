@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -40,7 +40,7 @@ import { cn } from '@/lib/utils';
  */
 
 export interface HeroChip {
-  icon: LucideIcon;
+  icon: AppIcon;
   label: string;
   value: string;
 }

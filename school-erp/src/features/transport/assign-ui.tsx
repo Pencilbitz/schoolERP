@@ -1,6 +1,6 @@
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import { cn } from '@/lib/utils';
 
@@ -28,7 +28,7 @@ export function StatTile({
   mono,
   big,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   colour: keyof typeof TILE_COLOURS;
   label: string;
   value: string;

@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, Gauge, Loader2, Lock, ShieldOff, Target } from 'lucide-react';
+import { Check, Gauge, Loader2, Lock, ShieldOff, Target } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';

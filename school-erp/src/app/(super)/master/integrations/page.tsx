@@ -7,7 +7,7 @@ import {
   Plug,
   TriangleAlert,
 } from '@/components/icons';
-import { MessageCircle, MessageSquareText } from 'lucide-react';
+import { MessageCircle, MessageSquareText } from '@/components/icon-set';
 import { ConsolePageHeader } from '@/components/console/console-page';
 import { Button } from '@/components/ui/button';
 import { StatStrip, type StatItem } from '@/components/console/stat-strip';

@@ -12,7 +12,7 @@ import {
   Hourglass,
   Trash2,
   TriangleAlert,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 
 import { cn } from '@/lib/utils';
@@ -31,7 +31,7 @@ const TONE_CLASS: Record<StatusTone, string> = {
 interface StatusDef {
   label: string;
   tone: StatusTone;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** Shown in a tooltip-free hint line where the UI has room for it. */
   hint?: string;
 }

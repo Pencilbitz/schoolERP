@@ -11,7 +11,7 @@ import {
   Search,
   Smartphone,
   TriangleAlert,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useForm, type Path } from 'react-hook-form';

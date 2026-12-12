@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, Eye, GraduationCap, Loader2, PenLine, Plus, School, X } from 'lucide-react';
+import { Building2, Eye, GraduationCap, Loader2, PenLine, Plus, School, X } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

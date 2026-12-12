@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, LogOut } from 'lucide-react';
+import { ChevronDown, LogOut } from '@/components/icon-set';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {

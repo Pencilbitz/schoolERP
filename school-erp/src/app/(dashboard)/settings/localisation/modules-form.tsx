@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Lock, RotateCcw } from 'lucide-react';
+import { Loader2, Lock, RotateCcw } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

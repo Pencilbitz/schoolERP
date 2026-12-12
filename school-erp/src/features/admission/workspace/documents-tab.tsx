@@ -1,6 +1,6 @@
 'use client';
 
-import { FileUp, Loader2, Paperclip } from 'lucide-react';
+import { FileUp, Loader2, Paperclip } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';

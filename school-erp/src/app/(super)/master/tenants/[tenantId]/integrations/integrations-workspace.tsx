@@ -11,7 +11,7 @@ import {
   SendHorizontal,
   ShieldCheck,
   Trash2,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useState } from 'react';

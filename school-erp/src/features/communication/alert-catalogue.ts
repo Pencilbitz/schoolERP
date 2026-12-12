@@ -13,7 +13,7 @@ import {
   UserCheck,
   Users,
   Wallet,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 
 import { COMMUNICATION_CHANNELS } from '@/features/communication/schema';
@@ -83,7 +83,7 @@ export type AlertModule = (typeof ALERT_MODULES)[number];
 
 export const ALERT_MODULE_LABELS: Record<
   AlertModule,
-  { label: string; hint: string; icon: LucideIcon }
+  { label: string; hint: string; icon: AppIcon }
 > = {
   fees: { label: 'Fees', hint: 'Dues, receipts, refunds and the money that bounced', icon: Banknote },
   students: { label: 'Students', hint: 'The child\'s own record, covering joining, leaving and birthdays', icon: GraduationCap },

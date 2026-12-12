@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Clock, ExternalLink, RefreshCw, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, ExternalLink, RefreshCw, XCircle } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

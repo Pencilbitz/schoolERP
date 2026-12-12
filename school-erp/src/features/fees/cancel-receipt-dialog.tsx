@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, Loader2, Undo2 } from 'lucide-react';
+import { Ban, Loader2, Undo2 } from '@/components/icon-set';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';

@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Loader2, Plus, ShieldAlert, Trash2 } from 'lucide-react';
+import { CheckCircle2, Loader2, Plus, ShieldAlert, Trash2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

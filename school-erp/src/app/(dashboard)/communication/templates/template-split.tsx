@@ -1,6 +1,6 @@
 'use client';
 
-import { Search } from 'lucide-react';
+import { Search } from '@/components/icon-set';
 import { useMemo, useState, type ReactNode } from 'react';
 
 import { Input } from '@/components/ui/input';

@@ -11,7 +11,7 @@ import {
   Sparkles,
   WrapText,
   X,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import {
   Fragment,
   memo,

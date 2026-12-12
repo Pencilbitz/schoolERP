@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDownRight, ArrowRight, ArrowUpRight, type LucideIcon } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, type AppIcon } from '@/components/icon-set';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -58,7 +58,7 @@ interface MetricTileProps {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   tone?: MetricTone;
   delta?: MetricDelta;
   /** Oldest first, twelve points or so. Fewer than two renders nothing. */

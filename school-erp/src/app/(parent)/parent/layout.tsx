@@ -19,7 +19,6 @@ import { parentCan, type ParentPageKey } from '@/lib/auth/parent-permissions';
 import { requireParentPortal } from '@/lib/auth/parent-session';
 import { createClient } from '@/lib/supabase/server';
 import { publicStorageUrl } from '@/lib/storage/public';
-import { BackLink } from '@/components/layout/back-link';
 import { NavTrailRecorder } from '@/components/layout/nav-trail';
 import { PageTrailProvider } from '@/components/layout/page-trail-context';
 import { OtherYearBanner } from '@/app/(parent)/year-switcher';
@@ -130,14 +129,13 @@ export default async function ParentPortalLayout({ children }: { children: React
           <main className={`workspace-content min-w-0 flex-1 py-4 sm:py-5 ${styles.content}`}>
             <div className={`space-y-4 sm:space-y-5 ${styles.frame}`}>
               <PageTrailProvider>
-              {/* Suspense because `BackLink` and the trail recorder read the query string. Every route under
+              {/* Suspense because the trail recorder reads the query string. Every route under
                   this shell is dynamic today (auth reads cookies), so this costs nothing —
                   but without it, the day any page here becomes statically renderable, an
                   unwrapped `useSearchParams` would silently deopt the WHOLE page to client
                   rendering, and it would present as a mystery, not as a back-arrow bug. */}
               <Suspense fallback={null}>
                 <NavTrailRecorder />
-                <BackLink home="/parent" />
               </Suspense>
               {/*
                 Above the page, not inside it: an attendance table for last

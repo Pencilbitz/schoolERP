@@ -3,8 +3,8 @@ import {
   ClipboardCheck,
   FileText,
   Users,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 import type { AdmissionStage } from '@/types/database';
 
@@ -21,7 +21,7 @@ import type { AdmissionStage } from '@/types/database';
  * it is the reason the sequence is legible before any of the words are.
  */
 
-export const STAGE_ICON: Record<AdmissionStage, LucideIcon> = {
+export const STAGE_ICON: Record<AdmissionStage, AppIcon> = {
   enquiry: Users,
   application: FileText,
   evaluation: ClipboardCheck,

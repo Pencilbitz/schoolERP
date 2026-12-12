@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CircleCheck, Clock3, Loader2, School, UploadCloud, Users } from 'lucide-react';
+import { ArrowRight, CircleCheck, Clock3, Loader2, School, UploadCloud, Users } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

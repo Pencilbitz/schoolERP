@@ -10,7 +10,7 @@ import {
   Tags,
   UserCheck,
   Warehouse,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 
 /**
@@ -24,7 +24,7 @@ import {
 export interface InventorySettingEntry {
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   tone: 'primary' | 'success' | 'warning' | 'info' | 'destructive' | 'neutral';
   /** Null while the screen does not exist. The tile is shown, greyed and badged. */
   href: string | null;

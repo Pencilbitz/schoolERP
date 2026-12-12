@@ -1,6 +1,6 @@
 'use client';
 
-import { Filter, X } from 'lucide-react';
+import { Filter, X } from '@/components/icon-set';
 import { useId, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';

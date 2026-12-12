@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { Info, RotateCcw } from 'lucide-react';
+import { Info, RotateCcw } from '@/components/icon-set';
 import { usePathname, useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import { toast } from 'sonner';

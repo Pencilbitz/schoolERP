@@ -16,7 +16,6 @@ import { PermissionAsk } from '@/features/communication/permission-ask';
 import { PushBanner } from '@/features/communication/push-banner';
 import { PushSync } from '@/features/communication/push-sync';
 import { PortalMobileNav, PortalSidebar } from '@/app/(student)/portal-sidebar';
-import { BackLink } from '@/components/layout/back-link';
 import { NavTrailRecorder } from '@/components/layout/nav-trail';
 import { PageTrailProvider } from '@/components/layout/page-trail-context';
 
@@ -113,7 +112,7 @@ export default async function StudentPortalLayout({ children }: { children: Reac
         </header>
 
         <main className="workspace-content mx-auto w-full min-w-0 max-w-3xl flex-1 space-y-4 px-4 py-6">
-          {/* Suspense because `BackLink` and the trail recorder read the query string. Every route under
+          {/* Suspense because the trail recorder reads the query string. Every route under
               this shell is dynamic today (auth reads cookies), so this costs nothing —
               but without it, the day any page here becomes statically renderable, an
               unwrapped `useSearchParams` would silently deopt the WHOLE page to client
@@ -121,7 +120,6 @@ export default async function StudentPortalLayout({ children }: { children: Reac
           <PageTrailProvider>
           <Suspense fallback={null}>
             <NavTrailRecorder />
-            <BackLink home="/my" />
           </Suspense>
           <PushBanner />
           {children}

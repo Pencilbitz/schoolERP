@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import { cn } from '@/lib/utils';
 
@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils';
 export interface DashTab {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   current: boolean;
 }
 

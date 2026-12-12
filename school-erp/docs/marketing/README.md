@@ -45,7 +45,7 @@ image behind a `{{img:<repo path>[:<width px>]}}` token —
 
 | Token path | What it is |
 | --- | --- |
-| `public/brand/schoolradar-mark.png` | The mark in the header lockup |
+| `public/brand/erp-mark.png` | The mark in the header lockup |
 | `public/brand/mascot-robot-graduate.png` | The robot in the foot band |
 | `public/nav-3d/*.png` | One icon per module, the same set the app's nav uses |
 | `docs/sales/source/img/win-*.png`, `ph-*.png` | Captures the sales deck already dressed — browser chrome, phone bodies, drop shadows |

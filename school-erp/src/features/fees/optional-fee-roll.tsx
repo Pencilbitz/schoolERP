@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, TriangleAlert, UserCog } from 'lucide-react';
+import { Loader2, TriangleAlert, UserCog } from '@/components/icon-set';
 import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';

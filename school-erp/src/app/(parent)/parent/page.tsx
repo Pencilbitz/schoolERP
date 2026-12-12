@@ -12,7 +12,7 @@ import {
   Sparkles,
   TriangleAlert,
   Wallet,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 import { GlassPanel } from '@/components/dashboard/glass';
 import { PageHeader } from '@/components/shared/page-header';
@@ -64,7 +64,7 @@ export const metadata: Metadata = { title: 'Parent portal' };
  */
 
 /** The small tinted square beside a card's title. */
-function Head({ icon: Icon, tone, children }: { icon: LucideIcon; tone: string; children: string }) {
+function Head({ icon: Icon, tone, children }: { icon: AppIcon; tone: string; children: string }) {
   return (
     <span className="flex items-center gap-2">
       <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg', tone)}>

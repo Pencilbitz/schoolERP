@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleCheck, CircleSlash, Clock, Loader2 } from 'lucide-react';
+import { CircleCheck, CircleSlash, Clock, Loader2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

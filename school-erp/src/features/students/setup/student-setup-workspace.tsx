@@ -11,8 +11,8 @@ import {
   UserCog,
   Users,
   Wand2,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 import { SetupChecklist } from '@/components/shared/setup/checklist';
 import { Button } from '@/components/ui/button';
@@ -134,7 +134,7 @@ export function StudentSetupWorkspace({
  * it is filed under Students, it is designed against an exam's marks, and it is
  * deliberately not one of the seven steps for exactly that reason.
  */
-const RELATED: { href: string; title: string; detail: string; icon: LucideIcon }[] = [
+const RELATED: { href: string; title: string; detail: string; icon: AppIcon }[] = [
   {
     href: '/settings/report-card',
     title: 'Report card',

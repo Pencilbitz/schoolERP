@@ -1,4 +1,4 @@
-import { BarChart3, Settings2 } from 'lucide-react';
+import { BarChart3, Settings2 } from '@/components/icon-set';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Link from 'next/link';

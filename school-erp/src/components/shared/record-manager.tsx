@@ -10,8 +10,8 @@ import {
   Pencil,
   Plus,
   Trash2,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import {
@@ -85,7 +85,7 @@ export interface RecordManagerProps<TRecord extends { id: string }, TValues exte
    * wears the screen's own menu icon (see `ScreenDialogIcon`); pass one only
    * where the record deserves a different mark from the page it lists on.
    */
-  dialogIcon?: LucideIcon;
+  dialogIcon?: AppIcon;
   /** Text used in the delete confirmation, given the record. */
   describeRecord?: (record: TRecord) => string;
   /**
@@ -335,7 +335,7 @@ export function RecordDialog<TRecord extends { id: string }, TValues extends Fie
   onCreate: (values: TValues) => Promise<ActionResult<{ id: string }>>;
   onUpdate: (id: string, values: TValues) => Promise<ActionResult<null>>;
   labels: RecordManagerProps<TRecord, TValues>['labels'];
-  icon?: LucideIcon;
+  icon?: AppIcon;
   dialogClassName: string;
   onClose: () => void;
 }) {

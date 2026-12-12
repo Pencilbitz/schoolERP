@@ -11,7 +11,7 @@ import {
   Sheet,
   Trash2,
   X,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Bus, Maximize2 } from 'lucide-react';
+import { Bus, Maximize2 } from '@/components/icon-set';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import 'leaflet/dist/leaflet.css';

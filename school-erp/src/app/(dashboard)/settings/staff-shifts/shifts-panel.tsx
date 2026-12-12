@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Clock, Pencil, Plus, Power, Star } from 'lucide-react';
+import { Clock, Pencil, Plus, Power, Star } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';

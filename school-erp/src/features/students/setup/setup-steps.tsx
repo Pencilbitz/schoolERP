@@ -9,7 +9,7 @@ import {
   LogOut,
   Mail,
   ShieldAlert,
-} from 'lucide-react';
+} from '@/components/icon-set';
 
 import { Callout } from '@/components/shared/setup/shell';
 import { Button } from '@/components/ui/button';

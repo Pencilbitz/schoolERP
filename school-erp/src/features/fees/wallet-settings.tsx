@@ -1,7 +1,7 @@
 'use client';
 
 import { FeeHelp } from "@/features/fees/ui/fee-help";
-import { Wallet } from 'lucide-react';
+import { Wallet } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

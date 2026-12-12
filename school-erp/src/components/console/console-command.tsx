@@ -11,7 +11,7 @@ import {
   Moon,
   Plus,
   Sun,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 import {
   CommandDialog,
@@ -202,7 +202,7 @@ export function ConsoleCommandProvider({
 /* Shortcut reference                                                          */
 /* -------------------------------------------------------------------------- */
 
-const SHORTCUTS: { keys: string[]; label: string; icon?: LucideIcon }[] = [
+const SHORTCUTS: { keys: string[]; label: string; icon?: AppIcon }[] = [
   { keys: ['⌘', 'K'], label: 'Open the command palette' },
   { keys: ['/'], label: 'Search' },
   { keys: ['?'], label: 'Show this list' },

@@ -6,7 +6,7 @@ import {
   Truck,
   Wallet,
 } from '@/components/icons';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import { can, isAdminRole, type AccessContext, type PageKey } from '@/lib/auth/permissions';
 
@@ -47,7 +47,7 @@ export interface DashboardView {
   label: string;
   /** One line under the hero, saying what this cut is for. */
   blurb: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** Which of the catalogue's families this view's gallery offers. */
   families: readonly WidgetFamilyId[];
   /**
@@ -273,7 +273,7 @@ export function viewsFor(ctx: AccessContext): DashboardView[] {
 export interface DashboardTab {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** True for the tab the reader is standing on. */
   current: boolean;
 }

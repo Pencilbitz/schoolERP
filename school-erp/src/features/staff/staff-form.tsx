@@ -12,7 +12,7 @@ import {
   Save,
   Trash2,
   UploadCloud,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';

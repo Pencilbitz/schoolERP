@@ -212,7 +212,7 @@ for (const file of files) {
 /*                                                                            */
 /* Rule 2 catches a server module IMPORTING a value from a client one. This is */
 /* the mirror image, and it is the one that actually shipped: a server         */
-/* component imports `Ban` straight from 'lucide-react' and renders            */
+/* component imports `Ban` straight from the icon set and renders           */
 /* `<EmptyState icon={Ban} />`, where EmptyState is 'use client'. React has to  */
 /* serialize that prop and a plain function has no wire representation, so it   */
 /* fails at render with "Functions cannot be passed directly to Client          */
@@ -268,16 +268,16 @@ for (const file of files) {
   /* Icons imported as raw functions, by the name this file calls them. */
   const raw = new Set();
   /*
-   * `[^{}]` rather than `[\s\S]`: the pattern is anchored on 'lucide-react' at
+   * `[^{}]` rather than `[\s\S]`: the pattern is anchored on the icon-set path at
    * the END, so a dot-all body expands from the file's FIRST `import {` all the
    * way down to this one, swallowing every import in between into one blob. The
    * first icon in the list then arrives glued to that blob instead of as its own
    * name — which is why `icon={ClipboardList}` sat unreported next to three
    * identical violations the rule did catch.
    */
-  const lucideRe = /import\s+(?!type\b)\{([^{}]*)\}\s+from\s+'lucide-react'/g;
+  const iconRe = /import\s+(?!type\b)\{([^{}]*)\}\s+from\s+['"]@\/components\/icon-set['"]/g;
   let lm;
-  while ((lm = lucideRe.exec(src)) !== null) {
+  while ((lm = iconRe.exec(src)) !== null) {
     for (const entry of lm[1].split(',')) {
       const name = entry.trim().split(/\s+as\s+/).pop()?.trim();
       if (name && !entry.trim().startsWith('type ')) raw.add(name);
@@ -324,7 +324,7 @@ for (const file of files) {
       file: relative(ROOT, file),
       line: before.split('\n').length,
       detail:
-        `passes \`${prop}={${value}}\` — a raw 'lucide-react' function — to <${tag}>, ` +
+        `passes \`${prop}={${value}}\` — a raw '@/components/icon-set' function — to <${tag}>, ` +
         `which is 'use client'. Import ${value} from '@/components/icons' instead`,
       severity: 'error',
     });

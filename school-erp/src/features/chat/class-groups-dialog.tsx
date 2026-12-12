@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, GraduationCap, Loader2, RefreshCw, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, GraduationCap, Loader2, RefreshCw, TriangleAlert } from '@/components/icon-set';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 

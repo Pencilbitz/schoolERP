@@ -8,7 +8,7 @@ import {
   ScanFace,
   Users,
   Wifi,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useState, type ReactNode } from 'react';
 
 import { Badge } from '@/components/ui/badge';

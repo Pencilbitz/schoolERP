@@ -16,7 +16,7 @@ import {
   SearchX,
   TriangleAlert,
   WifiOff,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { classifyFailure, type FailureKind } from '@/lib/actions/failure';
@@ -48,7 +48,7 @@ import { cn } from '@/lib/utils';
  * whole reason the portal gets its own words without 240 call sites changing.
  */
 
-const ICONS: Record<FailureKind, LucideIcon> = {
+const ICONS: Record<FailureKind, AppIcon> = {
   validation: CircleAlert,
   conflict: Copy,
   in_use: Lock,

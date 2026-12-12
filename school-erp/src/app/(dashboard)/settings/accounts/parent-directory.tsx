@@ -18,7 +18,7 @@ import {
   UserPlus,
   Users,
   XCircle,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';

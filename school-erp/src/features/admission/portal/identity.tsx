@@ -1,6 +1,6 @@
 'use client';
 
-import { LogOut, UserRound } from 'lucide-react';
+import { LogOut, UserRound } from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 

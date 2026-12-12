@@ -1,4 +1,4 @@
-import { AlertTriangle, Info, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Info, type AppIcon } from '@/components/icon-set';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -32,7 +32,7 @@ export function Notice({
   className,
 }: {
   tone?: keyof typeof TONES;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   children: ReactNode;
   className?: string;
 }) {

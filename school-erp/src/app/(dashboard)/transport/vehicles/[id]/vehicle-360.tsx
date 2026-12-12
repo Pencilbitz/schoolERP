@@ -21,8 +21,8 @@ import {
   Snowflake,
   UserRound,
   Wrench,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -230,7 +230,7 @@ export function Vehicle360({
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
-  const TABS: Array<{ value: Vehicle360Tab; label: string; icon: LucideIcon; count?: string; dot?: string }> = [
+  const TABS: Array<{ value: Vehicle360Tab; label: string; icon: AppIcon; count?: string; dot?: string }> = [
     { value: 'overview', label: 'Overview', icon: LayoutDashboard, dot: alerts.length ? 'bg-destructive' : undefined },
     { value: 'seats', label: 'Seats', icon: Armchair, count: capacity !== null ? `${peak}/${capacity}` : String(peak) },
     { value: 'trips', label: 'Trips', icon: CalendarClock, dot: onRoad ? 'bg-amber-500' : undefined },

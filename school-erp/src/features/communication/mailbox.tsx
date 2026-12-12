@@ -18,8 +18,8 @@ import {
   Siren,
   Tag,
   Trash2,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -163,7 +163,7 @@ function isNotice(row: MailRow): boolean {
 const FOLDERS: {
   value: Folder;
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   hint: string;
   chip: string;
 }[] = [

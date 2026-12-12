@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Loader2 } from 'lucide-react';
+import { Download, Loader2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 

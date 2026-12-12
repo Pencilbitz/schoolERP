@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Trophy, TriangleAlert } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Trophy, TriangleAlert } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { cn } from '@/lib/utils';

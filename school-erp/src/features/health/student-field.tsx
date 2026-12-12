@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Search, UserRound, X } from 'lucide-react';
+import { Loader2, Search, UserRound, X } from '@/components/icon-set';
 import { useEffect, useState } from 'react';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';

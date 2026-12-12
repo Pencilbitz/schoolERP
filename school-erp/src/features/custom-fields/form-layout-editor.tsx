@@ -13,7 +13,7 @@ import {
   RotateCcw,
   Trash2,
   Zap,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useMemo, useState } from 'react';

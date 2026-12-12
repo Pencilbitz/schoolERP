@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { STATUS, vizColor } from './palette';

@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, XCircle, Printer, LogOut, Loader2 } from 'lucide-react';
+import { CheckCircle2, XCircle, Printer, LogOut, Loader2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';

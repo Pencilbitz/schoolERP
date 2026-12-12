@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { Plus, ShieldAlert, Loader2, Trash2 } from 'lucide-react';
+import { Plus, ShieldAlert, Loader2, Trash2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

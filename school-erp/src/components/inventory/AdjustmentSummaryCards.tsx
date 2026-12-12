@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FileStack, CheckCircle, FileWarning, Calendar } from 'lucide-react';
+import { FileStack, CheckCircle, FileWarning, Calendar } from '@/components/icon-set';
 
 export function AdjustmentSummaryCards({
   total = 0,

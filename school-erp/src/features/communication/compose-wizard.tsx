@@ -45,8 +45,8 @@ import {
   Users,
   X,
   Zap,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -375,7 +375,7 @@ function sendPlan(
   return { plan, willReach: reachableBy(reach, carriers) };
 }
 
-const SEGMENT_ICONS: Record<SegmentKind, LucideIcon> = {
+const SEGMENT_ICONS: Record<SegmentKind, AppIcon> = {
   parents: Users,
   staff: Building2,
   students: GraduationCap,
@@ -3463,7 +3463,7 @@ function StepCard({
   /** Anchors the blocker's "take me there" button. */
   id: string;
   step: number;
-  icon: LucideIcon;
+  icon: AppIcon;
   title: string;
   hint: string;
   done: boolean;
@@ -4160,7 +4160,7 @@ function RegisteredNoticePicker({
  */
 function documentKind(name: string, mime: string): {
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   chip: string;
 } {
   const extension = name.includes('.') ? name.split('.').pop()!.toLowerCase() : '';

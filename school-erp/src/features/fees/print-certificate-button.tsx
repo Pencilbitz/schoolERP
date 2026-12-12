@@ -1,6 +1,6 @@
 'use client';
 
-import { FileCheck2 } from 'lucide-react';
+import { FileCheck2 } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

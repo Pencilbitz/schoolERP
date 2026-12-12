@@ -25,7 +25,7 @@ import {
   UserPlus,
   Users,
   UsersRound,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -90,7 +90,7 @@ const EMPTY_GRANT: PageGrantRow = {
  * entry falls back to the shield — visibly plain rather than absent, which is
  * the signal that somebody added a module and stopped here.
  */
-const MODULE_ICONS: Record<string, LucideIcon> = {
+const MODULE_ICONS: Record<string, AppIcon> = {
   // Staff vocabulary.
   dashboard: LayoutDashboard,
   admissions: UserPlus,

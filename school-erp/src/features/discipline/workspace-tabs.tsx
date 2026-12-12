@@ -6,8 +6,8 @@ import {
   LineChart,
   ShieldAlert,
   Users,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
@@ -15,7 +15,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SCOPE_PARAMS, type DisciplineTab } from '@/features/discipline/tabs';
 import { cn } from '@/lib/utils';
 
-const TABS: { value: DisciplineTab; label: string; icon: LucideIcon }[] = [
+const TABS: { value: DisciplineTab; label: string; icon: AppIcon }[] = [
   { value: 'overview', label: 'Overview', icon: Gauge },
   { value: 'incidents', label: 'Incidents', icon: ClipboardList },
   { value: 'review', label: 'Review & Action', icon: ShieldAlert },

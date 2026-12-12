@@ -17,7 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Edit, Trash2, CheckCircle } from 'lucide-react';
+import { MoreHorizontal, Edit, Trash2, CheckCircle } from '@/components/icon-set';
 import {
   AlertDialog,
   AlertDialogAction,

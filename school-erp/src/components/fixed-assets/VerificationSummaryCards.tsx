@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Database } from 'lucide-react';
+import { Database } from '@/components/icon-set';
 
 export function VerificationSummaryCards({
   totalAssets = 0,

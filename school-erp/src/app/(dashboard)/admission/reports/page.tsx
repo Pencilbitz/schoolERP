@@ -1,4 +1,4 @@
-import { BarChart3, ClipboardCheck, IndianRupee, ShieldCheck } from 'lucide-react';
+import { BarChart3, ClipboardCheck, IndianRupee, ShieldCheck } from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';

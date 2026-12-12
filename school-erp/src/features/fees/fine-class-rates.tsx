@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, CornerRightDown, RotateCcw, TriangleAlert } from 'lucide-react';
+import { Ban, CornerRightDown, RotateCcw, TriangleAlert } from '@/components/icon-set';
 import { useMemo } from 'react';
 
 import { Button } from '@/components/ui/button';

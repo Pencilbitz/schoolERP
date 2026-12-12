@@ -1,6 +1,6 @@
 'use client';
 
-import { ClipboardCheck, Loader2, Save, Settings2, UserRoundCheck } from 'lucide-react';
+import { ClipboardCheck, Loader2, Save, Settings2, UserRoundCheck } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';

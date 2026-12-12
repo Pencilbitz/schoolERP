@@ -19,8 +19,8 @@ import {
   Pencil,
   Plus,
   Trash2,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -560,7 +560,7 @@ function Stat({
   value,
   tone,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   label: string;
   value: number | string;
   tone: 'plain' | Tone;

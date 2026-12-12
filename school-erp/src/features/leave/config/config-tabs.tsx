@@ -1,14 +1,14 @@
 'use client';
 
 import { CalendarClock, CalendarDays, CalendarOff, ShieldCheck, UserCog } from '@/components/icons';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { LeaveConfigTab } from '@/features/leave/config/tabs';
 import { cn } from '@/lib/utils';
 
-const TABS: { value: LeaveConfigTab; label: string; icon: LucideIcon }[] = [
+const TABS: { value: LeaveConfigTab; label: string; icon: AppIcon }[] = [
   { value: 'types', label: 'Leave Types', icon: CalendarOff },
   { value: 'assign', label: 'Assign Leave', icon: UserCog },
   { value: 'approvals', label: 'Approvals', icon: ShieldCheck },

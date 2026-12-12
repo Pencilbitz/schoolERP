@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Loader2, Smartphone } from 'lucide-react';
+import { ArrowLeft, Loader2, Smartphone } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';

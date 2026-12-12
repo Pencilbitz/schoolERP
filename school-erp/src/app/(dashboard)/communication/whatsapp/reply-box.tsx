@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Loader2, Paperclip, SendHorizontal } from 'lucide-react';
+import { Clock, Loader2, Paperclip, SendHorizontal } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';

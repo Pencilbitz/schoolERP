@@ -1,4 +1,4 @@
-import { CircleCheck, Info, TriangleAlert, Siren } from 'lucide-react';
+import { CircleCheck, Info, TriangleAlert, Siren } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { cn } from '@/lib/utils';

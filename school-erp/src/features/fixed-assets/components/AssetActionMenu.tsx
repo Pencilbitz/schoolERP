@@ -1,4 +1,4 @@
-import { MoreHorizontal, Eye, Edit, Reply, Send, FileClock } from 'lucide-react';
+import { MoreHorizontal, Eye, Edit, Reply, Send, FileClock } from '@/components/icon-set';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,

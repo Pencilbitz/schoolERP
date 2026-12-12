@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy, Link2, Loader2 } from 'lucide-react';
+import { Check, Copy, Link2, Loader2 } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

@@ -70,7 +70,10 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     // Trim what ships to the client from these barrel packages.
-    optimizePackageImports: ['lucide-react', 'date-fns', '@tanstack/react-table'],
+    // Not @hugeicons/core-free-icons: it is `sideEffects: false`, which is
+    // enough for Turbopack to drop the unused icons, and listing it here made
+    // the dev server rebuild the barrel per request and reload every open page.
+    optimizePackageImports: ['date-fns', '@tanstack/react-table'],
   },
 
   /**

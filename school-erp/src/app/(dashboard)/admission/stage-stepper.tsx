@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Globe, Settings2 } from 'lucide-react';
+import { CheckCircle2, Globe, Settings2 } from '@/components/icon-set';
 import Link from 'next/link';
 
 import {

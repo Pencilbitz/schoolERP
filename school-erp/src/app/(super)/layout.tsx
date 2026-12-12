@@ -5,7 +5,6 @@ import { CONSOLE_NAV } from '@/features/platform/navigation';
 import { can } from '@/features/platform/permissions';
 import { listTenants } from '@/features/platform/tenants/queries';
 import { requireOperator } from '@/lib/platform/auth';
-import { ConsoleBackLink } from '@/components/console/console-back-link';
 import { NavTrailRecorder } from '@/components/layout/nav-trail';
 
 /**
@@ -43,14 +42,13 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
       recentTenants={recentTenants}
       canCreateTenant={can(access, 'tenants', 'create')}
     >
-      {/* Suspense because the back link and the trail recorder read the query string. Every route under
+      {/* Suspense because the trail recorder reads the query string. Every route under
           this shell is dynamic today (auth reads cookies), so this costs nothing —
           but without it, the day any page here becomes statically renderable, an
           unwrapped `useSearchParams` would silently deopt the WHOLE page to client
           rendering, and it would present as a mystery, not as a back-arrow bug. */}
       <Suspense fallback={null}>
         <NavTrailRecorder />
-        <ConsoleBackLink />
       </Suspense>
       {children}
     </ConsoleShell>

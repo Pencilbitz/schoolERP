@@ -6,7 +6,7 @@ import {
   Phone,
   Search,
   ShieldCheck,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';

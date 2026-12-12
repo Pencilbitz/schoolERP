@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarRange, Check, ChevronDown, Loader2, Lock } from 'lucide-react';
+import { CalendarRange, Check, ChevronDown, Loader2, Lock } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

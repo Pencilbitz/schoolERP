@@ -9,8 +9,8 @@ import {
   ShieldCheck,
   Users,
   UsersRound,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -72,7 +72,7 @@ function Section({
 }: {
   title: string;
   hint?: string;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -178,7 +178,7 @@ function ToggleCell({
 const RELATIONSHIPS: {
   title: string;
   hint: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   chip: string;
   /** Teacher → parent. */
   fromStaff: keyof ChatSettingsFlags;

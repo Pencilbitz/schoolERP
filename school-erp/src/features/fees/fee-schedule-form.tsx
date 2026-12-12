@@ -10,7 +10,7 @@ import {
   TriangleAlert,
   Wand2,
   X,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, type ComponentProps } from 'react';

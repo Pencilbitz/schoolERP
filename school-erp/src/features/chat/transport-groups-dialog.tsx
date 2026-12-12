@@ -1,6 +1,6 @@
 'use client';
 
-import { Bus, CheckCircle2, Loader2, RefreshCw, TriangleAlert } from 'lucide-react';
+import { Bus, CheckCircle2, Loader2, RefreshCw, TriangleAlert } from '@/components/icon-set';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 

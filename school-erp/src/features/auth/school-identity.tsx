@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import type { SchoolBranding } from '@/features/auth/actions';
+import { LogoMark } from '@/features/auth/brand-mark';
 import { isMasterCode } from '@/lib/auth/master-code';
 import { cn } from '@/lib/utils';
 
@@ -53,35 +54,21 @@ export function useAnnounceSchool() {
 }
 
 /**
- * SchoolRadar's own artwork, for a school that has not uploaded a logo yet.
+ * The school's mark at any size: its logo on a white disc, or the product's
+ * mark when it has none. Decided at render time from `logo_url`, so every
+ * school, including one created a minute ago, shows the product's mark until
+ * its own logo is uploaded and then shows that instead.
  *
- * The full lockup — symbol, name and "Smarter schools. Brighter tomorrow." —
- * where there is room for its type to be read (the hero medallion), and the
- * bare symbol where there is not (the 48px badge in the card). Decided at
- * render time from `logo_url`, so every school, including one created a minute
- * ago, shows this until its own logo is uploaded and then shows that instead.
- */
-const FALLBACK = {
-  full: '/brand/schoolradar-logo.png',
-  compact: '/brand/schoolradar-mark.png',
-} as const;
-
-/**
- * The school's mark at any size: its logo on a white disc, or SchoolRadar's
- * when it has none. White behind it because most school crests are drawn for
- * paper — on this near-black ground a transparent PNG with dark ink would
- * vanish — and SchoolRadar's lockup is set in dark navy for the same reason.
+ * White behind it because most school crests are drawn for paper: on this
+ * near-black ground a transparent PNG with dark ink would vanish.
  */
 export function SchoolMark({
   school,
-  variant = 'full',
   className,
   priority,
   sizes,
 }: {
   school: SchoolBranding;
-  /** Which SchoolRadar artwork stands in when the school has no logo. */
-  variant?: keyof typeof FALLBACK;
   className?: string;
   priority?: boolean;
   sizes?: string;
@@ -89,17 +76,24 @@ export function SchoolMark({
   const own = school.logo_url;
 
   return (
-    <span className={cn('relative block overflow-hidden rounded-full bg-white', className)}>
-      <Image
-        src={own ?? FALLBACK[variant]}
-        alt=""
-        fill
-        sizes={sizes ?? '240px'}
-        priority={priority}
-        // The lockup is wider than it is tall, so it needs more air off the
-        // rim than a square crest does to stay clear of the curve.
-        className={cn('object-contain', own || variant === 'compact' ? 'p-[12%]' : 'p-[15%]')}
-      />
+    <span
+      className={cn(
+        'relative flex items-center justify-center overflow-hidden rounded-full bg-white',
+        className,
+      )}
+    >
+      {own ? (
+        <Image
+          src={own}
+          alt=""
+          fill
+          sizes={sizes ?? '240px'}
+          priority={priority}
+          className="object-contain p-[12%]"
+        />
+      ) : (
+        <LogoMark className="size-[52%]" />
+      )}
     </span>
   );
 }
@@ -224,7 +218,7 @@ export function SchoolWelcome({ school }: { school: SchoolBranding | null }) {
   return (
     <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl [@media(min-width:1024px)_and_(min-height:600px)]:hidden border border-lilac/20 bg-gradient-to-r from-lilac/[0.14] via-white/[0.05] to-transparent p-2.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]">
       <div className="shrink-0 rounded-full bg-gradient-to-b from-lilac/70 to-white/10 p-[2px]">
-        <SchoolMark school={school} variant="compact" sizes="56px" className="size-10 sm:size-12" />
+        <SchoolMark school={school} sizes="56px" className="size-10 sm:size-12" />
       </div>
       <div className="min-w-0">
         {/* The eyebrow is the first thing to go on a phone: the strip's job

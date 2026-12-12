@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { ChevronRight, type AppIcon } from '@/components/icon-set';
 import type { ReactNode } from 'react';
 
 import { BandHead, BandRule } from '@/components/dashboard/band-head';
@@ -113,7 +113,7 @@ interface GlassPanelProps extends GlassSurfaceProps {
    * cards wear a mark and half do not reads as broken rather than as
    * selective, which is the same rule `NavLink.icon` follows.
    */
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /** A "view all" destination, rendered as the panel's footer link. */
   more?: { href: string; label: string };
   /** Drops the body padding, for a panel whose child draws to its own edges. */

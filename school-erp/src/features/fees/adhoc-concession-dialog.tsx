@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Percent, Tag } from 'lucide-react';
+import { Loader2, Percent, Tag } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

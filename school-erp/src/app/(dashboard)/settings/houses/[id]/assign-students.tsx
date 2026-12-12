@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Search, Shield, UserMinus, UserPlus, Users, X } from 'lucide-react';
+import { Loader2, Search, Shield, UserMinus, UserPlus, Users, X } from '@/components/icon-set';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

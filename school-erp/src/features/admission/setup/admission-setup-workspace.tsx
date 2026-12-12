@@ -13,8 +13,8 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   SquareStack,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -66,7 +66,7 @@ import { SetupStep, STEP_INTROS } from './setup-steps';
  * state once and the URL is not touched again.
  */
 
-const TABS: { key: SetupTabKey; label: string; icon: LucideIcon }[] = [
+const TABS: { key: SetupTabKey; label: string; icon: AppIcon }[] = [
   { key: 'steps', label: 'Steps', icon: ListChecks },
   { key: 'scope', label: 'Sessions & classes', icon: CalendarRange },
   { key: 'age', label: 'Age criteria', icon: CalendarCheck },

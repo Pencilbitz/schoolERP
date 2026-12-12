@@ -12,7 +12,7 @@ import {
   RefreshCw,
   ScanFace,
   Undo2,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useCallback, useEffect, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, Bell, BellOff, Download, FileText, Loader2, Music, Settings, Users, X, type LucideIcon } from 'lucide-react';
+import { Ban, Bell, BellOff, Download, FileText, Loader2, Music, Settings, Users, X, type AppIcon } from '@/components/icon-set';
 import { useState } from 'react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -280,7 +280,7 @@ function PanelAction({
   onClick,
   destructive,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   label: string;
   onClick: () => void;
   destructive?: boolean;

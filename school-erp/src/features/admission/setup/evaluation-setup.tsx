@@ -9,7 +9,7 @@ import {
   Plus,
   Target,
   Trash2,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useId, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';

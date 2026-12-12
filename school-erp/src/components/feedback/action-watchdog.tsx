@@ -12,7 +12,7 @@ import {
   Server,
   Wifi,
   WifiOff,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import {
@@ -119,7 +119,7 @@ const clock: {
   verySlow?: ReturnType<typeof setTimeout>;
 } = { inFlight: 0, episode: 0, stage: 'idle' };
 
-const CAUSE_ICONS: Record<SlowCause, LucideIcon> = {
+const CAUSE_ICONS: Record<SlowCause, AppIcon> = {
   offline: WifiOff,
   unreachable: WifiOff,
   slow_internet: Wifi,

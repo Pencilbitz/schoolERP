@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { requirePage } from '@/lib/auth/session';
 import { PhysicalVerificationForm } from '@/components/fixed-assets/PhysicalVerificationForm';
 import { Button } from '@/components/ui/button';
-import { Box } from 'lucide-react';
+import { Box } from '@/components/icon-set';
 
 export const metadata: Metadata = { title: 'Start Verification | Fixed Assets' };
 

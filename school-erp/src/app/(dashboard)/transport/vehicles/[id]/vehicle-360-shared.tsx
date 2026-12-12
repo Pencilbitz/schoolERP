@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import type { BusRider, Shift, TripStatus } from '@/features/transport/vehicle-360';
 import { formatDate } from '@/lib/format';
@@ -19,7 +19,7 @@ export function Panel({
 }: {
   title: string;
   description?: string;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;

@@ -1,7 +1,7 @@
 import { FeeHelp } from '@/features/fees/ui/fee-help';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Info, Lock } from 'lucide-react';
+import { Info, Lock } from '@/components/icon-set';
 
 import { PageHeader } from '@/components/shared/page-header';
 import { TabsContent } from '@/components/ui/tabs';

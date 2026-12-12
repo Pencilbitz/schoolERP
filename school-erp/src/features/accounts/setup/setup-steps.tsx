@@ -1,6 +1,6 @@
 'use client';
 
-import { IdCard, KeyRound, SendHorizontal, ShieldCheck, UserRoundCheck, Users } from 'lucide-react';
+import { IdCard, KeyRound, SendHorizontal, ShieldCheck, UserRoundCheck, Users } from '@/components/icon-set';
 
 import { StepPanel } from '@/components/shared/setup/step-panel';
 

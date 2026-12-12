@@ -1,6 +1,6 @@
 'use client';
 
-import { HeartPulse, Loader2 } from 'lucide-react';
+import { HeartPulse, Loader2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronsUpDown, Plus, X } from 'lucide-react';
+import { Check, ChevronsUpDown, Plus, X } from '@/components/icon-set';
 import { useId, useMemo, useState } from 'react';
 import type { Control, FieldPath, FieldValues, PathValue } from 'react-hook-form';
 

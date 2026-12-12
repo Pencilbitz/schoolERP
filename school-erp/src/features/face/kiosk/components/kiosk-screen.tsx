@@ -17,7 +17,7 @@ import {
   UserX,
   Users,
   WifiOff,
-} from 'lucide-react';
+} from '@/components/icon-set';
 
 // Types only: erased at build, so none of the pipeline reaches this page's
 // first download. The modules themselves are loaded in `loadPipeline`.

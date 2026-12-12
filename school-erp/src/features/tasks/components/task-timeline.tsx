@@ -1,4 +1,4 @@
-import { CircleDot, MessageSquare, Pencil, Plus, UserRoundCog } from 'lucide-react';
+import { CircleDot, MessageSquare, Pencil, Plus, UserRoundCog } from '@/components/icon-set';
 
 import type { TaskUpdate } from '@/features/tasks/types';
 import { STAGE_DOT, describeUpdate, noteIsSummary } from '@/features/tasks/vocabulary';

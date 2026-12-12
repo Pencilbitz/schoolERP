@@ -1,11 +1,19 @@
 'use client';
 
-import type { LucideIcon } from '@/components/icons';
+import type { AppIcon } from '@/components/icons';
 import type { NavTone } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
 /**
  * The menu glyphs.
+ *
+ * ── Hugeicons, everywhere (2026-12-12) ─────────────────────────────────────
+ * Every glyph is now a Hugeicons stroke in `currentColor`, modules included —
+ * the rendered 3D objects described below are no longer drawn, because their
+ * colours were baked in and could not follow the lilac theme. `NAV_GLYPH_3D`
+ * survives as the list of top-level modules (it is what `navTile` reads to give
+ * a module the brand chip), and the PNGs stay in `public/nav-3d`; drawing them
+ * again is a revert of the `NavIcon` body. Read what follows as history.
  *
  * ── One green, and a rendered object on it ─────────────────────────────────
  * Each of the fifteen top-level modules wears a rendered 3D OBJECT — a small
@@ -270,15 +278,13 @@ export function NavIcon({
   trigger = 'group',
   className,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   /**
    * The module this glyph belongs to.
    *
    * Accepted so a caller hands the module's identity to ONE component rather
-   * than splitting it between the tile and the glyph. Given a module with a
-   * rendered object in `NAV_GLYPH_3D`, that is drawn instead of `icon`;
-   * otherwise `icon` is, which is what every non-module glyph in the menu
-   * relies on. The colour of the chip around it comes from `navTile`.
+   * than splitting it between the tile and the glyph. `icon` is always what is
+   * drawn; `href` decides the chip around it, through `navTile`.
    */
   href?: string;
   /**
@@ -295,79 +301,21 @@ export function NavIcon({
   trigger?: 'group' | 'self' | 'inline';
   className?: string;
 }) {
-  const glyphs = trigger === 'inline' ? WORKFLOW_GLYPHS : NAV_GLYPH_3D;
-  const glyph = href ? glyphs[href] : undefined;
-
   return (
     <span
       className={cn(
         'flex items-center justify-center',
-        // A glyph is always measured against its chip, so it always fills one.
-        // A Lucide stroke is not — it keeps the caller's own size, because a
-        // stroke at 96% of a tile is a scribble, and in a row a stretched span
-        // would fight the flex layout it sits in.
-        trigger === 'inline' ? className : (glyph || trigger === 'self') && 'size-full',
+        // A stroke keeps the caller's own size: at 96% of a tile it is a
+        // scribble, and in a row a stretched span would fight the flex layout
+        // it sits in. Only the rail and dock tiles (`self`) fill their box.
+        trigger === 'inline' ? className : trigger === 'self' && 'size-full',
       )}
       data-module={href}
       aria-hidden
     >
-      {glyph ? (
-        // next/image is the wrong shape for this: fifteen fixed-size 128px
-        // PNGs already sized for 3x would each become a `/_next/image` round
-        // trip to produce the same bytes back, on the one surface that has to
-        // be painted before anything else is usable.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={glyph}
-          alt=""
-          className={cn(
-            'shrink-0 object-contain',
-            // Sized against the CHIP, not against a number the caller passed.
-            //
-            // This used to be the caller's `className` times a fixed `scale-`,
-            // which quietly assumed every caller picked the same glyph-to-chip
-            // ratio. They did not: the rail asks for 20px in a 44px chip, the
-            // grid for half its tile, the sidebar for 18px in a 32px chip. One
-            // multiplier over three different ratios cannot land, and at the
-            // scale needed to make the rail read the sidebar's glyphs stood at
-            // 121% of their chips — overflowing, on the surface least likely to
-            // be the one being looked at while the number was tuned.
-            //
-            // A percentage of the parent removes the assumption instead of
-            // restating it. The span is `size-full`, so this is 96% of whatever
-            // chip contains it, and a caller changing its tile size gets a glyph
-            // that follows. It is what makes the tiles resizable at all: heights
-            // move in the callers, and nothing here has to be re-tuned after.
-            //
-            // 78 leaves a ring of chip visible around every object. It was 96,
-            // which packed the object to the rim: legible, and it turned the
-            // chip into a hairline and the column into a strip of pictures with
-            // nothing between them. The gap is doing real work at this density —
-            // it is what makes each row read as a discrete target rather than as
-            // texture, and with the module hues gone the chip needs to be
-            // visible as a shape since it is no longer visible as a colour.
-            trigger === 'inline' ? 'size-full' : 'size-[78%]',
-            // A shadow of its own, so the object sits ON the chip rather than
-            // in it — and it has to flip, because a drop shadow only separates
-            // an object from a ground LIGHTER than the object. In dark the
-            // relationship inverts and a dark shadow does nothing: the near
-            // black figures of Students on a dark green slab lose their
-            // silhouette entirely. So dark gets a faint light halo instead,
-            // which is the same job done from the other side.
-            '[filter:drop-shadow(0_1px_1.5px_oklch(0_0_0/0.28))]',
-            'dark:[filter:drop-shadow(0_0_1.2px_oklch(1_0_0/0.42))_drop-shadow(0_1px_2px_oklch(0_0_0/0.45))]',
-          )}
-          // A menu is the first thing painted and the last thing you want
-          // popping in a row at a time.
-          loading="eager"
-          decoding="async"
-          // dnd-kit reorders these rows in the customiser, and a browser's own
-          // image drag would otherwise start instead of the sortable's.
-          draggable={false}
-        />
-      ) : (
-        <Icon className={trigger === 'inline' ? 'size-full' : className} />
-      )}
+      {/* Hugeicons strokes for every glyph, modules included (2026-12-12).
+          The 3D renders in `public/nav-3d` are no longer drawn here. */}
+      <Icon className={trigger === 'inline' ? 'size-full' : className} />
     </span>
   );
 }

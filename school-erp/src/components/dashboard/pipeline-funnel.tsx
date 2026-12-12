@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import { cn } from '@/lib/utils';
 import { ORDINAL_5, ordinalRamp, vizColor } from './palette';
@@ -27,7 +27,7 @@ import { ORDINAL_5, ordinalRamp, vizColor } from './palette';
 export interface PipelineStage {
   label: string;
   value: number;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   href?: string;
 }
 

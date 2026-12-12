@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { MessageCircle, Siren, Smartphone, TriangleAlert, Wallet } from 'lucide-react';
+import { MessageCircle, Siren, Smartphone, TriangleAlert, Wallet } from '@/components/icon-set';
 import { useForm, useWatch, type Control } from 'react-hook-form';
 
 import { SwitchField } from '@/components/shared/form-fields';

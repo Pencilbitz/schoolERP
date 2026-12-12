@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   TriangleAlert,
   X,
-} from "lucide-react";
+} from "@/components/icon-set";
 import { useState } from "react";
 import { toast } from "sonner";
 

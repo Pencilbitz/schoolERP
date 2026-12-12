@@ -1,6 +1,6 @@
 'use client';
 
-import { Gauge, ListTree, Send, UserCheck, type LucideIcon } from 'lucide-react';
+import { Gauge, ListTree, Send, UserCheck, type AppIcon } from '@/components/icon-set';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TASK_TABS, type TaskTab } from '@/features/tasks/tabs';
 import { cn } from '@/lib/utils';
 
-const ICONS: Record<TaskTab, LucideIcon> = {
+const ICONS: Record<TaskTab, AppIcon> = {
   dashboard: Gauge,
   mine: UserCheck,
   assigned: Send,

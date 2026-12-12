@@ -10,7 +10,7 @@ import {
   Sunset,
   User,
   Users,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';

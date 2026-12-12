@@ -14,7 +14,7 @@ import {
   TriangleAlert,
   Upload,
   X,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';

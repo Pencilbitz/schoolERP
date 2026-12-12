@@ -1,6 +1,6 @@
 'use client';
 
-import { Coffee, Eraser, Loader2, Plus } from 'lucide-react';
+import { Coffee, Eraser, Loader2, Plus } from '@/components/icon-set';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

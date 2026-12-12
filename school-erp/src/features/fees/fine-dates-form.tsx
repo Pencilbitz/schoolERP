@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarClock, Info } from 'lucide-react';
+import { CalendarClock, Info } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';

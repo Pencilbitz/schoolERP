@@ -1,4 +1,4 @@
-import { Mail, MessageSquare, PenLine, TriangleAlert } from 'lucide-react';
+import { Mail, MessageSquare, PenLine, TriangleAlert } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { EmptyState } from '@/components/shared/states';

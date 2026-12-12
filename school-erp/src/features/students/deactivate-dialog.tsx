@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '@/components/icon-set';
 import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';

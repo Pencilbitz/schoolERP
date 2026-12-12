@@ -7,8 +7,8 @@ import {
   ListChecks,
   TriangleAlert,
   UserRound,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
@@ -16,7 +16,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DESK_TABS, type DeskTab } from '@/features/helpdesk/tabs';
 import { cn } from '@/lib/utils';
 
-const ICONS: Record<DeskTab, LucideIcon> = {
+const ICONS: Record<DeskTab, AppIcon> = {
   open: Headset,
   mine: UserRound,
   unassigned: Inbox,

@@ -1,6 +1,6 @@
 'use client';
 
-import { FileSpreadsheet, FileText, Printer } from 'lucide-react';
+import { FileSpreadsheet, FileText, Printer } from '@/components/icon-set';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
 

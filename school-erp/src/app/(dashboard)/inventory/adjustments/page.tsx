@@ -5,7 +5,7 @@ import { AdjustmentSummaryCards } from '@/components/inventory/AdjustmentSummary
 import { AdjustmentFilters } from '@/components/inventory/AdjustmentFilters';
 import { AdjustmentTable, type AdjustmentTableRow } from '@/components/inventory/AdjustmentTable';
 import { Button } from '@/components/ui/button';
-import { Plus, Download } from 'lucide-react';
+import { Plus, Download } from '@/components/icon-set';
 import Link from 'next/link';
 
 export const metadata: Metadata = { title: 'Inventory Adjustments' };

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { ChevronRight, type AppIcon } from '@/components/icon-set';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -10,7 +10,7 @@ export interface MenuItem {
   href: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   tone?: 'primary' | 'success' | 'warning' | 'info' | 'destructive' | 'neutral';
   disabled?: boolean;
   detail?: ReactNode;

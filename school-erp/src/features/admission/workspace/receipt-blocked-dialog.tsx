@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';

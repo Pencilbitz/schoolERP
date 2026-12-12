@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { Trash2, Upload } from 'lucide-react';
+import { Trash2, Upload } from '@/components/icon-set';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

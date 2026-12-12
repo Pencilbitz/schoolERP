@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, HeartPulse, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, HeartPulse, Loader2, Pencil, Plus, Trash2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

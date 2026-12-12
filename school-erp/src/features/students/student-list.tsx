@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleSlash, Download, LayoutGrid, Loader2, Rows3, SquareArrowOutUpRight, X } from 'lucide-react';
+import { CircleSlash, Download, LayoutGrid, Loader2, Rows3, SquareArrowOutUpRight, X } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';

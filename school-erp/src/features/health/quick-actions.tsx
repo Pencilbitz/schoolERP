@@ -1,6 +1,6 @@
 'use client';
 
-import { HeartPulse, Plus, Stethoscope, Syringe } from 'lucide-react';
+import { HeartPulse, Plus, Stethoscope, Syringe } from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 import { ImmunizationDialog } from '@/features/health/immunization-panel';

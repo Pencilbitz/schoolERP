@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, RotateCcw } from 'lucide-react';
+import { ChevronDown, RotateCcw } from '@/components/icon-set';
 import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';

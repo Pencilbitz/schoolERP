@@ -17,7 +17,7 @@ import {
   Paperclip,
   Phone,
   RotateCcw,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useForm, type Path } from 'react-hook-form';

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BookUser, HandCoins, PackagePlus, ShoppingCart, Store, Truck } from 'lucide-react';
+import { BookUser, HandCoins, PackagePlus, ShoppingCart, Store, Truck } from '@/components/icon-set';
 
 export const metadata: Metadata = { title: 'Transactions' };
 

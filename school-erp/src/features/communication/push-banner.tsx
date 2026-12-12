@@ -3,7 +3,7 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 
-import { Bell, Loader2, X } from 'lucide-react';
+import { Bell, Loader2, X } from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 import { firebaseWebConfig } from '@/lib/env';

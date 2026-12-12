@@ -1,6 +1,6 @@
 'use client';
 
-import { CreditCard } from 'lucide-react';
+import { CreditCard } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

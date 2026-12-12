@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@/components/icon-set';
 import type { Table as TanStackTable } from '@tanstack/react-table';
 
 import { Button } from '@/components/ui/button';

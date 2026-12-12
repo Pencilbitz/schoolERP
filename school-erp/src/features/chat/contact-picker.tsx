@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, GraduationCap, Loader2, Search, UserRound, Users, X } from 'lucide-react';
+import { Check, GraduationCap, Loader2, Search, UserRound, Users, X } from '@/components/icon-set';
 import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';

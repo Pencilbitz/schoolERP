@@ -1,6 +1,6 @@
 'use client';
 
-import { CopyPlus, Loader2 } from 'lucide-react';
+import { CopyPlus, Loader2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';

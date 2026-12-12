@@ -1,6 +1,6 @@
 'use client';
 
-import { Printer } from 'lucide-react';
+import { Printer } from '@/components/icon-set';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';

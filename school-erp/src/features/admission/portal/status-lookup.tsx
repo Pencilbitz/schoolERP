@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, ChevronRight, Loader2, Search, Smartphone } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Loader2, Search, Smartphone } from '@/components/icon-set';
 import { useForm } from 'react-hook-form';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';

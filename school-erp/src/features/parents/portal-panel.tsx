@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -103,7 +103,7 @@ export function PortalPanel({
   bodyClassName,
 }: {
   tone: PanelTone;
-  icon: LucideIcon;
+  icon: AppIcon;
   title: string;
   /** One line under the title, saying what the panel is for. */
   hint?: string;

@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, CheckCircle2, Loader2, PackageX, RefreshCcw, ScanLine, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, PackageX, RefreshCcw, ScanLine, XCircle } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Loader2, Sparkles, Wand2 } from 'lucide-react';
+import { Check, Loader2, Sparkles, Wand2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';

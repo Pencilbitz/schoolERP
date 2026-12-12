@@ -12,7 +12,7 @@ import {
   Search,
   Undo2,
   UsersRound,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';

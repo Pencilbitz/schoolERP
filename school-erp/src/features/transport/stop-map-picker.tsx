@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Crosshair, Loader2, MapPin, Search, X } from 'lucide-react';
+import { Check, Crosshair, Loader2, MapPin, Search, X } from '@/components/icon-set';
 import { useEffect, useRef, useState } from 'react';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- Leaflet is loaded at

@@ -35,7 +35,7 @@ import {
   WifiOff,
   X,
   Zap,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useTheme } from 'next-themes';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';

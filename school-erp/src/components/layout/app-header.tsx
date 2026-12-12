@@ -10,14 +10,15 @@ import {
   Menu,
   Monitor,
   Moon,
+  Settings,
   Sun,
   UserRound,
-} from "lucide-react";
+} from "@/components/icon-set";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -49,7 +50,6 @@ import { NavStyleItems } from "@/components/layout/nav-style-menu";
 import { YearSwitcher } from "@/components/layout/year-switcher";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { NotificationBell } from "@/components/layout/notification-bell";
-import { SupportChat } from "@/features/support-chat/support-chat";
 import { selectAcademicYear } from "@/features/academic-year/actions";
 import { signOut } from "@/features/auth/actions";
 import { MarkTile } from "@/features/auth/brand-mark";
@@ -150,8 +150,16 @@ export function AppHeader({
    */
   const [customising, setCustomising] = useState(false);
 
+  const pathname = usePathname();
+  const canOpenSettings = navItems.some((item) => item.href === "/settings");
+  const inSettings = pathname === "/settings" || pathname.startsWith("/settings/");
+
   return (
     /*
+      Joined to the side menu and to the window's top edge: no gap and no
+      rounding. Its bottom border meets the menu's right border, and the menu's
+      brand row is the same 56px tall, so one line runs across the whole shell.
+
       The bar is translucent over a saturated blur rather than a flat white
       slab. Everything that scrolls under it — a tinted stat card, the aurora
       wash on the dashboard — shows through as colour instead of vanishing at a
@@ -277,8 +285,31 @@ export function AppHeader({
         pinned to the edge as the bar widens.
       */}
       <div className="flex min-w-0 flex-1 items-center justify-end gap-0.5 sm:gap-1">
-        {/* SchoolRadar's own support team, one tap away on every page (0702). */}
-        <SupportChat greetingName={userName} />
+        {/* Settings lives here rather than in the side menu: it is where you
+            configure the school, not a module you work in. Shown only to a
+            person whose menu would have offered it. */}
+        {canOpenSettings && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className={cn(inSettings && "bg-accent text-accent-foreground")}
+              >
+                <Link
+                  href="/settings"
+                  aria-label="Settings"
+                  aria-current={inSettings ? "page" : undefined}
+                >
+                  <Settings className="size-4" />
+                </Link>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Settings</TooltipContent>
+          </Tooltip>
+        )}
+
         <NotificationBell initialUnread={unreadNotifications} />
 
         <div

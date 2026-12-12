@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, Check, FolderPlus, Loader2, Pencil, Plus, Trash2, UserPlus, X } from 'lucide-react';
+import { Archive, Check, FolderPlus, Loader2, Pencil, Plus, Trash2, UserPlus, X } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

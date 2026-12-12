@@ -11,8 +11,8 @@ import {
   MessageCircle,
   MessageSquare,
   TriangleAlert,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -54,7 +54,7 @@ import type {
 const CHANNELS: {
   value: PortalMessageChannel | 'all';
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   chip: string;
   tone: PanelTone;
   /** What the panel says it is, once this tab is the open one. */
@@ -120,7 +120,7 @@ const CHANNELS: {
  */
 const STATES: Record<
   PortalMessageState,
-  { label: string; chip: string; icon: LucideIcon; note: string | null }
+  { label: string; chip: string; icon: AppIcon; note: string | null }
 > = {
   received: {
     label: 'In your app',
@@ -232,7 +232,7 @@ function MessageRow({
   channelChip,
 }: {
   message: PortalMessage;
-  channelChip: { icon: LucideIcon; chip: string; label: string };
+  channelChip: { icon: AppIcon; chip: string; label: string };
 }) {
   const state = STATES[message.state];
   const Glyph = channelChip.icon;

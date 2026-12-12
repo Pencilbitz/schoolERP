@@ -1,7 +1,7 @@
+import { cookies } from 'next/headers';
 import { Suspense, type ReactNode } from 'react';
 
 import { AppHeader } from '@/components/layout/app-header';
-import { BackLink } from '@/components/layout/back-link';
 import { NavTrailRecorder } from '@/components/layout/nav-trail';
 import { PageTrailProvider } from '@/components/layout/page-trail-context';
 import { LinkTally } from '@/components/dashboard/link-tally';
@@ -25,7 +25,7 @@ import { NotificationLive } from '@/features/communication/notification-live';
 import { NavBadgesProvider } from '@/features/communication/nav-badges';
 import { cn } from '@/lib/utils';
 import { PRIMARY_NAV } from '@/lib/navigation';
-import { parseNavPrefs, resolveNav } from '@/lib/navigation-prefs';
+import { RAIL_COOKIE, parseNavPrefs, resolveNav } from '@/lib/navigation-prefs';
 import { LazyAppDock } from '@/components/layout/app-dock-lazy';
 import { ScreenDialogIcon } from '@/components/layout/screen-dialog-icon';
 import { StaffAccessBanner } from '@/features/internal-staff/staff-banner';
@@ -124,6 +124,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
    * See `lib/navigation-prefs.ts`.
    */
   const navPrefs = parseNavPrefs(session.profile.nav_prefs);
+  // Expanded or icons-only — see `RAIL_COOKIE`. Read here so the page is laid
+  // out at the right width on first paint; the rail flips `data-rail` below.
+  const railOpen = (await cookies()).get(RAIL_COOKIE)?.value === 'open';
   const nav = resolveNav(navItems, navPrefs);
 
   const portalOpen = admission.data?.portal_enabled ?? false;
@@ -148,11 +151,10 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     {/* The school's colours, before anything that wears them. Emits nothing at
         all for a tenant still on the shipped palette. */}
     <TenantTheme theme={settings?.theme} />
-    <div className="app-canvas flex min-h-dvh">
-      {/* The menu is a card floating on the canvas rather than a wall bolted to
-          the window edge — so the rounding and the shadow live here, on the
-          frame, and the menu itself stays flush inside the mobile sheet where
-          there is no canvas to float on.
+    <div className="app-canvas group/canvas flex min-h-dvh" data-rail={railOpen ? 'open' : 'closed'}>
+      {/* The menu is joined to the window's left edge and to the header: no
+          gap, no rounding. Its right border and the header's bottom border are
+          the two lines that divide the shell.
 
           `fixed`, not `sticky`: sticky only sticks while its containing block
           (this flex row) is at least as tall as the viewport, which made the
@@ -167,7 +169,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           in separate columns — but sharing the stacking context keeps both
           rules in one place. */}
       {nav.mode === 'rail' && (
-        <aside className="fixed inset-y-0 left-0 z-30 hidden py-3 pl-3 lg:block">
+        <aside className="fixed inset-y-0 left-0 z-30 hidden lg:block">
           <AppRail
             schoolName={session.school.name}
             schoolCode={session.school.code}
@@ -176,6 +178,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             year={year}
             access={ctx}
             portalOpen={portalOpen}
+            defaultExpanded={railOpen}
           />
         </aside>
       )}
@@ -204,7 +207,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       <div
         className={cn(
           'flex min-w-0 flex-1 flex-col [--app-dock-inset:0px]',
-          nav.mode === 'rail' && 'lg:pl-[5.5rem]',
+          // Mirrors the rail's two widths — see WIDTH_* in app-rail.tsx.
+          nav.mode === 'rail' &&
+            'transition-[padding] duration-200 ease-out lg:pl-[4.25rem] lg:group-data-[rail=open]/canvas:pl-[15.5rem]',
           nav.mode === 'dock' && 'lg:pb-[5.5rem] lg:[--app-dock-inset:5.5rem]',
         )}
       >
@@ -241,10 +246,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
                 genuinely does need an end. */}
           <div className="mx-auto w-full max-w-[160rem] space-y-5">
             {/* Lets a page's own header name the records in the trail the
-                bar draws from the address. Renders no DOM, so `space-y-5`
-                still spaces the bar and the page. */}
+                bar used to draw. With the provider mounted a page header
+                hands its crumbs here instead of drawing a breadcrumb of
+                its own, so no page shows a trail. Renders no DOM. */}
             <PageTrailProvider>
-            {/* Suspense because `BackLink` and the trail recorder read the query string. Every route under
+            {/* Suspense because the trail recorder reads the query string. Every route under
                 this shell is dynamic today (auth reads cookies), so this costs nothing —
                 but without it, the day any page here becomes statically renderable, an
                 unwrapped `useSearchParams` would silently deopt the WHOLE page to client
@@ -256,7 +262,6 @@ export default async function DashboardLayout({ children }: { children: ReactNod
                   recorder's Suspense boundary because it reads the pathname
                   the same way. */}
               <LinkTally />
-            <BackLink />
             </Suspense>
             <PushBanner />
             <StaffAccessBanner schoolName={session.school.name} />

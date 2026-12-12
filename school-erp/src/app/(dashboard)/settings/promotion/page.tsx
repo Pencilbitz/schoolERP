@@ -1,4 +1,4 @@
-import { CalendarRange } from 'lucide-react';
+import { CalendarRange } from '@/components/icon-set';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 

@@ -1,6 +1,6 @@
-// From the client-safe barrel, not `lucide-react`. This is a server component
+// From the client-safe barrel, not `@/components/icon-set`. This is a server component
 // and `EmptyState` is a client one, so the icon crosses the boundary as a prop
-// — a raw lucide function arrives there as "Functions cannot be passed directly
+// — a raw icon function arrives there as "Functions cannot be passed directly
 // to Client Components" at runtime. The barrel makes it a client reference.
 import { Ban } from '@/components/icons';
 import type { Metadata } from 'next';

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 
-import { ArrowRight, ChevronRight, Compass, Construction, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ChevronRight, Compass, Construction, type AppIcon } from '@/components/icon-set';
 
 import { CONSOLE_ICONS, consoleHue } from '@/features/platform/console-hues';
 import type { ConsoleModule } from '@/features/platform/permissions';
@@ -50,7 +50,7 @@ interface ConsolePageHeaderProps {
    */
   module?: ConsoleModule;
   /** Overrides the module's glyph — for a sub-screen that is not its module. */
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /** Rendered beside the title — a count, a status, an environment marker. */
   badge?: ReactNode;
   actions?: ReactNode;
@@ -225,7 +225,7 @@ export function ConsolePanel({
   title: string;
   hint?: string;
   module?: ConsoleModule;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -284,7 +284,7 @@ export function ConsoleEmpty({
   action,
   className,
 }: {
-  icon?: LucideIcon;
+  icon?: AppIcon;
   title: string;
   description?: string;
   tone?: 'neutral' | 'success';
@@ -520,7 +520,7 @@ interface PlannedModuleProps {
   /** Path to the specification document that defines it. */
   spec: string;
   module?: ConsoleModule;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /** Where an operator should go instead, today. */
   alternatives?: { href: string; label: string; hint: string }[];
 }

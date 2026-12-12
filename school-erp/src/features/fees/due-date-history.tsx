@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, CircleAlert, History } from 'lucide-react';
+import { ArrowRight, CalendarClock, CircleAlert, History } from '@/components/icon-set';
 
 import { formatCurrency, formatDate, formatDateTime, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';

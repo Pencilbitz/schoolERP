@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, MapPin, Sheet, type LucideIcon } from 'lucide-react';
+import { Clock, MapPin, Sheet, type AppIcon } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 
 import type { TransportFeeTab } from './fee-tabs';
 
-const TABS: { value: TransportFeeTab; label: string; icon: LucideIcon }[] = [
+const TABS: { value: TransportFeeTab; label: string; icon: AppIcon }[] = [
   { value: 'stops', label: 'Routes & stops', icon: MapPin },
   { value: 'bulk', label: 'Bulk Excel', icon: Sheet },
   { value: 'history', label: 'Upload history', icon: Clock },

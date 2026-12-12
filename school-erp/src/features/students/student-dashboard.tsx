@@ -12,7 +12,7 @@ import {
   TriangleAlert,
   UserRound,
   Users,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 

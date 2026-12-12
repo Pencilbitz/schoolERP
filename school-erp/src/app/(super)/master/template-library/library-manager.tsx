@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { Loader2, Pencil, Plus, Trash2, Users } from '@/components/icon-set';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';

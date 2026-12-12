@@ -6,7 +6,7 @@ import { DataTable } from '@/components/shared/data-table';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/lib/format';
 import type { ColumnDef } from '@tanstack/react-table';
-import { ShoppingCart, ClipboardList } from 'lucide-react';
+import { ShoppingCart, ClipboardList } from '@/components/icon-set';
 
 interface SalesOrder {
   id: string;

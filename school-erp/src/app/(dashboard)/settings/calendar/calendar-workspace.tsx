@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { ArrowRight, CalendarDays, Coffee, Loader2 } from 'lucide-react';
+import { ArrowRight, CalendarDays, Coffee, Loader2 } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';

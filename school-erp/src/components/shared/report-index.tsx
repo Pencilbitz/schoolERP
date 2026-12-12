@@ -1,4 +1,4 @@
-import { ArrowRight, Ban, BarChart3, ExternalLink } from 'lucide-react';
+import { ArrowRight, Ban, BarChart3, ExternalLink } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { ReportThumbnail, type ReportShape, type ReportTone } from '@/components/shared/report-thumbnail';

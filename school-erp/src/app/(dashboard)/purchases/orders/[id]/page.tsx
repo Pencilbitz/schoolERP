@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronLeft, Download, Printer, Edit, Package2, Building2, MapPin, ReceiptText } from 'lucide-react';
+import { ChevronLeft, Download, Printer, Edit, Package2, Building2, MapPin, ReceiptText } from '@/components/icon-set';
 import { format } from 'date-fns';
 
 import { requirePage } from '@/lib/auth/session';

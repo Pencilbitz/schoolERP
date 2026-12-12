@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy } from '@/components/icon-set';
 import { useEffect, useState } from 'react';
 
 import { cn } from '@/lib/utils';

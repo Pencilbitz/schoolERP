@@ -1,6 +1,6 @@
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import { cn } from '@/lib/utils';
 
@@ -30,7 +30,7 @@ interface StatCardProps {
   label: string;
   value: string | number;
   hint?: string;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   tone?: StatTone;
   /** Stagger index, so a row of cards animates in sequence. */
   index?: number;

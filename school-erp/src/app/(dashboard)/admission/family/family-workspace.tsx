@@ -1,6 +1,6 @@
 'use client';
 
-import { Briefcase, Users } from 'lucide-react';
+import { Briefcase, Users } from '@/components/icon-set';
 import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';

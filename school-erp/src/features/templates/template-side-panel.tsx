@@ -13,7 +13,7 @@ import {
   Search,
   Tag,
   X,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';

@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, CheckCircle2, Inbox, Landmark } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Inbox, Landmark } from '@/components/icon-set';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 

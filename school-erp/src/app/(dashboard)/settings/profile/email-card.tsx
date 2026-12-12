@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AtSign, Loader2, MailCheck } from 'lucide-react';
+import { AtSign, Loader2, MailCheck } from '@/components/icon-set';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 

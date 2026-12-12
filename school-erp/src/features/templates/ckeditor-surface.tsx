@@ -59,7 +59,7 @@ import {
   Undo,
   type ModelPosition,
 } from 'ckeditor5';
-import { Code2, PenLine } from 'lucide-react';
+import { Code2, PenLine } from '@/components/icon-set';
 import {
   useCallback,
   useEffect,

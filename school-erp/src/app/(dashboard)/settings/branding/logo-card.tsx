@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, ImageUp, Loader2, Trash2 } from 'lucide-react';
+import { Building2, ImageUp, Loader2, Trash2 } from '@/components/icon-set';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type DragEvent } from 'react';

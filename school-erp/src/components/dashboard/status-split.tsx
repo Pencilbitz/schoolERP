@@ -1,4 +1,4 @@
-import { CheckCircle2, CircleDashed, CircleSlash, Clock, MinusCircle } from 'lucide-react';
+import { CheckCircle2, CircleDashed, CircleSlash, Clock, MinusCircle } from '@/components/icon-set';
 
 import { cn } from '@/lib/utils';
 import { CHROME, STATUS, vizColor } from './palette';

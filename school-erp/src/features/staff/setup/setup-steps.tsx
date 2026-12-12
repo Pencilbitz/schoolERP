@@ -9,7 +9,7 @@ import {
   LogOut,
   Mail,
   Network,
-} from 'lucide-react';
+} from '@/components/icon-set';
 
 import { StepPanel } from '@/components/shared/setup/step-panel';
 

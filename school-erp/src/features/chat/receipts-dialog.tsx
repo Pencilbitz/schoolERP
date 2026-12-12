@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, CheckCheck, Loader2 } from 'lucide-react';
+import { Check, CheckCheck, Loader2 } from '@/components/icon-set';
 import { useEffect, useState } from 'react';
 
 import {

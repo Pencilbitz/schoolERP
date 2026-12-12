@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, HardDrive, ScanLine, Users } from 'lucide-react';
+import { BookOpen, HardDrive, ScanLine, Users } from '@/components/icon-set';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 

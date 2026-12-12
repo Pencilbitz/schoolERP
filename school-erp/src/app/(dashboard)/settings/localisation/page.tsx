@@ -1,4 +1,4 @@
-import { CalendarRange, Clock, Coins, Languages, LayoutGrid } from 'lucide-react';
+import { CalendarRange, Clock, Coins, Languages, LayoutGrid } from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { HueHeader, HuePanel, HueTile } from '@/components/shared/hue-panel';

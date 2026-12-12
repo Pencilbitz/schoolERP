@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import { cn } from '@/lib/utils';
 import { ordinalRamp, vizColor } from './palette';
@@ -39,7 +39,7 @@ export interface StageRow {
   label: string;
   value: number;
   href?: string;
-  icon?: LucideIcon;
+  icon?: AppIcon;
 }
 
 interface StageFunnelProps {

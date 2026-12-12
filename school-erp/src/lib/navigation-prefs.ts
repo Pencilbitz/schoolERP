@@ -193,3 +193,13 @@ export function resolveNav(items: NavItem[], prefs: NavPrefs): ResolvedNav {
 
   return { mode: prefs.mode, items: visible, hidden, groups };
 }
+
+/**
+ * The cookie that remembers whether the side menu is expanded (`open`) or
+ * collapsed to icons. A cookie rather than a field in `nav_prefs`: it is a
+ * per-screen choice — wide on the office desktop, narrow on a laptop — and the
+ * layout reads it on the server so the first paint already has the right width.
+ * Here, not in `app-rail.tsx`, because a server component cannot read a plain
+ * value out of a `'use client'` module.
+ */
+export const RAIL_COOKIE = 'app-rail';

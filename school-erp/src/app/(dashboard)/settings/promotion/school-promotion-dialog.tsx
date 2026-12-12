@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Check, Loader2, School, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Check, Loader2, School, TriangleAlert } from '@/components/icon-set';
 import { useMemo, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Download } from 'lucide-react';
+import { Download } from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 import { downloadCsv, toCsv } from '@/lib/csv';

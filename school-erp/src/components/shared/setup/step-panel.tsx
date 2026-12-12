@@ -6,8 +6,8 @@ import {
   Check,
   CircleDashed,
   TriangleAlert,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 import { SetupCard, type SetupTone } from '@/components/shared/setup/shell';
 import type { ReadinessStatus } from '@/components/shared/setup/readiness';
@@ -39,7 +39,7 @@ import { cn } from '@/lib/utils';
 
 const STATUS_FACE: Record<
   ReadinessStatus,
-  { icon: LucideIcon; label: string; className: string }
+  { icon: AppIcon; label: string; className: string }
 > = {
   done: { icon: Check, label: 'Set up', className: 'bg-success-subtle text-success-strong' },
   attention: {
@@ -71,7 +71,7 @@ export function StepPanel({
   note,
   canEdit,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   title: string;
   description: string;
   tone?: SetupTone;

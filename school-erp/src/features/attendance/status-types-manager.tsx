@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { Lock } from 'lucide-react';
+import { Lock } from '@/components/icon-set';
 import { useMemo } from 'react';
 
 import { RecordManager, type ManagedField } from '@/components/shared/record-manager';

@@ -14,7 +14,7 @@ import {
   Search,
   TriangleAlert,
   Undo2,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useMemo, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';

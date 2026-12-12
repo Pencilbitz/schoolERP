@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { Loader2, RotateCcw, Save, Trash2 } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useMemo } from 'react';

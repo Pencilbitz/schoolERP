@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, Eye, Loader2, PencilLine, School, Search } from 'lucide-react';
+import { ChevronRight, Eye, Loader2, PencilLine, School, Search } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

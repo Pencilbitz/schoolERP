@@ -15,7 +15,7 @@ import {
   Users,
   Wallet,
 } from '@/components/icons';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import type { QuickAction } from '@/components/dashboard/quick-actions';
 import { can, type AccessContext, type PageKey, type PermissionAction } from '@/lib/auth/permissions';
@@ -49,7 +49,7 @@ export interface DashboardPath {
   blurb: string;
   href: string;
   page: PageKey;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** The token the tile is toned with — the module's own colour elsewhere. */
   tone: string;
 }

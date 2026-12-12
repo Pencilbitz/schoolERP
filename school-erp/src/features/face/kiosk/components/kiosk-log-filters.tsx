@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { FilterX } from 'lucide-react';
+import { FilterX } from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 import {

@@ -1,7 +1,7 @@
 'use client';
 
-import { CircleDashed, FileCheck2, GraduationCap, ListTodo, ReceiptIndianRupee, ShieldCheck } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { CircleDashed, FileCheck2, GraduationCap, ListTodo, ReceiptIndianRupee, ShieldCheck } from '@/components/icon-set';
+import type { AppIcon } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -34,7 +34,7 @@ import { notifyActionFailure } from '@/components/feedback/notice';
 
 type RuleKey = keyof AdmissionValidations;
 
-const RULES: { key: RuleKey; icon: LucideIcon; label: string; when: string; detail: string }[] = [
+const RULES: { key: RuleKey; icon: AppIcon; label: string; when: string; detail: string }[] = [
   {
     key: 'require_fee',
     icon: ReceiptIndianRupee,

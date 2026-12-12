@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, X } from 'lucide-react';
+import { Search, X } from '@/components/icon-set';
 import { useState, type ReactNode } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';

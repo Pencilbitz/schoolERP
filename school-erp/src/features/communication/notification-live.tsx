@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bell } from 'lucide-react';
+import { Bell } from '@/components/icon-set';
 import { toast } from 'sonner';
 
 import { subscribeWhenAuthenticated } from '@/features/chat/realtime';

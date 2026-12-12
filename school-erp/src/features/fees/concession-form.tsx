@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy, ListChecks } from 'lucide-react';
+import { Check, Copy, ListChecks } from '@/components/icon-set';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';

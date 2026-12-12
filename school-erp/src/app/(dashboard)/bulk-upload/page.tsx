@@ -9,8 +9,8 @@ import {
   Images,
   Syringe,
   UserPlus,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
@@ -409,7 +409,7 @@ function Choice({
   href: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   tone: keyof typeof TONES;
   allowed: boolean;
 }) {

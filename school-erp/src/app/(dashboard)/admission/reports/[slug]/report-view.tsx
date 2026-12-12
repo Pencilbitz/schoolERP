@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef, Table as TanStackTable } from '@tanstack/react-table';
-import { FileSpreadsheet, Info, RotateCcw, TriangleAlert } from 'lucide-react';
+import { FileSpreadsheet, Info, RotateCcw, TriangleAlert } from '@/components/icon-set';
 import { usePathname, useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import { toast } from 'sonner';

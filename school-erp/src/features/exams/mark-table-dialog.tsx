@@ -1,6 +1,6 @@
 'use client';
 
-import { Table2 } from 'lucide-react';
+import { Table2 } from '@/components/icon-set';
 import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';

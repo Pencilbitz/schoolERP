@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, ArrowRight, Bus, Loader2, User, Users } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Bus, Loader2, User, Users } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';

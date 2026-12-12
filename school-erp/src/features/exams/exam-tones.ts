@@ -1,4 +1,4 @@
-import { CircleCheck, CircleDashed, Lock, Pencil, type LucideIcon } from '@/components/icons';
+import { CircleCheck, CircleDashed, Lock, Pencil, type AppIcon } from '@/components/icons';
 import type { ExamStatus } from '@/types/database';
 
 /**
@@ -41,7 +41,7 @@ export const STATUS: Record<
     edge: string;
     /** A solid fill, for meters that state a stage as area rather than as text. */
     bar: string;
-    icon: LucideIcon;
+    icon: AppIcon;
     hint: string;
   }
 > = {

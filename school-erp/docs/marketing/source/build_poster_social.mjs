@@ -173,7 +173,7 @@ h1 .grad {
 
   <div class="pad">
     <div class="lockup">
-      <img src="{{img:public/brand/schoolradar-mark.png:260}}" alt="">
+      <img src="{{img:public/brand/erp-mark.png:260}}" alt="">
       <div>
         <div class="word">school<span>radar</span></div>
         <div class="tag">Smarter schools. Brighter tomorrow.</div>

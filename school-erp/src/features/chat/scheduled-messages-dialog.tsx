@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, CalendarClock, Loader2, Trash2 } from 'lucide-react';
+import { AlertTriangle, CalendarClock, Loader2, Trash2 } from '@/components/icon-set';
 import { useEffect, useState } from 'react';
 
 import {

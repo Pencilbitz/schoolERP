@@ -16,7 +16,7 @@ import {
   TriangleAlert,
   UserCog,
   Users,
-} from 'lucide-react';
+} from '@/components/icon-set';
 
 import { CalendarClock } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
@@ -67,7 +67,7 @@ export const metadata: Metadata = { title: 'Subscription & usage' };
  * Not one control here writes anything: billing is the provider's, and the
  * screen says so. So there is no client boundary and no bundle — the coloured
  * chrome comes from `components/shared/hue-panel`, which is server-rendered for
- * the same reason, and the icons come straight from `lucide-react` rather than
+ * the same reason, and the icons come straight from `@/components/icon-set` rather than
  * through the `'use client'` barrel. See `components/icons.ts` for that rule.
  */
 

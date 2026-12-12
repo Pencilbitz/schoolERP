@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Syringe } from 'lucide-react';
+import { Loader2, Syringe } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

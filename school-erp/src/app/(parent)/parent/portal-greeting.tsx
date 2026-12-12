@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { CalendarDays, ChevronRight, IdCard, School, UserRound } from 'lucide-react';
+import { CalendarDays, ChevronRight, IdCard, School, UserRound } from '@/components/icon-set';
 
 import { SCHOOL_OFFSET_MS } from '@/lib/school-time';
 import { cn } from '@/lib/utils';

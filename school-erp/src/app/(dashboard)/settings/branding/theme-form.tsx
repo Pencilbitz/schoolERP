@@ -9,7 +9,7 @@ import {
   Megaphone,
   RotateCcw,
   Users,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';

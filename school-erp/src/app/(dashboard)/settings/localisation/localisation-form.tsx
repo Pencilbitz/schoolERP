@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format as formatDate } from 'date-fns';
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 

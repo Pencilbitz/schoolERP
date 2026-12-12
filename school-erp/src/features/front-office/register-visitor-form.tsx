@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Camera, CheckCircle2, Loader2, Printer, ShieldAlert, UserPlus, FileText, Upload } from 'lucide-react';
+import { Camera, CheckCircle2, Loader2, Printer, ShieldAlert, UserPlus, FileText, Upload } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';

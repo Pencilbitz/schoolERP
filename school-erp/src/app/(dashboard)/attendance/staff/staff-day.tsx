@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { CalendarOff, Fingerprint, MoreHorizontal, PlusCircle, Undo2 } from 'lucide-react';
+import { CalendarOff, Fingerprint, MoreHorizontal, PlusCircle, Undo2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

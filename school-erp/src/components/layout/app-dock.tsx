@@ -8,7 +8,7 @@ import {
   useTransform,
   type MotionValue,
 } from 'framer-motion';
-import Image from 'next/image';
+import { Search } from '@/components/icon-set';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -273,15 +273,7 @@ function DockSearchTile({
                 expanded && 'ring-2 ring-ring ring-offset-2 ring-offset-sidebar',
               )}
             >
-              <Image
-                src="/nav-3d/search.png"
-                alt=""
-                width={64}
-                height={64}
-                className="size-[78%] object-contain"
-                draggable={false}
-                unoptimized
-              />
+              <Search className="size-[46%]" />
               <span className="sr-only">Search</span>
             </button>
           </motion.div>

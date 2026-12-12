@@ -1,4 +1,4 @@
-import { TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { PayPage, type PayableOrder } from '@/features/fees/pay-page';

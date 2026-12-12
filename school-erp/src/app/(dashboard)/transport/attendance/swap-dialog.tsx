@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeftRight, Bus, Loader2, User, Users } from 'lucide-react';
+import { ArrowLeftRight, Bus, Loader2, User, Users } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';

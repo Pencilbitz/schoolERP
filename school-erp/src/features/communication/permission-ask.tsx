@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { Bell, Check, Loader2, MapPin, ShieldAlert } from 'lucide-react';
+import { Bell, Check, Loader2, MapPin, ShieldAlert } from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 import {

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColumnDef, Table as TanStackTable } from '@tanstack/react-table';
-import { Info, RotateCcw } from 'lucide-react';
+import { Info, RotateCcw } from '@/components/icon-set';
 
 import { DataTable } from '@/components/shared/data-table';
 import { ReportExportBar } from '@/components/shared/report-export-bar';

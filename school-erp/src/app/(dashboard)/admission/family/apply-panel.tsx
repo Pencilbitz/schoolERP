@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Plus, Search, Trash2, UserRoundPlus, Users } from 'lucide-react';
+import { Loader2, Plus, Search, Trash2, UserRoundPlus, Users } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

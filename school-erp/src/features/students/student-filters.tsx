@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Search, X, Filter, Check, ChevronsUpDown, RotateCcw, SlidersHorizontal, Loader2 } from 'lucide-react';
+import { Search, X, Filter, Check, ChevronsUpDown, RotateCcw, SlidersHorizontal, Loader2 } from '@/components/icon-set';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';

@@ -6,7 +6,7 @@ import {
   Send,
   Trash2,
   User,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 

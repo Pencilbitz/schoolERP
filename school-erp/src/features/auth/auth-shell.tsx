@@ -127,17 +127,12 @@ export function AuthHeader({
           tailwind-merge read the two as the same colour utility and kept the
           later one. `size-` has no such ambiguity, which is why the mark alone
           was the right size next to a 16px name.
-
-          `priority`: the mark is an image now, and it is the first thing
-          painted on every signed-out screen. Left to lazy-load it arrives after
-          the card, and the header reflows under the reader's eye.
         */}
         <BrandLockup
           wordClassName="text-[length:var(--auth-word)]"
           markClassName="size-[var(--auth-mark)]"
           tagline={tagline}
           underline
-          priority
         />
         {aside && <div className="hidden sm:block">{aside}</div>}
       </div>

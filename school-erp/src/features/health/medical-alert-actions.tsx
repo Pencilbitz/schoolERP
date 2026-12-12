@@ -1,6 +1,6 @@
 'use client';
 
-import { Pencil } from 'lucide-react';
+import { Pencil } from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 import { MedicalDetailsDialog } from '@/features/health/medical-details-dialog';

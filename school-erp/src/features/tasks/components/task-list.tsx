@@ -1,4 +1,4 @@
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare } from '@/components/icon-set';
 import Link from 'next/link';
 
 // Through the client re-export: it is handed to `EmptyState`, a client component.

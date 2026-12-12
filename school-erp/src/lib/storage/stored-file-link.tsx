@@ -15,7 +15,7 @@
  * reach gets a refusal rather than a link that still works.
  */
 
-import { ExternalLink, Loader2 } from 'lucide-react';
+import { ExternalLink, Loader2 } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

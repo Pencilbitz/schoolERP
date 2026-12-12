@@ -1,6 +1,6 @@
 'use client';
 
-import { GraduationCap, UsersRound } from 'lucide-react';
+import { GraduationCap, UsersRound } from '@/components/icon-set';
 import { useState } from 'react';
 
 import type { CustomStatus } from '@/features/attendance/status-types';

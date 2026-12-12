@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { RefreshCw, Printer, FileText, FileWarning } from 'lucide-react';
+import { RefreshCw, Printer, FileText, FileWarning } from '@/components/icon-set';
 import { format } from 'date-fns';
 
 import { Button } from '@/components/ui/button';

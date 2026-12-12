@@ -41,7 +41,7 @@ const points = (list) =>
 
 const lockup = (dark) => `
   <div class="lockup">
-    <img src="{{img:public/brand/schoolradar-mark.png:160}}" alt="">
+    <img src="{{img:public/brand/erp-mark.png:160}}" alt="">
     <div class="word${dark ? ' on-dark' : ''}">school<span>radar</span></div>
   </div>`;
 

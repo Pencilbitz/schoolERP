@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, Ban, Layers, PenLine, Undo2 } from 'lucide-react';
+import { Archive, Ban, Layers, PenLine, Undo2 } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 

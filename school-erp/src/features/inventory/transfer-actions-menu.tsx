@@ -12,7 +12,7 @@ import {
   Trash2,
   Truck,
   XCircle,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -49,7 +49,7 @@ const ACTION_META: Record<
   TransferAction,
   {
     label: string;
-    icon: LucideIcon;
+    icon: AppIcon;
     destructive?: boolean;
     title: string;
     description: string;

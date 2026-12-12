@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { ReceiptIndianRupee } from 'lucide-react';
+import { ReceiptIndianRupee } from '@/components/icon-set';
 
 import { Download, Loader2 } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';

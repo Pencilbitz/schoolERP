@@ -17,7 +17,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from 'date-fns';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '@/components/icon-set';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';

@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertCircle, Loader2, MessageSquareWarning } from 'lucide-react';
+import { AlertCircle, Loader2, MessageSquareWarning } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

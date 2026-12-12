@@ -10,8 +10,8 @@ import {
   Trash2,
   TriangleAlert,
   Variable,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -116,7 +116,7 @@ function Figure({
   value,
   tone = 'neutral',
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   label: string;
   value: number | string;
   tone?: 'neutral' | 'good' | 'warn' | 'bad';

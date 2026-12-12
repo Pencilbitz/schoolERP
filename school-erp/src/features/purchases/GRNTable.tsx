@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, Download, MoreHorizontal, Ban, Printer, Truck } from 'lucide-react';
+import { Eye, Download, MoreHorizontal, Ban, Printer, Truck } from '@/components/icon-set';
 import { DataTable } from '@/components/shared/data-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

@@ -1,4 +1,4 @@
-import { MessageSquareDot } from 'lucide-react';
+import { MessageSquareDot } from '@/components/icon-set';
 
 import {
   DUE_TONE_CLASS,

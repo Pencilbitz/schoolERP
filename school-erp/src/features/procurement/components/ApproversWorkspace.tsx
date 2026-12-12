@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { notifyActionFailure } from '@/components/feedback/notice';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '@/components/icon-set';
 import { AddApproverModal } from './AddApproverModal';
 import { deleteApprover } from '../actions';
 import { toast } from 'sonner';

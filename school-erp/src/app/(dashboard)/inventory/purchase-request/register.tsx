@@ -18,7 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Eye, MoreHorizontal, CheckCircle2, XCircle, Trash2 } from 'lucide-react';
+import { Eye, MoreHorizontal, CheckCircle2, XCircle, Trash2 } from '@/components/icon-set';
 import type { ColumnDef } from '@tanstack/react-table';
 
 export interface PurchaseRequestRow {

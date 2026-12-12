@@ -16,7 +16,7 @@ import { adjustStock } from '@/features/inventory/actions';import {
 } from '@/features/inventory/schema';
 import { useTransition } from '@/hooks/use-transition';
 import { handleActionResult } from '@/lib/forms';
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '@/components/icon-set';
 import { AdjustmentItemSelector } from './AdjustmentItemSelector';
 
 export interface ItemOption {

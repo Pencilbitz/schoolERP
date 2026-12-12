@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { AlertTriangle, CreditCard, Fingerprint, KeyRound, ScanFace } from 'lucide-react';
+import { AlertTriangle, CreditCard, Fingerprint, KeyRound, ScanFace } from '@/components/icon-set';
 import { useMemo, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';

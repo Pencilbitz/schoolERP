@@ -9,7 +9,7 @@ import {
   UserPlus,
   Users,
   Wallet,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
@@ -215,12 +215,8 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
 
                     {/*
                     The graduate: cap, cape, a thumbs-up and the product in his
-                    other hand. He is a SECOND file rather than a replacement
-                    for `mascot-robot-jade.png`, which the dashboard's closing
-                    banner stood on until that banner was taken off — the two
-                    are poses of one character, so they are allowed to differ,
-                    and swapping the shared file would have redrawn a screen
-                    nobody asked about.
+                    other hand, wearing the product's mark on his chest and
+                    showing it on the tablet.
 
                     `width`/`height` are the artwork's real pixels, trimmed to
                     its own ink. They are not a render size — the class is —

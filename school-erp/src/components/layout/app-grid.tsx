@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, LayoutGrid, Loader2, Search } from 'lucide-react';
+import { ArrowLeft, LayoutGrid, Loader2, Search } from '@/components/icon-set';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';

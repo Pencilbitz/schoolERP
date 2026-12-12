@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Info, Loader2, Paperclip, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Info, Loader2, Paperclip, Plus, Trash2, Upload, X } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';

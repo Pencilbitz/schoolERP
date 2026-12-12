@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { formatNumber } from '@/lib/format';
-import { Users, Ticket, MessageSquareWarning, ShieldAlert, BarChart3, TrendingUp, Clock } from 'lucide-react';
+import { Users, Ticket, MessageSquareWarning, ShieldAlert, BarChart3, TrendingUp, Clock } from '@/components/icon-set';
 import { ENQUIRY_TYPE_LABELS } from '@/features/front-office/schema';
 
 export function ReportsDashboard({

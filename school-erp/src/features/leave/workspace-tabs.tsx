@@ -1,13 +1,13 @@
 'use client';
 
-import { CalendarRange, Scale, Send, type LucideIcon } from 'lucide-react';
+import { CalendarRange, Scale, Send, type AppIcon } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { LeaveTab } from '@/features/leave/tabs';
 import { cn } from '@/lib/utils';
 
-const TABS: { value: LeaveTab; label: string; icon: LucideIcon }[] = [
+const TABS: { value: LeaveTab; label: string; icon: AppIcon }[] = [
   { value: 'overview', label: 'Staff Leave', icon: CalendarRange },
   { value: 'apply', label: 'Apply for Leave', icon: Send },
   { value: 'balances', label: 'Leave Balances', icon: Scale },

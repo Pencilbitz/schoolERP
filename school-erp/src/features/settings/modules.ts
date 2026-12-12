@@ -12,8 +12,8 @@ import {
   Megaphone,
   Package,
   Banknote,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 import type { PageKey } from '@/lib/auth/permissions';
 import type { SchoolFeatures } from '@/types/database';
@@ -53,7 +53,7 @@ export interface ModuleDef {
   key: string;
   label: string;
   description: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** The nav hue this module wears on the settings screen. See `lib/hue.ts`. */
   hue: number;
   /** Every permission page this module owns, including its sub-screens. */

@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, IndianRupee, Loader2, UserRound, X, XCircle } from 'lucide-react';
+import { Check, IndianRupee, Loader2, UserRound, X, XCircle } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

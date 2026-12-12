@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Hash, UserCheck, ShoppingCart, CalendarClock, ChevronRight } from 'lucide-react';
+import { Hash, UserCheck, ShoppingCart, CalendarClock, ChevronRight } from '@/components/icon-set';
 import { Card, CardContent } from '@/components/ui/card';
 
 const SETTINGS_CARDS = [

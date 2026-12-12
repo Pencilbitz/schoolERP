@@ -1,4 +1,4 @@
-import { BarChart3, ClipboardCheck, GitCompare, Trophy } from 'lucide-react';
+import { BarChart3, ClipboardCheck, GitCompare, Trophy } from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';

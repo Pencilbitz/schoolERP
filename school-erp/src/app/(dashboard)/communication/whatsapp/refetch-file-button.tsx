@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { RotateCw } from 'lucide-react';
+import { RotateCw } from '@/components/icon-set';
 
 import { refetchWhatsappFile } from '@/features/communication/whatsapp-actions';
 import { useTransition } from '@/hooks/use-transition';

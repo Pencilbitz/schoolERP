@@ -12,7 +12,7 @@ import {
   TrendingDown,
   Undo2,
   Wallet,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 
 /**
@@ -44,7 +44,7 @@ import {
 
 export interface FeeWorkEntry {
   title: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   href: string;
 }
 

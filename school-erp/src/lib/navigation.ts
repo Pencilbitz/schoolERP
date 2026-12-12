@@ -115,7 +115,7 @@ import {
   Wand2,
   Warehouse,
   Wrench,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 
 import { APPROVAL_ACTIONS, type ApprovalAction } from '@/features/access/approvals';
@@ -180,7 +180,7 @@ export const NAV_GROUP_TITLES: Record<NavGroupId, string> = Object.fromEntries(
 export interface NavItem {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** Permission that gates this destination. */
   page: PageKey;
   /**
@@ -388,7 +388,9 @@ export const PRIMARY_NAV: NavItem[] = [
     // single link buried in Staff.
     href: '/payroll',
     label: 'Payroll Office',
-    icon: Banknote,
+    // Wallet, not Banknote: Fee Counter already wears the banknote, and with
+    // the 3D renders gone the glyph is the only thing telling the two apart.
+    icon: Wallet,
     page: 'payroll',
     group: 'money',
     tone: 'success',
@@ -509,7 +511,7 @@ export interface NavLink {
    * made. Where a section does carry them, the whole section must — half-marked
    * rows look broken, not selective.
    */
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /**
    * What colour the row's glyph is drawn in — the same six buckets the module
    * tiles use, read through `TONE_INK`.
@@ -1333,7 +1335,7 @@ export interface SettingsEntry {
   href: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   page: PageKey;
   tone?: 'primary' | 'success' | 'warning' | 'info' | 'destructive' | 'neutral';
 }
@@ -1341,7 +1343,7 @@ export interface SettingsEntry {
 export interface SettingsGroup {
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /**
    * The colour this section wears on the hub — its header band, its dot in the
    * jump bar, and the tint behind its icon.
@@ -1374,7 +1376,7 @@ export interface SettingsGroup {
  */
 const APPROVAL_TILES: Record<
   ApprovalAction['key'],
-  { icon: LucideIcon; tone: SettingsEntry['tone'] }
+  { icon: AppIcon; tone: SettingsEntry['tone'] }
 > = {
   student_exit: { icon: Users, tone: 'warning' },
   staff_exit: { icon: BadgeCheck, tone: 'warning' },

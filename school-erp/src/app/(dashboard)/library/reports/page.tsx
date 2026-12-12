@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Boxes, IndianRupee, TrendingUp, Users } from 'lucide-react';
+import { BarChart3, BookOpen, Boxes, IndianRupee, TrendingUp, Users } from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';

@@ -1,4 +1,4 @@
-import type { LucideIcon } from '@/components/icons';
+import type { AppIcon } from '@/components/icons';
 import { MODULE_SECTIONS, PRIMARY_NAV, type NavItem, type NavTone } from '@/lib/navigation';
 import { pathOf, type PreviousPage } from '@/lib/nav-trail';
 import { backLabel, backTarget, humanise, matchRoute, pageLabel } from '@/lib/route-parent';
@@ -61,8 +61,8 @@ export function moduleFor(pathname: string): NavItem | null {
 }
 
 /** The glyph and colour a submenu gives each destination, keyed by its path. */
-const LINK_META: Map<string, { icon?: LucideIcon; tone?: NavTone }> = (() => {
-  const meta = new Map<string, { icon?: LucideIcon; tone?: NavTone }>();
+const LINK_META: Map<string, { icon?: AppIcon; tone?: NavTone }> = (() => {
+  const meta = new Map<string, { icon?: AppIcon; tone?: NavTone }>();
   for (const sections of Object.values(MODULE_SECTIONS)) {
     for (const section of sections) {
       for (const link of section.links) {
@@ -89,7 +89,7 @@ export interface TrailCrumb {
   /** Can be clicked: a real page, and not this one. */
   linked: boolean;
   module?: NavItem;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   tone?: NavTone;
 }
 

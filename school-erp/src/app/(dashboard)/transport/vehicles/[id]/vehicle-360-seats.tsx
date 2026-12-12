@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { Armchair, ArrowRight, DoorOpen, Sunrise, Sunset, UserRound, Users } from 'lucide-react';
+import { Armchair, ArrowRight, DoorOpen, Sunrise, Sunset, UserRound, Users } from '@/components/icon-set';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

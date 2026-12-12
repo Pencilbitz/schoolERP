@@ -1,12 +1,11 @@
 'use client';
 
-import { Loader2, Search, X } from 'lucide-react';
-import Image from 'next/image';
+import { Loader2, Search, X } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
-import type { LucideIcon } from '@/components/icons';
+import type { AppIcon } from '@/components/icons';
 import { KIND_META, KIND_ORDER, useRecordSearch } from '@/components/layout/global-search';
 import { useHoverPrefetchProps, type HoverPrefetchProps } from '@/components/layout/hover-prefetch';
 import { NavIcon, navTile } from '@/components/layout/nav-icon';
@@ -47,7 +46,7 @@ interface Hit {
   /** The line under the label: where a page lives, or a record's subtitle. */
   detail: string | null;
   meta?: string | null;
-  icon: LucideIcon;
+  icon: AppIcon;
   tone?: NavTone;
 }
 
@@ -157,14 +156,7 @@ export function MenuSearch({
           )}
           aria-hidden
         >
-          <Image
-            src="/nav-3d/search.png"
-            alt=""
-            width={28}
-            height={28}
-            className="size-7 object-contain"
-            unoptimized
-          />
+          <Search className="size-5" />
         </span>
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold tracking-tight">Search</span>

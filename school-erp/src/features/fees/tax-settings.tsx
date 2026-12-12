@@ -8,7 +8,7 @@ import {
   Percent,
   ReceiptText,
   TriangleAlert,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

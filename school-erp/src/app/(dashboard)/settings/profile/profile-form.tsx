@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BellOff, BellRing, Loader2, Save, UserRound } from 'lucide-react';
+import { BellOff, BellRing, Loader2, Save, UserRound } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { FeeHelp } from '@/features/fees/ui/fee-help';
-import { ChevronDown, Copy, IndianRupee, Lock, TriangleAlert } from 'lucide-react';
+import { ChevronDown, Copy, IndianRupee, Lock, TriangleAlert } from '@/components/icon-set';
 import Link from 'next/link';
 import { Fragment, useState } from 'react';
 

@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import { RadarMark } from '@/features/auth/brand-mark';
+import { LogoMark } from '@/features/auth/brand-mark';
 import { cn } from '@/lib/utils';
 
 /**
@@ -331,7 +331,7 @@ export function RouteProgress() {
             role="status"
             className="route-progress-chip inline-flex items-center gap-2 rounded-full border border-card-border bg-card/90 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur"
           >
-            <RadarMark className="size-4" />
+            <LogoMark className="size-4" />
             Scanning…
           </span>
         </div>

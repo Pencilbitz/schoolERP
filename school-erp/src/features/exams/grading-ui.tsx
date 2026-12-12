@@ -1,4 +1,4 @@
-import type { LucideIcon } from '@/components/icons';
+import type { AppIcon } from '@/components/icons';
 import { ListOrdered, Percent } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { GradeScaleKind } from '@/types/database';
@@ -77,7 +77,7 @@ export function PanelHead({
   children,
 }: {
   tone: GradingTone;
-  icon: LucideIcon;
+  icon: AppIcon;
   title: string;
   hint?: string;
   children?: React.ReactNode;

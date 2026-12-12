@@ -19,7 +19,7 @@ import {
   TriangleAlert,
   X,
 } from '@/components/icons';
-import type { LucideIcon } from '@/components/icons';
+import type { AppIcon } from '@/components/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -129,7 +129,7 @@ export interface ExamListRow {
  */
 const NEXT: Record<
   ExamStatus,
-  { to: ExamStatus; label: string; short: string; icon: LucideIcon; destructive?: boolean }[]
+  { to: ExamStatus; label: string; short: string; icon: AppIcon; destructive?: boolean }[]
 > = {
   draft: [{ to: 'open', label: 'Open for mark entry', short: 'Open', icon: Pencil }],
   open: [{ to: 'locked', label: 'Lock mark entry', short: 'Lock', icon: Lock }],

@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { Check, Minus, TriangleAlert } from 'lucide-react';
+import { Check, Minus, TriangleAlert } from '@/components/icon-set';
 
 import { MenuGrid } from '@/components/shared/menu-grid';
 import { cn } from '@/lib/utils';

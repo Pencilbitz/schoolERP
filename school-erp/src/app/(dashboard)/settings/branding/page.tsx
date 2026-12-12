@@ -1,4 +1,4 @@
-import { Building2, Contrast, Droplet, Palette, SwatchBook } from 'lucide-react';
+import { Building2, Contrast, Droplet, Palette, SwatchBook } from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { HueHeader, HuePanel, HueTile } from '@/components/shared/hue-panel';

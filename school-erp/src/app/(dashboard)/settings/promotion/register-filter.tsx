@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarRange, LayoutGrid } from 'lucide-react';
+import { CalendarRange, LayoutGrid } from '@/components/icon-set';
 
 import { Label } from '@/components/ui/label';
 import {

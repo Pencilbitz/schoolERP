@@ -1,4 +1,4 @@
-import { Clock, Download, FileSpreadsheet } from 'lucide-react';
+import { Clock, Download, FileSpreadsheet } from '@/components/icon-set';
 
 import { FORM_NOUNS, type BulkForm, type BulkRun } from '@/features/bulk-upload/types';
 import { cn } from '@/lib/utils';

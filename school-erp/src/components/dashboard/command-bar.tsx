@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Loader2, RefreshCw } from 'lucide-react';
+import { Download, Loader2, RefreshCw } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';

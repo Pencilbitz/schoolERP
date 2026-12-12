@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import { FilterX } from 'lucide-react';
+import { FilterX } from '@/components/icon-set';
 import type { FilterDefinition } from './types';
 
 interface FilterDrawerProps {

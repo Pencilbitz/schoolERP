@@ -11,8 +11,8 @@ import {
   Smartphone,
   TriangleAlert,
   UsersRound,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+} from '@/components/icon-set';
+import type { AppIcon } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -93,7 +93,7 @@ const DEFAULT_ON: Partial<Record<OptionKey, boolean>> = {
 
 const SWITCHES: {
   key: OptionKey;
-  icon: LucideIcon;
+  icon: AppIcon;
   label: string;
   detail: string;
   live?: boolean;

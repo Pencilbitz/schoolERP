@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Mail, MessageCircle, MessageSquare, Send } from 'lucide-react';
+import { Loader2, Mail, MessageCircle, MessageSquare, Send } from '@/components/icon-set';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleHelp, Loader2, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { CircleHelp, Loader2, TriangleAlert, type AppIcon } from '@/components/icon-set';
 import { useState, type ReactNode } from 'react';
 
 import {
@@ -34,7 +34,7 @@ interface ConfirmDialogProps {
    * destructive confirmation and a question mark otherwise; pass the action's
    * own icon (`Trash2`, `Ban`, `GraduationCap`) when there is a better one.
    */
-  icon?: LucideIcon;
+  icon?: AppIcon;
   onConfirm: () => Promise<void> | void;
   /** Controlled mode. Pass both, or neither and give it a `trigger`. */
   open?: boolean;

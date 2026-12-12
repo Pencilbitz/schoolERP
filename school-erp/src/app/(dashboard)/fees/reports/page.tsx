@@ -1,4 +1,4 @@
-import { Banknote, BarChart3, HandCoins, Landmark, ReceiptText, Undo2 } from 'lucide-react';
+import { Banknote, BarChart3, HandCoins, Landmark, ReceiptText, Undo2 } from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { FeePageHeader } from '@/features/fees/ui';

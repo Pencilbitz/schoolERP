@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@/components/icon-set';
 
 import { useHoverPrefetchProps } from '@/components/layout/hover-prefetch';
 import { usePathname } from 'next/navigation';

@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Circle, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Check, Circle, TriangleAlert } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';

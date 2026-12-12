@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarRange, ChevronRight, DoorClosed, DoorOpen, Landmark, Loader2 } from 'lucide-react';
+import { CalendarRange, ChevronRight, DoorClosed, DoorOpen, Landmark, Loader2 } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';

@@ -3,7 +3,7 @@ import {
   AlignLeft,
   ChartLine,
   ChartNoAxesColumn,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 import type { GradingTone } from '@/features/exams/grading-ui';
 import { GRADING_TONES } from '@/features/exams/grading-ui';
@@ -53,7 +53,7 @@ export const GRAPH_SERIES_SLOT: Record<ExamGraphSeries, VizSlot> = {
   lowest: CATEGORICAL[3],
 };
 
-export const GRAPH_CHART_ICON: Record<ExamGraphChartType, LucideIcon> = {
+export const GRAPH_CHART_ICON: Record<ExamGraphChartType, AppIcon> = {
   column: ChartNoAxesColumn,
   line: ChartLine,
   bar: AlignLeft,

@@ -2,7 +2,7 @@
 
 import { useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Search, X } from 'lucide-react';
+import { ChevronRight, Search, X } from '@/components/icon-set';
 
 import { MENU_TONES, MenuGrid, type MenuItem } from '@/components/shared/menu-grid';
 import { PageHeader } from '@/components/shared/page-header';

@@ -1,6 +1,6 @@
 'use client';
 
-import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { RotateCcw, Search, SlidersHorizontal } from '@/components/icon-set';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 

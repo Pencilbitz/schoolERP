@@ -1,4 +1,4 @@
-import { MessageSquareText } from 'lucide-react';
+import { MessageSquareText } from '@/components/icon-set';
 
 import { ConsolePageHeader } from '@/components/console/console-page';
 import { can } from '@/features/platform/permissions';

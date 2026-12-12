@@ -1,4 +1,4 @@
-import { Boxes, Landmark, PackageOpen, Receipt, ShoppingCart } from 'lucide-react';
+import { Boxes, Landmark, PackageOpen, Receipt, ShoppingCart } from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';

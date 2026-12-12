@@ -11,8 +11,8 @@ import {
   Hourglass,
   Loader2,
   Settings2,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 
@@ -357,7 +357,7 @@ export function LeaveRail({
   emptyHint: string;
   /** Where the full queue lives, when the reader wants to act on one. */
   href?: string;
-  icon?: LucideIcon;
+  icon?: AppIcon;
 }) {
   const approved = notes.filter((note) => note.status === 'approved');
   const pending = notes.filter((note) => note.status === 'pending');

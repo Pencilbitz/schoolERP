@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal } from '@/components/icon-set';
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';

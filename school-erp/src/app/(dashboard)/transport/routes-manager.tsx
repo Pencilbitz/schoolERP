@@ -19,7 +19,7 @@ import {
   ArrowRight,
   AlertCircle,
   MoreVertical,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import {
   DropdownMenu,
   DropdownMenuContent,

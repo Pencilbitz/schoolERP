@@ -1,7 +1,7 @@
 'use client';
 
 import { format, isValid, parse } from 'date-fns';
-import { CalendarDays, X } from 'lucide-react';
+import { CalendarDays, X } from '@/components/icon-set';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';

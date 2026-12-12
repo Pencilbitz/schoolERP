@@ -7,7 +7,7 @@ import {
   Loader2,
   PackageCheck,
   UserCheck,
-} from 'lucide-react';
+} from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';

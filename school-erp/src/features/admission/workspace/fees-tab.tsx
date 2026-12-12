@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, Ban, Download, IndianRupee, Loader2, Printer, Receipt } from 'lucide-react';
+import { AlertTriangle, Ban, Download, IndianRupee, Loader2, Printer, Receipt } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

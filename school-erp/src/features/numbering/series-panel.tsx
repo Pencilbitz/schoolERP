@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, Plus, type LucideIcon } from 'lucide-react';
+import { ChevronRight, Plus, type AppIcon } from '@/components/icon-set';
 import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,7 @@ import { cn } from '@/lib/utils';
  */
 
 export interface DocStyle {
-  icon: LucideIcon;
+  icon: AppIcon;
   /** The icon tile — the colour at 15%, with the icon at full strength. */
   tile: string;
   /** The same colour solid, for the band across the panel. */

@@ -7,7 +7,7 @@ import {
   ReceiptText,
   Search,
   Users,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 

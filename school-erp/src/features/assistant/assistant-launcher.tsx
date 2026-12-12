@@ -14,7 +14,7 @@ import {
   Volume2,
   VolumeX,
   X,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 

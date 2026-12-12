@@ -26,7 +26,7 @@ import {
   UserPlus,
   Users,
   UsersRound,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 

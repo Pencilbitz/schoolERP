@@ -11,7 +11,7 @@ import {
   IndianRupee,
   Receipt,
   Wrench,
-} from 'lucide-react';
+} from '@/components/icon-set';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

@@ -1,4 +1,4 @@
-import { KeyRound, Percent, ShieldCheck, Users } from 'lucide-react';
+import { KeyRound, Percent, ShieldCheck, Users } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { can } from '@/lib/auth/permissions';

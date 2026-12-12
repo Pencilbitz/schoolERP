@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarClock, Loader2, Undo2 } from 'lucide-react';
+import { CalendarClock, Loader2, Undo2 } from '@/components/icon-set';
 import { toast } from 'sonner';
 
 import { cancelTransferCertificate, reviseLeavingDate } from '@/features/students/actions';

@@ -9,7 +9,7 @@ import {
   Undo2,
   UploadCloud,
   Users,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';

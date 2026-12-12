@@ -9,7 +9,7 @@ import {
   Link2,
   TriangleAlert,
   UserCheck,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

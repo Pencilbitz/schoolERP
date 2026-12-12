@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import { X } from 'lucide-react';
+import { X } from '@/components/icon-set';
 import type { FilterDefinition } from './types';
 
 interface ActiveFilterChipsProps {

@@ -4,7 +4,7 @@ import { formatCurrency, formatDate } from '@/lib/format';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetClose, SheetFooter } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Printer, Download, Clock } from 'lucide-react';
+import { Printer, Download, Clock } from '@/components/icon-set';
 import type { MyTransactionViewRow } from '@/types/database';
 
 interface TransactionDetailDrawerProps {

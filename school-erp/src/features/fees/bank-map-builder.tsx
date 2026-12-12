@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronRight, Landmark, RotateCcw, Search } from 'lucide-react';
+import { Check, ChevronRight, Landmark, RotateCcw, Search } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { Fragment, useMemo, useState } from 'react';
 

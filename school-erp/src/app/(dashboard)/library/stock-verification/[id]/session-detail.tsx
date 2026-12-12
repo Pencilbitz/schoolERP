@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Ban, Check, CheckCircle2, Loader2, ScanLine, X } from 'lucide-react';
+import { AlertTriangle, Ban, Check, CheckCircle2, Loader2, ScanLine, X } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 

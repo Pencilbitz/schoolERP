@@ -1,4 +1,4 @@
-import { Eye, Flag, Mail, MessagesSquare, Send, Wallet, type LucideIcon } from '@/components/icons';
+import { Eye, Flag, Mail, MessagesSquare, Send, Wallet, type AppIcon } from '@/components/icons';
 import type { PageKey } from '@/lib/auth/permissions';
 
 export type CommunicationSettingKey =
@@ -14,7 +14,7 @@ export interface CommunicationSettingEntry {
   key: CommunicationSettingKey;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   page: PageKey;
   tone: 'primary' | 'success' | 'warning' | 'info' | 'destructive' | 'neutral';
   href: string | null;

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { requirePage } from '@/lib/auth/session';
 import { Button } from '@/components/ui/button';
-import { Printer, ShieldAlert } from 'lucide-react';
+import { Printer, ShieldAlert } from '@/components/icon-set';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 

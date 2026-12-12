@@ -10,8 +10,8 @@ import {
   SlidersHorizontal,
   UserCheck,
   Wand2,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 import { SetupChecklist } from '@/components/shared/setup/checklist';
 import { Button } from '@/components/ui/button';
@@ -123,7 +123,7 @@ export function StaffSetupWorkspace({
  * belongs to Users & Access — so it is named here with the count, rather than
  * scored as a staff gap the staffroom cannot close.
  */
-const RELATED: { href: string; title: string; detail: string; icon: LucideIcon }[] = [
+const RELATED: { href: string; title: string; detail: string; icon: AppIcon }[] = [
   {
     href: '/academics/subject-teacher-mapping/class-section',
     title: 'Subject teachers',

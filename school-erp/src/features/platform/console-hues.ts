@@ -19,7 +19,7 @@ import {
   ShieldCheck,
   ToggleLeft,
   UsersRound,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 
 import type { ConsoleModule } from '@/features/platform/permissions';
@@ -81,7 +81,7 @@ export const CONSOLE_HUES: Record<ConsoleModule, number> = {
 };
 
 /** The glyph a module wears in its own header, matching its sidebar entry. */
-export const CONSOLE_ICONS: Record<ConsoleModule, LucideIcon> = {
+export const CONSOLE_ICONS: Record<ConsoleModule, AppIcon> = {
   overview: LayoutDashboard,
   tenants: Building2,
   tenant_pii: Lock,

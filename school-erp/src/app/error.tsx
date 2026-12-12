@@ -1,7 +1,7 @@
 'use client';
 
 import * as Sentry from '@sentry/nextjs';
-import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { AlertTriangle, RotateCcw } from '@/components/icon-set';
 import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';

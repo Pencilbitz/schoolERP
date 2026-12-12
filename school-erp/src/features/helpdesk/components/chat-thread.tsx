@@ -10,7 +10,7 @@ import {
   Image as ImageIcon,
   Music,
   Ticket,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useEffect, useRef, type ReactNode } from 'react';
 
 import { fileSizeLabel } from '@/features/helpdesk/storage';

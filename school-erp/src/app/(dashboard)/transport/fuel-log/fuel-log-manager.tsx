@@ -26,7 +26,7 @@ import {
   Trash2,
   UploadCloud,
   X,
-} from 'lucide-react';
+} from '@/components/icon-set';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

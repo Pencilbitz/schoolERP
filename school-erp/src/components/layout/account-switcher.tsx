@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, Check, Loader2, LogOut, UserRoundPlus, X } from 'lucide-react';
+import { Building2, Check, Loader2, LogOut, UserRoundPlus, X } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

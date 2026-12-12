@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Bus } from 'lucide-react';
+import { AlertTriangle, Bus } from '@/components/icon-set';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import type { Control, Path, UseFormWatch } from 'react-hook-form';

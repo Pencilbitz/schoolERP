@@ -1,4 +1,4 @@
-import { BarChart3, ShieldCheck, TriangleAlert, Users } from 'lucide-react';
+import { BarChart3, ShieldCheck, TriangleAlert, Users } from '@/components/icon-set';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';

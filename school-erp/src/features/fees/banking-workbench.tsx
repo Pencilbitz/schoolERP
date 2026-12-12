@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, Landmark, ListTree, Route as RouteIcon } from 'lucide-react';
+import { ChevronRight, Landmark, ListTree, Route as RouteIcon } from '@/components/icon-set';
 import { useMemo } from 'react';
 
 import { LedgerFigures, LedgerSheet } from '@/features/fees/ui';

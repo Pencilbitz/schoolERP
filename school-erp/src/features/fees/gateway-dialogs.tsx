@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, ArrowRight, CheckCircle2, Landmark, Receipt } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, Landmark, Receipt } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 

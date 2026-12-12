@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { 
   RefreshCw, Printer, Filter, Search, 
   Calendar, MoreVertical, X, FileText, ChevronLeft, ChevronRight, Eye, Edit
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { format } from 'date-fns';
 
 import { ReportExportBar } from '@/components/shared/report-export-bar';

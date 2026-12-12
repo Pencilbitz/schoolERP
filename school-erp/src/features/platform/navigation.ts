@@ -21,7 +21,7 @@ import {
   Settings,
   ShieldCheck,
   ToggleLeft,
-  type LucideIcon,
+  type AppIcon,
   UsersRound,
 } from '@/components/icons';
 
@@ -44,7 +44,7 @@ import type { ConsoleModule } from '@/features/platform/permissions';
 export interface ConsoleNavItem {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   module: ConsoleModule;
   /** Match only the exact path (used for the console root). */
   exact?: boolean;

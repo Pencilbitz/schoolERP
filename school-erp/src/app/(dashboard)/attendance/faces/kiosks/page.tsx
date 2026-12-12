@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ScanFace as ScanFaceGlyph, UserX } from 'lucide-react';
+import { ScanFace as ScanFaceGlyph, UserX } from '@/components/icon-set';
 
-// Through the client re-export, not `lucide-react`: these are handed to
+// Through the client re-export, not `@/components/icon-set`: these are handed to
 // `EmptyState`, which is a client component, and a plain function has no wire
 // representation. See `components/icons.ts`.
 import { Monitor, ScanFace } from '@/components/icons';

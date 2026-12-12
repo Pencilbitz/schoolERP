@@ -9,7 +9,7 @@ import {
   RefreshCw,
   Trash2,
   TriangleAlert,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy, Download, ExternalLink, QrCode } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, QrCode } from '@/components/icon-set';
 import QRCode from 'qrcode';
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';

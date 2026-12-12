@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Sheet } from 'lucide-react';
+import { Clock, Sheet } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';

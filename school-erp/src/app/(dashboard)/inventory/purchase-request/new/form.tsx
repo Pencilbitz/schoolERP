@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { notifyActionFailure } from '@/components/feedback/notice';
-import { Plus, Trash2, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Loader2 } from '@/components/icon-set';
 import { toast } from 'sonner';
 import { createPurchaseRequest } from '@/features/inventory/actions';
 import { useTransition } from '@/hooks/use-transition';

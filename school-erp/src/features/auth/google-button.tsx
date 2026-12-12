@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '@/components/icon-set';
 import { useState } from 'react';
 
 import { createClient } from '@/lib/supabase/client';

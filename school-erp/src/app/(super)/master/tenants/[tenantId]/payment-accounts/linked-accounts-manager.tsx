@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, Landmark, Pencil, Plus } from 'lucide-react';
+import { Archive, Landmark, Pencil, Plus } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

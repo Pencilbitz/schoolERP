@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 
 import { Check, ChevronsUpDown, Loader2 } from '@/components/icons';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays } from '@/components/icon-set';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,

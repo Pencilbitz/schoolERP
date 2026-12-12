@@ -1,7 +1,7 @@
 'use client';
 
 import { FeeHelp } from '@/features/fees/ui/fee-help';
-import { Check, Lock } from 'lucide-react';
+import { Check, Lock } from '@/components/icon-set';
 import type { ReactNode } from 'react';
 import type { Control, FieldValues, Path } from 'react-hook-form';
 import { useController } from 'react-hook-form';

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef, Table as TanStackTable } from '@tanstack/react-table';
-import { ChevronDown, Info, RotateCcw } from 'lucide-react';
+import { ChevronDown, Info, RotateCcw } from '@/components/icon-set';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { DataTable } from '@/components/shared/data-table';

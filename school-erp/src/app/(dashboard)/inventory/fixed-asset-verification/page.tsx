@@ -4,7 +4,7 @@ import { VerificationSummaryCards } from '@/components/fixed-assets/Verification
 import { VerificationFilters } from '@/components/fixed-assets/VerificationFilters';
 import { AssetVerificationTable } from '@/components/fixed-assets/AssetVerificationTable';
 import { Button } from '@/components/ui/button';
-import { Plus, Download, Info } from 'lucide-react';
+import { Plus, Download, Info } from '@/components/icon-set';
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 

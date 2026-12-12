@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Info } from 'lucide-react';
+import { Info } from '@/components/icon-set';
 
 import { PageHeader } from '@/components/shared/page-header';
 import { loadTaxSettings } from '@/features/fees/collection-rules-data';

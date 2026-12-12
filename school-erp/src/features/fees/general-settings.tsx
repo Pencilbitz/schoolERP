@@ -2,7 +2,7 @@
 
 import { FeeHelp } from "@/features/fees/ui/fee-help";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Lock, PenLine, Printer, Ruler, ScrollText } from "lucide-react";
+import { Lock, PenLine, Printer, Ruler, ScrollText } from "@/components/icon-set";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";

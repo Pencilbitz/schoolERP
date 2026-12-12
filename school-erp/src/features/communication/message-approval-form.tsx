@@ -15,8 +15,8 @@ import {
   StickyNote,
   UserCheck,
   UserCog,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -47,7 +47,7 @@ import { cn } from '@/lib/utils';
 const CHANNEL_TILES: {
   value: CommunicationChannel;
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   cost: string;
   hue: string;
 }[] = [
@@ -71,7 +71,7 @@ const RULES: {
   key: keyof MessageApprovalSettings;
   title: string;
   hint: string;
-  icon: LucideIcon;
+  icon: AppIcon;
 }[] = [
   {
     key: 'exempt_admins',

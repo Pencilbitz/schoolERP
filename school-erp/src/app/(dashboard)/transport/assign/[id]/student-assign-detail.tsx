@@ -26,7 +26,7 @@ import {
   Trash2,
   User,
   Wallet,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';

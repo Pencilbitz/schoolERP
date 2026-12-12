@@ -8,8 +8,8 @@ import {
   Info,
   Loader2,
   TriangleAlert,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -64,7 +64,7 @@ export function SettingsLede({
   canEdit,
   children,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   title: string;
   canEdit: boolean;
   children: React.ReactNode;
@@ -123,7 +123,7 @@ export function SettingsNote({
 }: {
   tone?: keyof typeof NOTE_TONES;
   /** Overrides the tone's own icon where a more specific one reads better. */
-  icon?: LucideIcon;
+  icon?: AppIcon;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -185,7 +185,7 @@ export function SettingsCard({
   className,
   children,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   title: React.ReactNode;
   description?: React.ReactNode;
   tone?: keyof typeof CARD_TONES;

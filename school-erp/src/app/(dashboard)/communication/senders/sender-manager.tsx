@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { BadgeCheck, Clock, Globe2, Mail, RefreshCw, Trash2 } from 'lucide-react';
+import { BadgeCheck, Clock, Globe2, Mail, RefreshCw, Trash2 } from '@/components/icon-set';
 import { toast } from 'sonner';
 
 import {

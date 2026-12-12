@@ -11,7 +11,7 @@ import {
   Receipt,
   Tags,
   UsersRound,
-} from 'lucide-react';
+} from '@/components/icon-set';
 
 import { StepPanel } from '@/components/shared/setup/step-panel';
 

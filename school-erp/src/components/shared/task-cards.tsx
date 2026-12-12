@@ -1,4 +1,4 @@
-import { ChevronRight, type LucideIcon } from '@/components/icons';
+import { ChevronRight, type AppIcon } from '@/components/icons';
 import Link from 'next/link';
 
 import { Card } from '@/components/ui/card';
@@ -8,7 +8,7 @@ interface TaskCard {
   href: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   primary?: boolean;
 }
 

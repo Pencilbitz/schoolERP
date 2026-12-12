@@ -1,6 +1,6 @@
 'use client';
 
-import { Undo2 } from 'lucide-react';
+import { Undo2 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';

@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react';
+import { Users } from '@/components/icon-set';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 

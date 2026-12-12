@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import { cn } from '@/lib/utils';
 
 export interface QuickAction {
   label: string;
   href: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** The token the tile is toned with — the same hue its module wears elsewhere. */
   tone: string;
 }

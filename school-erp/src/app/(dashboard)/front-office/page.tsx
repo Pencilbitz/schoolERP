@@ -10,7 +10,7 @@ import {
   Ticket,
   UserPlus,
   Users,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
 import { BarList } from '@/components/dashboard/bar-list';
 import { ChartWell, DashField, GlassPanel, StatRow } from '@/components/dashboard/glass';
@@ -586,7 +586,7 @@ export default async function FrontOfficeDashboardPage() {
   );
 }
 
-function QuickAction({ href, icon: Icon, label }: { href: string; icon: LucideIcon; label: string }) {
+function QuickAction({ href, icon: Icon, label }: { href: string; icon: AppIcon; label: string }) {
   return (
     <Link
       href={href}

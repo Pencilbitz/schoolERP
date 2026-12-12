@@ -158,3 +158,20 @@ export function NavBadge({ href, className }: { href: string; className?: string
     </span>
   );
 }
+
+/**
+ * The quiet form of the same signal: an amber dot rather than a red count, for
+ * the side menu, where a column of numbers competes with the labels beside it.
+ * The count is still there for a screen reader. Inline by default — position it
+ * with `className` (the collapsed rail pins it to the glyph's corner).
+ */
+export function NavDot({ href, className }: { href: string; className?: string }) {
+  const label = badgeLabel(useNavBadge(href));
+  if (!label) return null;
+  return (
+    <span className={cn('pointer-events-none flex shrink-0', className)}>
+      <span aria-hidden className="size-2 rounded-full bg-warning ring-2 ring-sidebar" />
+      <span className="sr-only">{label} unread</span>
+    </span>
+  );
+}

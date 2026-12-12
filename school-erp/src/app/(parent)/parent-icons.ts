@@ -14,9 +14,9 @@ import {
   ShieldAlert,
   UserRound,
   Wallet,
-  type LucideIcon,
+  type AppIcon,
 } from '@/components/icons';
-import { CalendarClock, CalendarDays } from 'lucide-react';
+import { CalendarClock, CalendarDays } from '@/components/icon-set';
 
 /**
  * `ParentNavItem.icon` resolved to a component.
@@ -34,7 +34,7 @@ import { CalendarClock, CalendarDays } from 'lucide-react';
  * `House`, not `LayoutDashboard`, for Overview: this is a home screen now, and
  * the dock's first tab is the way back to it.
  */
-export const PARENT_ICONS: Record<string, LucideIcon> = {
+export const PARENT_ICONS: Record<string, AppIcon> = {
   home: House,
   attendance: ClipboardCheck,
   results: GraduationCap,

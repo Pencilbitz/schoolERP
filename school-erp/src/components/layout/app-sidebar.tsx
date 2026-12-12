@@ -11,7 +11,7 @@ import {
   Search,
   Sun,
   X,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useTheme } from 'next-themes';
 import Image from 'next/image';
 import Link from 'next/link';

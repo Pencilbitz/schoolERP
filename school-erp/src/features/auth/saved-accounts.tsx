@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, UserRound, X } from 'lucide-react';
+import { Loader2, UserRound, X } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

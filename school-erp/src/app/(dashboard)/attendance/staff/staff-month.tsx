@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarRange, ChevronLeft, ChevronRight, Search, Users } from 'lucide-react';
+import { CalendarRange, ChevronLeft, ChevronRight, Search, Users } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';

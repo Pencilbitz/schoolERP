@@ -9,7 +9,7 @@ import {
   Search,
   TriangleAlert,
   X,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useId, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 

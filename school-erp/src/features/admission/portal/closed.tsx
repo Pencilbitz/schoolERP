@@ -1,4 +1,4 @@
-import { DoorClosed } from 'lucide-react';
+import { DoorClosed } from '@/components/icon-set';
 
 /**
  * What a stranger sees when the link does not resolve to an open form.

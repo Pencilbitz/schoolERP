@@ -2,7 +2,7 @@
 
 import { FeeHelp } from "@/features/fees/ui/fee-help";
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Hash, Layers, Percent, Scale } from 'lucide-react';
+import { Hash, Layers, Percent, Scale } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 

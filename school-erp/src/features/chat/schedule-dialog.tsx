@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarClock, Loader2 } from 'lucide-react';
+import { CalendarClock, Loader2 } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

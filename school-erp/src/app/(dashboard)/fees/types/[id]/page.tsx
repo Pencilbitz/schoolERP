@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Archive } from 'lucide-react';
+import { Archive } from '@/components/icon-set';
 
 import { FeeTypeForm } from '@/features/fees/fee-type-form';
 import { loadFeeTypeEditor } from '@/features/fees/editor-data';

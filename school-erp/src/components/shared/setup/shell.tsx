@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, type LucideIcon } from 'lucide-react';
+import { Loader2, type AppIcon } from '@/components/icon-set';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -51,7 +51,7 @@ export function SetupCard({
   footer,
   className,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   title: string;
   description: ReactNode;
   tone?: SetupTone;
@@ -182,7 +182,7 @@ export function ToggleRow({
   checked: boolean;
   disabled?: boolean;
   onCheckedChange: (checked: boolean) => void;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   badge?: ReactNode;
   /** Tints the row when on — for the one switch a card is really about. */
   highlight?: boolean;
@@ -238,7 +238,7 @@ export function Callout({
   className,
 }: {
   tone?: 'info' | 'warning' | 'muted';
-  icon?: LucideIcon;
+  icon?: AppIcon;
   children: ReactNode;
   className?: string;
 }) {

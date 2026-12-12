@@ -1,5 +1,5 @@
-﻿import { CalendarRange, IndianRupee, Megaphone, Stamp } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+﻿import { CalendarRange, IndianRupee, Megaphone, Stamp } from '@/components/icon-set';
+import type { AppIcon } from '@/components/icon-set';
 import Link from 'next/link';
 
 import { PageHeader } from '@/components/shared/page-header';
@@ -11,7 +11,7 @@ import {
 import { chip, crown, wash } from '@/lib/hue';
 import { cn } from '@/lib/utils';
 
-const TAB_ICONS: Record<ApprovalTab, LucideIcon> = {
+const TAB_ICONS: Record<ApprovalTab, AppIcon> = {
   acts: Stamp,
   fees: IndianRupee,
   messages: Megaphone,

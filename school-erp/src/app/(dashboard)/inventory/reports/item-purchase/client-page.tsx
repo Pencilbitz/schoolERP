@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { 
   RefreshCw, Filter, Search, MoreVertical, X, ChevronLeft, ChevronRight, Eye
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { format } from 'date-fns';
 
 import { ReportExportBar } from '@/components/shared/report-export-bar';

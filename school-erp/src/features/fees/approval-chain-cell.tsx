@@ -1,4 +1,4 @@
-import { Check, Clock, X } from 'lucide-react';
+import { Check, Clock, X } from '@/components/icon-set';
 
 import { cn } from '@/lib/utils';
 

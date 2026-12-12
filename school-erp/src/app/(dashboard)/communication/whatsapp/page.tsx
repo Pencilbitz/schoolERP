@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Check, CheckCheck, CircleAlert, Eye, FileText, Paperclip, Reply, Send, Ticket, User } from 'lucide-react';
+import { Check, CheckCheck, CircleAlert, Eye, FileText, Paperclip, Reply, Send, Ticket, User } from '@/components/icon-set';
 // EmptyState is a client component: its icon must come from the client re-export.
 import { MessageCircle } from '@/components/icons';
 

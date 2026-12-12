@@ -14,7 +14,7 @@ import {
   Upload,
   UserRound,
   Users,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';

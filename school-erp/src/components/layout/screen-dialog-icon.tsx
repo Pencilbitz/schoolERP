@@ -1,6 +1,6 @@
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
@@ -29,7 +29,7 @@ import { MODULE_SECTIONS, PRIMARY_NAV, SETTINGS_GROUPS } from '@/lib/navigation'
 interface Candidate {
   href: string;
   exact: boolean;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** 1 for a screen's own row, 0 for a module's. */
   rank: 0 | 1;
 }
@@ -70,7 +70,7 @@ const CANDIDATES: readonly Candidate[] = (() => {
 })();
 
 /** The icon of the menu row that owns this address, or null when none does. */
-export function screenIcon(pathname: string): LucideIcon | null {
+export function screenIcon(pathname: string): AppIcon | null {
   let best: Candidate | null = null;
   for (const candidate of CANDIDATES) {
     const owns = candidate.exact

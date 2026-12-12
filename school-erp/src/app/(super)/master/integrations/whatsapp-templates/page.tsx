@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle } from '@/components/icon-set';
 
 import { ConsolePageHeader } from '@/components/console/console-page';
 import { loadSharedWhatsappTemplates } from '@/features/platform/whatsapp-templates/actions';

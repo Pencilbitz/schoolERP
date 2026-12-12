@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { Button } from '@/components/ui/button';
-import { Printer, FileDown } from 'lucide-react';
+import { Printer, FileDown } from '@/components/icon-set';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';

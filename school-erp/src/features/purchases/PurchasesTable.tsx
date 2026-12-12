@@ -4,7 +4,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/shared/data-table';
 import { formatDate } from '@/lib/format';
-import { Download, MoreVertical } from 'lucide-react';
+import { Download, MoreVertical } from '@/components/icon-set';
 import {
   DropdownMenu,
   DropdownMenuContent,

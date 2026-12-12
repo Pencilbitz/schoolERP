@@ -3,8 +3,8 @@ import {
   Mail,
   MessageCircle,
   MessageSquare,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 /**
  * One source for what a channel looks like.
@@ -30,7 +30,7 @@ import {
 export interface ChannelMeta {
   value: 'push' | 'email' | 'sms' | 'whatsapp';
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** The lit tile the glyph sits in. */
   chip: string;
   /** What a recipient is missing when this channel cannot reach them. */

@@ -1,6 +1,6 @@
 'use client';
 
-import { ListChecks, Lock } from 'lucide-react';
+import { ListChecks, Lock } from '@/components/icon-set';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

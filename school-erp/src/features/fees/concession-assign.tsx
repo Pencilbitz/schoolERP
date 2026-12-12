@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus, Search, Users, X } from 'lucide-react';
+import { Plus, Search, Users, X } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';

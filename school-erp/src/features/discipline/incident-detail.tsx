@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Check, Eye, EyeOff, Loader2, Paperclip, Send, X } from 'lucide-react';
+import { AlertTriangle, Check, Eye, EyeOff, Loader2, Paperclip, Send, X } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

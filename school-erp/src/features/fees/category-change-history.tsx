@@ -1,4 +1,4 @@
-import { ArrowRight, Layers } from 'lucide-react';
+import { ArrowRight, Layers } from '@/components/icon-set';
 
 import { Badge } from '@/components/ui/badge';
 import type { CategoryChangeEntry } from '@/features/fees/reallocation-data';

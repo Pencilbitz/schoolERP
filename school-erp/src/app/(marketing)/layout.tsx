@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { Mail, MessageCircle } from 'lucide-react';
+import { Mail, MessageCircle } from '@/components/icon-set';
 
 import { PlayStoreBadge } from '@/components/shared/play-store-badge';
 import { BrandLockup } from '@/features/auth/brand-mark';
@@ -156,7 +156,6 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                   <span className="font-semibold text-lilac">{BRAND_TAGLINE_ACCENT}</span>
                 </>
               }
-              priority
             />
           </Link>
 

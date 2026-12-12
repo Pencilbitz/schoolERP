@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarClock, Check, CircleSlash, Info, Scissors, X } from 'lucide-react';
+import { CalendarClock, Check, CircleSlash, Info, Scissors, X } from '@/components/icon-set';
 import { useMemo, useState } from 'react';
 
 import {

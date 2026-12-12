@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef, RowSelectionState } from '@tanstack/react-table';
-import { ArrowRightLeft, Loader2 } from 'lucide-react';
+import { ArrowRightLeft, Loader2 } from '@/components/icon-set';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 

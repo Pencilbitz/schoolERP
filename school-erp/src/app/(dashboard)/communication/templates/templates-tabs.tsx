@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, MessageCircle, MessageSquareText } from 'lucide-react';
+import { Building2, MessageCircle, MessageSquareText } from '@/components/icon-set';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 

@@ -3,13 +3,13 @@
 import Link from 'next/link';
 
 import { LayoutGrid, UserCog } from '@/components/icons';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icon-set';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { ReportingTab } from '@/features/staff/reporting/schema';
 import { cn } from '@/lib/utils';
 
-const TABS: { value: ReportingTab; label: string; icon: LucideIcon }[] = [
+const TABS: { value: ReportingTab; label: string; icon: AppIcon }[] = [
   { value: 'bulk', label: 'Bulk mapping', icon: LayoutGrid },
   { value: 'individual', label: 'One by one', icon: UserCog },
 ];

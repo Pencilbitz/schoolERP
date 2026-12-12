@@ -6,8 +6,8 @@ import {
   CircleDashed,
   MinusCircle,
   TriangleAlert,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icon-set';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -39,7 +39,7 @@ import { readinessGaps, readinessScore, type ReadinessStatus, type ReadinessStep
 
 const STATUS: Record<
   ReadinessStatus,
-  { icon: LucideIcon; label: string; wash: string; text: string }
+  { icon: AppIcon; label: string; wash: string; text: string }
 > = {
   done: {
     icon: Check,

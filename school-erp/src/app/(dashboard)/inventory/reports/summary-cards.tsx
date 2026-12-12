@@ -1,6 +1,6 @@
 'use client';
 
-import { Package, ArrowRightLeft, AlertTriangle, IndianRupee } from 'lucide-react';
+import { Package, ArrowRightLeft, AlertTriangle, IndianRupee } from '@/components/icon-set';
 import { StatCard } from '@/components/shared/stat-card';
 
 interface SummaryCardsProps {

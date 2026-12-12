@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Loader2, ScanLine, XCircle } from 'lucide-react';
+import { CheckCircle2, Loader2, ScanLine, XCircle } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 

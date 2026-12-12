@@ -1,6 +1,6 @@
 'use client';
 
-import { HandCoins } from 'lucide-react';
+import { HandCoins } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';

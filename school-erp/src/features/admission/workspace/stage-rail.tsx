@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronRight, Loader2, Lock } from 'lucide-react';
+import { Check, ChevronRight, Loader2, Lock } from '@/components/icon-set';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 

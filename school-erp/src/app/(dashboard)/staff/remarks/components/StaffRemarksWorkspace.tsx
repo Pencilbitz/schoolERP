@@ -33,7 +33,7 @@ import {
   ListFilter,
   Users,
   CalendarDays,
-} from 'lucide-react';
+} from '@/components/icon-set';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';

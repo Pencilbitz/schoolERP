@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '@/components/icon-set';
 import type { ReactNode } from 'react';
 import { useFormContext, useFormState } from 'react-hook-form';
 
