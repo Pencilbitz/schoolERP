@@ -76,7 +76,7 @@ import { cn } from '@/lib/utils';
  * stale or mismatched intent produces the ordinary redirect rather than a
  * refusal somebody has to interpret.
  */
-function landAfter(resolved: string, next: string | null): string {
+export function landAfter(resolved: string, next: string | null): string {
   if (!next) return resolved;
   if (resolved === '/choose-school' || resolved === '/master' || resolved === '/setup') {
     return resolved;
@@ -262,7 +262,7 @@ const SIGN_IN_NOTICES: Record<string, string> = {
   staff_blocked: 'Your SchoolRadar team access has been turned off. Ask your manager in the CRM.',
 };
 
-function SignInNotice({ reason }: { reason: string }) {
+export function SignInNotice({ reason }: { reason: string }) {
   const message = SIGN_IN_NOTICES[reason];
   if (!message) return null;
 

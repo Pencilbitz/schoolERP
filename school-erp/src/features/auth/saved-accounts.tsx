@@ -28,7 +28,14 @@ import { toastResult } from '@/lib/forms';
  * why each row can also be removed from the device, and why signing out drops
  * the account that was signed out of.
  */
-export function SavedAccounts({ accounts }: { accounts: SavedAccount[] }) {
+export function SavedAccounts({
+  accounts,
+  divider = true,
+}: {
+  accounts: SavedAccount[];
+  /** The "Or sign in" rule under the list. */
+  divider?: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [, startTransition] = useTransition();
@@ -119,11 +126,13 @@ export function SavedAccounts({ accounts }: { accounts: SavedAccount[] }) {
         })}
       </ul>
 
-      <div className="flex items-center gap-3">
-        <span aria-hidden className="h-px flex-1 bg-border" />
-        <span className="text-xs text-muted-foreground">Or sign in</span>
-        <span aria-hidden className="h-px flex-1 bg-border" />
-      </div>
+      {divider && (
+        <div className="flex items-center gap-3">
+          <span aria-hidden className="h-px flex-1 bg-border" />
+          <span className="text-xs text-muted-foreground">Or sign in</span>
+          <span aria-hidden className="h-px flex-1 bg-border" />
+        </div>
+      )}
     </div>
   );
 }

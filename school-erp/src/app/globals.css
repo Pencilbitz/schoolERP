@@ -75,7 +75,8 @@
 
   /* ---- Neutrals: cool grey with an emerald lean, so greys sit beside the
          brand rather than fighting it -------------------------------------- */
-  --background: oklch(0.984 0.003 321);
+  /* A soft lilac-grey, so white cards and tables stand out from the page. */
+  --background: oklch(0.945 0.012 321);
   --foreground: oklch(0.255 0.021 321);
 
   --card: oklch(1 0 0);
@@ -2944,4 +2945,62 @@
   html {
     scroll-behavior: smooth;
   }
+}
+
+/**
+ * No coloured line along the top of boxes, anywhere (removed on request).
+ *
+ * The lines are written in many components, in three shapes: the dashboard's
+ * `.glass-crown`, a 3px full-width bar, and a thin bar pinned to a card's top
+ * edge. Hiding them here covers all of them, and deleting this block brings
+ * them back. Progress bars are rounded and are not matched; the page-loading
+ * line opts out with `data-keep-line`.
+ */
+.glass-crown::after {
+  display: none;
+}
+
+[class~='h-[3px]'][class~='w-full']:not([data-keep-line]),
+[class~='h-1'][class~='w-full']:not([class~='rounded-full']),
+[class~='absolute'][class~='inset-x-0'][class~='top-0']:is([class~='h-1'], [class~='h-[3px]']) {
+  display: none;
+}
+
+/* A table placed straight on the page is white too, not the page colour. */
+[data-slot='table-container'] {
+  background-color: var(--card);
+}
+
+/*
+ * A dashboard section is three steps deep: the page, the lilac box holding the
+ * section, and the solid white cards inside it.
+ */
+.dash-band-box {
+  --muted-foreground: color-mix(in oklab, var(--foreground) 74%, var(--card));
+  background-color: color-mix(in oklab, var(--primary) 22%, var(--card));
+  border-color: color-mix(in oklab, var(--primary) 40%, var(--card));
+}
+
+.dash-band-box .glass {
+  background-color: var(--card);
+  border-color: color-mix(in oklab, var(--primary) 18%, var(--card));
+}
+
+/* The card's header is plain white: its usual lilac wash started at the same
+   shade as the box around it and the two ran together. */
+.dash-band-box .dashboard-panel-header {
+  background-color: var(--card);
+  background-image: none;
+  border-bottom-color: color-mix(in oklab, var(--primary) 30%, var(--card));
+}
+
+/* The dashboard's colour wash is clipped at the content's edge, which drew a
+   hard vertical line down the tinted page. The page is one flat colour now. */
+.aurora::before {
+  display: none;
+}
+
+/* The scrollbar track takes the page colour instead of showing as a white strip. */
+html:has(.app-canvas) {
+  scrollbar-color: color-mix(in oklab, var(--primary) 55%, var(--background)) var(--background);
 }

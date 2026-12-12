@@ -18,7 +18,7 @@ import { createClient } from '@/lib/supabase/client';
  * message sends them to Authentication → Providers, the one screen that fixes
  * it.
  */
-export function GoogleButton() {
+export function GoogleButton({ className, label }: { className?: string; label?: string } = {}) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,14 +56,21 @@ export function GoogleButton() {
         type="button"
         onClick={signInWithGoogle}
         disabled={pending}
-        aria-label="SchoolRadar team: sign in with Google"
-        className="flex h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-white/25 bg-white/5 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none disabled:opacity-70"
+        aria-label={label ?? 'SchoolRadar team: sign in with Google'}
+        className={
+          className ??
+          "flex h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-white/25 bg-white/5 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none disabled:opacity-70"
+        }
       >
         {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <GoogleMark />}
-        {/* "Team" alone on a phone, where it shares a row with the one-time
-            code button; the aria-label keeps the full name for every size. */}
-        <span className="sm:hidden">Team</span>
-        <span className="hidden sm:inline">SchoolRadar team</span>
+        {label ?? (
+          <>
+            {/* "Team" alone on a phone, where it shares a row with the one-time
+                code button; the aria-label keeps the full name for every size. */}
+            <span className="sm:hidden">Team</span>
+            <span className="hidden sm:inline">SchoolRadar team</span>
+          </>
+        )}
       </button>
 
       {error && (

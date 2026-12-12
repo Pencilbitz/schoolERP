@@ -306,8 +306,6 @@ export default async function MyDashboardPage({
         <DashBand
           title="Approvals"
           description="What is waiting on your decision, and where the requests you raised stand."
-          foldKey="home-approvals"
-          folded={folded.has('home-approvals')}
         >
           <MyApprovalsPanels approvals={approvals} />
         </DashBand>

@@ -303,7 +303,7 @@ export function RouteProgress() {
       )}
       aria-hidden={!shown}
     >
-      <div className="h-[3px] w-full">
+      <div className="h-[3px] w-full" data-keep-line>
         <div className="route-progress-bar h-full" style={{ width: `${width}%` }}>
           <span className="route-progress-sheen" />
         </div>

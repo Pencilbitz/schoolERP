@@ -21,14 +21,21 @@ export function BandHead({
   description,
   aside,
   lead,
+  bare = false,
 }: {
   title: ReactNode;
   description?: ReactNode;
   aside?: ReactNode;
   lead?: ReactNode;
+  /** No box of its own, for a heading that sits inside one. */
+  bare?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-border border-s-4 border-s-primary bg-card px-3 py-2.5">
+    <div
+      className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2.5 ${
+        bare ? '' : 'rounded-lg border border-border bg-card'
+      }`}
+    >
       {/* The chevron sits OUTSIDE the title block so the control stays one
           fixed column whether the heading wraps to one line or three. */}
       <div className="flex min-w-0 items-start gap-2">
