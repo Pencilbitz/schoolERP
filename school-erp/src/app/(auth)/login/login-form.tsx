@@ -1,19 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Hash,
-  KeyRound,
-  Loader2,
-  MailCheck,
-  MessageSquare,
-  ShieldCheck,
-} from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -30,24 +18,10 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { TextField } from '@/components/shared/text-field';
-import {
-  requestSignInCode,
-  resendSignInCode,
-  signIn,
-  verifySignInCode,
-  type SchoolBranding,
-} from '@/features/auth/actions';
-import { GoogleButton } from '@/features/auth/google-button';
+import { signIn, type SchoolBranding } from '@/features/auth/actions';
 import { SavedAccounts } from '@/features/auth/saved-accounts';
 import { SchoolWelcome, useAnnounceSchool } from '@/features/auth/school-identity';
-import {
-  loginSchema,
-  signInCodeRequestSchema,
-  signInCodeVerifySchema,
-  type LoginInput,
-  type SignInCodeRequestInput,
-  type SignInCodeVerifyInput,
-} from '@/features/auth/schema';
+import { loginSchema, type LoginInput } from '@/features/auth/schema';
 import { useTransition } from '@/hooks/use-transition';
 import type { SavedAccount } from '@/lib/auth/account-types';
 import { isMasterCode } from '@/lib/auth/master-code';
@@ -77,8 +51,10 @@ import { cn } from '@/lib/utils';
  * its plain self, which is right for everybody rather than wrong about whose
  * school this is.
  *
- * Two ways in share the screen: a password, or a one-time code emailed to the
- * account. The OTP path only works for accounts with a real mailbox.
+ * One way in: a username and a password. The one-time-code route, the Google
+ * button and the OTP activation / recovery links were taken off this screen on
+ * request (2026-12-12); `/activate` and `/forgot-password` still exist as
+ * routes, they are just no longer linked from here.
  */
 /**
  * Where a successful sign-in lands, given what the request that bounced here
@@ -144,7 +120,6 @@ export function LoginForm({
    */
   next?: string | null;
 }) {
-  const [method, setMethod] = useState<'password' | 'otp'>('password');
   const landing = mode === 'add' ? null : next;
 
   // The shell's left column draws the same school at four times the size; this
@@ -216,68 +191,13 @@ export function LoginForm({
           did. */}
       {mode === 'signin' && <SavedAccounts accounts={accounts} />}
 
-      {method === 'password' ? (
-        <>
-          <PasswordForm banner={banner} next={landing} adding={mode === 'add'} />
-
-          {/*
-            The one-time-code route is kept, as a link rather than the tab pair
-            it used to be. The design has one way in and this is a working way
-            in for anyone whose password has gone — dropping it to match a
-            picture would have removed a sign-in method from people already
-            using it.
-
-            It no longer says "email code". The code now goes to an address OR
-            a mobile number, and naming only the half most of these accounts do
-            not have was the thing that made the route look inapplicable to the
-            people it serves best.
-          */}
-          {/*
-            The other two ways in share one row: the card is wide enough for
-            two buttons side by side, and stacking them (plus the shield line
-            that used to sit between them) was what made the card scroll on
-            an ordinary laptop. The Google button stays labelled as the
-            SchoolRadar team's own door, so nobody from a school takes it for
-            theirs; not in `add` mode, where the one-time code stands alone.
-          */}
-          <div className={mode === 'signin' ? 'grid grid-cols-2 gap-2' : ''}>
-            <button
-              type="button"
-              onClick={() => setMethod('otp')}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/5 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
-            >
-              <Hash className="size-4 text-emerald-300" aria-hidden />
-              {/* "Use a" drops on a phone so the pair fits one row there. */}
-              <span>
-                <span className="hidden sm:inline">Use a o</span>
-                <span className="sm:hidden">O</span>ne-time code
-              </span>
-            </button>
-            {mode === 'signin' && <GoogleButton />}
-          </div>
-        </>
-      ) : (
-        <>
-          <OtpForm banner={banner} next={landing} />
-          <p className="text-center text-sm text-white/90">
-            <button
-              type="button"
-              onClick={() => setMethod('password')}
-              className="rounded underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              Use a password instead
-            </button>
-          </p>
-        </>
-      )}
+      <PasswordForm banner={banner} next={landing} />
 
       <div className="space-y-1">
-        {method === 'password' && (
-          <p className="flex items-center justify-center gap-1.5 text-xs text-white/85 [@media(max-width:639.98px)_and_(max-height:760px)]:hidden">
-            <ShieldCheck className="size-3.5 text-emerald-300" aria-hidden />
-            No public sign-up. Your school issues accounts.
-          </p>
-        )}
+        <p className="flex items-center justify-center gap-1.5 text-xs text-white/85 [@media(max-width:639.98px)_and_(max-height:760px)]:hidden">
+          <ShieldCheck className="size-3.5 text-emerald-300" aria-hidden />
+          No public sign-up. Your school issues accounts.
+        </p>
         <LegalConsent />
       </div>
     </div>
@@ -287,11 +207,7 @@ export function LoginForm({
 /**
  * What signing in agrees to, and where to read it.
  *
- * ── Why it is outside the method branch ────────────────────────────────────
- * Both ways in are a sign-in: a password and an emailed code are the same act
- * with different proof, and consent attached to only one of them would be
- * consent nobody entering by the other door was ever shown. So it sits under
- * the branch and is the last thing on the card whichever route is on screen.
+ * It is the last thing on the card, under the form.
  *
  * Both pages are already written and public — `/terms` and `/privacy` under
  * `(marketing)` — and they are the same two links the landing page's footer
@@ -361,15 +277,7 @@ function SignInNotice({ reason }: { reason: string }) {
   );
 }
 
-function PasswordForm({
-  banner,
-  next,
-  adding,
-}: {
-  banner: React.ReactNode;
-  next: string | null;
-  adding: boolean;
-}) {
+function PasswordForm({ banner, next }: { banner: React.ReactNode; next: string | null }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -402,17 +310,19 @@ function PasswordForm({
       >
         {banner}
 
+        {/* Still sent as `identifier`: `signIn` resolves an email, a username or
+            a parent's mobile number, so whatever the school issued works here. */}
         <TextField
           control={form.control}
           name="identifier"
-          label="Email, username or mobile"
-          placeholder="you@school.edu"
+          label="Username"
+          placeholder="Enter your username"
           required
           autoComplete="username"
           description="Parents: use your mobile number."
         />
 
-        <PasswordField control={form.control} adding={adding} />
+        <PasswordField control={form.control} />
 
         {/*
           The one filled control on the screen, and everything about it says so:
@@ -466,32 +376,15 @@ function PasswordForm({
  * `TextField` itself is built from, so the label, error and focus ring behave
  * identically.
  *
- * ── Where "Forgot password?" sits, and why it moved back ───────────────────
- * It has been in both places. It began as a right-aligned row under the field,
- * moved up onto the label row to save that line of the card, and is now back
- * under the field as a tinted button — asked for, and the better answer for who
- * actually needs it: somebody whose password has gone is not reading the label
- * row, they are looking for a way out, and four words of quiet grey beside the
- * word "Password" is not it.
- *
- * Two consequences of having it there, both accepted deliberately. It costs a
- * line of the card, which is the one this screen's height scale has to absorb.
- * And it puts a tab stop between the password and the Sign in button — so it is
- * a `Link` that looks like a button rather than a second submit, it is set
- * BELOW the field's error message so a rejected password still speaks first,
- * and it stays visually quieter than the mint Sign in button beneath it: the
- * way out of the screen must not out-shout the way through it.
+ * The "Forgot password?" and "Activate with OTP" links that sat under this
+ * field were removed with the rest of the OTP routes (see the header).
  *
  * The toggle is `aria-pressed` rather than a checkbox: it does not change what
  * is submitted, only what is on screen. It stays in the tab order — somebody
  * checking a typo they cannot see is exactly who needs to reach it — and it
  * labels itself with the action it will perform, not the state it is in.
  */
-function PasswordField({ control, adding }: { control: Control<LoginInput>; adding: boolean }) {
-  // From /add-account the recovery screens must come back there, not to /login,
-  // which sends a signed-in browser to its dashboard.
-  const from = adding ? '?from=add-account' : '';
-
+function PasswordField({ control }: { control: Control<LoginInput> }) {
   const [visible, setVisible] = useState(false);
 
   return (
@@ -539,268 +432,8 @@ function PasswordField({ control, adding }: { control: Control<LoginInput>; addi
           </div>
 
           <FormMessage />
-
-          {/* Right-aligned rather than full width: a full-width button here
-              would be the same shape as the Sign in button directly under it,
-              and two identical slabs read as two ways of signing in. */}
-          <div className="flex items-center justify-between gap-2 pt-1">
-            {/* For a NEW login: the school sent an OTP, and this is where it
-                is used to choose the first password (2026-12-02). */}
-            <Link
-              href={`/activate${from}`}
-              className="rounded text-xs font-medium text-white/75 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              New account? Activate with OTP
-            </Link>
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="rounded-full border-emerald-400/35 bg-emerald-400/10 font-medium text-emerald-200 hover:border-emerald-300/60 hover:bg-emerald-400/20 hover:text-emerald-100"
-            >
-              <Link href={`/forgot-password${from}`}>
-                <KeyRound aria-hidden />
-                Forgot password?
-              </Link>
-            </Button>
-          </div>
         </FormItem>
       )}
     />
-  );
-}
-
-/**
- * Two steps in one component: request a code, then enter it.
- *
- * -- What changed, and why -------------------------------------------------
- * This used to ask for an email address and hand it to Supabase's own email
- * OTP. That refused by name every account with a synthetic `.staff.local` /
- * `.student.local` / `.parent.local` address — which is most of them — so the
- * one group most likely to have forgotten a password, parents signing in with
- * a mobile number, could not use it at all. Meanwhile `/forgot-password`, one
- * click away, reached them perfectly well by SMS.
- *
- * It now takes the same identifier that screen takes, and the server decides
- * whether that is an address or a number and sends the code accordingly.
- *
- * The challenge id is held in state rather than put in the URL: a code and the
- * challenge it belongs to in browser history is a code somebody else can find.
- */
-function OtpForm({ banner, next }: { banner: React.ReactNode; next: string | null }) {
-  const [sent, setSent] = useState<SignInChallenge | null>(null);
-
-  if (sent) {
-    return <OtpVerifyStep sent={sent} next={next} onBack={() => setSent(null)} />;
-  }
-
-  return <OtpRequestStep banner={banner} onSent={setSent} />;
-}
-
-interface SignInChallenge {
-  challengeId: string;
-  channel: 'sms' | 'email';
-  hint: string;
-  expiresInMinutes: number;
-}
-
-function OtpRequestStep({
-  banner,
-  onSent,
-}: {
-  banner: React.ReactNode;
-  onSent: (value: SignInChallenge) => void;
-}) {
-  const [pending, startTransition] = useTransition();
-  const [schools, setSchools] = useState<{ id: string; name: string }[] | null>(null);
-
-  const form = useForm<SignInCodeRequestInput>({
-    resolver: zodResolver(signInCodeRequestSchema),
-    defaultValues: { identifier: '' },
-    mode: 'onTouched',
-  });
-
-  function send(values: SignInCodeRequestInput) {
-    startTransition(async () => {
-      const data = handleActionResult(form, await requestSignInCode(values));
-      if (!data) return;
-      // Linked to several schools (or both sides of one): nothing was sent.
-      if ('chooseSchool' in data) {
-        setSchools(data.chooseSchool);
-        return;
-      }
-      onSent(data);
-    });
-  }
-
-  function onSubmit(values: SignInCodeRequestInput) {
-    send({ identifier: values.identifier });
-  }
-
-  if (schools) {
-    return (
-      <div className="space-y-[var(--auth-gap)]">
-        {banner}
-        <div className="space-y-1">
-          <p className="text-sm font-medium">Which school?</p>
-          <p className="text-xs text-muted-foreground">
-            This number is linked to more than one school or account. Choose one and we will send
-            the code from it.
-          </p>
-        </div>
-        <div className="space-y-2">
-          {schools.map((school) => (
-            <Button
-              key={school.id}
-              type="button"
-              variant="outline"
-              size="lg"
-              className="h-auto min-h-[var(--auth-field)] w-full justify-start whitespace-normal text-left"
-              disabled={pending}
-              onClick={() => send({ identifier: form.getValues('identifier'), schoolId: school.id })}
-            >
-              {school.name}
-            </Button>
-          ))}
-        </div>
-        <Button type="button" variant="ghost" size="sm" onClick={() => setSchools(null)}>
-          <ArrowLeft className="size-4" aria-hidden />
-          Use something else
-        </Button>
-      </div>
-    );
-  }
-
-  return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-[var(--auth-gap)]"
-        noValidate
-      >
-        {banner}
-
-        <TextField
-          control={form.control}
-          name="identifier"
-          label="Email address or mobile number"
-          placeholder="you@school.edu or 90000 00001"
-          required
-          autoComplete="username"
-          description="Enter your email address or mobile number so we can send you a code."
-        />
-
-        <Button type="submit" size="lg" className="h-[var(--auth-field)] w-full" disabled={pending}>
-          {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-          Send me a code
-        </Button>
-      </form>
-    </Form>
-  );
-}
-
-function OtpVerifyStep({
-  sent,
-  next,
-  onBack,
-}: {
-  sent: SignInChallenge;
-  next: string | null;
-  onBack: () => void;
-}) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [resending, setResending] = useState(false);
-  const [resendNote, setResendNote] = useState<string | null>(null);
-
-  const form = useForm<SignInCodeVerifyInput>({
-    resolver: zodResolver(signInCodeVerifySchema),
-    defaultValues: { challengeId: sent.challengeId, code: '' },
-    mode: 'onTouched',
-  });
-
-  function onSubmit(values: SignInCodeVerifyInput) {
-    startTransition(async () => {
-      const data = handleActionResult(
-        form,
-        await verifySignInCode({ ...values, deviceId: getDeviceId() }),
-      );
-      if (data) router.replace(landAfter(data.redirectTo, next));
-    });
-  }
-
-  async function resend() {
-    setResending(true);
-    setResendNote(null);
-    try {
-      const result = await resendSignInCode(sent.challengeId);
-      setResendNote(result.ok ? 'A new code is on its way.' : result.error);
-    } finally {
-      setResending(false);
-    }
-  }
-
-  const sms = sent.channel === 'sms';
-
-  return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-[var(--auth-gap)]"
-        noValidate
-      >
-        <div className="flex items-start gap-3 rounded-lg border bg-surface p-3">
-          {sms ? (
-            <MessageSquare className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-          ) : (
-            <MailCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-          )}
-          <div className="min-w-0 space-y-0.5">
-            <p className="text-sm font-medium">{sms ? 'Check your messages' : 'Check your email'}</p>
-            {/*
-              The masked destination, not the whole one: somebody with three
-              addresses needs to know which to open, and somebody who mistyped
-              a digit finds out here rather than after two minutes of waiting.
-            */}
-            <p className="truncate text-xs text-muted-foreground">
-              If an account matches, a code is on its way to {sent.hint}. It expires in{' '}
-              {sent.expiresInMinutes} minutes.
-            </p>
-          </div>
-        </div>
-
-        <TextField
-          control={form.control}
-          name="code"
-          label="6-digit code"
-          placeholder="000000"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          required
-        />
-
-        <Button type="submit" size="lg" className="h-[var(--auth-field)] w-full" disabled={pending}>
-          {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-          Sign in
-        </Button>
-
-        {resendNote && (
-          <p className="text-xs text-white/70" role="status">
-            {resendNote}
-          </p>
-        )}
-
-        <div className="flex items-center justify-between">
-          <Button type="button" variant="ghost" size="sm" onClick={onBack}>
-            <ArrowLeft className="size-4" aria-hidden />
-            Use something else
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={resend} disabled={resending}>
-            {resending && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
-            Resend code
-          </Button>
-        </div>
-      </form>
-    </Form>
   );
 }

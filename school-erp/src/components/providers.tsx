@@ -44,6 +44,16 @@ export function Providers({ children }: { children: ReactNode }) {
         defaultTheme="light"
         enableSystem
         disableTransitionOnChange
+        /* next-themes renders an inline <script> that sets the theme class
+           before first paint. It only ever runs from the server's HTML. When
+           React instead builds this tree in the browser (error recovery, a
+           client-rendered fallback) it warns "Encountered a script tag", unless
+           the script is a data block. So: a real script on the server, a
+           non-JS type in the browser. The type mismatch on hydration is covered
+           by the suppressHydrationWarning next-themes puts on that script. */
+        scriptProps={{
+          type: typeof window === 'undefined' ? undefined : 'application/json',
+        }}
       >
         <TooltipProvider delayDuration={200}>
           {children}
