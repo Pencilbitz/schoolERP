@@ -155,9 +155,9 @@ export function SchoolHero({
             caught on the medallion's rim. */}
           <div
             aria-hidden
-            className="auth-school-ring pointer-events-none absolute -inset-[7%] rounded-full [background:conic-gradient(from_0deg,rgba(110,231,183,0.85),rgba(45,212,191,0.12)_25%,transparent_45%,rgba(110,231,183,0.35)_70%,rgba(110,231,183,0.85))] [mask:radial-gradient(closest-side,transparent_calc(100%-3px),black_calc(100%-2px))]"
+            className="auth-school-ring pointer-events-none absolute -inset-[7%] rounded-full [background:conic-gradient(from_0deg,rgba(164,125,171,0.85),rgba(164,125,171,0.12)_25%,transparent_45%,rgba(164,125,171,0.35)_70%,rgba(164,125,171,0.85))] [mask:radial-gradient(closest-side,transparent_calc(100%-3px),black_calc(100%-2px))]"
           />
-          <div className="rounded-full bg-gradient-to-b from-emerald-200/70 via-white/20 to-white/5 p-[3px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9),0_0_60px_-10px_rgba(16,185,129,0.55)]">
+          <div className="rounded-full bg-gradient-to-b from-lilac/70 via-white/20 to-white/5 p-[3px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9),0_0_60px_-10px_rgba(164,125,171,0.55)]">
             <SchoolMark
               school={school}
               priority={school === fromAddress}
@@ -184,7 +184,7 @@ export function SchoolHero({
         />
       </div>
 
-      <h2 className="mt-[clamp(1.25rem,4.2dvh,2.75rem)] max-w-lg bg-gradient-to-b from-white to-emerald-100 bg-clip-text text-[length:var(--auth-school-name)] leading-tight font-semibold tracking-tight text-balance text-transparent [filter:drop-shadow(0_2px_12px_rgba(0,0,0,0.6))]">
+      <h2 className="mt-[clamp(1.25rem,4.2dvh,2.75rem)] max-w-lg bg-gradient-to-b from-white to-lilac bg-clip-text text-[length:var(--auth-school-name)] leading-tight font-semibold tracking-tight text-balance text-transparent [filter:drop-shadow(0_2px_12px_rgba(0,0,0,0.6))]">
         {school.name}
       </h2>
 
@@ -193,7 +193,7 @@ export function SchoolHero({
           {details.map((d) => (
             <li
               key={d}
-              className="max-w-[22rem] truncate rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1 text-xs font-medium tracking-wide text-emerald-100"
+              className="max-w-[22rem] truncate rounded-full border border-lilac/25 bg-lilac/10 px-3 py-1 text-xs font-medium tracking-wide text-white"
             >
               {d}
             </li>
@@ -222,14 +222,14 @@ export function SchoolWelcome({ school }: { school: SchoolBranding | null }) {
   // window too short for the hero, the strip is the only place the school is
   // named, so it stays.
   return (
-    <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl [@media(min-width:1024px)_and_(min-height:600px)]:hidden border border-emerald-300/20 bg-gradient-to-r from-emerald-400/[0.14] via-white/[0.05] to-transparent p-2.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]">
-      <div className="shrink-0 rounded-full bg-gradient-to-b from-emerald-200/70 to-white/10 p-[2px]">
+    <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl [@media(min-width:1024px)_and_(min-height:600px)]:hidden border border-lilac/20 bg-gradient-to-r from-lilac/[0.14] via-white/[0.05] to-transparent p-2.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]">
+      <div className="shrink-0 rounded-full bg-gradient-to-b from-lilac/70 to-white/10 p-[2px]">
         <SchoolMark school={school} variant="compact" sizes="56px" className="size-10 sm:size-12" />
       </div>
       <div className="min-w-0">
         {/* The eyebrow is the first thing to go on a phone: the strip's job
             there is the school's name, in as little height as possible. */}
-        <p className="hidden text-[0.7rem] font-medium tracking-[0.14em] text-emerald-300 uppercase sm:block">
+        <p className="hidden text-[0.7rem] font-medium tracking-[0.14em] text-lilac uppercase sm:block">
           Welcome to
         </p>
         <p className="line-clamp-2 text-sm leading-snug font-semibold text-white sm:text-[0.95rem]">

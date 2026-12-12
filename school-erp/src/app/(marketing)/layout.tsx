@@ -94,7 +94,7 @@ const SECTIONS = [
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="auth-fit relative flex min-h-dvh flex-col bg-[#f7faf9] text-slate-900">
+    <div className="auth-fit relative flex min-h-dvh flex-col bg-[#faf9fa] text-slate-900">
       {/*
         How far down you are, as a hairline across the very top.
 
@@ -113,7 +113,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         aria-hidden
         className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden"
       >
-        <div className="mk-progress h-full w-full origin-left scale-x-0 bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-200" />
+        <div className="mk-progress h-full w-full origin-left scale-x-0 bg-lilac" />
       </div>
 
       {/*
@@ -133,27 +133,27 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-[140dvh] overflow-hidden"
       >
-        <div className="absolute -top-40 -left-32 size-[42rem] max-w-full rounded-full bg-emerald-200/45 blur-[130px]" />
-        <div className="absolute -top-24 -right-40 size-[38rem] max-w-full rounded-full bg-teal-200/40 blur-[130px]" />
+        <div className="absolute -top-40 -left-32 size-[42rem] max-w-full rounded-full bg-lilac/14 blur-[130px]" />
+        <div className="absolute -top-24 -right-40 size-[38rem] max-w-full rounded-full bg-lilac/12 blur-[130px]" />
         <div className="absolute top-[60dvh] left-1/3 size-[34rem] max-w-full rounded-full bg-sky-100/50 blur-[140px]" />
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-emerald-300/25 bg-[#0c2c24] shadow-[0_8px_24px_-10px_#0c2c2473] [background-image:linear-gradient(105deg,#163f32,#0c2c24_60%,#12372c)]">
+      <header className="sticky top-0 z-40 border-b border-lilac/25 bg-[#2c212e] shadow-[0_8px_24px_-10px_#2c212e73] [background-image:linear-gradient(105deg,#3f3042,#2c212e_60%,#372a3a)]">
         <Container className="flex h-16 items-center justify-between gap-3 lg:grid lg:h-[4.5rem] lg:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/"
             aria-label="SchoolRadar home"
-            className="w-fit shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
+            className="w-fit shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac"
           >
             <BrandLockup
               className="gap-2.5"
-              markClassName="size-9 drop-shadow-[0_0_10px_#6ee7b749] sm:size-10"
+              markClassName="size-9 drop-shadow-[0_0_10px_#a47dab49] sm:size-10"
               wordClassName="text-base text-white [text-shadow:none] sm:text-xl"
-              taglineClassName="hidden leading-tight whitespace-nowrap text-emerald-50/75 [text-shadow:none] sm:mt-0.5 sm:block sm:text-[0.6875rem]"
+              taglineClassName="hidden leading-tight whitespace-nowrap text-white/75 [text-shadow:none] sm:mt-0.5 sm:block sm:text-[0.6875rem]"
               tagline={
                 <>
                   {BRAND_TAGLINE_LEAD}{' '}
-                  <span className="font-semibold text-emerald-200">{BRAND_TAGLINE_ACCENT}</span>
+                  <span className="font-semibold text-lilac">{BRAND_TAGLINE_ACCENT}</span>
                 </>
               }
               priority
@@ -168,7 +168,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
               <Link
                 key={href}
                 href={href}
-                className="rounded-full px-3 py-2 text-sm font-medium whitespace-nowrap text-emerald-50/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-emerald-300"
+                className="rounded-full px-3 py-2 text-sm font-medium whitespace-nowrap text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-lilac"
               >
                 {label}
               </Link>
@@ -178,11 +178,11 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
           <div className="flex shrink-0 items-center gap-2 lg:justify-self-end">
             <Link
               href="/login"
-              className="inline-flex min-h-10 items-center justify-center rounded-full border border-white/25 bg-white/5 px-3.5 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+              className="inline-flex min-h-10 items-center justify-center rounded-full border border-white/25 bg-white/5 px-3.5 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac"
             >
               Sign in
             </Link>
-            <WalkthroughButton className="hidden min-h-10 items-center gap-2 rounded-full bg-emerald-200 px-3.5 text-sm font-semibold whitespace-nowrap text-emerald-950 shadow-[0_4px_16px_-6px_#6ee7b770] transition-colors hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:inline-flex" />
+            <WalkthroughButton className="hidden min-h-10 items-center gap-2 rounded-full bg-lilac px-3.5 text-sm font-semibold whitespace-nowrap text-lilac-950 shadow-[0_4px_16px_-6px_#a47dab70] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac sm:inline-flex" />
           </div>
         </Container>
 
@@ -192,7 +192,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
               <Link
                 key={href}
                 href={href}
-                className="flex items-center justify-center rounded-lg px-1 text-xs font-semibold whitespace-nowrap text-emerald-50/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-300 sm:text-sm"
+                className="flex items-center justify-center rounded-lg px-1 text-xs font-semibold whitespace-nowrap text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lilac sm:text-sm"
               >
                 {label}
               </Link>
@@ -222,24 +222,24 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         The columns below are the three questions people have at that point —
         what is in it, who runs it, how do I reach them.
       */}
-      <footer className="relative z-10 mt-20 w-full overflow-hidden border-t border-slate-900/[0.07] bg-gradient-to-b from-emerald-50/70 via-white/70 to-white sm:mt-28">
+      <footer className="relative z-10 mt-20 w-full overflow-hidden border-t border-slate-900/[0.07] bg-gradient-to-b from-lilac/6 via-white/70 to-white sm:mt-28">
         {/* A hairline of brand colour along the very top edge, and one wash
             behind the columns. Enough to stop the footer reading as the page
             having simply run out. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lilac/60 to-transparent"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-24 left-1/2 size-[36rem] max-w-full -translate-x-1/2 rounded-full bg-emerald-200/25 blur-[120px]"
+          className="pointer-events-none absolute -top-24 left-1/2 size-[36rem] max-w-full -translate-x-1/2 rounded-full bg-lilac/8 blur-[120px]"
         />
         <div className="relative mx-auto w-full max-w-6xl px-6 py-14 sm:px-10">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
             <div>
               <BrandLockup
                 markClassName="size-10"
-                wordClassName="text-lg text-slate-900 [text-shadow:none] [&>span]:text-emerald-600"
+                wordClassName="text-lg text-slate-900 [text-shadow:none] [&>span]:text-lilac-deep"
               />
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-500">
                 {"Manage admissions, attendance, fees, exams and school buses in one place. Parents can see school updates online."}
@@ -256,7 +256,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                   <li key={section.href}>
                     <Link
                       href={section.href}
-                      className="text-slate-500 transition-colors hover:text-emerald-700"
+                      className="text-slate-500 transition-colors hover:text-lilac-deep"
                     >
                       {section.label}
                     </Link>
@@ -292,7 +292,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                   */}
                   <Link
                     href="/founders"
-                    className="text-slate-500 transition-colors hover:text-emerald-700"
+                    className="text-slate-500 transition-colors hover:text-lilac-deep"
                   >
                     Founders
                   </Link>
@@ -300,7 +300,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                 <li>
                   <Link
                     href="/privacy"
-                    className="text-slate-500 transition-colors hover:text-emerald-700"
+                    className="text-slate-500 transition-colors hover:text-lilac-deep"
                   >
                     Privacy
                   </Link>
@@ -308,7 +308,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                 <li>
                   <Link
                     href="/terms"
-                    className="text-slate-500 transition-colors hover:text-emerald-700"
+                    className="text-slate-500 transition-colors hover:text-lilac-deep"
                   >
                     Terms
                   </Link>
@@ -316,7 +316,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                 <li>
                   <Link
                     href="/login"
-                    className="text-slate-500 transition-colors hover:text-emerald-700"
+                    className="text-slate-500 transition-colors hover:text-lilac-deep"
                   >
                     Sign in
                   </Link>
@@ -332,9 +332,9 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                 <li>
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
-                    className="group inline-flex items-center gap-2.5 rounded-full border border-slate-900/[0.07] bg-white px-3 py-2 text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-emerald-300 hover:text-emerald-700"
+                    className="group inline-flex items-center gap-2.5 rounded-full border border-slate-900/[0.07] bg-white px-3 py-2 text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-lilac hover:text-lilac-deep"
                   >
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-lilac/8 text-lilac-deep">
                       <Mail aria-hidden className="size-3.5" />
                     </span>
                     {CONTACT_EMAIL}
@@ -352,9 +352,9 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                     href={`https://wa.me/${WHATSAPP_NUMBER}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2.5 rounded-full border border-slate-900/[0.07] bg-white px-3 py-2 text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-emerald-300 hover:text-emerald-700"
+                    className="group inline-flex items-center gap-2.5 rounded-full border border-slate-900/[0.07] bg-white px-3 py-2 text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-lilac hover:text-lilac-deep"
                   >
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-lilac/8 text-lilac-deep">
                       <MessageCircle aria-hidden className="size-3.5" />
                     </span>
                     {WHATSAPP_DISPLAY}
@@ -372,7 +372,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
               <span>© {new Date().getFullYear()} SchoolRadar</span>
               <span aria-hidden className="hidden h-3 w-px bg-slate-900/15 sm:inline-block" />
               <span>
-                Powered by <span className="font-semibold text-emerald-700">{COMPANY}</span>
+                Powered by <span className="font-semibold text-lilac-deep">{COMPANY}</span>
               </span>
             </p>
             {/* "Made in India" is where it is built and stays. What followed it —

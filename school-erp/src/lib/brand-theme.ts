@@ -76,7 +76,7 @@ export function hexToOklch(hex: string | null | undefined): Oklch | null {
   // A near-grey has no meaningful hue — atan2 on numerical noise would give a
   // random one, and a school that picked charcoal would get a different tint
   // every time the value was re-parsed. Pin it to the shell's own hue instead.
-  const h = c < 0.002 ? 163 : ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360;
+  const h = c < 0.002 ? 321 : ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360;
 
   return { l, c, h };
 }
@@ -153,7 +153,9 @@ const ALLOWED_RADII = new Set(['0rem', '0.25rem', '0.5rem', '0.75rem', '1rem']);
 
 /** The values a fresh tenant carries, which are the stylesheet's own. */
 export const DEFAULT_THEME = {
-  primary: '#007f53',
+  // Deep lilac (2026-12-12): the stylesheet's own `--primary`, oklch(0.548 0.067 321),
+  // as a hex — Figma's lilac #A47DAB 20% darker. Was emerald #007f53.
+  primary: '#836489',
   accent: '#2971c6',
   radius: '0.5rem',
   mode: 'system',

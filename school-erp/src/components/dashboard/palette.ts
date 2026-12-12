@@ -2,10 +2,11 @@
  * The one palette every dashboard chart draws from.
  *
  * ── Why the charts do not use `--chart-1..6` ──────────────────────────────────
- * The app's own chart tokens are emerald-first, chosen to sit beside the brand.
- * Run as a *categorical* set they fail outright: the emerald and the grass green
- * are one colour to a protanope, and three of the six drop under the chroma
- * floor. The design tokens are right about identity and wrong about data, and a
+ * The app's own chart tokens are brand-first (lilac), chosen to sit beside it.
+ * They were never built as a *categorical* set: in their emerald-first days the
+ * emerald and the grass green were one colour to a protanope, and three of the
+ * six dropped under the chroma floor. The design tokens follow the brand, and a
+ * brand colour is about identity, not data — and a
  * series nobody can tell from the series beside it is not a design decision.
  *
  * So the marks carry these hexes, and everything that is text — labels, values,
@@ -16,7 +17,7 @@
  * Contrast is only meaningful against the ground the chart actually renders on,
  * and a glass panel has no fixed ground. That is what `.glass-well` is for: a
  * chart always sits in a well, and the well composites to a known colour —
- * `#fbfdfc` light, `#0b1a13` dark. Both runs of
+ * `#fdfcfd` light, `#120d13` dark (lilac wells; re-run 2026-12-12). Both runs of
  * `dataviz/scripts/validate_palette.js` pass against exactly those:
  *
  *   light  lightness band PASS · chroma PASS · CVD worst adjacent ΔE 9.1

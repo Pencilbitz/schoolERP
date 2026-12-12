@@ -179,7 +179,7 @@ function NoDoorHere({ schoolName, userName }: { schoolName: string; userName: st
           <Button
             type="submit"
             size="lg"
-            className="h-12 w-full rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 font-semibold text-emerald-950 hover:from-emerald-300 hover:to-teal-200"
+            className="h-12 w-full rounded-xl bg-lilac font-semibold text-lilac-950 hover:brightness-110"
           >
             Sign in as someone else
           </Button>

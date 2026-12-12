@@ -274,7 +274,7 @@ function Hero() {
                   key={chip}
                   className="inline-flex items-center gap-2 rounded-full border border-slate-900/[0.08] bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-18px_rgba(15,23,42,0.22)]"
                 >
-                  <Check aria-hidden className="size-3.5 text-emerald-600" />
+                  <Check aria-hidden className="size-3.5 text-lilac-deep" />
                   {chip}
                 </li>
               ))}
@@ -308,16 +308,16 @@ function Hero() {
               aria-hidden
               className="pointer-events-none absolute aspect-square w-[min(var(--auth-dish),100%)]"
             >
-              <div className="absolute inset-0 rounded-full border border-emerald-400/15" />
-              <div className="absolute inset-[14%] rounded-full border border-emerald-400/12" />
-              <div className="absolute inset-[29%] rounded-full border border-emerald-400/10" />
-              <div className="absolute inset-[44%] rounded-full border border-emerald-400/[0.08]" />
+              <div className="absolute inset-0 rounded-full border border-lilac/15" />
+              <div className="absolute inset-[14%] rounded-full border border-lilac/12" />
+              <div className="absolute inset-[29%] rounded-full border border-lilac/10" />
+              <div className="absolute inset-[44%] rounded-full border border-lilac/[0.08]" />
               {/* Masked to fade before the rim: unmasked, a conic gradient
                   inside a circle stops dead on the boundary and the sweep reads
                   as a pane of glass rather than as light falling off. */}
-              <div className="auth-radar-sweep absolute inset-0 rounded-full [background:conic-gradient(from_0deg,rgba(52,211,153,0.22),rgba(52,211,153,0.04)_13%,transparent_28%)] [mask-image:radial-gradient(closest-side,black_30%,transparent_98%)]" />
-              <div className="auth-radar-ping absolute inset-0 rounded-full border border-emerald-300" />
-              <div className="auth-radar-ping absolute inset-0 rounded-full border border-emerald-200 [animation-delay:2.2s]" />
+              <div className="auth-radar-sweep absolute inset-0 rounded-full [background:conic-gradient(from_0deg,rgba(164,125,171,0.22),rgba(164,125,171,0.04)_13%,transparent_28%)] [mask-image:radial-gradient(closest-side,black_30%,transparent_98%)]" />
+              <div className="auth-radar-ping absolute inset-0 rounded-full border border-lilac" />
+              <div className="auth-radar-ping absolute inset-0 rounded-full border border-lilac/30 [animation-delay:2.2s]" />
             </div>
 
             <div className="relative flex w-[min(41dvh,26rem)] max-w-full flex-col items-center">
@@ -348,7 +348,7 @@ function Hero() {
                   to be measured against. */}
               <div
                 aria-hidden
-                className="auth-mascot-shadow mt-1 h-4 w-40 rounded-[100%] bg-emerald-500/25 blur-lg"
+                className="auth-mascot-shadow mt-1 h-4 w-40 rounded-[100%] bg-lilac/25 blur-lg"
               />
             </div>
           </div>
@@ -361,7 +361,7 @@ function Hero() {
               viewport so it stays centred under it at every width. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 -top-10 bottom-10 rounded-[3rem] bg-emerald-100/50 blur-[100px]"
+            className="pointer-events-none absolute inset-x-0 -top-10 bottom-10 rounded-[3rem] bg-lilac/9 blur-[100px]"
           />
 
           {/*
@@ -514,7 +514,7 @@ function Modules() {
       */}
       <div
         aria-hidden
-        className="pointer-events-none absolute top-10 left-1/2 -z-10 size-[46rem] max-w-full -translate-x-1/2 rounded-full bg-emerald-500/[0.07] blur-[150px]"
+        className="pointer-events-none absolute top-10 left-1/2 -z-10 size-[46rem] max-w-full -translate-x-1/2 rounded-full bg-lilac/[0.07] blur-[150px]"
       />
       <Container>
         <SectionHead
@@ -536,14 +536,14 @@ function Modules() {
           {MODULES.map((module) => (
             <li
               key={module.title}
-              className="group relative overflow-hidden rounded-2xl border border-slate-900/[0.08] bg-white p-5 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-[0_18px_40px_-20px_rgba(15,23,42,0.3)] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-18px_rgba(15,23,42,0.22)]"
+              className="group relative overflow-hidden rounded-2xl border border-slate-900/[0.08] bg-white p-5 transition hover:-translate-y-0.5 hover:border-lilac hover:shadow-[0_18px_40px_-20px_rgba(15,23,42,0.3)] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-18px_rgba(15,23,42,0.22)]"
             >
               {/* The crown: a hairline of mint along the top edge that arrives
                   on hover. It is the whole of the hover state — a card that
                   lifts or scales here would set eighteen of them moving. */}
               <span
                 aria-hidden
-                className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100"
+                className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lilac/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100"
               />
               <Image
                 src={module.glyph}
@@ -635,7 +635,7 @@ function Showcase() {
                     <li key={point} className="flex gap-3 text-sm leading-relaxed text-slate-600">
                       <span
                         aria-hidden
-                        className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-400"
+                        className="mt-1.5 size-1.5 shrink-0 rounded-full bg-lilac"
                       />
                       {point}
                     </li>
@@ -713,10 +713,10 @@ function Portal() {
       <Container>
         {/* The reveal is on the panel, not on anything inside it: the panel
             clips, so a `view()` timeline declared within would never advance. */}
-        <div className="mk-reveal relative overflow-hidden rounded-3xl border border-emerald-200 bg-emerald-50/70 px-6 py-14 sm:px-10 lg:px-14">
+        <div className="mk-reveal relative overflow-hidden rounded-3xl border border-lilac/30 bg-lilac/6 px-6 py-14 sm:px-10 lg:px-14">
           <div
             aria-hidden
-            className="pointer-events-none absolute -top-32 -right-24 size-[28rem] rounded-full bg-emerald-50 blur-[110px]"
+            className="pointer-events-none absolute -top-32 -right-24 size-[28rem] rounded-full bg-lilac/8 blur-[110px]"
           />
 
           <div className="relative grid gap-12 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16">
@@ -737,7 +737,7 @@ function Portal() {
                   >
                     <span
                       aria-hidden
-                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-400"
+                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-lilac"
                     />
                     {point}
                   </li>
@@ -900,7 +900,7 @@ function Isolation() {
     <section id="security" className="relative isolate mt-24 scroll-mt-32 lg:scroll-mt-24 sm:mt-32">
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-20 left-1/2 -z-10 size-[40rem] max-w-full -translate-x-1/2 rounded-full bg-teal-400/[0.06] blur-[150px]"
+        className="pointer-events-none absolute -bottom-20 left-1/2 -z-10 size-[40rem] max-w-full -translate-x-1/2 rounded-full bg-lilac/[0.06] blur-[150px]"
       />
       <Container>
         <SectionHead
@@ -925,8 +925,8 @@ function Isolation() {
               key={item.title}
               className="rounded-2xl border border-slate-900/[0.08] bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-18px_rgba(15,23,42,0.22)]"
             >
-              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-emerald-50 ring-1 ring-emerald-400/20">
-                <item.icon aria-hidden className="size-5 text-emerald-600" />
+              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-lilac/8 ring-1 ring-lilac/20">
+                <item.icon aria-hidden className="size-5 text-lilac-deep" />
               </span>
               <h3 className="mt-4 font-semibold text-slate-900">{item.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.body}</p>
@@ -976,7 +976,7 @@ function Founders() {
           band rather than as a product page with an "about us" bolted on. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-24 left-1/2 -z-10 size-[34rem] max-w-full -translate-x-1/2 rounded-full bg-emerald-400/[0.07] blur-[140px]"
+        className="pointer-events-none absolute -top-24 left-1/2 -z-10 size-[34rem] max-w-full -translate-x-1/2 rounded-full bg-lilac/[0.07] blur-[140px]"
       />
       <Container>
         <SectionHead
@@ -1018,7 +1018,7 @@ function Founders() {
             return (
               <li
                 key={person.name}
-                className="group relative overflow-hidden rounded-[1.75rem] border border-slate-900/[0.08] bg-white transition duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:shadow-[0_28px_60px_-28px_rgba(15,23,42,0.38)] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-18px_rgba(15,23,42,0.22)]"
+                className="group relative overflow-hidden rounded-[1.75rem] border border-slate-900/[0.08] bg-white transition duration-300 hover:-translate-y-1 hover:border-lilac/80 hover:shadow-[0_28px_60px_-28px_rgba(15,23,42,0.38)] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-18px_rgba(15,23,42,0.22)]"
               >
                 {/*
                   The crown, lit rather than waiting for a hover.
@@ -1032,7 +1032,7 @@ function Founders() {
                 */}
                 <span
                   aria-hidden
-                  className="absolute inset-x-0 top-0 z-10 h-[3px] bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-500"
+                  className="absolute inset-x-0 top-0 z-10 h-[3px] bg-gradient-to-r from-lilac via-lilac to-lilac"
                 />
 
                 {/*
@@ -1045,10 +1045,10 @@ function Founders() {
                   and the biography at the same volume, which is the shape of a
                   press release rather than of somebody being introduced.
                 */}
-                <div className="relative overflow-hidden bg-gradient-to-br from-emerald-100/70 via-emerald-50/60 to-teal-100/50 px-6 pt-8 pb-6 sm:px-7">
+                <div className="relative overflow-hidden bg-gradient-to-br from-lilac/12 via-lilac/5 to-lilac/9 px-6 pt-8 pb-6 sm:px-7">
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute -top-16 -right-12 size-44 rounded-full bg-emerald-400/[0.14] opacity-70 blur-3xl transition-opacity duration-300 group-hover:opacity-100"
+                    className="pointer-events-none absolute -top-16 -right-12 size-44 rounded-full bg-lilac/[0.14] opacity-70 blur-3xl transition-opacity duration-300 group-hover:opacity-100"
                   />
                   {/* The quotation mark as ornament, at a tenth of an opacity
                       and well clear of the text. It says "a person is speaking
@@ -1056,7 +1056,7 @@ function Founders() {
                       rule beside the blockquote cannot do from a distance. */}
                   <Quote
                     aria-hidden
-                    className="pointer-events-none absolute top-7 right-6 size-10 text-emerald-600/10"
+                    className="pointer-events-none absolute top-7 right-6 size-10 text-lilac-deep/10"
                   />
 
                   <div className="relative flex items-center gap-4">
@@ -1073,7 +1073,7 @@ function Founders() {
                     */}
                     <span
                       aria-hidden
-                      className="grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-xl font-semibold text-white ring-4 ring-white/80 shadow-[0_14px_30px_-12px_rgba(5,150,105,0.85)]"
+                      className="grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-lilac to-lilac-deep text-xl font-semibold text-white ring-4 ring-white/80 shadow-[0_14px_30px_-12px_rgba(131,100,137,0.85)]"
                     >
                       {person.name.slice(0, 1)}
                     </span>
@@ -1084,7 +1084,7 @@ function Founders() {
                       {/* The role as a chip rather than a second line of mint
                           text: it is a label, and a label that looks like one
                           stops competing with the name above it. */}
-                      <p className="mt-1.5 inline-flex items-center rounded-full border border-emerald-400/25 bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <p className="mt-1.5 inline-flex items-center rounded-full border border-lilac/25 bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold text-lilac-deep shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                         {person.role}
                       </p>
                     </div>
@@ -1104,7 +1104,7 @@ function Founders() {
                     Goutham, Founder. A citation belongs on a pull quote that has
                     floated away from its speaker; this one has not.
                   */}
-                  <blockquote className="relative mt-5 border-l-2 border-emerald-500/70 pl-4 text-[0.9375rem] leading-relaxed text-pretty text-slate-700">
+                  <blockquote className="relative mt-5 border-l-2 border-lilac/70 pl-4 text-[0.9375rem] leading-relaxed text-pretty text-slate-700">
                     {`“${person.quote}”`}
                   </blockquote>
                 </div>
@@ -1147,8 +1147,8 @@ function Founders() {
                     </div>
 
                     {closing ? (
-                      <div className="mt-5 rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 to-teal-50/70 p-4">
-                        <p className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] text-emerald-700 uppercase">
+                      <div className="mt-5 rounded-2xl border border-lilac/21 bg-gradient-to-br from-lilac/8 to-lilac/6 p-4">
+                        <p className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] text-lilac-deep uppercase">
                           <Sparkles aria-hidden className="size-3" />
                           {closing.label}
                         </p>
@@ -1173,16 +1173,16 @@ function Founders() {
           chips name what that is worth to a school — each one a fact stated
           somewhere else on this page, not a promise invented for a panel.
         */}
-        <div className="mk-reveal relative mx-auto mt-10 max-w-3xl overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/80 via-white to-white p-6 text-center sm:p-8">
+        <div className="mk-reveal relative mx-auto mt-10 max-w-3xl overflow-hidden rounded-3xl border border-lilac/21 bg-gradient-to-br from-lilac/6 via-white to-white p-6 text-center sm:p-8">
           <span
             aria-hidden
-            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent"
+            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lilac/70 to-transparent"
           />
           <p className="text-base leading-relaxed text-pretty text-slate-700">
             {'Both of them read '}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="font-semibold text-emerald-700 underline decoration-emerald-300 underline-offset-4 transition-colors hover:text-emerald-600"
+              className="font-semibold text-lilac-deep underline decoration-lilac underline-offset-4 transition-colors hover:text-lilac-deep"
             >
               {CONTACT_EMAIL}
             </a>
@@ -1196,7 +1196,7 @@ function Founders() {
                 key={promise}
                 className="inline-flex items-center gap-2 rounded-full border border-slate-900/[0.08] bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-18px_rgba(15,23,42,0.22)]"
               >
-                <Sparkles aria-hidden className="size-3.5 text-emerald-600" />
+                <Sparkles aria-hidden className="size-3.5 text-lilac-deep" />
                 {promise}
               </li>
             ))}
@@ -1220,10 +1220,10 @@ function Close() {
   return (
     <section className="mt-24 sm:mt-32">
       <Container>
-        <div className="mk-reveal relative overflow-hidden rounded-3xl border border-slate-900/[0.08] bg-gradient-to-br from-emerald-400/[0.12] via-white/[0.04] to-transparent px-6 py-14 text-center sm:px-10">
+        <div className="mk-reveal relative overflow-hidden rounded-3xl border border-slate-900/[0.08] bg-gradient-to-br from-lilac/[0.12] via-white/[0.04] to-transparent px-6 py-14 text-center sm:px-10">
           <div
             aria-hidden
-            className="pointer-events-none absolute -bottom-32 left-1/2 size-[30rem] -translate-x-1/2 rounded-full bg-emerald-50 blur-[110px]"
+            className="pointer-events-none absolute -bottom-32 left-1/2 size-[30rem] -translate-x-1/2 rounded-full bg-lilac/8 blur-[110px]"
           />
 
           <div className="relative mx-auto max-w-2xl">

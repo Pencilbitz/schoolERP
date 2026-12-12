@@ -195,7 +195,7 @@ export function LoginForm({
 
       <div className="space-y-1">
         <p className="flex items-center justify-center gap-1.5 text-xs text-white/85 [@media(max-width:639.98px)_and_(max-height:760px)]:hidden">
-          <ShieldCheck className="size-3.5 text-emerald-300" aria-hidden />
+          <ShieldCheck className="size-3.5 text-lilac" aria-hidden />
           No public sign-up. Your school issues accounts.
         </p>
         <LegalConsent />
@@ -225,14 +225,14 @@ function LegalConsent() {
       By signing in you agree to our{' '}
       <Link
         href="/terms"
-        className="rounded font-medium whitespace-nowrap text-emerald-300 underline underline-offset-4 transition-colors hover:text-emerald-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="rounded font-medium whitespace-nowrap text-lilac underline underline-offset-4 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         Terms &amp; Conditions
       </Link>{' '}
       and{' '}
       <Link
         href="/privacy"
-        className="rounded font-medium whitespace-nowrap text-emerald-300 underline underline-offset-4 transition-colors hover:text-emerald-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="rounded font-medium whitespace-nowrap text-lilac underline underline-offset-4 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         Privacy Policy
       </Link>
@@ -340,7 +340,7 @@ function PasswordForm({ banner, next }: { banner: React.ReactNode; next: string 
         <Button
           type="submit"
           size="lg"
-          className="group relative mt-1 h-[var(--auth-field)] w-full overflow-hidden rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 text-base font-semibold text-emerald-950 shadow-[0_10px_30px_-10px_rgba(16,185,129,0.85)] transition-shadow hover:from-emerald-300 hover:to-teal-200 hover:shadow-[0_14px_40px_-10px_rgba(16,185,129,0.95)]"
+          className="group relative mt-1 h-[var(--auth-field)] w-full overflow-hidden rounded-xl bg-lilac text-base font-semibold text-lilac-950 shadow-[0_10px_30px_-10px_rgba(164,125,171,0.85)] transition-shadow hover:brightness-110 hover:shadow-[0_14px_40px_-10px_rgba(164,125,171,0.95)]"
           disabled={pending}
         >
           {!pending && (

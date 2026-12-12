@@ -138,7 +138,7 @@ const FIELDS: readonly Field[] = [
 
 /** The one input shape, so seven fields cannot drift into seven of them. */
 const CONTROL_CLASS =
-  'w-full rounded-xl border border-slate-900/10 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition placeholder:text-slate-400 hover:border-slate-900/20 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 focus:outline-none';
+  'w-full rounded-xl border border-slate-900/10 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition placeholder:text-slate-400 hover:border-slate-900/20 focus:border-lilac focus:ring-4 focus:ring-lilac/15 focus:outline-none';
 
 /**
  * What the dialog is doing right now.
@@ -306,7 +306,7 @@ export function WalkthroughButton({ className }: { className?: string }) {
             seven-field form feel short.
           */}
           <form onSubmit={submit} className="flex max-h-[88dvh] flex-col">
-            <header className="relative shrink-0 overflow-hidden bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-600 px-6 py-6 text-white sm:px-8">
+            <header className="relative shrink-0 overflow-hidden bg-gradient-to-br from-lilac-deep via-lilac-deep to-lilac-deep px-6 py-6 text-white sm:px-8">
               {/* Two soft lights over the gradient, so the band has depth rather
                   than reading as a flat block of brand colour. Purely decorative
                   and therefore inert to the pointer and to assistive tech. */}
@@ -316,12 +316,12 @@ export function WalkthroughButton({ className }: { className?: string }) {
               />
               <div
                 aria-hidden
-                className="pointer-events-none absolute -bottom-20 -left-12 size-44 rounded-full bg-teal-300/20 blur-2xl"
+                className="pointer-events-none absolute -bottom-20 -left-12 size-44 rounded-full bg-lilac/20 blur-2xl"
               />
 
               <div className="relative flex items-start justify-between gap-4">
                 <div>
-                  <p className="flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] text-emerald-50/90 uppercase">
+                  <p className="flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] text-white/90 uppercase">
                     <Sparkles aria-hidden className="size-3.5" />
                     See how SchoolRadar works
                   </p>
@@ -331,7 +331,7 @@ export function WalkthroughButton({ className }: { className?: string }) {
                   >
                     Book a demo
                   </h2>
-                  <p className="mt-2 max-w-sm text-sm leading-relaxed text-emerald-50/90">
+                  <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/90">
                     {done
                       ? "We have your request."
                       : "Fill in your details. We will call you. We can then choose a time to show you how the site works."}
@@ -438,7 +438,7 @@ export function WalkthroughButton({ className }: { className?: string }) {
                   call to somebody who asked once.
                 */
                 disabled={saving}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_16px_36px_-14px_rgba(5,150,105,0.9)] transition hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:from-emerald-600 disabled:hover:to-teal-600"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-lilac-deep to-lilac-deep px-6 py-3.5 text-sm font-semibold text-white shadow-[0_16px_36px_-14px_rgba(131,100,137,0.9)] transition hover:from-lilac hover:to-lilac active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:from-lilac-deep disabled:hover:to-lilac-deep"
               >
                 {saving ? (
                   <Loader2 aria-hidden className="size-4 animate-spin" />
@@ -643,7 +643,7 @@ function RoleField({
 function Saved() {
   return (
     <div role="status" className="py-6 text-center">
-      <span className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/60">
+      <span className="mx-auto grid size-14 place-items-center rounded-full bg-lilac/8 text-lilac-deep ring-8 ring-lilac/5">
         <CircleCheckBig aria-hidden className="size-7" />
       </span>
 

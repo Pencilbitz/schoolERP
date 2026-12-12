@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
  *
  * The NAME stays type, and deliberately. The artwork has "school radar" set in
  * the same glass beside the swirl, and shipping that as the header lockup was
- * tried: on the `#03110c` every signed-out screen paints, "school" is black on
+ * tried: on the `#110b12` every signed-out screen paints, "school" is black on
  * black and "radar" is green on dark green — a quiet badge where the screen
  * should be saying what it is. As live text it is white and mint, it stays
  * crisp at any size, it wraps into the layout, and it is selectable and
@@ -64,7 +64,7 @@ export function RadarMark({ className, priority = false }: { className?: string;
  * put it on `bg-primary` — the bright emerald those slots used for their
  * fallback — and the whole thing goes muddy, green glass on green.
  *
- * So it carries its ground with it. `#03110c` is the same ink the app icon's
+ * So it carries its ground with it. `#110b12` is the same ink the app icon's
  * tile is drawn on (see `scripts/icons/generate-brand-icons.mjs`), which means
  * a school looking at this slot is seeing the icon they installed.
  *
@@ -76,7 +76,7 @@ export function MarkTile({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'flex shrink-0 items-center justify-center bg-[#03110c] ring-1 ring-white/10',
+        'flex shrink-0 items-center justify-center bg-[#110b12] ring-1 ring-white/10',
         className,
       )}
     >
@@ -94,7 +94,7 @@ export function MarkTile({ className }: { className?: string }) {
  * bold — the weight is what carries it against this ground; the green is not
  * asked to do that job as well.
  *
- * `emerald-300` and not the darker jade of the mark: at this weight and on an
+ * `lilac` (#A47DAB) and not the darker jade of the mark: at this weight and on an
  * ink this dark, a green that works as a lit edge on the glass is too low a
  * contrast to set a word in.
  *
@@ -111,7 +111,7 @@ export function Wordmark({ className }: { className?: string }) {
         className,
       )}
     >
-      School<span className="text-emerald-300">Radar</span>
+      School<span className="text-lilac">Radar</span>
     </span>
   );
 }
@@ -193,7 +193,7 @@ export function BrandLockup({
         {underline && (
           <span
             aria-hidden
-            className="mt-1 h-px w-full rounded-full bg-gradient-to-r from-white/70 via-emerald-300/70 to-emerald-300/0 sm:mt-1.5 sm:h-[2px]"
+            className="mt-1 h-px w-full rounded-full bg-gradient-to-r from-white/70 via-lilac/70 to-lilac/0 sm:mt-1.5 sm:h-[2px]"
           />
         )}
         {tagline && (

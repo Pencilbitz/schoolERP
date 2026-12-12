@@ -68,14 +68,14 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        'inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-50/90 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-emerald-700 uppercase shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+        'inline-flex items-center gap-2 rounded-full border border-lilac/25 bg-lilac/7 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-lilac-deep uppercase shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
         className,
       )}
     >
       {Icon ? (
         <Icon aria-hidden className="size-3.5" />
       ) : (
-        <span aria-hidden className="size-1.5 rounded-full bg-emerald-500" />
+        <span aria-hidden className="size-1.5 rounded-full bg-lilac" />
       )}
       {children}
     </p>
@@ -101,7 +101,7 @@ export function TitleRule({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cn(
-        'mt-5 block h-[3px] w-14 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500',
+        'mt-5 block h-[3px] w-14 rounded-full bg-gradient-to-r from-lilac to-lilac',
         className,
       )}
     />
@@ -168,13 +168,12 @@ export function SectionHead({
 export function Lit({ children }: { children: ReactNode }) {
   return (
     /*
-       Emerald 600→teal 600, not the 300→200 pair this used on the dark ground.
-       A gradient is only as readable as its LIGHTEST stop, and emerald-200 on
-       a near-white page is about 1.3:1 — the words were legible as shapes and
-       unreadable as text. Darkening both stops keeps the same sweep and puts
-       the pale end at a contrast a headline can actually be read at.
+       Deep lilac, not the pale lilac this would use on the dark ground. On a
+       near-white page only the darker of the two brand colours reads as text
+       (#836489 at 5.06:1; a pale stop was about 1.3:1 — legible as shapes,
+       unreadable as words).
     */
-    <span className="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+    <span className="text-lilac-deep">
       {children}
     </span>
   );
@@ -196,7 +195,7 @@ export function Lit({ children }: { children: ReactNode }) {
  * copies drift the first time one of them is adjusted.
  */
 export const PRIMARY_ACTION_CLASS =
-  'inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-[0_14px_32px_-12px_rgba(5,150,105,0.75)] transition hover:bg-emerald-500';
+  'inline-flex items-center gap-2 rounded-full bg-lilac-deep px-6 py-3 text-sm font-semibold text-white shadow-[0_14px_32px_-12px_rgba(131,100,137,0.75)] transition hover:brightness-90';
 
 export function PrimaryAction({ className, ...props }: ComponentProps<'a'>) {
   return <a {...props} className={cn(PRIMARY_ACTION_CLASS, className)} />;
@@ -207,7 +206,7 @@ export function SecondaryAction({ className, ...props }: ComponentProps<'a'>) {
     <a
       {...props}
       className={cn(
-        'inline-flex items-center gap-2 rounded-full border border-slate-900/12 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08)] transition hover:border-emerald-300 hover:text-emerald-700',
+        'inline-flex items-center gap-2 rounded-full border border-slate-900/12 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08)] transition hover:border-lilac hover:text-lilac-deep',
         className,
       )}
     />
@@ -293,7 +292,7 @@ export function BrowserFrame({
           out of `min-width: auto`, so the track is free to be narrower than the
           image and the clip does what it looks like it does.
         */
-        'w-full min-w-0 overflow-hidden rounded-2xl border border-slate-900/10 bg-[#0d1f18] shadow-[0_30px_70px_-28px_rgba(15,23,42,0.45)] ring-1 ring-slate-900/5',
+        'w-full min-w-0 overflow-hidden rounded-2xl border border-slate-900/10 bg-[#1f1821] shadow-[0_30px_70px_-28px_rgba(15,23,42,0.45)] ring-1 ring-slate-900/5',
         className,
       )}
     >
@@ -304,7 +303,7 @@ export function BrowserFrame({
           <span className="size-2.5 rounded-full bg-white/20" />
         </span>
         <span className="mx-auto flex max-w-full items-center gap-2 truncate rounded-full bg-white/10 px-3 py-1 text-[11px] text-white/70">
-          <span aria-hidden className="size-1.5 rounded-full bg-emerald-400/70" />
+          <span aria-hidden className="size-1.5 rounded-full bg-lilac/70" />
           {address}
         </span>
       </div>
@@ -463,7 +462,7 @@ export function Figure({
       <p className="text-2xl font-semibold tracking-tight text-balance text-slate-900 sm:text-3xl lg:text-4xl">
         {value}
       </p>
-      <p className="mt-2 text-sm font-medium text-emerald-600">{label}</p>
+      <p className="mt-2 text-sm font-medium text-lilac-deep">{label}</p>
       {note ? <p className="mt-1 text-xs leading-relaxed text-slate-500">{note}</p> : null}
     </div>
   );

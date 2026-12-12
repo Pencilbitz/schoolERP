@@ -67,17 +67,17 @@ export function StaffSchoolPicker({
   return (
     <div className="auth-rise mx-auto w-full max-w-4xl space-y-7 [--rise-index:1]">
       <header className="space-y-3">
-        <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-emerald-300 uppercase">
+        <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-lilac/25 bg-lilac/10 px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-lilac uppercase">
           <span
             aria-hidden
-            className="size-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.7)]"
+            className="size-1.5 shrink-0 rounded-full bg-lilac shadow-[0_0_8px_2px_rgba(164,125,171,0.7)]"
           />
           <span className="truncate">SchoolRadar team · {userName}</span>
         </p>
 
         <h1 className="text-[2rem] leading-[1.15] font-light tracking-tight text-white sm:text-[2.5rem]">
           Open a{' '}
-          <span className="bg-gradient-to-r from-emerald-300 to-teal-200 bg-clip-text font-medium text-transparent">
+          <span className="bg-gradient-to-r from-lilac to-lilac bg-clip-text font-medium text-transparent">
             school
           </span>
         </h1>
@@ -117,10 +117,10 @@ export function StaffSchoolPicker({
                   type="button"
                   onClick={() => open(school)}
                   disabled={Boolean(busy)}
-                  className="group flex h-full w-full items-start gap-4 rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.09] to-white/[0.03] p-4 text-left shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-colors hover:border-emerald-400/40 hover:from-white/[0.14] hover:to-white/[0.06] focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:outline-none disabled:opacity-60 sm:p-5"
+                  className="group flex h-full w-full items-start gap-4 rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.09] to-white/[0.03] p-4 text-left shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-colors hover:border-lilac/40 hover:from-white/[0.14] hover:to-white/[0.06] focus-visible:ring-2 focus-visible:ring-lilac/60 focus-visible:outline-none disabled:opacity-60 sm:p-5"
                 >
                   <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]">
-                    <School className="size-6 text-emerald-300/70" aria-hidden />
+                    <School className="size-6 text-lilac/70" aria-hidden />
                   </span>
 
                   <span className="min-w-0 flex-1 space-y-1">
@@ -143,10 +143,10 @@ export function StaffSchoolPicker({
                   </span>
 
                   {pending ? (
-                    <Loader2 className="size-4 animate-spin text-emerald-300" aria-hidden />
+                    <Loader2 className="size-4 animate-spin text-lilac" aria-hidden />
                   ) : (
                     <ChevronRight
-                      className="size-4 text-white/35 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-300 motion-reduce:transition-none"
+                      className="size-4 text-white/35 transition-transform group-hover:translate-x-0.5 group-hover:text-lilac motion-reduce:transition-none"
                       aria-hidden
                     />
                   )}
@@ -161,7 +161,7 @@ export function StaffSchoolPicker({
         <form action={guardFormAction(signOut)}>
           <button
             type="submit"
-            className="rounded underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:outline-none"
+            className="rounded underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-lilac/60 focus-visible:outline-none"
           >
             Sign out
           </button>

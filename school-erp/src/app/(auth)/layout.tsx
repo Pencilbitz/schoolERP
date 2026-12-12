@@ -187,17 +187,17 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                   aria-hidden
                   className="pointer-events-none absolute aspect-square w-[var(--auth-dish)] max-w-full"
                 >
-                  <div className="absolute inset-0 rounded-full border border-emerald-400/15" />
-                  <div className="absolute inset-[14%] rounded-full border border-emerald-400/12" />
-                  <div className="absolute inset-[29%] rounded-full border border-emerald-400/10" />
-                  <div className="absolute inset-[44%] rounded-full border border-emerald-400/[0.08]" />
+                  <div className="absolute inset-0 rounded-full border border-lilac/15" />
+                  <div className="absolute inset-[14%] rounded-full border border-lilac/12" />
+                  <div className="absolute inset-[29%] rounded-full border border-lilac/10" />
+                  <div className="absolute inset-[44%] rounded-full border border-lilac/[0.08]" />
                   {/* Masked to fade before the rim: unmasked, a conic gradient
                       inside a circle stops dead on the boundary and the sweep
                       reads as a pane of glass rather than as light falling off
                       with distance. */}
-                  <div className="auth-radar-sweep absolute inset-0 rounded-full [background:conic-gradient(from_0deg,rgba(52,211,153,0.22),rgba(52,211,153,0.04)_13%,transparent_28%)] [mask-image:radial-gradient(closest-side,black_30%,transparent_98%)]" />
-                  <div className="auth-radar-ping absolute inset-0 rounded-full border border-emerald-400/30" />
-                  <div className="auth-radar-ping absolute inset-0 rounded-full border border-emerald-400/20 [animation-delay:2.2s]" />
+                  <div className="auth-radar-sweep absolute inset-0 rounded-full [background:conic-gradient(from_0deg,rgba(164,125,171,0.22),rgba(164,125,171,0.04)_13%,transparent_28%)] [mask-image:radial-gradient(closest-side,black_30%,transparent_98%)]" />
+                  <div className="auth-radar-ping absolute inset-0 rounded-full border border-lilac/30" />
+                  <div className="auth-radar-ping absolute inset-0 rounded-full border border-lilac/20 [animation-delay:2.2s]" />
                 </div>
 
                 {/* On a school's own subdomain the school stands in the
@@ -240,7 +240,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                       somewhere to be measured against. */}
                     <div
                       aria-hidden
-                      className="auth-mascot-shadow mt-1 h-4 w-40 rounded-[100%] bg-emerald-400/30 blur-lg"
+                      className="auth-mascot-shadow mt-1 h-4 w-40 rounded-[100%] bg-lilac/30 blur-lg"
                     />
                   </div>
                 </SchoolHero>
@@ -254,7 +254,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
               */}
               <p className="auth-rise mt-[clamp(0.75rem,2.6dvh,2.25rem)] max-w-xl text-[length:var(--auth-claim)] leading-[1.12] font-light tracking-tight text-white [--rise-index:2]">
                 Every child,{' '}
-                <span className="bg-gradient-to-r from-emerald-300 to-teal-200 bg-clip-text font-medium text-transparent">
+                <span className="bg-gradient-to-r from-lilac to-lilac bg-clip-text font-medium text-transparent">
                   on one record
                 </span>
                 .
@@ -282,7 +282,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                     key={label}
                     className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-gradient-to-b from-white/[0.12] to-white/[0.05] px-3 py-[clamp(0.25rem,0.9dvh,0.5rem)] text-xs font-medium tracking-wide text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]"
                   >
-                    <Icon className="size-3.5 text-emerald-300" aria-hidden />
+                    <Icon className="size-3.5 text-lilac" aria-hidden />
                     {label}
                   </li>
                 ))}
@@ -358,8 +358,8 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
               */}
               <Slogan className="auth-slogan mb-[var(--auth-slogan-gap)] shrink-0 text-center lg:text-right" />
 
-              <div className="auth-card-glow flex min-h-0 flex-col rounded-[1.75rem] bg-gradient-to-b from-emerald-300/40 via-white/[0.10] to-white/[0.04] p-px">
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[calc(1.75rem-1px)] bg-[#061a12]/85 p-[var(--auth-card-pad)] backdrop-blur-2xl [scrollbar-width:thin] [&_[data-slot=form-description]]:text-white/70 [&_input:focus-visible]:bg-white/[0.11] [&_input]:h-[var(--auth-field)] [&_input]:rounded-xl [&_input]:border-white/12 [&_input]:bg-white/[0.07] [&_input]:text-[0.95rem]">
+              <div className="auth-card-glow flex min-h-0 flex-col rounded-[1.75rem] bg-gradient-to-b from-lilac/40 via-white/[0.10] to-white/[0.04] p-px">
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[calc(1.75rem-1px)] bg-[#1a121c]/85 p-[var(--auth-card-pad)] backdrop-blur-2xl [scrollbar-width:thin] [&_[data-slot=form-description]]:text-white/70 [&_input:focus-visible]:bg-white/[0.11] [&_input]:h-[var(--auth-field)] [&_input]:rounded-xl [&_input]:border-white/12 [&_input]:bg-white/[0.07] [&_input]:text-[0.95rem]">
                   {children}
                 </div>
               </div>
@@ -399,7 +399,7 @@ function Slogan({ className }: { className: string }) {
       className={`${className} text-[length:var(--auth-slogan)] leading-snug font-medium text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.55)]`}
     >
       {BRAND_TAGLINE_LEAD}{' '}
-      <span className="block bg-gradient-to-r from-emerald-300 to-teal-200 bg-clip-text font-semibold text-transparent">
+      <span className="block bg-gradient-to-r from-lilac to-lilac bg-clip-text font-semibold text-transparent">
         {BRAND_TAGLINE_ACCENT}
       </span>
     </p>

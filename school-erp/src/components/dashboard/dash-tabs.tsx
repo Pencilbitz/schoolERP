@@ -38,7 +38,7 @@ export function DashTabs({ tabs }: { tabs: DashTab[] }) {
   return (
     <nav
       aria-label="Dashboards"
-      className="flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-2xl border border-white/20 bg-white/10 p-0.5 backdrop-blur-sm"
+      className="flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-2xl border border-white/20 bg-black/15 p-0.5 backdrop-blur-sm"
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;
@@ -52,7 +52,7 @@ export function DashTabs({ tabs }: { tabs: DashTab[] }) {
             className={cn(
               'flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-colors',
               'focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none',
-              active ? 'bg-white text-[#0f5c3d] shadow-sm' : 'text-white/80 hover:text-white',
+              active ? 'bg-white text-lilac-deep shadow-sm' : 'text-white/90 hover:text-white',
             )}
           >
             <Icon className="size-4" aria-hidden />

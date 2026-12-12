@@ -71,5 +71,5 @@ export function Clause({ heading, children }: { heading: string; children: React
 
 /** A list inside a clause, set so the markers do not collide with the measure. */
 export function Points({ children }: { children: ReactNode }) {
-  return <ul className="ml-5 list-disc space-y-2 marker:text-emerald-600/70">{children}</ul>;
+  return <ul className="ml-5 list-disc space-y-2 marker:text-lilac-deep/70">{children}</ul>;
 }

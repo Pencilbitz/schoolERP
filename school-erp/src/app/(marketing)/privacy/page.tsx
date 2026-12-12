@@ -96,7 +96,7 @@ export default function PrivacyPage() {
           to again; a spam complaint suppresses the address for the school complained about. If a
           school does not act, write to{' '}
           <a
-            className="font-medium text-emerald-300 underline underline-offset-4"
+            className="font-medium text-lilac underline underline-offset-4"
             href={`mailto:${CONTACT_EMAIL}`}
           >
             {CONTACT_EMAIL}
@@ -177,7 +177,7 @@ export default function PrivacyPage() {
           <strong className="font-semibold text-slate-900">Ask the school first</strong> — it holds the
           record and can act immediately. If you cannot reach them, write to{' '}
           <a
-            className="font-medium text-emerald-300 underline underline-offset-4"
+            className="font-medium text-lilac underline underline-offset-4"
             href={`mailto:${CONTACT_EMAIL}`}
           >
             {CONTACT_EMAIL}
@@ -205,13 +205,13 @@ export default function PrivacyPage() {
         <p>
           {COMPANY} —{' '}
           <a
-            className="font-medium text-emerald-300 underline underline-offset-4"
+            className="font-medium text-lilac underline underline-offset-4"
             href={`mailto:${CONTACT_EMAIL}`}
           >
             {CONTACT_EMAIL}
           </a>
           . See also the{' '}
-          <Link className="text-emerald-300 underline underline-offset-4" href="/terms">
+          <Link className="text-lilac underline underline-offset-4" href="/terms">
             terms of service
           </Link>
           .

@@ -93,11 +93,12 @@ export const MONTH_OPTIONS: Option[] = [
 /**
  * Theme presets offered alongside the free-form colour picker.
  *
- * Emerald leads because it is the shell's own `--primary` to the hex — a school
+ * Lilac leads because it is the shell's own `--primary` to the hex — a school
  * that never opens this screen should not be running colours the application
- * around it has stopped using.
+ * around it has stopped using. Emerald, the previous default, stays on offer.
  */
 export const THEME_PRESETS: { label: string; primary: string; accent: string }[] = [
+  { label: 'Lilac', primary: '#836489', accent: '#2971c6' },
   { label: 'Emerald', primary: '#007f53', accent: '#2971c6' },
   { label: 'Indigo', primary: '#4f46e5', accent: '#0ea5e9' },
   { label: 'Rose', primary: '#e11d48', accent: '#f97316' },

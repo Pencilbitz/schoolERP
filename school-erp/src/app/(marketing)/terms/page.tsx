@@ -61,7 +61,7 @@ export default function TermsPage() {
         <p>
           The records a school keeps on the platform remain the school&apos;s. We hold and process
           them on the school&apos;s instructions, as set out in the{' '}
-          <Link className="text-emerald-300 underline underline-offset-4" href="/privacy">
+          <Link className="text-lilac underline underline-offset-4" href="/privacy">
             privacy policy
           </Link>
           , and we claim no ownership of them. On leaving, a school may have its data returned or
@@ -159,7 +159,7 @@ export default function TermsPage() {
         <p>
           {COMPANY} —{' '}
           <a
-            className="font-medium text-emerald-300 underline underline-offset-4"
+            className="font-medium text-lilac underline underline-offset-4"
             href={`mailto:${CONTACT_EMAIL}`}
           >
             {CONTACT_EMAIL}

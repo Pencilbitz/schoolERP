@@ -128,13 +128,13 @@ export default function FoundersPage() {
               */}
               <span
                 aria-hidden
-                className="grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-xl font-semibold text-white ring-1 ring-emerald-400/30 shadow-[0_10px_24px_-12px_rgba(5,150,105,0.8)]"
+                className="grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-lilac to-lilac-deep text-xl font-semibold text-white ring-1 ring-lilac/30 shadow-[0_10px_24px_-12px_rgba(131,100,137,0.8)]"
               >
                 {person.name.slice(0, 1)}
               </span>
               <div className="min-w-0">
                 <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">{person.name}</h2>
-                <p className="mt-1 text-sm font-medium text-emerald-600">
+                <p className="mt-1 text-sm font-medium text-lilac-deep">
                   {person.role} · {COMPANY}
                 </p>
               </div>
@@ -166,8 +166,8 @@ export default function FoundersPage() {
               mid-sentence bold has gone; see the note on `paragraphs` in
               `people.ts`.
             */}
-            <div className="mt-8 rounded-2xl border border-emerald-200/70 bg-emerald-50/60 p-5">
-              <p className="text-[11px] font-medium tracking-[0.14em] text-emerald-700 uppercase">
+            <div className="mt-8 rounded-2xl border border-lilac/21 bg-lilac/5 p-5">
+              <p className="text-[11px] font-medium tracking-[0.14em] text-lilac-deep uppercase">
                 {person.closing.label}
               </p>
               <p className="mt-2 text-base leading-relaxed text-pretty text-slate-800">
@@ -182,7 +182,7 @@ export default function FoundersPage() {
             {'Both of them read '}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="font-medium text-emerald-700 underline decoration-emerald-300 underline-offset-4 transition-colors hover:text-emerald-600"
+              className="font-medium text-lilac-deep underline decoration-lilac underline-offset-4 transition-colors hover:text-lilac-deep"
             >
               {CONTACT_EMAIL}
             </a>
@@ -199,7 +199,7 @@ export default function FoundersPage() {
           */}
           <Link
             href="/"
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 underline decoration-emerald-300 underline-offset-4 transition-colors hover:text-emerald-600"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-lilac-deep underline decoration-lilac underline-offset-4 transition-colors hover:text-lilac-deep"
           >
             <span aria-hidden>&larr;</span>
             See what SchoolRadar does

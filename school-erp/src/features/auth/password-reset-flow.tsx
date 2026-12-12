@@ -502,7 +502,7 @@ function Finished({ activation = false }: { activation?: boolean }) {
 
   return (
     <div className="space-y-[var(--auth-gap)] text-center">
-      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
+      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-lilac/15 text-lilac">
         <CheckCircle2 className="size-6" aria-hidden />
       </span>
       <Header
@@ -535,7 +535,7 @@ function Finished({ activation = false }: { activation?: boolean }) {
 function LinkSent({ hint }: { hint: string }) {
   return (
     <div className="space-y-[var(--auth-gap)] text-center">
-      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
+      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-lilac/15 text-lilac">
         <MailCheck className="size-6" aria-hidden />
       </span>
       <Header
@@ -582,7 +582,7 @@ function Notice({
 }) {
   return (
     <div className="flex items-start gap-3 rounded-lg border border-white/12 bg-white/[0.06] p-3 text-left">
-      <Icon className="mt-0.5 size-5 shrink-0 text-emerald-300" aria-hidden />
+      <Icon className="mt-0.5 size-5 shrink-0 text-lilac" aria-hidden />
       <div className="min-w-0 space-y-0.5">
         <p className="text-sm font-medium text-white">{title}</p>
         <p className="text-xs leading-relaxed text-white/75">{detail}</p>

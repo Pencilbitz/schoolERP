@@ -123,10 +123,10 @@ export function DoorPicker({
             width to place it, it becomes the eyebrow — and `aria-hidden` is
             wrong here, unlike on sign-in, because the name is information
             rather than the heading's own word repeated. */}
-        <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-emerald-300 uppercase">
+        <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-lilac/25 bg-lilac/10 px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-lilac uppercase">
           <span
             aria-hidden
-            className="size-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.7)]"
+            className="size-1.5 shrink-0 rounded-full bg-lilac shadow-[0_0_8px_2px_rgba(164,125,171,0.7)]"
           />
           <span className="truncate">Signed in as {userName}</span>
         </p>
@@ -137,7 +137,7 @@ export function DoorPicker({
           {lockedSchoolName ? (
             <>
               How do you want to{' '}
-              <span className="bg-gradient-to-r from-emerald-300 to-teal-200 bg-clip-text font-medium text-transparent">
+              <span className="bg-gradient-to-r from-lilac to-lilac bg-clip-text font-medium text-transparent">
                 continue
               </span>
               ?
@@ -145,7 +145,7 @@ export function DoorPicker({
           ) : (
             <>
               Choose how to{' '}
-              <span className="bg-gradient-to-r from-emerald-300 to-teal-200 bg-clip-text font-medium text-transparent">
+              <span className="bg-gradient-to-r from-lilac to-lilac bg-clip-text font-medium text-transparent">
                 continue
               </span>
             </>
@@ -213,7 +213,7 @@ export function DoorPicker({
                 onClick={() => enter(door)}
                 disabled={Boolean(busy)}
                 aria-current={isCurrent ? 'true' : undefined}
-                className="group flex h-full w-full items-start gap-4 rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.09] to-white/[0.03] p-4 text-left shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-colors hover:border-emerald-400/40 hover:from-white/[0.14] hover:to-white/[0.06] focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:outline-none disabled:opacity-60 sm:p-5"
+                className="group flex h-full w-full items-start gap-4 rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.09] to-white/[0.03] p-4 text-left shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-colors hover:border-lilac/40 hover:from-white/[0.14] hover:to-white/[0.06] focus-visible:ring-2 focus-visible:ring-lilac/60 focus-visible:outline-none disabled:opacity-60 sm:p-5"
               >
                 <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
                   {door.logoUrl ? (
@@ -226,7 +226,7 @@ export function DoorPicker({
                       unoptimized
                     />
                   ) : (
-                    <School className="size-6 text-emerald-300/70" aria-hidden />
+                    <School className="size-6 text-lilac/70" aria-hidden />
                   )}
                 </span>
 
@@ -244,11 +244,11 @@ export function DoorPicker({
 
                   <span className="flex items-center gap-1.5 text-sm font-medium text-white/75">
                     {isParent ? (
-                      <Users className="size-3.5 shrink-0 text-emerald-300/70" aria-hidden />
+                      <Users className="size-3.5 shrink-0 text-lilac/70" aria-hidden />
                     ) : isStudent ? (
-                      <BookOpen className="size-3.5 shrink-0 text-emerald-300/70" aria-hidden />
+                      <BookOpen className="size-3.5 shrink-0 text-lilac/70" aria-hidden />
                     ) : (
-                      <GraduationCap className="size-3.5 shrink-0 text-emerald-300/70" aria-hidden />
+                      <GraduationCap className="size-3.5 shrink-0 text-lilac/70" aria-hidden />
                     )}
                     <span className="truncate">
                       {isParent
@@ -279,16 +279,16 @@ export function DoorPicker({
 
                 <span className="flex shrink-0 items-center gap-2 self-center">
                   {isCurrent && !pending && (
-                    <span className="hidden items-center gap-1 rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-medium tracking-wide text-emerald-300 uppercase sm:inline-flex">
+                    <span className="hidden items-center gap-1 rounded-full bg-lilac/15 px-2 py-0.5 text-[10px] font-medium tracking-wide text-lilac uppercase sm:inline-flex">
                       <Check className="size-3" aria-hidden />
                       Current
                     </span>
                   )}
                   {pending ? (
-                    <Loader2 className="size-4 animate-spin text-emerald-300" aria-hidden />
+                    <Loader2 className="size-4 animate-spin text-lilac" aria-hidden />
                   ) : (
                     <ChevronRight
-                      className="size-4 text-white/35 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-300 motion-reduce:transition-none"
+                      className="size-4 text-white/35 transition-transform group-hover:translate-x-0.5 group-hover:text-lilac motion-reduce:transition-none"
                       aria-hidden
                     />
                   )}
@@ -309,14 +309,14 @@ export function DoorPicker({
         {backHref && (
           <Link
             href={backHref}
-            className="rounded underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:outline-none"
+            className="rounded underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-lilac/60 focus-visible:outline-none"
           >
             Cancel
           </Link>
         )}
         <Link
           href="/add-account"
-          className="rounded underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:outline-none"
+          className="rounded underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-lilac/60 focus-visible:outline-none"
         >
           Use a different account
         </Link>
@@ -328,7 +328,7 @@ export function DoorPicker({
         <form action={guardFormAction(signOut)}>
           <button
             type="submit"
-            className="rounded underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:outline-none"
+            className="rounded underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-lilac/60 focus-visible:outline-none"
           >
             Sign out
           </button>

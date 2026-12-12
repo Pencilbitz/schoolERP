@@ -49,18 +49,18 @@ export function AuthBackdrop() {
       <div aria-hidden className="auth-wash pointer-events-none absolute inset-0" />
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 -left-32 size-[42rem] rounded-full bg-emerald-500/20 blur-[120px]"
+        className="pointer-events-none absolute -top-40 -left-32 size-[42rem] rounded-full bg-lilac/20 blur-[120px]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-40 -bottom-48 size-[38rem] rounded-full bg-teal-400/12 blur-[130px]"
+        className="pointer-events-none absolute -right-40 -bottom-48 size-[38rem] rounded-full bg-lilac/12 blur-[130px]"
       />
       <div aria-hidden className="auth-grid pointer-events-none absolute inset-0" />
       {/* A hairline of light along the very top edge, the way a lit panel has
           one. It is what stops the page starting in pure void. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lilac/40 to-transparent"
       />
     </>
   );
@@ -176,7 +176,7 @@ export function AuthFooter({ className, end }: { className?: string; end?: React
           <span>© {new Date().getFullYear()} SchoolRadar</span>
           <span aria-hidden className="hidden h-3 w-px bg-white/25 sm:inline-block" />
           <span className="text-white/90">
-            Powered by <span className="font-semibold text-emerald-300">EduOrbiq</span>
+            Powered by <span className="font-semibold text-lilac">EduOrbiq</span>
           </span>
         </p>
         <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
@@ -219,7 +219,7 @@ export function AuthGround({
   return (
     <div
       className={cn(
-        'auth-fit dark relative flex h-dvh flex-col overflow-hidden bg-[#03110c] text-foreground',
+        'auth-fit dark relative flex h-dvh flex-col overflow-hidden bg-[#110b12] text-foreground',
         className,
       )}
     >

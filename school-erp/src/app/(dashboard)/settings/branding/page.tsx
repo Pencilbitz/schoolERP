@@ -61,9 +61,9 @@ export default async function BrandingPage() {
   const primaryHex = theme.primary ?? DEFAULT_THEME.primary;
   const accentHex = theme.accent ?? DEFAULT_THEME.accent;
 
-  // Falls back to the shell's own 163 when the stored value is not a colour,
-  // so a hand-edited row cannot leave this page's chrome undrawn.
-  const hue = hexToOklch(primaryHex)?.h ?? 163;
+  // Falls back to the shell's own 321 (lilac) when the stored value is not a
+  // colour, so a hand-edited row cannot leave this page's chrome undrawn.
+  const hue = hexToOklch(primaryHex)?.h ?? 321;
   const accentHue = hexToOklch(accentHex)?.h ?? 255;
 
   const preset = THEME_PRESETS.find(

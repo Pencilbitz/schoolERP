@@ -14,13 +14,16 @@ import { cn } from '@/lib/utils';
  * be read at a glance in either mode and nothing on it fights the data. This
  * one does the opposite on purpose: it carries no figure a reader has to judge,
  * only who they are, which school they are in and which year they are looking
- * at. A band with nothing to compare is the one place a fixed brand green costs
+ * at. A band with nothing to compare is the one place a fixed brand lilac costs
  * the reader nothing — and it is what separates the greeting from the KPI row
  * beneath it without a rule or a gap doing the work.
  *
  * Fixed hex, not `var(--primary)`: the token moves between light and dark, and
  * white text on the dark-mode primary is under contrast. The band is the same
- * green in both, so the text on it can be too.
+ * lilac in both, so the text on it can be too. Two colours only (2026-12-12):
+ * the band is deep lilac #836489 — white on it at 5.06:1, which is why every
+ * line of text on it is full white and the controls sit on a black/15 film
+ * rather than white/15 — with Figma's lilac #A47DAB as the corner glow.
  *
  * ── The crest, and nothing else in the picture ─────────────────────────────
  * The only artwork on the band is the school's own logo, from Settings → School
@@ -30,7 +33,7 @@ import { cn } from '@/lib/utils';
  * one mark that identifies this tenant rather than supporting it.
  *
  * The crest sits on a plate, which is what makes it work for every tenant — a
- * logo dropped straight onto the green would be legible for the schools whose
+ * logo dropped straight onto the lilac would be legible for the schools whose
  * mark happens to be light and invisible for the rest, and which of those a
  * tenant uploaded is not knowable here. A school with no logo yet simply gets a
  * plain band, which is a clean result rather than a gap.
@@ -92,21 +95,21 @@ export function HomeHero({
         className={cn(
           'relative isolate overflow-hidden rounded-2xl',
           'px-5 py-6 sm:px-8 sm:py-8',
-          'shadow-[0_1px_2px_rgba(6,44,30,0.10),0_8px_24px_-12px_rgba(6,44,30,0.35)]',
+          'shadow-[0_1px_2px_rgba(45,31,47,0.10),0_8px_24px_-12px_rgba(45,31,47,0.35)]',
           className,
         )}
         style={{
           backgroundImage:
-            'radial-gradient(ellipse at 95% 0%, #8ce18b36, transparent 58%), linear-gradient(115deg, #0b3828 0%, #11583c 52%, #126b48 100%)',
+            'radial-gradient(ellipse at 95% 0%, #a47dab66, transparent 58%), linear-gradient(#836489, #836489)',
         }}
       >
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-white/75">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-white">
               <Building2 className="size-4 shrink-0" aria-hidden />
               <span className="truncate">{schoolName}</span>
               {role && (
-                <span className="rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[0.6875rem] font-semibold tracking-wide text-white/90 uppercase">
+                <span className="rounded-full border border-white/20 bg-black/15 px-2 py-0.5 text-[0.6875rem] font-semibold tracking-wide text-white uppercase">
                   {role}
                 </span>
               )}
@@ -115,7 +118,7 @@ export function HomeHero({
             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               {greeting}, {name}! <span aria-hidden>👋</span>
             </h1>
-            <p className="mt-1 text-sm text-white/80">{caption}</p>
+            <p className="mt-1 text-sm text-white">{caption}</p>
 
             {tabs && <div className="mt-4">{tabs}</div>}
 
@@ -134,8 +137,8 @@ export function HomeHero({
                   prefetch={false}
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full',
-                    'border border-white/25 bg-white/15 px-4 py-2 text-sm font-medium text-white',
-                    'backdrop-blur-sm transition-colors hover:bg-white/25',
+                    'border border-white/25 bg-black/15 px-4 py-2 text-sm font-medium text-white',
+                    'backdrop-blur-sm transition-colors hover:bg-black/25',
                     'focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none',
                   )}
                 >
@@ -145,7 +148,7 @@ export function HomeHero({
               )}
 
               {/* The school's own mark, on a plate that gives a dark logo
-                  something to sit on — dropped straight onto the green it would
+                  something to sit on — dropped straight onto the lilac it would
                   be legible for the schools whose mark happens to be light and
                   invisible for the rest, and which of those a tenant uploaded is
                   not knowable here.
