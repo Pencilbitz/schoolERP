@@ -290,7 +290,7 @@ export function CommunicationReportDetailView({
 
   if (!report) {
     return (
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-none border bg-card p-6 text-sm text-muted-foreground">
         There is no report with that name. Pick one from the reports index.
       </div>
     );
@@ -299,7 +299,7 @@ export function CommunicationReportDetailView({
   return (
     <div className="space-y-4">
       {shown.length > 0 && (
-        <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-4">
+        <div className="flex flex-wrap items-end gap-3 rounded-none border bg-card p-4">
           {shows('fromDate') && (
             <Field label="From date">
               <Input
@@ -375,7 +375,7 @@ export function CommunicationReportDetailView({
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-fill-4">
             {summary.map((item) => (
-              <div key={item.label} className="rounded-lg border bg-card px-4 py-3">
+              <div key={item.label} className="rounded-none border bg-card px-4 py-3">
                 <p className="text-xs text-muted-foreground">{item.label}</p>
                 <p className="mt-0.5 text-xl font-semibold tabular-nums">{item.value}</p>
               </div>
@@ -404,7 +404,7 @@ export function CommunicationReportDetailView({
           />
 
           {envelope?.notes && envelope.notes.length > 0 && (
-            <div className="rounded-lg border bg-card p-4 text-sm">
+            <div className="rounded-none border bg-card p-4 text-sm">
               <p className="flex items-center gap-1.5 font-medium">
                 <Info className="size-4 text-info-strong" aria-hidden />
                 How to read this

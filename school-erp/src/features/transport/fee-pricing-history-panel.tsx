@@ -74,7 +74,7 @@ export function PricingHistory({ runs }: { runs: PricingRun[] }) {
                 <td className="max-w-[18rem] px-4 py-2.5 align-top">
                   {run.hasFile ? (
                     <a
-                      className="flex items-center gap-1.5 text-sm text-primary underline-offset-4 hover:underline"
+                      className="flex items-center gap-1.5 text-sm text-primary-strong underline-offset-4 hover:underline"
                       href={`/api/transport/fee-pricing/file?run=${encodeURIComponent(run.id)}`}
                       title={`Download ${run.fileName}`}
                     >

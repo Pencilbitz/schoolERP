@@ -779,7 +779,7 @@ function ProRataSample({ basis }: { basis: ProRataBasis }) {
                     row.charged === 0
                       ? "text-muted-foreground"
                       : row.charged < row.price
-                        ? "text-primary"
+                        ? "text-primary-strong"
                         : "text-foreground",
                   )}
                 >

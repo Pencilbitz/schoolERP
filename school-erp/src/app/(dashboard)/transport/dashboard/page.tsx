@@ -41,7 +41,6 @@ import { TaskCards } from '@/components/shared/task-cards';
 import { EmptyState } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import {
   EXPIRY_WARNING_DAYS,
   loadTransportDashboardAnalytics,
@@ -85,9 +84,8 @@ export const metadata: Metadata = { title: 'Transport dashboard' };
 export default async function TransportDashboardPage() {
   await requirePage('transport');
 
-  const [analytics, layout] = await Promise.all([
+  const [analytics] = await Promise.all([
     loadTransportDashboardAnalytics(),
-    getDashboardLayout('transport'),
   ]);
 
   const {
@@ -1555,7 +1553,7 @@ export default async function TransportDashboardPage() {
         </GlassPanel>
       )}
 
-      <ArrangeableDashboard storageKey="transport" widgets={widgets} saved={layout} />
+      <ArrangeableDashboard widgets={widgets} />
     </DashField>
   );
 }

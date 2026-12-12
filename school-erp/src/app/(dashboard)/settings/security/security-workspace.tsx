@@ -123,11 +123,11 @@ export function SecurityWorkspace({
       {/* ── The title card ─────────────────────────────────────────────── */}
       <section className="surface-card overflow-hidden">
         <div
-          className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+          className="h-[3px] w-full hidden"
           aria-hidden
         />
 
-        <div className="flex flex-wrap items-start gap-4 bg-gradient-to-br from-primary-subtle/60 to-transparent px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap items-start gap-4 px-4 py-4 sm:px-5">
           <Button
             asChild
             variant="ghost"
@@ -278,11 +278,11 @@ function DevicesBoard({
   return (
     <section className="surface-card overflow-hidden">
       <div
-        className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+        className="h-[3px] w-full hidden"
         aria-hidden
       />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 bg-gradient-to-br from-primary-subtle/40 to-transparent px-4 py-3.5 sm:px-5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
           <p className="text-sm font-semibold">Devices signed in</p>
           <p className="text-xs text-muted-foreground">
@@ -595,11 +595,11 @@ function SignInsBoard({ rows }: { rows: LoginHistoryRow[] }) {
   return (
     <section className="surface-card overflow-hidden">
       <div
-        className="h-[3px] w-full bg-gradient-to-r from-warning via-warning/60 to-warning/5"
+        className="h-[3px] w-full hidden"
         aria-hidden
       />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 bg-gradient-to-br from-warning-subtle/40 to-transparent px-4 py-3.5 sm:px-5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
           <p className="text-sm font-semibold">Recent sign-in attempts</p>
           <p className="text-xs text-muted-foreground">

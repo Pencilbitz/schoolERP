@@ -257,7 +257,7 @@ export function FormsList({
               className={cn(
                 'rounded-xl px-2 py-1.5 text-center transition-colors',
                 active
-                  ? 'border border-border bg-card text-primary shadow-sm'
+                  ? 'border border-border bg-card text-primary-strong shadow-sm'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >

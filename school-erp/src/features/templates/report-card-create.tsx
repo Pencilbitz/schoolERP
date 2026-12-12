@@ -217,10 +217,10 @@ export function ReportCardCreate({
       {/* ── The title card ───────────────────────────────────────────────── */}
       <section className="surface-card overflow-hidden">
         <div
-          className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+          className="h-[3px] w-full hidden"
           aria-hidden
         />
-        <div className="flex items-start gap-3 bg-gradient-to-br from-primary-subtle/60 to-transparent px-4 py-4 sm:px-5">
+        <div className="flex items-start gap-3 px-4 py-4 sm:px-5">
           <Button
             asChild
             variant="ghost"
@@ -363,7 +363,7 @@ export function ReportCardCreate({
                 className={cn(
                   'cursor-pointer rounded-lg border-2 p-4 text-left transition-colors',
                   start === option.key
-                    ? 'border-primary bg-gradient-to-br from-primary-subtle/70 to-transparent'
+                    ? 'border-primary bg-primary-subtle/50'
                     : 'border-border hover:bg-surface',
                   disabled && 'cursor-not-allowed opacity-50 hover:bg-transparent',
                 )}

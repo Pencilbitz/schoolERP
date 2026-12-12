@@ -227,7 +227,7 @@ function PermissionRow({
             ? 'bg-success-subtle text-success-strong'
             : state === 'blocked'
               ? 'bg-warning-subtle text-warning-strong'
-              : 'bg-primary-subtle text-primary',
+              : 'bg-primary-subtle text-primary-strong',
         )}
       >
         {state === 'granted' ? (

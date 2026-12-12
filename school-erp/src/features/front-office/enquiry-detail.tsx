@@ -162,7 +162,7 @@ export function EnquiryDetail({
             {enquiry.type === 'courier' && (
               <div className="pt-4 border-t space-y-3">
                 <div className="text-xs font-semibold text-muted-foreground uppercase flex items-center gap-1.5">
-                  <PackageCheck className="size-4 text-primary" />
+                  <PackageCheck className="size-4 text-primary-strong" />
                   Courier / Parcel Details
                 </div>
                 <div className="grid grid-cols-2 gap-4 text-sm">
@@ -245,7 +245,7 @@ export function EnquiryDetail({
         <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <UserCheck className="size-4 text-primary" />
+              <UserCheck className="size-4 text-primary-strong" />
               Assignment
             </CardTitle>
           </CardHeader>

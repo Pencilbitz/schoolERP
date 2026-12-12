@@ -337,7 +337,7 @@ export async function LibraryPortalScreen({
                         href={href}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-sm font-medium text-primary underline underline-offset-2"
+                        className="text-sm font-medium text-primary-strong underline underline-offset-2"
                       >
                         Open
                       </a>

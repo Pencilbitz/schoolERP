@@ -380,7 +380,7 @@ export function WalletRegister({
                               ? "bg-muted text-muted-foreground"
                               : row.status !== "active"
                                 ? "bg-warning/15 text-warning-strong"
-                                : "bg-primary/10 text-primary",
+                                : "bg-primary/10 text-primary-strong",
                           )}
                         >
                           {initials(row.studentName)}

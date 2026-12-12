@@ -485,7 +485,7 @@ function QuestionField({
                 return (
                   <li key={file.path} className="flex items-center gap-3 px-3 py-2.5 text-sm">
                     <span
-                      className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                      className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-strong"
                       aria-hidden
                     >
                       <Glyph className="size-4" />
@@ -554,14 +554,14 @@ function QuestionField({
                     : 'border-primary/35 bg-primary/[0.03] hover:border-primary/60 hover:bg-primary/5',
                 )}
               >
-                <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary-strong">
                   {uploading ? (
                     <Loader2 className="size-5 animate-spin" aria-hidden />
                   ) : (
                     <UploadCloud className="size-5" aria-hidden />
                   )}
                 </span>
-                <span className="text-sm font-semibold text-primary">
+                <span className="text-sm font-semibold text-primary-strong">
                   {uploading
                     ? 'Uploading…'
                     : files.length > 0

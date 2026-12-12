@@ -185,7 +185,7 @@ export function GlassPanel({
         <Link
           href={more.href}
           prefetch={false}
-          className="group flex items-center justify-between gap-2 border-t border-border/50 px-5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/35 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="group flex items-center justify-between gap-2 border-t border-border/50 px-5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/35 hover:text-primary-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {more.label}
           <ChevronRight

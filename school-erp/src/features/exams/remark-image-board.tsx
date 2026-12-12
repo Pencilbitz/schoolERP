@@ -222,7 +222,7 @@ function Tile({
   const input = useRef<HTMLInputElement>(null);
 
   return (
-    <li className="overflow-hidden rounded-lg border border-border bg-card">
+    <li className="overflow-hidden rounded-none border border-border bg-card">
       <div className="relative flex aspect-4/3 items-center justify-center bg-muted/40">
         {url ? (
           /* A bucket URL whose host is not in the image config, and a thumbnail

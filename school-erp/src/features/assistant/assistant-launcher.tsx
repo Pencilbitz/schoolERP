@@ -389,7 +389,7 @@ export function AssistantLauncher({
           'bottom-[calc(var(--app-dock-inset,0px)+1rem)]',
         )}
       >
-        <Sparkles className="size-4 text-primary" aria-hidden />
+        <Sparkles className="size-4 text-primary-strong" aria-hidden />
         <span className="hidden text-sm font-medium sm:inline">Ask</span>
       </button>
     );
@@ -408,7 +408,7 @@ export function AssistantLauncher({
     >
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <div className="flex items-center gap-1 border-b border-border px-3 py-2">
-        <Sparkles className="size-4 shrink-0 text-primary" aria-hidden />
+        <Sparkles className="size-4 shrink-0 text-primary-strong" aria-hidden />
         <p className="flex-1 truncate text-sm font-semibold">Assistant</p>
 
         <Button
@@ -418,7 +418,7 @@ export function AssistantLauncher({
           aria-label="What you remember about me"
           onClick={() => (drawer === 'memory' ? setDrawer('none') : showMemory())}
         >
-          <Brain className={cn('size-4', drawer === 'memory' && 'text-primary')} aria-hidden />
+          <Brain className={cn('size-4', drawer === 'memory' && 'text-primary-strong')} aria-hidden />
         </Button>
         <Button
           variant="ghost"
@@ -427,7 +427,7 @@ export function AssistantLauncher({
           aria-label="Earlier conversations"
           onClick={() => (drawer === 'history' ? setDrawer('none') : showHistory())}
         >
-          <History className={cn('size-4', drawer === 'history' && 'text-primary')} aria-hidden />
+          <History className={cn('size-4', drawer === 'history' && 'text-primary-strong')} aria-hidden />
         </Button>
         {speech.supported && (
           <Button
@@ -438,7 +438,7 @@ export function AssistantLauncher({
             onClick={() => speech.setOn(!speech.on)}
           >
             {speech.on ? (
-              <Volume2 className="size-4 text-primary" aria-hidden />
+              <Volume2 className="size-4 text-primary-strong" aria-hidden />
             ) : (
               <VolumeX className="size-4" aria-hidden />
             )}

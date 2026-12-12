@@ -302,13 +302,13 @@ export function DataTable<TData>({
                               onClick={header.column.getToggleSortingHandler()}
                               className={cn(
                                 '-mx-1 inline-flex items-center gap-1 rounded-sm px-1 py-0.5 transition-colors',
-                                'hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                'hover:text-primary-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                                 // On a right-aligned column the sort arrow goes
                                 // FIRST, so the heading's right edge lands over
                                 // the figures' right edge rather than an icon's
                                 // width away from it.
                                 align === 'right' && 'flex-row-reverse',
-                                header.column.getIsSorted() && 'text-primary',
+                                header.column.getIsSorted() && 'text-primary-strong',
                               )}
                             >
                               {flexRender(header.column.columnDef.header, header.getContext())}
@@ -399,7 +399,7 @@ function DataTablePagination<TData>({
     <div className="flex flex-col gap-3 border-t border-card-border bg-surface px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-xs text-muted-foreground">
         {selectedCount > 0 ? (
-          <span className="font-semibold text-primary">{selectedCount} selected</span>
+          <span className="font-semibold text-primary-strong">{selectedCount} selected</span>
         ) : (
           <>
             Showing <span className="font-semibold text-foreground">{from}</span>–

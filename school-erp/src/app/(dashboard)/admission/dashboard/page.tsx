@@ -46,7 +46,6 @@ import {
 import { getAdmissionAnalytics, type SeasonEnquiry } from '@/features/admission/dashboard-analytics';
 import { getAcademicYear } from '@/lib/academic-year';
 import { requirePage } from '@/lib/auth/session';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import { getEnquiryFeeStatus } from '@/features/admission/queries';
 import { formatCurrency, formatDate, formatNumber } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
@@ -116,11 +115,10 @@ export default async function AdmissionDashboardPage() {
       'id, student_name, enquiry_no, class_applied, gender, source, status, outcome, submitted_online, previous_school, follow_up_date, date_of_admission, student_id, created_at, updated_at',
     );
 
-  const [statsResult, recentResult, seasonResult, layout] = await Promise.all([
+  const [statsResult, recentResult, seasonResult] = await Promise.all([
     supabase.rpc('admission_dashboard', { p_session_id: sessionId }),
     sessionId ? recentQuery.eq('academic_session_id', sessionId) : recentQuery,
     sessionId ? seasonQuery.eq('academic_session_id', sessionId) : seasonQuery,
-    getDashboardLayout('admission'),
   ]);
 
   const season = (seasonResult.data ?? []) as SeasonEnquiry[];
@@ -1285,7 +1283,7 @@ export default async function AdmissionDashboardPage() {
         </GlassPanel>
       )}
 
-      <ArrangeableDashboard storageKey="admission" widgets={widgets} saved={layout} />
+      <ArrangeableDashboard widgets={widgets} />
     </DashField>
   );
 }

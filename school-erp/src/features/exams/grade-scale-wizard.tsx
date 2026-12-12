@@ -309,7 +309,7 @@ export function GradeScaleWizard({
                 disabled={index > step}
                 className={cn(
                   'flex shrink-0 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-xs font-medium transition-colors',
-                  index === step && 'bg-primary/10 text-primary',
+                  index === step && 'bg-primary/10 text-primary-strong',
                   index < step && 'text-muted-foreground hover:text-foreground',
                   index > step && 'cursor-default text-muted-foreground/60',
                 )}

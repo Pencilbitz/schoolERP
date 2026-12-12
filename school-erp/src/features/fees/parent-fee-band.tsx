@@ -149,7 +149,7 @@ export function ParentFeeBand({
     <section className="overflow-hidden rounded-card border border-card-border bg-card text-card-foreground shadow-[var(--card-shadow)]">
       <div className={cn('h-[3px] w-full bg-gradient-to-r', band.crown)} aria-hidden />
 
-      <div className={cn('bg-gradient-to-br to-transparent p-5 sm:p-6', band.wash)}>
+      <div className={cn(' p-5 sm:p-6', band.wash)}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1 basis-56 space-y-1.5">
             <p className="flex items-center gap-2 text-sm font-semibold">

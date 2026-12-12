@@ -55,7 +55,7 @@ import type { FeeFineDueDateRow } from '@/types/database';
  * that was never generated.
  */
 const TONES = {
-  primary: { bar: 'bg-primary', ink: 'text-primary', fill: 'bg-primary-subtle/40' },
+  primary: { bar: 'bg-primary', ink: 'text-primary-strong', fill: 'bg-primary-subtle/40' },
   success: { bar: 'bg-success', ink: 'text-success-strong', fill: 'bg-success-subtle/40' },
   warning: { bar: 'bg-warning', ink: 'text-warning-strong', fill: 'bg-warning-subtle/40' },
   info: { bar: 'bg-info', ink: 'text-info-strong', fill: 'bg-info-subtle/40' },

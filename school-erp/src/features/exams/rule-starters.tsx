@@ -55,7 +55,7 @@ function StarterShell({
   return (
     <div className="rounded-lg border border-dashed border-border bg-surface/40 p-3">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
-        <Icon className="size-4 shrink-0 text-primary" aria-hidden />
+        <Icon className="size-4 shrink-0 text-primary-strong" aria-hidden />
         {title}
         <span className="text-xs font-normal text-muted-foreground">{hint}</span>
       </p>

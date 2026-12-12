@@ -79,7 +79,7 @@ export function CollectionHistory({ runs }: { runs: CollectionRun[] | null }) {
               <div className="space-y-0.5 text-xs text-muted-foreground">
                 {run.hasFile ? (
                   <a
-                    className="flex max-w-full items-center gap-1.5 text-primary underline-offset-4 hover:underline"
+                    className="flex max-w-full items-center gap-1.5 text-primary-strong underline-offset-4 hover:underline"
                     href={`/api/fees/bulk-collect/file?run=${encodeURIComponent(run.id)}`}
                     title={`Download ${run.fileName}`}
                   >

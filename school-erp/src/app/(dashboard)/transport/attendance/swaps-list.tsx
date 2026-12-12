@@ -63,7 +63,7 @@ export function SwapsList({ rows, today, canEdit }: { rows: OverrideRow[]; today
             {day === today && <Badge variant="info">Today</Badge>}
             <span className="font-normal text-muted-foreground">· {items.length} swap{items.length === 1 ? '' : 's'}</span>
           </h3>
-          <div className="divide-y overflow-hidden rounded-xl border bg-card">
+          <div className="divide-y overflow-hidden rounded-none border bg-card">
             {items.map((row) => (
               <div key={row.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
                 <div className="w-44 min-w-0">

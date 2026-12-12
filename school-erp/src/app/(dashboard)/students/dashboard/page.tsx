@@ -42,7 +42,6 @@ import { Button } from '@/components/ui/button';
 import { getStudentsAnalytics } from '@/features/students/dashboard-analytics';
 import { getDirectEnrolNotice } from '@/features/students/direct-enrol';
 import { AddStudentButton } from '@/features/students/direct-enrol-dialog';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import { getAcademicYear } from '@/lib/academic-year';
 import { requirePage } from '@/lib/auth/session';
 import { formatDate, formatNumber, fullName } from '@/lib/format';
@@ -92,11 +91,10 @@ export default async function StudentsDashboardPage() {
     .order('created_at', { ascending: false })
     .limit(6);
 
-  const [statsResult, recentResult, analytics, layout, directEnrol] = await Promise.all([
+  const [statsResult, recentResult, analytics, directEnrol] = await Promise.all([
     supabase.rpc('students_dashboard', { p_session_id: sessionId }),
     sessionId ? recentQuery.eq('academic_session_id', sessionId) : recentQuery,
     getStudentsAnalytics(sessionId),
-    getDashboardLayout('students'),
     // Which door "Add student" opens. See `AddStudentButton`.
     getDirectEnrolNotice(),
   ]);
@@ -1378,7 +1376,7 @@ export default async function StudentsDashboardPage() {
         </GlassPanel>
       )}
 
-      <ArrangeableDashboard storageKey="students" widgets={widgets} saved={layout} />
+      <ArrangeableDashboard widgets={widgets} />
     </DashField>
   );
 }

@@ -18,11 +18,19 @@ import {
   CalendarDays,
   CalendarOff,
   CalendarRange,
-  ChevronLeft,
-  ChevronRight,
   List,
   Repeat,
 } from '@/components/icons';
+import {
+  CalendarChip,
+  CalendarChips,
+  CalendarDayNumber,
+  CalendarGrid,
+  CalendarNav,
+  CalendarWeekdays,
+  WEEK_STARTS_ON,
+  calendarCell,
+} from '@/components/shared/month-calendar';
 import { EmptyState } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -102,8 +110,8 @@ export function PortalCalendar({
   const grid = useMemo(
     () =>
       eachDayOfInterval({
-        start: startOfWeek(startOfMonth(cursor)),
-        end: endOfWeek(endOfMonth(cursor)),
+        start: startOfWeek(startOfMonth(cursor), { weekStartsOn: WEEK_STARTS_ON }),
+        end: endOfWeek(endOfMonth(cursor), { weekStartsOn: WEEK_STARTS_ON }),
       }),
     [cursor],
   );
@@ -231,35 +239,17 @@ export function PortalCalendar({
                   }`
             }
             actions={
-              <>
+              <CalendarNav onPrevious={() => moveMonth(-1)} onNext={() => moveMonth(1)}>
                 <Button
                   type="button"
-                  variant="outline"
-                  size="icon"
-                  aria-label="Previous month"
-                  onClick={() => moveMonth(-1)}
-                >
-                  <ChevronLeft className="size-4" aria-hidden />
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
                   onClick={() => jumpTo(today)}
                   disabled={isSameMonth(cursor, parseISO(today)) && selected === today}
                 >
                   Today
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  aria-label="Next month"
-                  onClick={() => moveMonth(1)}
-                >
-                  <ChevronRight className="size-4" aria-hidden />
-                </Button>
-              </>
+              </CalendarNav>
             }
             footer={
               next ? (
@@ -275,7 +265,7 @@ export function PortalCalendar({
                   <button
                     type="button"
                     onClick={() => jumpTo(next.occurrence.start_date)}
-                    className="font-medium text-primary underline underline-offset-2"
+                    className="font-medium text-primary-strong underline underline-offset-2"
                   >
                     Show it
                   </button>
@@ -285,20 +275,8 @@ export function PortalCalendar({
               )
             }
           >
-            <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-              {/* Three letters, not initials: "S M T W T F S" has two of each S
-                  and T, and telling which is Sunday means counting from the
-                  left edge every time. */}
-              {WEEKDAYS.map((day) => (
-                <div
-                  key={day}
-                  className="pb-1 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground"
-                >
-                  <span className="sm:hidden">{day.slice(0, 1)}</span>
-                  <span className="hidden sm:inline">{day}</span>
-                </div>
-              ))}
-
+            <CalendarWeekdays />
+            <CalendarGrid>
               {grid.map((day) => {
                 const iso = format(day, ISO_DATE);
                 const entries = byDay.get(iso) ?? [];
@@ -307,21 +285,17 @@ export function PortalCalendar({
                 const isToday = iso === today;
                 const isSelected = iso === selected;
 
-                const face = cn(
-                  'flex min-h-14 w-full flex-col items-center gap-1 rounded-lg border p-1 text-center sm:min-h-20 sm:items-stretch sm:p-1.5 sm:text-left',
-                  outside ? 'border-transparent text-muted-foreground/35' : 'border-border/70',
-                  closed && !outside && 'border-destructive/30 bg-destructive/5',
-                  isToday && 'ring-2 ring-inset ring-primary',
-                  isSelected && 'border-primary bg-primary/5 ring-2 ring-primary',
-                );
-
                 /* The padding cells are drawn and not clickable. They exist to
                    keep the weeks square; selecting one would move the reader to
                    a day that is not in the month they are looking at. */
                 if (outside) {
                   return (
-                    <div key={iso} className={face} aria-hidden>
-                      <span className="text-xs tabular-nums">{format(day, 'd')}</span>
+                    <div
+                      key={iso}
+                      className={calendarCell({ outside: true, className: 'min-h-14 sm:min-h-24' })}
+                      aria-hidden
+                    >
+                      <CalendarDayNumber day={day.getDate()} outside />
                     </div>
                   );
                 }
@@ -340,35 +314,34 @@ export function PortalCalendar({
                     aria-pressed={isSelected}
                     aria-label={label}
                     title={label}
-                    className={cn(
-                      face,
-                      'cursor-pointer transition hover:border-primary/50 hover:bg-muted/50',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    )}
+                    className={calendarCell({
+                      interactive: true,
+                      className: cn(
+                        'min-h-14 sm:min-h-24',
+                        closed && 'bg-destructive-subtle/50 hover:bg-destructive-subtle',
+                        isSelected && 'bg-primary-subtle ring-2 ring-primary ring-inset hover:bg-primary-subtle',
+                      ),
+                    })}
                   >
-                    <span
-                      className={cn(
-                        'flex size-6 shrink-0 items-center justify-center rounded-full text-xs tabular-nums',
-                        isToday && 'bg-primary font-semibold text-primary-foreground',
-                        !isToday && entries.length > 0 && 'font-semibold',
-                      )}
-                    >
-                      {format(day, 'd')}
-                    </span>
+                    <CalendarDayNumber
+                      day={day.getDate()}
+                      today={isToday}
+                      className={cn(!isToday && entries.length > 0 && 'font-semibold')}
+                    />
 
-                    {/* Dots on every screen, and the first name as well where
-                        there is room for it. The dots are what make a busy week
-                        findable at a glance; the name is what stops a desktop
-                        reader having to tap a cell to learn anything. */}
+                    {/* Colour bars on a phone, where a cell is too narrow for a
+                        name, and named chips where there is room. The bars are
+                        what make a busy week findable at a glance; the names
+                        stop a desktop reader having to tap a cell to learn
+                        anything. */}
                     {entries.length > 0 && (
-                      <span className="flex w-full min-w-0 flex-1 flex-col items-center gap-1 sm:items-start">
-                        <span className="flex items-center justify-center gap-0.5">
+                      <>
+                        <span className="flex flex-wrap items-center gap-0.5 lg:hidden" aria-hidden>
                           {entries.slice(0, 4).map((entry) => (
                             <span
-                              key={`${entry.occurrence.id}-dot`}
-                              className="size-1.5 rounded-full"
+                              key={`${entry.occurrence.id}-bar`}
+                              className="h-1.5 w-3 rounded-full"
                               style={{ backgroundColor: entry.row.color }}
-                              aria-hidden
                             />
                           ))}
                           {entries.length > 4 && (
@@ -378,25 +351,24 @@ export function PortalCalendar({
                           )}
                         </span>
 
-                        <span className="hidden w-full min-w-0 flex-col gap-0.5 lg:flex">
-                          <span
-                            className="min-w-0 truncate rounded px-1 py-0.5 text-[11px] leading-tight"
-                            style={{ backgroundColor: `${entries[0].row.color}1f` }}
-                          >
-                            {entries[0].row.name}
-                          </span>
-                          {entries.length > 1 && (
-                            <span className="px-1 text-[10px] leading-tight text-muted-foreground">
-                              +{entries.length - 1} more
+                        <CalendarChips className="hidden lg:flex">
+                          {entries.slice(0, 2).map((entry) => (
+                            <CalendarChip key={`${entry.occurrence.id}-chip`} color={entry.row.color}>
+                              {entry.row.name}
+                            </CalendarChip>
+                          ))}
+                          {entries.length > 2 && (
+                            <span className="self-center text-[10px] text-muted-foreground">
+                              +{entries.length - 2} more
                             </span>
                           )}
-                        </span>
-                      </span>
+                        </CalendarChips>
+                      </>
                     )}
                   </button>
                 );
               })}
-            </div>
+            </CalendarGrid>
 
             {legend.length > 0 && (
               <ul className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
@@ -539,8 +511,6 @@ type Entry = {
   row: CalendarSeries;
   occurrence: CalendarSeries['occurrences'][number];
 };
-
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 /**
  * Every ISO day an occurrence covers.

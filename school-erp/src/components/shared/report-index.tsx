@@ -52,7 +52,7 @@ export const REPORT_TONE_CLASSES: Record<ReportTone, { chip: string; rail: strin
     primary: {
       chip: 'bg-primary-subtle text-primary-subtle-foreground',
       rail: 'bg-primary/60',
-      jump: 'hover:border-primary/45 hover:text-primary',
+      jump: 'hover:border-primary/45 hover:text-primary-strong',
     },
     info: {
       chip: 'bg-info-subtle text-info-strong',
@@ -146,12 +146,12 @@ export function ReportIndexCard({ report, tone }: { report: ReportIndexEntry; to
             </Badge>
           ) : report.external ? (
             <ExternalLink
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary"
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary-strong"
               aria-label="Opens a purpose-built screen rather than a table"
             />
           ) : (
             <ArrowRight
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong"
               aria-hidden
             />
           )}
@@ -183,7 +183,7 @@ export function ReportIndexCard({ report, tone }: { report: ReportIndexEntry; to
       href={report.href}
       className={cn(
         'surface-card group flex min-w-0 flex-col p-3 transition-colors',
-        'hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm',
+        ' hover:border-primary/40 hover:shadow-sm',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
       )}
     >

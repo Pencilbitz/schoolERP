@@ -521,7 +521,7 @@ function ErrorRow({ group }: { group: ErrorGroup }) {
             * under the parent portal is a family that cannot pay a fee.
             */}
           {surfaceLabel(group.boundary) && (
-            <span className="rounded bg-primary-subtle px-1.5 py-0.5 text-[0.625rem] font-medium text-primary">
+            <span className="rounded bg-primary-subtle px-1.5 py-0.5 text-[0.625rem] font-medium text-primary-strong">
               {surfaceLabel(group.boundary)}
             </span>
           )}

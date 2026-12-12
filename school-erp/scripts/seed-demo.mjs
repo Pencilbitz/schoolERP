@@ -149,7 +149,7 @@ async function main() {
         currency: 'INR',
         currency_symbol: '₹',
         // The shell's own defaults (lilac), so the demo shows the product's theme.
-        theme: { primary: '#836489', accent: '#2971c6', radius: '0.5rem', mode: 'system' },
+        theme: { primary: '#a47dab', accent: '#2971c6', radius: '0.5rem', mode: 'system' },
         branding: { tagline: 'Learning for life' },
       })
       .eq('school_id', school.id),

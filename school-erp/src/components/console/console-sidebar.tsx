@@ -258,7 +258,7 @@ function NavLink({
               className={cn(
                 'shrink-0 rounded-sm px-1.5 py-0.5 text-[0.625rem] font-medium ring-1 ring-inset',
                 active
-                  ? 'bg-primary-subtle text-primary ring-primary/25'
+                  ? 'bg-primary-subtle text-primary-strong ring-primary/25'
                   : 'bg-muted text-muted-foreground ring-border',
               )}
             >

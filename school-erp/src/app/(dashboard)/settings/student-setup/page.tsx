@@ -42,9 +42,6 @@ const TABS: StudentSetupKey[] = [
  * unconfigured, which is worse than being turned away. Being turned away is
  * also not something they will meet by accident: the tile that opens this is
  * filtered by the same grant, and so is the menu row.
- *
- * Somebody meeting the module for the first time wants Guided setup, which is
- * the first row of the Students menu and walks these same seven in order.
  */
 export default async function StudentSetupPage({
   searchParams,

@@ -54,7 +54,7 @@ export function SubscriptionActions({
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2 rounded-lg border bg-card p-4">
+      <div className="space-y-2 rounded-none border bg-card p-4">
         <Button className="w-full" onClick={() => setChanging(true)}>
           <Pencil className="size-4" aria-hidden />
           Change subscription
@@ -65,7 +65,7 @@ export function SubscriptionActions({
         </Button>
       </div>
 
-      <div className="space-y-2 rounded-lg border bg-card p-4">
+      <div className="space-y-2 rounded-none border bg-card p-4">
         <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Move status
         </p>

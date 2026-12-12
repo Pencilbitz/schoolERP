@@ -200,7 +200,7 @@ export function FaceEnrolmentCard({ schoolId, status, onSubmitted, again = false
     <div className="space-y-4">
       <div className="space-y-1">
         <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <ScanFace className="size-4 text-primary" aria-hidden />
+          <ScanFace className="size-4 text-primary-strong" aria-hidden />
           {again ? 'Register your face again' : 'Register your face'}
         </p>
         <p className="text-sm text-muted-foreground">

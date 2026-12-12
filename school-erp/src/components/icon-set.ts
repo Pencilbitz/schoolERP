@@ -23,7 +23,7 @@
  * chevron, so `ArrowRight` (an arrow with a shaft) is `ArrowRight02` and only
  * `ChevronRight` is `ArrowRight01`.
  */
-import type { JSX, Ref } from 'react';
+import { createElement, type JSX, type Ref } from 'react';
 import { HugeiconsIcon, type HugeiconsIconProps, type IconSvgElement } from '@hugeicons/react';
 import {
   Activity01Icon as HiActivity01,
@@ -397,7 +397,13 @@ function icon(glyph: IconSvgElement, name: string): AppIcon {
   const Icon: AppIcon = (props) => {
     const labelled =
       props['aria-label'] != null || props['aria-labelledby'] != null || props.role != null;
-    return <HugeiconsIcon icon={glyph} aria-hidden={labelled ? undefined : true} {...props} />;
+    // `createElement`, not JSX, so this file is plain `.ts` the CI scripts can
+    // load under Node's type stripping (which does not compile JSX).
+    return createElement(HugeiconsIcon, {
+      icon: glyph,
+      'aria-hidden': labelled ? undefined : true,
+      ...props,
+    });
   };
   Icon.displayName = name;
   return Icon;

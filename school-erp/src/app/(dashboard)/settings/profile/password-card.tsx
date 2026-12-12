@@ -57,7 +57,7 @@ export function PasswordCard() {
     <Card id="password" className="scroll-mt-20">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <KeyRound className="size-4 text-primary" aria-hidden />
+          <KeyRound className="size-4 text-primary-strong" aria-hidden />
           Change password
         </CardTitle>
         <CardDescription>

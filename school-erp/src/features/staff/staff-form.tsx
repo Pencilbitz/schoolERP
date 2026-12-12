@@ -772,7 +772,7 @@ function StaffDocuments({ staff, canEdit }: { staff: StaffRow; canEdit: boolean 
             }}
           />
 
-          <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary-strong">
             <UploadCloud className="size-5" aria-hidden />
           </span>
 

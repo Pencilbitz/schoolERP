@@ -183,7 +183,7 @@ export function AccountSwitcherItems({
             {pending ? (
               <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />
             ) : isCurrent ? (
-              <Check className="size-4 shrink-0 text-primary" aria-hidden />
+              <Check className="size-4 shrink-0 text-primary-strong" aria-hidden />
             ) : (
               /*
                 A button inside a menu item, and it has to stop the item's own

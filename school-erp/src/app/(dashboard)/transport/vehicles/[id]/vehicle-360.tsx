@@ -473,7 +473,7 @@ export function Vehicle360({
                     return (
                       <li key={route.id} className="space-y-2 px-4 py-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <Link href={`/transport/routes/${route.id}`} className="font-semibold text-primary hover:underline">
+                          <Link href={`/transport/routes/${route.id}`} className="font-semibold text-primary-strong hover:underline">
                             {route.name}
                             {route.code && <span className="ml-1 font-mono text-muted-foreground">({route.code})</span>}
                           </Link>
@@ -526,7 +526,7 @@ export function Vehicle360({
                             </p>
                             <p className="flex flex-wrap items-center gap-x-3 text-[11px] text-muted-foreground">
                               {member.phone && (
-                                <a href={`tel:${member.phone}`} className="inline-flex items-center gap-1 font-mono hover:text-primary">
+                                <a href={`tel:${member.phone}`} className="inline-flex items-center gap-1 font-mono hover:text-primary-strong">
                                   <Phone className="size-3" /> {member.phone}
                                 </a>
                               )}

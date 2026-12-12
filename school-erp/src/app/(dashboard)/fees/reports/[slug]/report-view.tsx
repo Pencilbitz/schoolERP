@@ -121,7 +121,7 @@ export function ReportView({
     <div className="space-y-4">
       {/* ---- Filters ------------------------------------------------------- */}
       {definition.filters.length > 0 && (
-        <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-4">
+        <div className="flex flex-wrap items-end gap-3 rounded-none border bg-card p-4">
           {shows('from') && (
             <Field label="From">
               <Input
@@ -293,7 +293,7 @@ export function ReportView({
           {result.highlights.length > 0 && (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-fill-4">
               {result.highlights.map((item) => (
-                <div key={item.label} className="rounded-lg border bg-card px-4 py-3">
+                <div key={item.label} className="rounded-none border bg-card px-4 py-3">
                   <p className="text-xs text-muted-foreground">{item.label}</p>
                   <p className="mt-0.5 text-xl font-semibold tabular-nums">{item.value}</p>
                 </div>
@@ -339,7 +339,7 @@ export function ReportView({
 
       {/* ---- What this does not count -------------------------------------- */}
       {result.caveats.length > 0 && missing.length === 0 && (
-        <div className="rounded-lg border bg-card p-4 text-sm">
+        <div className="rounded-none border bg-card p-4 text-sm">
           <p className="flex items-center gap-1.5 font-medium">
             <Info className="size-4 text-info-strong" aria-hidden />
             How to read this

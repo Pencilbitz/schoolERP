@@ -14,8 +14,7 @@ const YEAR = 60 * 60 * 24 * 365;
 /**
  * Remembers that somebody folded a stretch of their dashboard shut.
  *
- * Deliberately ungated, for the same reason `saveDashboardLayout` is: there is
- * nothing here to protect. The value is a list of band names this browser wants
+ * Deliberately ungated: there is nothing here to protect. The value is a list of band names this browser wants
  * folded, it is read by nothing but the band component, and every panel inside
  * a band is separately gated by the page that renders it. Folding a band you
  * are allowed to see reveals nothing; naming one reveals nothing either.

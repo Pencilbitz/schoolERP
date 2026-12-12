@@ -512,7 +512,7 @@ export function VehiclesManager({
                           <div className="min-w-0">
                             <Link
                               href={`/transport/vehicles/${vehicle.id}`}
-                              className="font-mono text-xs font-semibold text-primary hover:underline"
+                              className="font-mono text-xs font-semibold text-primary-strong hover:underline"
                             >
                               {vehicle.registration_no}
                             </Link>
@@ -570,7 +570,7 @@ export function VehiclesManager({
                             asChild
                             variant="outline"
                             size="sm"
-                            className="h-8 gap-0.5 px-2 text-[11px] font-semibold text-primary"
+                            className="h-8 gap-0.5 px-2 text-[11px] font-semibold text-primary-strong"
                             title="Open this bus's 360° view — seats, trips, fuel, service and documents"
                           >
                             <Link href={`/transport/vehicles/${vehicle.id}`}>
@@ -625,7 +625,7 @@ export function VehiclesManager({
                   <ComplianceChip vehicleId={vehicle.id} />
                 </div>
 
-                <p className="mt-2 inline-flex items-center gap-0.5 text-[11px] font-semibold text-primary">
+                <p className="mt-2 inline-flex items-center gap-0.5 text-[11px] font-semibold text-primary-strong">
                   Open 360° view <ChevronRight className="size-3" />
                 </p>
 

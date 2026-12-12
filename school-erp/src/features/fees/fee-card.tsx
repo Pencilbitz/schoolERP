@@ -80,7 +80,7 @@ export function FeeCard({
     <Card
       className={cn(
         'group relative h-full gap-3 overflow-hidden pl-6 transition-all',
-        'hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md',
+        ' hover:border-primary/45 hover:shadow-md',
         'focus-within:border-primary/45 focus-within:shadow-md',
         // Faded, not hidden and not struck through: a retired head is still a
         // real record somebody may need to open and restore.

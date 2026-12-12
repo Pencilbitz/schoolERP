@@ -205,12 +205,12 @@ export function ExamHierarchy({
       {/* ------------------------------------------------------------ Legend */}
       <section className="overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)]">
         <div
-          className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+          className="h-[3px] w-full hidden"
           aria-hidden
         />
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border bg-gradient-to-br from-primary/[0.07] to-transparent px-4 py-3 dark:from-primary/10">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border px-4 py-3 dark:from-primary/10">
           <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary"
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary-strong"
             aria-hidden
           >
             <GraduationCap className="size-4" />
@@ -509,14 +509,14 @@ function RootNode({
   rows: ExamListRow[];
 }) {
   return (
-    <div className="w-60 shrink-0 overflow-hidden rounded-xl border border-primary/30 bg-card shadow-[var(--card-shadow)]">
+    <div className="w-60 shrink-0 overflow-hidden rounded-none border border-primary/30 bg-card shadow-[var(--card-shadow)]">
       <div
-        className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+        className="h-[3px] w-full hidden"
         aria-hidden
       />
-      <div className="flex items-start gap-3 bg-gradient-to-br from-primary/[0.07] to-transparent px-3 py-3 dark:from-primary/10">
+      <div className="flex items-start gap-3 px-3 py-3 dark:from-primary/10">
         <span
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary-strong"
           aria-hidden
         >
           <GraduationCap className="size-4.5" />
@@ -603,11 +603,11 @@ function TermBranch({
     <div className="flex items-center">
       <div
         className={cn(
-          'w-56 shrink-0 overflow-hidden rounded-xl border bg-card shadow-[var(--card-shadow)]',
+          'w-56 shrink-0 overflow-hidden rounded-none border bg-card shadow-[var(--card-shadow)]',
           tone.rim,
         )}
       >
-        <div className={cn('bg-gradient-to-br to-transparent px-3 py-2.5', tone.wash)}>
+        <div className={cn(' px-3 py-2.5', tone.wash)}>
           <div className="flex items-start gap-2.5">
             <span
               className={cn(
@@ -790,7 +790,7 @@ function AssessmentNode({
       type="button"
       onClick={onOpen}
       className={cn(
-        'w-72 shrink-0 rounded-xl border-y border-r border-l-[3px] border-card-border bg-card px-3 py-2.5 text-left shadow-[var(--card-shadow)] transition-all hover:-translate-y-px hover:bg-surface/50 hover:shadow-[var(--card-shadow-hover)]',
+        'w-72 shrink-0 rounded-none border-y border-r border-l-[3px] border-card-border bg-card px-3 py-2.5 text-left shadow-[var(--card-shadow)] transition-all hover:-translate-y-px hover:bg-surface/50 hover:shadow-[var(--card-shadow-hover)]',
         status.rail,
         active && 'ring-2 ring-primary/40',
       )}
@@ -905,7 +905,7 @@ function SubjectNode({ subject, onOpen }: { subject: SubjectLeaf; onOpen: () => 
       type="button"
       onClick={onOpen}
       title="Open the assessment's panel to change this"
-      className="w-64 shrink-0 rounded-xl border border-card-border bg-card px-3 py-2.5 text-left shadow-[var(--card-shadow)] transition-all hover:-translate-y-px hover:bg-surface/50 hover:shadow-[var(--card-shadow-hover)]"
+      className="w-64 shrink-0 rounded-none border border-card-border bg-card px-3 py-2.5 text-left shadow-[var(--card-shadow)] transition-all hover:-translate-y-px hover:bg-surface/50 hover:shadow-[var(--card-shadow-hover)]"
     >
       <div className="flex items-start gap-2">
         <span
@@ -1417,7 +1417,7 @@ function AssessmentDetails({
                 className={cn(
                   'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] transition-colors disabled:opacity-60',
                   on
-                    ? 'border-primary bg-primary/10 font-medium text-primary'
+                    ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                     : 'border-border text-muted-foreground hover:bg-surface',
                 )}
               >
@@ -1634,7 +1634,7 @@ function SubjectRow({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border bg-card shadow-[var(--card-shadow)] transition-shadow',
+        'overflow-hidden rounded-none border bg-card shadow-[var(--card-shadow)] transition-shadow',
         open ? 'border-primary/40 shadow-[var(--card-shadow-hover)]' : 'border-card-border',
       )}
     >
@@ -1940,7 +1940,7 @@ function ColumnRow({
   const run = (work: () => Promise<unknown>) => startAction(() => void work());
 
   return (
-    <div className="rounded-lg border border-border bg-card px-2.5 py-2">
+    <div className="rounded-none border border-border bg-card px-2.5 py-2">
       <div className="flex items-center gap-2">
         <span
           className="flex size-5 shrink-0 items-center justify-center rounded bg-muted text-[10px] font-semibold text-muted-foreground tabular-nums"
@@ -2096,7 +2096,7 @@ function AddColumn({ subjectMapId, nextSerial }: { subjectMapId: string; nextSer
   }
 
   return (
-    <div className="mt-2 rounded-lg border border-primary/40 bg-card px-2.5 py-2">
+    <div className="mt-2 rounded-none border border-primary/40 bg-card px-2.5 py-2">
       <div className="flex flex-wrap items-end gap-2">
         <EditField label="Name" className="min-w-0 flex-1">
           <input

@@ -159,15 +159,6 @@ export const STATUS_MEANING: Record<AttendanceStatus, string> = {
 export const HALF_DAY_MEANING =
   'In class for part of the day — the school counts it as half a day attended.';
 
-/** The calendar cell's own fill — same status colours the rest of the app uses. */
-export const STATUS_CELL: Record<AttendanceStatus, string> = {
-  present: 'bg-success-subtle text-success-strong',
-  late: 'bg-warning-subtle text-warning-foreground',
-  leave: 'bg-info-subtle text-info-strong',
-  holiday: 'bg-muted text-muted-foreground',
-  absent: 'bg-destructive/10 text-destructive',
-};
-
 export const STATUS_DOT: Record<AttendanceStatus, string> = {
   present: 'bg-success-strong',
   late: 'bg-warning-strong',
@@ -175,6 +166,3 @@ export const STATUS_DOT: Record<AttendanceStatus, string> = {
   holiday: 'bg-muted-foreground/50',
   absent: 'bg-destructive',
 };
-
-/** Same fill as a declared holiday — a week off is a day with nothing to attend either. */
-export const WEEK_OFF_CELL = 'bg-muted text-muted-foreground';

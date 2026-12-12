@@ -733,7 +733,7 @@ export function TemplatesManager({
                           className={cn(
                             'rounded px-1.5 py-0.5',
                             template.term_id
-                              ? 'bg-primary/10 font-medium text-primary'
+                              ? 'bg-primary/10 font-medium text-primary-strong'
                               : 'bg-muted text-muted-foreground',
                           )}
                         >
@@ -745,7 +745,7 @@ export function TemplatesManager({
                           className={cn(
                             'rounded px-1.5 py-0.5',
                             template.exam_id
-                              ? 'bg-primary/10 font-medium text-primary'
+                              ? 'bg-primary/10 font-medium text-primary-strong'
                               : 'bg-muted text-muted-foreground',
                           )}
                         >
@@ -996,7 +996,7 @@ export function TemplatesManager({
                 className={cn(
                   'rounded-full border px-2.5 py-1 text-xs transition-colors',
                   axis === key
-                    ? 'border-primary bg-primary/10 font-medium text-primary'
+                    ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                     : 'border-border bg-background text-muted-foreground hover:bg-surface/60',
                 )}
               >
@@ -2534,7 +2534,7 @@ export function MappedClasses({
           {heads.map((name) => (
             <span
               key={name}
-              className="rounded bg-primary/10 px-1.5 py-0.5 text-[0.7rem] font-medium text-primary"
+              className="rounded bg-primary/10 px-1.5 py-0.5 text-[0.7rem] font-medium text-primary-strong"
             >
               {name}
             </span>

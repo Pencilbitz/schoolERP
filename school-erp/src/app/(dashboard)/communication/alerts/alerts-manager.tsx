@@ -465,7 +465,7 @@ export function AutomaticAlertsManager({
 
       {/* Sticky only while there is something to lose. */}
       {canEdit && dirty.length > 0 && (
-        <div className="sticky bottom-4 z-10 flex items-center justify-between gap-4 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
+        <div className="sticky bottom-4 z-10 flex items-center justify-between gap-4 rounded-none border border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
           <p className="text-xs font-bold">
             {dirty.length} {dirty.length === 1 ? 'alert' : 'alerts'} changed
           </p>
@@ -523,7 +523,7 @@ function RailItem({
       className={cn(
         'flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-2 text-start text-[11px] font-semibold transition-colors lg:w-full',
         active
-          ? 'border-primary/40 bg-primary/10 text-primary'
+          ? 'border-primary/40 bg-primary/10 text-primary-strong'
           : 'border-transparent bg-card text-muted-foreground hover:bg-accent/40 hover:text-foreground',
       )}
     >
@@ -582,7 +582,7 @@ function EventRow({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-xl border bg-card ps-4 pe-3.5 py-3 shadow-xs transition-colors',
+        'relative overflow-hidden rounded-none border bg-card ps-4 pe-3.5 py-3 shadow-xs transition-colors',
         state.is_enabled ? 'border-border' : 'border-border/70',
         broken && 'border-warning/50',
       )}
@@ -649,7 +649,7 @@ function EventRow({
                 className={cn(
                   'flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-60',
                   on
-                    ? 'border-primary/50 bg-primary/10 text-primary'
+                    ? 'border-primary/50 bg-primary/10 text-primary-strong'
                     : 'border-border/80 bg-muted/40 text-muted-foreground',
                 )}
               >

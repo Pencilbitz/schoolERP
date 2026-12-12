@@ -99,7 +99,7 @@ export function RubricsWorkspace({
             href={`/exams/${examId}/rubrics?activity=${activity.id}`}
             className={
               activity.id === activityId
-                ? 'rounded-full border border-primary bg-primary/10 px-3 py-1 text-xs font-medium text-primary'
+                ? 'rounded-full border border-primary bg-primary/10 px-3 py-1 text-xs font-medium text-primary-strong'
                 : 'rounded-full border border-input px-3 py-1 text-xs text-muted-foreground hover:bg-surface'
             }
           >

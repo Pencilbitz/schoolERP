@@ -400,7 +400,7 @@ export function SetPasswordDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <KeyRound className="size-4 text-primary" aria-hidden />
+            <KeyRound className="size-4 text-primary-strong" aria-hidden />
             Set password for {target?.name}
           </DialogTitle>
           <DialogDescription>

@@ -805,15 +805,15 @@ function UploadStep({
             />
             {busy === 'validate' ? (
               <>
-                <Loader2 className="size-6 animate-spin text-primary" aria-hidden />
-                <span className="text-sm font-medium text-primary">Checking every row…</span>
+                <Loader2 className="size-6 animate-spin text-primary-strong" aria-hidden />
+                <span className="text-sm font-medium text-primary-strong">Checking every row…</span>
               </>
             ) : (
               <>
                 <span className="flex size-11 items-center justify-center rounded-full bg-primary-subtle text-primary-subtle-foreground">
                   <Upload className="size-5" aria-hidden />
                 </span>
-                <span className="text-sm font-medium text-primary">
+                <span className="text-sm font-medium text-primary-strong">
                   Drop the filled-in file here, or choose one
                 </span>
                 <span className="text-xs text-muted-foreground">

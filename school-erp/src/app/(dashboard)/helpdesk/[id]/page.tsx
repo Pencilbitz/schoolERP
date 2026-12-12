@@ -176,7 +176,7 @@ export default async function TicketDetailPage({
 
         <div className="space-y-4">
           <section className="surface-card overflow-hidden">
-            <header className="border-b border-border bg-gradient-to-br from-emerald-50/90 to-transparent px-4 py-3 dark:from-emerald-500/10">
+            <header className="border-b border-border px-4 py-3 dark:from-emerald-500/10">
               <h2 className="text-sm font-semibold tracking-tight">Where it stands</h2>
             </header>
 
@@ -225,7 +225,7 @@ export default async function TicketDetailPage({
           </section>
 
           <section className="surface-card overflow-hidden">
-            <header className="border-b border-border bg-gradient-to-br from-sky-50/90 to-transparent px-4 py-3 dark:from-sky-500/10">
+            <header className="border-b border-border px-4 py-3 dark:from-sky-500/10">
               <h2 className="text-sm font-semibold tracking-tight">Who and when</h2>
             </header>
 
@@ -254,7 +254,7 @@ export default async function TicketDetailPage({
               {ticket.raiser?.phone && (
                 <Row label="Phone">
                   {/* A number on a ticket is a number somebody is about to ring. */}
-                  <a href={`tel:${ticket.raiser.phone}`} className="hover:text-primary">
+                  <a href={`tel:${ticket.raiser.phone}`} className="hover:text-primary-strong">
                     {ticket.raiser.phone}
                   </a>
                 </Row>
@@ -263,7 +263,7 @@ export default async function TicketDetailPage({
                 <Row label="Email">
                   <a
                     href={`mailto:${ticket.raiser.email}`}
-                    className="break-all hover:text-primary"
+                    className="break-all hover:text-primary-strong"
                   >
                     {ticket.raiser.email}
                   </a>
@@ -318,7 +318,7 @@ export default async function TicketDetailPage({
           />
 
           <section className="surface-card overflow-hidden">
-            <header className="flex items-center gap-3 border-b border-border bg-gradient-to-br from-violet-50/90 to-transparent px-4 py-3 dark:from-violet-500/10">
+            <header className="flex items-center gap-3 border-b border-border px-4 py-3 dark:from-violet-500/10">
               <span
                 className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-200"
                 aria-hidden

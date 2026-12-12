@@ -60,10 +60,15 @@ interface ToneStyle {
   solid: string;
   /** The colour on its own, for a counter's leading dot. */
   dot: string;
+  /** A person's tile in the quick grid: white, with a status bar down its left edge. */
+  tile: string;
+  /** The status word under a person's name in the quick grid. */
+  ink: string;
 }
 
 /**
- * Absent is the only status drawn in a solid fill at rest.
+ * Absent is the only status drawn in a solid fill at rest, and the only tile
+ * in the quick grid with a tinted ground.
  *
  * On a marked register almost every chip says present, so a grid where present
  * shouts is a grid of noise. The thing a teacher scans for — and the thing a
@@ -77,6 +82,8 @@ export const MARK_TONE: Record<MarkTone, ToneStyle> = {
     chip: 'border-success/25 bg-success-subtle/50 text-success-strong',
     solid: 'border-success bg-success text-success-foreground',
     dot: 'bg-success',
+    tile: 'border-border border-l-success bg-card',
+    ink: 'text-success-strong',
   },
   absent: {
     label: 'Absent',
@@ -84,6 +91,8 @@ export const MARK_TONE: Record<MarkTone, ToneStyle> = {
     chip: 'border-destructive bg-destructive text-destructive-foreground',
     solid: 'border-destructive bg-destructive text-destructive-foreground',
     dot: 'bg-destructive',
+    tile: 'border-destructive/30 border-l-destructive bg-destructive-subtle',
+    ink: 'text-destructive',
   },
   late: {
     label: 'Late',
@@ -91,6 +100,8 @@ export const MARK_TONE: Record<MarkTone, ToneStyle> = {
     chip: 'border-warning/40 bg-warning-subtle text-warning-foreground',
     solid: 'border-warning bg-warning text-warning-foreground',
     dot: 'bg-warning',
+    tile: 'border-border border-l-warning bg-card',
+    ink: 'text-warning-strong',
   },
   leave: {
     label: 'Leave',
@@ -98,6 +109,8 @@ export const MARK_TONE: Record<MarkTone, ToneStyle> = {
     chip: 'border-info/30 bg-info-subtle text-info-strong',
     solid: 'border-info bg-info text-info-foreground',
     dot: 'bg-info',
+    tile: 'border-border border-l-info bg-card',
+    ink: 'text-info-strong',
   },
   holiday: {
     label: 'Holiday',
@@ -105,6 +118,8 @@ export const MARK_TONE: Record<MarkTone, ToneStyle> = {
     chip: 'border-border bg-muted text-muted-foreground',
     solid: 'border-foreground/40 bg-foreground/80 text-background',
     dot: 'bg-border',
+    tile: 'border-border border-l-foreground/30 bg-muted/60',
+    ink: 'text-muted-foreground',
   },
   unmarked: {
     label: 'No record',
@@ -112,6 +127,8 @@ export const MARK_TONE: Record<MarkTone, ToneStyle> = {
     chip: 'border-dashed border-border bg-transparent text-muted-foreground',
     solid: 'border-border bg-muted text-foreground',
     dot: 'bg-muted-foreground/40',
+    tile: 'border-dashed border-border border-l-muted-foreground/40 bg-card',
+    ink: 'text-muted-foreground',
   },
 };
 
@@ -151,7 +168,7 @@ export function CountPill({
 
   if (!onClick) {
     return (
-      <div className="flex items-center gap-2 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] px-3 py-2 text-xs font-medium text-muted-foreground">
+      <div className="flex items-center gap-2 border border-card-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground">
         {content}
       </div>
     );
@@ -163,11 +180,11 @@ export function CountPill({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors',
+        'flex items-center gap-2 border px-3 py-2 text-xs font-medium transition-[background-color,border-color,box-shadow]',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
         active
-          ? 'border-primary bg-primary-subtle text-primary-subtle-foreground'
-          : 'border-border bg-card text-muted-foreground hover:border-border/60 hover:bg-accent/30',
+          ? 'border-primary bg-primary-subtle text-primary-subtle-foreground shadow-[inset_0_-2px_0_0_var(--primary)]'
+          : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground',
       )}
     >
       {content}
@@ -219,10 +236,12 @@ export function PersonChip({
       onClick={onClick}
       aria-label={`${name} — ${statusLabel ?? style.label}`}
       className={cn(
-        'group flex min-h-[3.75rem] items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-all',
+        'group flex min-h-[3.75rem] items-center gap-2.5 rounded-none border border-l-[3px] px-2.5 py-2 text-left text-foreground transition-[background-color,border-color,box-shadow]',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        style.chip,
-        disabled ? 'cursor-not-allowed opacity-70' : 'hover:shadow-sm active:scale-[0.98]',
+        style.tile,
+        disabled
+          ? 'cursor-not-allowed opacity-70'
+          : 'hover:shadow-[var(--card-shadow-hover)] active:scale-[0.98]',
       )}
     >
       {/*
@@ -235,11 +254,11 @@ export function PersonChip({
       <Avatar
         className={cn(
           'size-9 shrink-0 ring-2 ring-offset-1 ring-offset-transparent transition-colors',
-          tone === 'absent' ? 'ring-destructive-foreground/40' : 'ring-current/25',
+          tone === 'absent' ? 'ring-destructive/40' : 'ring-border',
         )}
       >
         {photoUrl && <AvatarImage src={photoUrl} alt="" />}
-        <AvatarFallback className="bg-background/70 text-[0.7rem] font-semibold">
+        <AvatarFallback className="bg-muted text-[0.7rem] font-semibold">
           {initials(name)}
         </AvatarFallback>
       </Avatar>
@@ -249,10 +268,10 @@ export function PersonChip({
           <span className="truncate text-sm leading-tight font-medium">{name}</span>
           {badge}
         </span>
-        <span className="flex w-full items-center gap-1.5 text-[0.7rem] leading-tight opacity-80">
-          {meta && <span className="truncate tabular-nums">{meta}</span>}
-          {meta && <span aria-hidden>·</span>}
-          <span className="truncate">{statusLabel ?? style.label}</span>
+        <span className="flex w-full items-center gap-1.5 text-[0.7rem] leading-tight">
+          {meta && <span className="truncate text-muted-foreground tabular-nums">{meta}</span>}
+          {meta && <span className="text-muted-foreground" aria-hidden>·</span>}
+          <span className={cn('truncate font-medium', style.ink)}>{statusLabel ?? style.label}</span>
         </span>
       </span>
     </button>
@@ -407,7 +426,7 @@ export function LeaveRail({
 
       {href && (
         <div className="border-t border-border px-3.5 py-2.5">
-          <a href={href} className="text-xs font-medium text-primary hover:underline">
+          <a href={href} className="text-xs font-medium text-primary-strong hover:underline">
             Open the leave queue →
           </a>
         </div>
@@ -506,6 +525,13 @@ export function customOption(type: CustomStatus): MarkOption {
   };
 }
 
+/**
+ * One segment of a row's status control. The row draws the segments inside
+ * `STATUS_TRACK`, so together they read as one segmented control.
+ */
+export const STATUS_TRACK =
+  'flex flex-wrap justify-end gap-0.5 rounded-lg border border-border bg-surface p-0.5';
+
 /** One segment of a row's status control. */
 export function StatusChoice({
   option,
@@ -530,10 +556,12 @@ export function StatusChoice({
       className={cn(
         'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        active ? tone.solid : 'border-border text-muted-foreground hover:bg-muted',
+        active
+          ? cn(tone.solid, 'shadow-sm')
+          : 'border-transparent text-muted-foreground hover:bg-card hover:text-foreground',
         // The school's own statuses are told apart from the built-in ones at
         // rest by a dashed edge — the same row, a different kind of answer.
-        !active && option.typeId && 'border-dashed',
+        !active && option.typeId && 'border-dashed border-border',
         disabled && 'cursor-not-allowed opacity-70',
       )}
     >

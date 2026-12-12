@@ -276,7 +276,7 @@ function PortalDoor({
       )}
     >
       <Icon
-        className={cn('size-4 shrink-0', here ? 'opacity-90' : 'text-primary')}
+        className={cn('size-4 shrink-0', here ? 'opacity-90' : 'text-primary-strong')}
         aria-hidden
       />
       <span className="min-w-0">

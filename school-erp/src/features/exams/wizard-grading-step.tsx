@@ -260,7 +260,7 @@ function ScaleBuilder({
   return (
     <section className="space-y-3 rounded-xl border border-primary/40 bg-primary-subtle/20 p-3">
       <header className="flex flex-wrap items-center gap-2">
-        <Sparkles className="size-4 text-primary" aria-hidden />
+        <Sparkles className="size-4 text-primary-strong" aria-hidden />
         <h3 className="font-medium">A scale of your own</h3>
         <p className="w-full text-xs text-muted-foreground sm:w-auto sm:flex-1">
           Start from one of these and change what you need. It is saved to the school, so next

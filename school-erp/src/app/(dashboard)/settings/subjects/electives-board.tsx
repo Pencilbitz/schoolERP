@@ -279,11 +279,11 @@ function SubjectRoll({
   return (
     <section className="surface-card overflow-hidden">
       <div
-        className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+        className="h-[3px] w-full hidden"
         aria-hidden
       />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 bg-gradient-to-br from-primary-subtle/50 to-transparent px-4 py-3.5 sm:px-5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-semibold">
             {allocation.subjectName}

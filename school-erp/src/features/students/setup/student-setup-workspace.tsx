@@ -10,12 +10,10 @@ import {
   Sparkles,
   UserCog,
   Users,
-  Wand2,
   type AppIcon,
 } from '@/components/icon-set';
 
 import { SetupChecklist } from '@/components/shared/setup/checklist';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -76,19 +74,6 @@ export function StudentSetupWorkspace({
         noun="the student module"
         steps={steps}
         onOpenStep={setTab}
-        footer={
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Button asChild variant="outline" className="gap-2">
-              <Link href="/settings/student-setup/guide">
-                <Wand2 className="size-4" aria-hidden />
-                Walk me through it
-              </Link>
-            </Button>
-            <p className="text-xs text-muted-foreground">
-              The same seven questions, one at a time and in order, for the first time through.
-            </p>
-          </div>
-        }
       />
 
       <Tabs value={tab} onValueChange={(next) => setTab(next as StudentSetupKey)}>
@@ -185,7 +170,7 @@ function RelatedSettings() {
                 className="group flex h-full items-start gap-3 rounded-lg border p-3 transition-colors hover:border-primary/30 hover:bg-accent/40"
               >
                 <span
-                  className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary-subtle group-hover:text-primary"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary-subtle group-hover:text-primary-strong"
                   aria-hidden
                 >
                   <item.icon className="size-4" />

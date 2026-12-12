@@ -464,7 +464,7 @@ export function FeeSettingsView({ initialSettings, canEdit }: FeeSettingsViewPro
 
             {loadingMatrix ? (
               <div className="flex items-center justify-center gap-2 rounded-md border border-border py-14 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin text-primary" /> Loading classes and fee
+                <Loader2 className="size-4 animate-spin text-primary-strong" /> Loading classes and fee
                 schedules…
               </div>
             ) : (
@@ -544,7 +544,7 @@ export function FeeSettingsView({ initialSettings, canEdit }: FeeSettingsViewPro
                                       'inline-flex w-full items-center justify-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition-colors',
                                       count > 0
                                         ? 'border-success/30 bg-success-subtle font-medium text-success-strong hover:border-success/60'
-                                        : 'border-dashed border-border text-muted-foreground hover:border-primary/50 hover:text-primary',
+                                        : 'border-dashed border-border text-muted-foreground hover:border-primary/50 hover:text-primary-strong',
                                       !canEdit && 'cursor-not-allowed opacity-60',
                                     )}
                                   >
@@ -709,7 +709,7 @@ export function FeeSettingsView({ initialSettings, canEdit }: FeeSettingsViewPro
 
           <div className="space-y-3 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="size-4 text-primary" aria-hidden />
+              <SlidersHorizontal className="size-4 text-primary-strong" aria-hidden />
               <h2 className="text-sm font-semibold text-foreground">Readiness</h2>
             </div>
 
@@ -756,7 +756,7 @@ export function FeeSettingsView({ initialSettings, canEdit }: FeeSettingsViewPro
           {/* The rules above, run on numbers you choose. */}
           <div className="space-y-3 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4">
             <div className="flex items-center gap-2">
-              <Calculator className="size-4 text-primary" aria-hidden />
+              <Calculator className="size-4 text-primary-strong" aria-hidden />
               <h2 className="text-sm font-semibold text-foreground">Try the rules</h2>
             </div>
 

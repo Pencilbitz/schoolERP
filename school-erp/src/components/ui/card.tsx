@@ -18,6 +18,9 @@ import { cn } from "@/lib/utils"
  * float, they float much higher, and that distance is what keeps elevation
  * meaningful now that everything has a little of it.
  *
+ * A header followed by anything else is ruled off from it with a hairline, so
+ * every titled card reads as a panel: title row, divider, body.
+ *
  * Written as utility classes rather than as the `.surface-card` shorthand, and
  * that is not a style preference: `cn` merges with tailwind-merge, which can
  * only drop a conflicting class it recognises. Spelled out, a caller passing
@@ -31,7 +34,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-[var(--card-content-gap,1.25rem)] rounded-card border border-card-border bg-card py-[var(--card-padding-block,1.25rem)] text-card-foreground shadow-[var(--card-shadow)]",
+        "flex flex-col gap-[var(--card-content-gap,1rem)] rounded-card border border-card-border bg-card py-[var(--card-padding-block,1.25rem)] text-card-foreground shadow-[var(--card-shadow)]",
         className
       )}
       {...props}
@@ -44,7 +47,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-[var(--card-padding-inline,1.25rem)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-5",
+        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-[var(--card-padding-inline,1.25rem)] has-data-[slot=card-action]:grid-cols-[1fr_auto] not-last:border-b not-last:border-border not-last:pb-4 [.border-b]:pb-5",
         className
       )}
       {...props}
@@ -57,7 +60,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "text-[0.9375rem] leading-none font-semibold tracking-tight",
+        "text-[0.9375rem] leading-tight font-semibold tracking-[-0.01em] text-foreground",
         className
       )}
       {...props}

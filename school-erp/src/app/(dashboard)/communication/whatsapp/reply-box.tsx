@@ -92,7 +92,7 @@ export function ReplyBox({
         <p>
           The 24-hour reply window is closed. WhatsApp only allows an approved template until the parent
           writes again. Send one from{' '}
-          <a href="/communication/compose" className="text-primary underline-offset-4 hover:underline">
+          <a href="/communication/compose" className="text-primary-strong underline-offset-4 hover:underline">
             New Message
           </a>
           .

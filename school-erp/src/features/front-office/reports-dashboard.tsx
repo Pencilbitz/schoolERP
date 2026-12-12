@@ -77,7 +77,7 @@ export function ReportsDashboard({
         <Card className="col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="size-4 text-primary" />
+              <BarChart3 className="size-4 text-primary-strong" />
               Enquiries by Status
             </CardTitle>
             <CardDescription>Current state of all logged enquiries</CardDescription>
@@ -100,7 +100,7 @@ export function ReportsDashboard({
         <Card className="col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="size-4 text-primary" />
+              <TrendingUp className="size-4 text-primary-strong" />
               Enquiries by Type
             </CardTitle>
             <CardDescription>Breakdown of enquiry categories</CardDescription>
@@ -123,7 +123,7 @@ export function ReportsDashboard({
         <Card className="col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Clock className="size-4 text-primary" />
+              <Clock className="size-4 text-primary-strong" />
               Gate Passes
             </CardTitle>
             <CardDescription>Current state of all passes</CardDescription>

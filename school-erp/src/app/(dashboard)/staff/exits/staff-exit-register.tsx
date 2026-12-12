@@ -71,7 +71,7 @@ const STATUS: Record<StaffExitStatus, { label: string; pill: string; rail: strin
   },
   approved: {
     label: 'Approved — still working',
-    pill: 'bg-primary/10 text-primary',
+    pill: 'bg-primary/10 text-primary-strong',
     rail: 'bg-primary',
   },
   rejected: {
@@ -268,7 +268,7 @@ function ExitRow({
   return (
     <li
       className={cn(
-        'relative overflow-hidden rounded-lg border bg-card pl-5 transition-colors',
+        'relative overflow-hidden rounded-none border bg-card pl-5 transition-colors',
         exit.status === 'requested' || overdue ? 'border-warning/40' : 'border-border',
         'hover:border-border/70',
       )}

@@ -859,7 +859,7 @@ export function FormLayoutEditor({
                 {/* Every question, in order — but boxed, so a 109-question
                     application form does not push the rest of the page off
                     the screen on the way to being informative. */}
-                <ul className="max-h-56 space-y-1.5 overflow-y-auto rounded-lg border border-info/20 bg-card/60 p-2.5">
+                <ul className="max-h-56 space-y-1.5 overflow-y-auto rounded-none border border-info/20 bg-card/60 p-2.5">
                   {applicationPreview.map((group, index) => (
                     <li key={group.key} className="text-xs leading-relaxed">
                       <span className="font-medium text-foreground">
@@ -875,7 +875,7 @@ export function FormLayoutEditor({
                 </ul>
                 <Link
                   href="/settings/form-fields/application"
-                  className="inline-flex text-xs font-medium text-primary underline-offset-4 hover:underline"
+                  className="inline-flex text-xs font-medium text-primary-strong underline-offset-4 hover:underline"
                 >
                   Arrange the Admission application →
                 </Link>

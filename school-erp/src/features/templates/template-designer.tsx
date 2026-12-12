@@ -461,7 +461,7 @@ export function TemplateDesigner({
 
   return (
     <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_16rem] print:block">
-      <div className="no-print col-span-full flex min-w-0 flex-wrap items-center gap-2 rounded-xl border border-card-border bg-card p-2 shadow-xs sm:px-3">
+      <div className="no-print col-span-full flex min-w-0 flex-wrap items-center gap-2 rounded-none border border-card-border bg-card p-2 shadow-xs sm:px-3">
         <Tabs
           value={mode}
           onValueChange={(value) => {

@@ -102,7 +102,7 @@ export function TransactionDetailDrawer({ transaction, open, onOpenChange }: Tra
             <div className="relative pl-6 space-y-6 before:absolute before:inset-0 before:ml-[11px] before:w-0.5 before:-translate-x-px before:bg-border md:before:mx-auto md:before:translate-x-0">
               <div className="relative flex items-center">
                 <div className="absolute left-0 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full bg-background border-2 border-primary">
-                  <Clock className="h-3 w-3 text-primary" />
+                  <Clock className="h-3 w-3 text-primary-strong" />
                 </div>
                 <div className="pl-6">
                   <p className="text-sm font-medium">Created</p>

@@ -113,7 +113,7 @@ export default async function OperatorsPage() {
                     {operator.fullName}
                   </Link>
                   {operator.id === me.operatorId && (
-                    <span className="ml-2 rounded bg-primary-subtle px-1.5 py-0.5 text-[0.625rem] text-primary">
+                    <span className="ml-2 rounded bg-primary-subtle px-1.5 py-0.5 text-[0.625rem] text-primary-strong">
                       You
                     </span>
                   )}

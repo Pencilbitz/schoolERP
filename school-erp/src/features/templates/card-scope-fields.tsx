@@ -155,9 +155,9 @@ export function CardScopeFields({
                 )}
               >
                 <span className="flex items-center gap-2 text-sm font-medium">
-                  <option.icon className="size-4 shrink-0 text-primary" aria-hidden />
+                  <option.icon className="size-4 shrink-0 text-primary-strong" aria-hidden />
                   {option.title}
-                  {on && <Check className="ml-auto size-4 text-primary" aria-hidden />}
+                  {on && <Check className="ml-auto size-4 text-primary-strong" aria-hidden />}
                 </span>
                 <span className="mt-1 block text-xs leading-snug text-muted-foreground">
                   {option.hint}

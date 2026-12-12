@@ -1,9 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Wand2 } from '@/components/icon-set';
 
 import { PageHeader } from '@/components/shared/page-header';
-import { Button } from '@/components/ui/button';
 import { readIssuedPasswordStates, type IssuedPasswordState } from '@/lib/auth/issued-password';
 import { requirePage } from '@/lib/auth/session';
 import { selectAll, selectAllIn } from '@/lib/supabase/select-all';
@@ -355,28 +352,6 @@ export default async function AccountsPage({
         description="Create logins for staff and parents, see or set their passwords, send login details by SMS, email or app notification, and switch logins on or off — one person at a time or all at once. A parent login uses the mobile number and covers every child registered with it."
         breadcrumbs={[{ label: 'Settings', href: '/settings' }, { label: 'User accounts' }]}
       />
-
-      {/*
-        The way in for somebody who has not done this before.
-
-        Two desks side by side have no opinion about which to open first, and
-        the order matters here more than on any other settings screen: the role
-        is copied onto the profile as the account is minted, and a child linked
-        after the fact does not retro-fill the portal a family has already
-        signed in to. The guide is that opinion, on its own route, and this is
-        the only sentence on this page that names it.
-      */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Button asChild variant="outline" className="gap-2">
-          <Link href="/settings/accounts/guide">
-            <Wand2 className="size-4" aria-hidden />
-            Walk me through it
-          </Link>
-        </Button>
-        <p className="text-xs text-muted-foreground">
-          Follow six steps to set staff roles, create logins, check the parent list and send login details.
-        </p>
-      </div>
 
       <AccountTabs
         initial={params.tab}

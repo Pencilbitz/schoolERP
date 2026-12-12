@@ -690,7 +690,7 @@ function Line({
       {/* Something inside is ticked, said on the collapsed parent so a reader
           never has to open a row to find out whether it matters. */}
       {!isOpen && inside > 0 && (
-        <span className="shrink-0 rounded bg-primary/10 px-1.5 py-px text-[0.65rem] font-medium text-primary tabular-nums">
+        <span className="shrink-0 rounded bg-primary/10 px-1.5 py-px text-[0.65rem] font-medium text-primary-strong tabular-nums">
           {inside} inside
         </span>
       )}

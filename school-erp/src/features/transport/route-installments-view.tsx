@@ -49,7 +49,7 @@ export function RouteInstallmentsView({
   return (
     <div className="p-6 space-y-6 text-xs bg-card/40">
       {/* 1. Header Overview Card */}
-      <div className="p-5 border border-border/80 bg-card rounded-2xl shadow-xs space-y-4">
+      <div className="p-5 border border-border/80 bg-card rounded-none shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="size-12 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center font-bold shrink-0">
@@ -136,7 +136,7 @@ export function RouteInstallmentsView({
       {/* 3. Installment Cards Grid (Read-Only) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {installmentsList.length === 0 ? (
-          <div className="col-span-3 text-center py-12 border-2 border-dashed border-border rounded-2xl bg-card space-y-3">
+          <div className="col-span-3 text-center py-12 border-2 border-dashed border-border rounded-none bg-card space-y-3">
             <Info className="size-8 mx-auto text-muted-foreground" />
             <div>
               <h4 className="font-bold text-foreground text-sm">No fee schedule set up</h4>
@@ -154,7 +154,7 @@ export function RouteInstallmentsView({
           installmentsList.map((inst, index) => (
             <div
               key={inst.id}
-              className="p-5 border border-border/80 rounded-2xl bg-card shadow-xs space-y-4 relative group"
+              className="p-5 border border-border/80 rounded-none bg-card shadow-xs space-y-4 relative group"
             >
               {/* Top Badge & Number */}
               <div className="flex justify-between items-start">
@@ -211,7 +211,7 @@ export function RouteInstallmentsView({
       </div>
 
       {/* 4. Bottom Summary Card (Read-Only) */}
-      <div className="p-6 border border-border/80 bg-card rounded-2xl shadow-xs space-y-4">
+      <div className="p-6 border border-border/80 bg-card rounded-none shadow-xs space-y-4">
         <h4 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground border-b border-border/60 pb-2">
           Central Fee Schedule Financial Breakdown
         </h4>

@@ -329,7 +329,7 @@ export function SendMessageDialog({
                         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                         !enabled && 'cursor-not-allowed opacity-50',
                         on
-                          ? 'border-primary bg-primary-subtle text-primary'
+                          ? 'border-primary bg-primary-subtle text-primary-strong'
                           : 'border-border hover:bg-muted',
                       )}
                     >

@@ -353,7 +353,7 @@ export function LedgerToggle<TValues extends FieldValues>({
                   disabled
                     ? 'text-muted-foreground/60'
                     : on
-                      ? 'text-primary'
+                      ? 'text-primary-strong'
                       : 'text-muted-foreground',
                 )}
               >

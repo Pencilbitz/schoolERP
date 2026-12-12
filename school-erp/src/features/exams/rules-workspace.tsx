@@ -132,11 +132,11 @@ export function RulesWorkspace({
     <>
       <section className="panel">
         <div
-          className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+          className="h-[3px] w-full hidden"
           aria-hidden
         />
 
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 bg-gradient-to-br from-primary-subtle/50 to-transparent px-4 py-3">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3">
           <h2 className="text-sm font-semibold">The school rule</h2>
           <p className="text-xs text-muted-foreground">
             In force everywhere a term, a class or an assessment does not say otherwise.
@@ -214,7 +214,7 @@ export function RulesWorkspace({
               className={cn(
                 'relative -mb-px flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 py-2.5 text-sm font-medium whitespace-nowrap transition-colors',
                 tab === entry.key
-                  ? 'border-primary text-primary'
+                  ? 'border-primary text-primary-strong'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >

@@ -71,11 +71,11 @@
      Deliberately not raised to the card's own 14px. A menu is small, and a
      radius that large on a 160px-wide list eats the corners of the first and
      last row. The pair is meant to be close, not equal. */
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
   /* ---- Neutrals: cool grey with an emerald lean, so greys sit beside the
          brand rather than fighting it -------------------------------------- */
-  --background: oklch(0.984 0.003 321);
+  --background: oklch(0.973 0.004 321);
   --foreground: oklch(0.255 0.021 321);
 
   --card: oklch(1 0 0);
@@ -86,7 +86,7 @@
 
   /* A second surface for toolbars, table heads and inset panels — the thing
      that used to be done with `bg-muted/50` at six different opacities. */
-  --surface: oklch(0.957 0.008 321);
+  --surface: oklch(0.963 0.005 321);
   --surface-foreground: oklch(0.345 0.025 321);
 
   --secondary: oklch(0.950 0.009 321);
@@ -100,19 +100,24 @@
   --accent: oklch(0.938 0.02 321);
   --accent-foreground: oklch(0.330 0.057 321);
 
-  --border: oklch(0.899 0.014 321);
+  --border: oklch(0.905 0.01 321);
   --input: oklch(0.846 0.02 321);
   --ring: oklch(0.643 0.081 321);
 
   /* ---- Brand: lilac -----------------------------------------------------
-     Two colours (2026-12-12): deep lilac #836489 is the fill and the link
-     text — white on it at 5.06:1, it on the page at 4.83:1 — and Figma's
-     lilac #A47DAB is the focus ring and the accent. Dark mode uses #A47DAB as
-     the fill (dark ink on it at 5.45:1; it on the page at 5.53:1). Hover and
-     the subtle-chip ink are states, not palette colours. */
-  --primary: oklch(0.548 0.067 321);
-  --primary-foreground: oklch(0.995 0.002 321);
-  --primary-hover: oklch(0.49 0.062 321);
+     The main colour is Figma's lilac #A47DAB, in both themes: the fill of
+     every primary button, badge, active state and focus ring. White on it is
+     only 3.4:1, so the ink on a lilac fill is near-black lilac (4.8:1), the
+     way the swatch itself is printed.
+
+     `--primary-strong` is the TEXT colour of the brand: deep lilac #836489,
+     4.8:1 on the page, for links, lilac labels and icons that sit on white.
+     `text-primary-strong` is what the app writes wherever it used to write
+     `text-primary` for words — #A47DAB as text on white would be 3.4:1. */
+  --primary: oklch(0.643 0.081 321);
+  --primary-foreground: oklch(0.185 0.032 321);
+  --primary-hover: oklch(0.600 0.080 321);
+  --primary-strong: oklch(0.548 0.067 321);
   --primary-subtle: oklch(0.950 0.024 321);
   --primary-subtle-foreground: oklch(0.425 0.08 321);
 
@@ -194,8 +199,8 @@
      multiplied by the saturate() in that utility. */
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.300 0.023 321);
-  --sidebar-primary: oklch(0.548 0.067 321);
-  --sidebar-primary-foreground: oklch(0.995 0.002 321);
+  --sidebar-primary: oklch(0.643 0.081 321);
+  --sidebar-primary-foreground: oklch(0.185 0.032 321);
   --sidebar-accent: oklch(0.938 0.02 321);
   --sidebar-accent-foreground: oklch(0.380 0.078 321);
   --sidebar-border: oklch(0.905 0.014 321);
@@ -282,9 +287,9 @@
   /* The ambient field the glass has something to blur. Three washes, far
      enough apart in hue to stay separate and weak enough to never compete with
      a number set on top of them. */
-  --aurora-1: oklch(0.643 0.081 321 / 0.16);
-  --aurora-2: oklch(0.548 0.067 321 / 0.12);
-  --aurora-3: oklch(0.643 0.081 321 / 0.10);
+  --aurora-1: transparent;
+  --aurora-2: transparent;
+  --aurora-3: transparent;
 
   /* The scrim behind a dialog, carrying the page's own hue for the same reason
      the shadows do — a blue-grey wash over a green-grey app reads as dirt on
@@ -315,9 +320,9 @@
      the page being white, so that a white card resting on it has an edge even
      where its hairline is at its faintest. A dashboard section paints its
      aurora ON TOP of this and still reads as the livelier screen. */
-  --canvas-1: oklch(0.548 0.067 321 / 0.10);
-  --canvas-2: oklch(0.79 0.152 74 / 0.085);
-  --canvas-3: oklch(0.550 0.150 255 / 0.075);
+  --canvas-1: transparent;
+  --canvas-2: transparent;
+  --canvas-3: transparent;
 
   /* ---- Card: the plane -------------------------------------------------
      One radius and one shadow, read by `Card`, `.panel`, `.surface-card`, the
@@ -328,14 +333,12 @@
      it, the full-strength hairline reads as a drawn outline. The shadow is
      wide and shallow (a 20px blur pulled in 12px, at 18% of a hue-tinted
      black) — the ink lands under the card, not around it. */
-  --card-radius: 0.875rem;
-  --card-border: oklch(0.928 0.01 321);
-  --card-shadow:
-    0 1px 2px -1px hsl(var(--shadow-color) / 0.07),
-    0 8px 20px -12px hsl(var(--shadow-color) / 0.18);
+  --card-radius: 0;
+  --card-border: oklch(0.912 0.008 321);
+  --card-shadow: 0 1px 2px 0 hsl(var(--shadow-color) / 0.05);
   --card-shadow-hover:
-    0 2px 4px -2px hsl(var(--shadow-color) / 0.08),
-    0 14px 30px -14px hsl(var(--shadow-color) / 0.26);
+    0 1px 2px 0 hsl(var(--shadow-color) / 0.06),
+    0 6px 16px -8px hsl(var(--shadow-color) / 0.16);
 }
 
 .dark {
@@ -369,6 +372,7 @@
   --primary: oklch(0.643 0.081 321);
   --primary-foreground: oklch(0.185 0.032 321);
   --primary-hover: oklch(0.70 0.075 321);
+  --primary-strong: oklch(0.700 0.075 321);
   --primary-subtle: oklch(0.302 0.041 321);
   --primary-subtle-foreground: oklch(0.805 0.078 321);
 
@@ -448,9 +452,9 @@
   --glass-blur: 24px;
   --glass-well: oklch(0.168 0.016 321);
 
-  --aurora-1: oklch(0.643 0.081 321 / 0.13);
-  --aurora-2: oklch(0.548 0.067 321 / 0.12);
-  --aurora-3: oklch(0.643 0.081 321 / 0.09);
+  --aurora-1: transparent;
+  --aurora-2: transparent;
+  --aurora-3: transparent;
 
   /* Deeper here than in light: the panel that rises above it is itself dark, so
      the scrim has to do more work to separate the two. */
@@ -474,22 +478,20 @@
      alphas over a 0.175 ground the washes read as a lit room rather than as
      colour, which is what a dark canvas can carry without the cards on it
      losing their own lightness step. */
-  --canvas-1: oklch(0.643 0.081 321 / 0.10);
-  --canvas-2: oklch(0.815 0.145 76 / 0.06);
-  --canvas-3: oklch(0.700 0.125 255 / 0.075);
+  --canvas-1: transparent;
+  --canvas-2: transparent;
+  --canvas-3: transparent;
 
   /* The card is separated from a dark ground by its own lightness before the
      shadow does anything, so the rim stays near `--border` and the shadow gets
      deepened rather than tinted — the same trade the elevation ramp makes
      above. */
-  --card-radius: 0.875rem;
-  --card-border: oklch(0.322 0.021 321);
-  --card-shadow:
-    0 1px 2px -1px hsl(var(--shadow-color) / 0.45),
-    0 8px 20px -12px hsl(var(--shadow-color) / 0.55);
+  --card-radius: 0;
+  --card-border: oklch(0.312 0.021 321);
+  --card-shadow: 0 1px 2px 0 hsl(var(--shadow-color) / 0.35);
   --card-shadow-hover:
-    0 2px 4px -2px hsl(var(--shadow-color) / 0.5),
-    0 14px 30px -14px hsl(var(--shadow-color) / 0.7);
+    0 1px 2px 0 hsl(var(--shadow-color) / 0.4),
+    0 6px 16px -8px hsl(var(--shadow-color) / 0.6);
 }
 
 /* ---- Lilac (https://www.figma.com/colors/lilac/) ----------------------------
@@ -525,6 +527,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-strong: var(--primary-strong);
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-subtle-foreground: var(--primary-subtle-foreground);
 
@@ -631,7 +634,6 @@
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   html {
     scrollbar-gutter: stable;
@@ -744,28 +746,16 @@
    * families and getting it wrong on the yellows.
    * ======================================================================== */
   .nav-chip {
-    /* Falls back to the BRAND's hue, not to a literal. A chip that names its
-       own hue keeps it — the settings hub's coloured areas, the six tone
-       buckets — and a chip that names none follows the school's theme, which
-       is what the module tiles in the rail, the dock and the grid now do. */
     --_h: var(--nav-h, var(--brand-h, 321));
     --_c: var(--nav-c, var(--brand-c, 0.115));
-
-    background-image: linear-gradient(
-      145deg,
-      oklch(0.945 calc(var(--_c) * 0.5) var(--_h)),
-      oklch(0.988 calc(var(--_c) * 0.17) var(--_h))
-    );
-    color: oklch(0.47 calc(var(--_c) * 1.02) var(--_h));
-    /* Rim and sheen as insets rather than a border, so the chip can be dropped
-       into any box without changing that box's size — every caller already
-       sized these tiles, and a 1px border would move all of them. */
-    box-shadow:
-      inset 0 0 0 1px oklch(0.62 var(--_c) var(--_h) / 0.24),
-      inset 0 1px 0 0 oklch(1 0 0 / 0.7);
+    /* Flat (2026-12-12): one solid tint and a hairline, no gradient, sheen
+       or glow. The hue still names the area; it just stops shouting. */
+    background-color: oklch(0.956 calc(var(--_c) * 0.32) var(--_h));
+    color: oklch(0.45 calc(var(--_c) * 0.95) var(--_h));
+    box-shadow: inset 0 0 0 1px oklch(0.6 var(--_c) var(--_h) / 0.14);
     transition:
       box-shadow 160ms ease,
-      filter 160ms ease;
+      background-color 160ms ease;
   }
 
   /* The shell's panels, as glass.
@@ -831,35 +821,23 @@
      the hover instead. */
   .nav-chip:hover,
   .group:hover .nav-chip {
-    box-shadow:
-      inset 0 0 0 1px oklch(0.62 var(--_c) var(--_h) / 0.4),
-      inset 0 1px 0 0 oklch(1 0 0 / 0.8),
-      0 0 0 3px oklch(0.62 var(--_c) var(--_h) / 0.1),
-      0 6px 14px -6px oklch(0.55 var(--_c) var(--_h) / 0.45);
+    background-color: oklch(0.938 calc(var(--_c) * 0.42) var(--_h));
+    box-shadow: inset 0 0 0 1px oklch(0.6 var(--_c) var(--_h) / 0.3);
   }
 
   /* Dark is not the light chip dimmed. The ground inverts — a dark, saturated
      slab instead of a pale wash — the ink goes light, and the sheen drops to a
      tenth, because a 70%-white hairline on a dark tile is a scratch. */
   .dark .nav-chip {
-    background-image: linear-gradient(
-      145deg,
-      oklch(0.33 calc(var(--_c) * 0.62) var(--_h)),
-      oklch(0.245 calc(var(--_c) * 0.34) var(--_h))
-    );
-    color: oklch(0.845 calc(var(--_c) * 0.72) var(--_h));
-    box-shadow:
-      inset 0 0 0 1px oklch(0.68 var(--_c) var(--_h) / 0.28),
-      inset 0 1px 0 0 oklch(1 0 0 / 0.1);
+    background-color: oklch(0.285 calc(var(--_c) * 0.45) var(--_h));
+    color: oklch(0.85 calc(var(--_c) * 0.72) var(--_h));
+    box-shadow: inset 0 0 0 1px oklch(0.68 var(--_c) var(--_h) / 0.18);
   }
 
   .dark .nav-chip:hover,
   .dark .group:hover .nav-chip {
-    box-shadow:
-      inset 0 0 0 1px oklch(0.72 var(--_c) var(--_h) / 0.45),
-      inset 0 1px 0 0 oklch(1 0 0 / 0.14),
-      0 0 0 3px oklch(0.68 var(--_c) var(--_h) / 0.14),
-      0 6px 16px -6px oklch(0.6 var(--_c) var(--_h) / 0.5);
+    background-color: oklch(0.31 calc(var(--_c) * 0.55) var(--_h));
+    box-shadow: inset 0 0 0 1px oklch(0.72 var(--_c) var(--_h) / 0.36);
   }
 
   /* Somebody who asked for stillness gets a chip that does not breathe either —
@@ -905,19 +883,13 @@
   .dialog-band {
     --_h: var(--band-h, var(--brand-h, 321));
     --_c: var(--band-c, var(--brand-c, 0.115));
-    --_s: var(--band-shift, 22);
-
-    --band-ink: oklch(0.995 0.004 var(--_h));
-    --band-ink-soft: oklch(0.965 0.02 var(--_h));
-
-    background-image:
-      radial-gradient(120% 160% at 0% 0%, oklch(1 0 0 / 0.05), transparent 45%),
-      linear-gradient(
-        100deg,
-        oklch(0.52 var(--_c) var(--_h)),
-        oklch(0.445 calc(var(--_c) * 0.9) calc(var(--_h) + var(--_s)))
-      );
-    background-color: oklch(0.48 var(--_c) var(--_h));
+    /* A light header (2026-12-12): the dialog's own surface with a hairline
+       under it. The tone survives in the icon tile, not in a painted band. */
+    --band-ink: var(--foreground);
+    --band-ink-soft: var(--muted-foreground);
+    --band-tone: oklch(0.5 var(--_c) var(--_h));
+    background-color: var(--card);
+    border-bottom: 1px solid var(--border);
     color: var(--band-ink);
   }
 
@@ -925,15 +897,7 @@
      ladder so it does not glare off a near-black page, and it stays dark
      enough that the same white ink still carries it. */
   .dark .dialog-band {
-    --band-ink-soft: oklch(0.88 0.03 var(--_h));
-    background-image:
-      radial-gradient(120% 160% at 0% 0%, oklch(1 0 0 / 0.06), transparent 55%),
-      linear-gradient(
-        100deg,
-        oklch(0.42 calc(var(--_c) * 0.95) var(--_h)),
-        oklch(0.345 calc(var(--_c) * 0.75) calc(var(--_h) + var(--_s)))
-      );
-    background-color: oklch(0.38 var(--_c) var(--_h));
+    --band-tone: oklch(0.8 calc(var(--_c) * 0.8) var(--_h));
   }
 
   .dialog-band[data-tone='info'] {
@@ -959,10 +923,12 @@
      for the same reason `.nav-chip` uses them: the tile is sized by its
      caller and a border would move it. */
   .dialog-band-tile {
-    background-color: oklch(1 0 0 / 0.13);
-    box-shadow:
-      inset 0 0 0 1px oklch(1 0 0 / 0.22),
-      inset 0 1px 0 0 oklch(1 0 0 / 0.2);
+    background-color: oklch(0.956 calc(var(--_c) * 0.35) var(--_h));
+    color: var(--band-tone);
+    box-shadow: inset 0 0 0 1px oklch(0.6 var(--_c) var(--_h) / 0.18);
+  }
+  .dark .dialog-band-tile {
+    background-color: oklch(0.29 calc(var(--_c) * 0.5) var(--_h));
   }
 
   /* The standard page surface: hairline, no shadow, clipped so a table's own
@@ -1000,25 +966,16 @@
 
   @media screen {
     .workspace-content {
-      --card-radius: 1rem;
-      --card-shadow:
-        0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent),
-        0 8px 24px -16px color-mix(in oklab, var(--primary) 40%, transparent);
+      --card-radius: 0;
     }
 
     .workspace-content .workspace-page-header,
     .workspace-page-header.fee-page-header {
-      padding: clamp(0.875rem, 2vw, 1.5rem);
-      border: 1px solid var(--card-border);
-      border-inline-start: 4px solid var(--primary);
-      border-radius: var(--card-radius);
-      background-color: var(--card);
-      background-image: linear-gradient(
-        110deg,
-        color-mix(in oklab, var(--primary) 6%, transparent),
-        transparent 62%
-      );
-      box-shadow: var(--card-shadow);
+      /* An open header (2026-12-12): the title sits on the page, ruled off
+         from the content by one hairline, instead of being boxed in a card
+         with an accent bar. */
+      padding-bottom: 1.125rem;
+      border-bottom: 1px solid var(--border);
     }
 
     .workspace-content .workspace-table-toolbar {
@@ -1026,14 +983,10 @@
       border: 1px solid var(--card-border);
       border-radius: var(--card-radius);
       background: var(--card);
-      box-shadow: var(--card-shadow);
     }
 
     .workspace-content .settings-workspace .workspace-page-header {
-      padding: 0.75rem 1rem;
-      border-inline-start-width: 1px;
-      background-image: none;
-      box-shadow: none;
+      padding-bottom: 0.875rem;
     }
 
     .workspace-content .settings-workspace .workspace-page-header h1 {
@@ -1060,11 +1013,7 @@
     }
 
     .workspace-content :where([data-slot='table-header']) {
-      background-image: linear-gradient(
-        100deg,
-        color-mix(in oklab, var(--primary) 9%, transparent),
-        transparent
-      );
+      background-image: none;
     }
   }
 
@@ -1097,7 +1046,7 @@
       border-color 160ms ease;
   }
   .surface-lift:hover {
-    transform: translateY(-1px);
+    border-color: color-mix(in oklab, var(--primary) 32%, var(--card-border));
     box-shadow: var(--card-shadow-hover);
   }
   @media (prefers-reduced-motion: reduce) {
@@ -1183,36 +1132,15 @@
   /* Washes behind the dashboard: the two brand lilacs only (was
      green/lime/emerald until the lilac theme, 2026-12-12). Alphas unchanged. */
   .aurora {
-    --aurora-1: light-dark(#a47dab2e, #a47dab26);
-    --aurora-2: light-dark(#83648929, #83648920);
-    --aurora-3: light-dark(#a47dab29, #a47dab24);
+    /* Off (2026-12-12): sections no longer carry a coloured wash. */
+    --aurora-1: transparent;
+    --aurora-2: transparent;
+    --aurora-3: transparent;
   }
 
   @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
     .aurora .dashboard-panel-header {
-      --panel-accent: var(--crown, var(--primary));
-      background-image: linear-gradient(
-        115deg,
-        color-mix(in oklab, var(--panel-accent) 22%, var(--card)),
-        var(--card)
-      );
-    }
-
-    .aurora :is(.dashboard-metric, .dashboard-summary-card) {
-      --dashboard-accent: var(--crown, var(--primary));
-      border-color: color-mix(in oklab, var(--dashboard-accent) 28%, var(--border));
-      background-image: linear-gradient(
-        145deg,
-        color-mix(in oklab, var(--dashboard-accent) 27%, var(--card)),
-        var(--card) 84%
-      );
-    }
-
-    /* The KPI row alternates the two brand lilacs (2026-12-12): the brand
-       fill, then the other lilac, then the fill again — never a third hue,
-       and never the success green. */
-    .aurora .dashboard-summary-card:nth-child(3n + 2) {
-      --dashboard-accent: light-dark(#a47dab, #836489);
+      background-image: none;
     }
   }
 
@@ -1220,33 +1148,24 @@
      drive the tint in both themes: the card colour is the same variable, only
      how much of it survives changes. */
   .glass {
-    background-color: color-mix(in oklab, var(--card) var(--glass-tint), transparent);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-    backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-    border: 1px solid var(--glass-edge);
-    border-radius: calc(var(--radius) + 4px);
-    /* Two shadows doing different jobs: the inset hairline is the thickness of
-       the pane, the outer pair is the height it sits at off the page. */
-    box-shadow:
-      inset 0 1px 0 0 var(--glass-sheen),
-      var(--elevation-2);
+    /* Solid (2026-12-12): a dashboard panel is a card like every other
+       surface, not a frosted pane. */
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
   }
 
   /* Where a chart lives. Opaque by design — see `--glass-well`. */
   .glass-well {
+    /* Kept near-white: the chart palette was validated against this ground. */
     background-color: var(--glass-well);
-    border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
-    border-radius: calc(var(--radius) + 2px);
-    box-shadow: inset 0 1px 3px color-mix(in oklab, var(--foreground) 5%, transparent);
+    border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+    border-radius: 0;
   }
 
   .dashboard-bar {
     background-color: var(--bar-color);
-    background-image: linear-gradient(
-      var(--bar-direction, 90deg),
-      transparent 25%,
-      color-mix(in oklab, white 22%, transparent)
-    );
   }
 
   @media (forced-colors: active) {
@@ -1259,16 +1178,7 @@
      colour before it is read. Sits inside the pane's rounding, which a
      `border-top` cannot do without squaring off the corners. */
   .glass-crown::after {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 2px;
-    border-radius: inherit;
-    background: linear-gradient(
-      90deg,
-      var(--crown, var(--primary)),
-      color-mix(in oklab, var(--crown, var(--primary)) 22%, transparent)
-    );
+    content: none;
   }
 
 
@@ -1289,12 +1199,7 @@
    * tint over the whole pane is paint; this is the pane being lit.
    * ------------------------------------------------------------------------ */
   .glass-wash {
-    background-image: radial-gradient(
-      125% 95% at 0% 0%,
-      color-mix(in oklab, var(--crown, var(--primary)) 15%, transparent) 0%,
-      color-mix(in oklab, var(--crown, var(--primary)) 5%, transparent) 36%,
-      transparent 70%
-    );
+    background-image: none;
   }
 
   /* The wash never reaches a chart. `--glass-well` is opaque on purpose — the
@@ -1316,11 +1221,8 @@
       border-color 180ms ease;
   }
   .glass-lift:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in oklab, var(--crown, var(--primary)) 40%, var(--glass-edge));
-    box-shadow:
-      inset 0 1px 0 0 var(--glass-sheen),
-      var(--elevation-3);
+    border-color: color-mix(in oklab, var(--crown, var(--primary)) 32%, var(--card-border));
+    box-shadow: var(--card-shadow-hover);
   }
   @media (prefers-reduced-motion: reduce) {
     .glass-lift,
@@ -1354,44 +1256,26 @@
   .glass-tile {
     position: relative;
     isolation: isolate;
-    background-image: linear-gradient(
-      145deg,
-      color-mix(in oklab, var(--tile-tone, var(--primary)) 16%, transparent) 0%,
-      color-mix(in oklab, var(--tile-tone, var(--primary)) 5%, transparent) 42%,
-      transparent 68%
-    );
+    background-color: var(--card);
     transition:
-      transform 180ms ease,
-      box-shadow 180ms ease,
-      background-image 180ms ease,
-      border-color 180ms ease;
+      box-shadow 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
   }
 
   /* Hover deepens the same wash and floats the pane, rather than introducing a
      second colour: the tile is answering "yes, this one", not becoming a
      different tile. */
   .glass-tile-interactive:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in oklab, var(--tile-tone, var(--primary)) 45%, var(--glass-edge));
-    background-image: linear-gradient(
-      145deg,
-      color-mix(in oklab, var(--tile-tone, var(--primary)) 26%, transparent) 0%,
-      color-mix(in oklab, var(--tile-tone, var(--primary)) 9%, transparent) 46%,
-      transparent 72%
-    );
-    box-shadow:
-      inset 0 1px 0 0 var(--glass-sheen),
-      var(--elevation-3);
+    border-color: color-mix(in oklab, var(--tile-tone, var(--primary)) 40%, var(--card-border));
+    background-color: color-mix(in oklab, var(--tile-tone, var(--primary)) 4%, var(--card));
+    box-shadow: var(--card-shadow-hover);
   }
 
   /* A tile nobody can open should not answer to the pointer, and the wash goes
      quiet with it — colour here means "go", and a disabled tile does not. */
   .glass-tile-muted {
-    background-image: linear-gradient(
-      145deg,
-      color-mix(in oklab, var(--muted-foreground) 8%, transparent) 0%,
-      transparent 60%
-    );
+    background-color: var(--surface);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -2067,6 +1951,11 @@
    */
   --auth-mark: clamp(3rem, min(7.4dvh, 15.2vw), 5.9rem);
   --auth-word: clamp(2rem, min(5.35dvh, 11vw), 4.15rem);
+  /* The reading-size lockup the redesigned signed-out screens use: the form
+   * panel's header and the brand panel. The display size above stays for the
+   * marketing pages. */
+  --auth-mark-sm: clamp(2.25rem, 5dvh, 2.75rem);
+  --auth-word-sm: clamp(1.25rem, 2.9dvh, 1.6rem);
   /* The hero: the radar dish, the robot standing in it, and the claim under.
    *
    * `--auth-mascot` is the robot's WIDTH and the art is 2:3, so its height on
@@ -2177,6 +2066,20 @@
   }
 }
 
+/* The sign-in brand panel lists its modules two to a row, so it keeps six
+ * (three rows) on an ordinary laptop and four on a short window. Marked
+ * `auth-modules` rather than `auth-usp` because the counts differ. */
+@media (max-height: 860px) {
+  .auth-modules > li:nth-child(n + 7) {
+    display: none;
+  }
+}
+@media (max-height: 700px) {
+  .auth-modules > li:nth-child(n + 5) {
+    display: none;
+  }
+}
+
 /**
  * The first thing to MOVE before the card scrolls: the slogan.
  *
@@ -2282,6 +2185,25 @@
  * thing the eye finds, over the mascot it is supposed to sit behind. Faint is
  * the setting, not a mistake to be corrected.
  */
+/**
+ * The redesigned signed-out screens' only texture, in two weights.
+ *
+ * `.auth-dots` is a dot field in the border colour on the light ground, faded
+ * out downwards so it sits behind the header and never under the form.
+ * `.auth-panel-dots` is the same field in white on the deep-lilac brand panel,
+ * faded towards the middle so the type stays on a clean ground. Both static.
+ */
+.auth-dots {
+  background-image: radial-gradient(var(--border) 1px, transparent 1.2px);
+  background-size: 20px 20px;
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+.auth-panel-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(120% 90% at 100% 0%, black, transparent 70%);
+}
+
 .auth-grid {
   opacity: 0.05;
   background-image:
@@ -2489,21 +2411,6 @@
   }
 }
 
-@keyframes route-progress-chip-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.route-progress-chip {
-  animation: route-progress-chip-in 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
 /**
  * Somebody who has asked for less motion gets none of it.
  *
@@ -2524,15 +2431,13 @@
   .auth-radar-ping,
   .auth-sheen,
   .route-progress-sheen,
-  .route-progress-chip,
   .auth-rise,
   .tile-rise {
     animation: none;
   }
 
   .auth-rise,
-  .tile-rise,
-  .route-progress-chip {
+  .tile-rise {
     opacity: 1;
     transform: none;
   }

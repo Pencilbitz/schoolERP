@@ -37,7 +37,7 @@ export function StatTile({
   big?: boolean;
 }) {
   return (
-    <div className="p-4 border border-border/80 bg-card rounded-2xl shadow-xs flex items-center gap-3">
+    <div className="p-4 border border-border/80 bg-card rounded-none shadow-xs flex items-center gap-3">
       <div
         className={cn(
           'size-11 rounded-xl flex items-center justify-center shrink-0',

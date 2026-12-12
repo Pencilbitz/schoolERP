@@ -157,7 +157,7 @@ function ClassMapDialog({
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors',
                   on
-                    ? 'border-primary bg-primary/10 font-medium text-primary'
+                    ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                     : 'border-border text-muted-foreground hover:bg-surface/60',
                 )}
               >
@@ -562,7 +562,7 @@ function Tick({
         'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-45',
         on
-          ? 'border-primary bg-primary/10 font-medium text-primary'
+          ? 'border-primary bg-primary/10 font-medium text-primary-strong'
           : 'border-border text-muted-foreground hover:bg-surface/60',
       )}
     >
@@ -767,7 +767,7 @@ export function WizardCardStep({
     return (
       <div className="space-y-4">
         <div className="flex items-start gap-3 rounded-lg border border-primary/40 bg-primary/5 p-4">
-          <span className="mt-0.5 rounded-full bg-primary/15 p-1.5 text-primary">
+          <span className="mt-0.5 rounded-full bg-primary/15 p-1.5 text-primary-strong">
             <Check className="size-4" aria-hidden />
           </span>
           <div className="min-w-0">
@@ -823,7 +823,7 @@ export function WizardCardStep({
     return (
       <div className="space-y-4">
         <div className="flex items-start gap-3 rounded-lg border border-primary/40 bg-primary/5 p-4">
-          <span className="mt-0.5 rounded-full bg-primary/15 p-1.5 text-primary">
+          <span className="mt-0.5 rounded-full bg-primary/15 p-1.5 text-primary-strong">
             <Check className="size-4" aria-hidden />
           </span>
           <div className="min-w-0">
@@ -1027,7 +1027,7 @@ export function WizardCardStep({
                   className={cn(
                     'rounded-full border px-2.5 py-1 text-xs transition-colors',
                     only === filter.key
-                      ? 'border-primary bg-primary/10 font-medium text-primary'
+                      ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                       : 'border-border bg-background text-muted-foreground hover:bg-surface/60',
                   )}
                 >
@@ -1165,7 +1165,7 @@ export function WizardCardStep({
                         className={cn(
                           'rounded px-1.5 py-0.5 text-[10px]',
                           on
-                            ? 'bg-primary/10 font-medium text-primary'
+                            ? 'bg-primary/10 font-medium text-primary-strong'
                             : 'bg-muted text-muted-foreground/60 line-through',
                         )}
                       >

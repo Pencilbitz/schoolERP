@@ -15,10 +15,8 @@ export const metadata: Metadata = { title: 'Student settings' };
  * and the setup workspace are two addresses with two jobs.
  *
  * They are two here as well now. This page answers "show me the list"; Student
- * setup (`/settings/student-setup`) answers "walk me through what is missing",
- * and is the first tile in the list below. Guided setup is neither: it is the
- * first row of the Students menu, where somebody who does not yet know these
- * words will be.
+ * setup (`/settings/student-setup`) answers "show me what is missing", and is
+ * the first tile in the list below.
  */
 export default function StudentsSettingsPage() {
   return <SettingsGroupView slug="students" />;

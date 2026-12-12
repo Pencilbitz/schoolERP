@@ -68,7 +68,7 @@ export function AdjustmentTable({ adjustments }: { adjustments: AdjustmentTableR
           {adjustments.map((adj) => (
             <TableRow key={adj.id}>
               <TableCell className="font-medium">
-                <Link href={`/inventory/adjustments/${adj.id}`} className="hover:underline text-primary">
+                <Link href={`/inventory/adjustments/${adj.id}`} className="hover:underline text-primary-strong">
                   {adj.adjNo}
                 </Link>
               </TableCell>

@@ -144,7 +144,7 @@ export function EntryStagesCard({
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-medium',
                     direct
-                      ? 'border-primary/30 bg-primary-subtle text-primary'
+                      ? 'border-primary/30 bg-primary-subtle text-primary-strong'
                       : 'bg-muted text-muted-foreground',
                   )}
                 >

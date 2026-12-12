@@ -922,14 +922,14 @@ export function FineForm({ data }: { data: FineEditorData }) {
                   <div className="flex gap-3 text-xs font-medium">
                     <button
                       type="button"
-                      className="text-primary hover:underline"
+                      className="text-primary-strong hover:underline"
                       onClick={() => setHeadIds(feeTypes.map((row) => row.id))}
                     >
                       Select all
                     </button>
                     <button
                       type="button"
-                      className="text-primary hover:underline"
+                      className="text-primary-strong hover:underline"
                       onClick={() => setHeadIds([])}
                     >
                       Every head (clear)

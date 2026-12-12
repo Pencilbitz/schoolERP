@@ -575,7 +575,7 @@ export function SlabsManager({ routes, stops, canEdit }: SlabsManagerProps) {
 
         {loadingAmounts ? (
           <div className="flex items-center justify-center gap-2 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] py-16 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin text-primary" /> Loading this stop’s prices…
+            <Loader2 className="size-4 animate-spin text-primary-strong" /> Loading this stop’s prices…
           </div>
         ) : (
           <div className="overflow-x-auto rounded-card border border-card-border bg-card shadow-[var(--card-shadow)]">

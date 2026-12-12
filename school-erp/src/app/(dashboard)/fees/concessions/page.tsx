@@ -380,7 +380,7 @@ function ConcessionCard({
     <Card
       className={cn(
         'group relative h-full gap-3 overflow-hidden pl-6 transition-all',
-        'hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md',
+        ' hover:border-primary/45 hover:shadow-md',
         'focus-within:border-primary/45 focus-within:shadow-md',
         // Faded, not hidden: a retired discount is still a real record, and
         // students granted it before it was retired still hold it.

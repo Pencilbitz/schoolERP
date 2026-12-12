@@ -166,10 +166,10 @@ function NoDoorHere({ schoolName, userName }: { schoolName: string; userName: st
   return (
     <div className="auth-rise mx-auto flex w-full max-w-md flex-col gap-6 text-center [--rise-index:1]">
       <div className="space-y-2.5">
-        <h1 className="text-[1.75rem] leading-tight font-light tracking-tight text-white">
+        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.025em] text-foreground">
           You do not have access to <span className="font-medium">{schoolName}</span>
         </h1>
-        <p className="text-sm leading-relaxed text-white/50">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           {userName} does not have a staff or parent account at {schoolName}. Ask the school office to add you.
         </p>
       </div>
@@ -179,12 +179,12 @@ function NoDoorHere({ schoolName, userName }: { schoolName: string; userName: st
           <Button
             type="submit"
             size="lg"
-            className="h-12 w-full rounded-xl bg-lilac font-semibold text-lilac-950 hover:brightness-110"
+            className="h-12 w-full rounded-lg font-semibold"
           >
             Sign in as someone else
           </Button>
         </form>
-        <Button asChild variant="ghost" className="w-full text-white/60 hover:text-white">
+        <Button asChild variant="ghost" className="w-full text-muted-foreground hover:text-foreground">
           <a href={`https://${APP_HOST}/`}>Continue at {APP_HOST}</a>
         </Button>
       </div>

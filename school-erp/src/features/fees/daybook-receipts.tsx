@@ -261,7 +261,7 @@ export function DayBookReceipts({
                   >
                     <button
                       type="button"
-                      className="font-mono font-medium text-primary underline-offset-4 hover:underline"
+                      className="font-mono font-medium text-primary-strong underline-offset-4 hover:underline"
                       title="Open this receipt to see what it settled, how it was paid, and what has happened since"
                     >
                       {row.receiptNo ?? 'No number'}

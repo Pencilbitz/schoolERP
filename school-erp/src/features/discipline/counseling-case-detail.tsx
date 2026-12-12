@@ -138,7 +138,7 @@ export function CounselingCaseDetailView({
                 caseRow.incident_id && canSeeIncident ? (
                   <Link
                     href={`/discipline/incidents/${caseRow.incident_id}`}
-                    className="text-sm font-medium text-primary hover:underline"
+                    className="text-sm font-medium text-primary-strong hover:underline"
                   >
                     Open the incident
                   </Link>

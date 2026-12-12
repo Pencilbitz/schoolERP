@@ -87,7 +87,7 @@ export function ParentLauncher({ allowed }: { allowed: ParentPageKey[] }) {
               'surface-card flex min-w-0 items-center gap-2 p-2.5 transition-colors hover:border-primary/40 hover:bg-primary-subtle/40 sm:p-3',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               common
-                ? 'col-span-3 justify-start bg-linear-to-br from-primary/8 to-transparent sm:col-span-2'
+                ? 'col-span-3 justify-start sm:col-span-2'
                 : 'col-span-2 flex-col text-center lg:col-span-1',
             )}
           >
@@ -211,7 +211,7 @@ export function ParentAppStrip({ allowed }: { allowed: ParentPageKey[] }) {
                   <span
                     className={cn(
                       'w-full text-center text-[11px] leading-tight font-medium',
-                      active ? 'text-primary' : 'text-muted-foreground',
+                      active ? 'text-primary-strong' : 'text-muted-foreground',
                     )}
                   >
                     {item.label}

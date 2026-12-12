@@ -159,7 +159,7 @@ export default async function FineAllocationPage({
                         <td className="px-4 py-3 text-right">
                           <Link
                             href={`/students/${row.studentId}/fees`}
-                            className="text-xs font-medium text-primary hover:underline"
+                            className="text-xs font-medium text-primary-strong hover:underline"
                           >
                             Fee card
                           </Link>

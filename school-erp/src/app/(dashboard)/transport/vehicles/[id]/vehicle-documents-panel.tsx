@@ -326,7 +326,7 @@ export function VehicleDocumentsPanel({
       {/* ── Header: what is on file, and how much of it is in order ───────── */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 px-5 py-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary-strong">
             <ShieldCheck className="size-4" />
           </div>
           <div>
@@ -413,7 +413,7 @@ export function VehicleDocumentsPanel({
             <article
               key={type.value}
               className={cn(
-                'flex flex-col gap-3 rounded-lg border bg-card p-4 transition-colors',
+                'flex flex-col gap-3 rounded-none border bg-card p-4 transition-colors',
                 band === 'expired'
                   ? 'border-destructive/40'
                   : band === 'expiring_soon'
@@ -430,7 +430,7 @@ export function VehicleDocumentsPanel({
                         ? 'text-destructive'
                         : band === 'expiring_soon'
                           ? 'text-amber-600'
-                          : 'text-primary',
+                          : 'text-primary-strong',
                     )}
                   />
                   <div className="min-w-0">
@@ -507,7 +507,7 @@ export function VehicleDocumentsPanel({
                     title="View"
                     disabled={openingId === doc.id}
                     onClick={() => openFile(doc, 'view')}
-                    className="size-6 shrink-0 p-0 text-primary"
+                    className="size-6 shrink-0 p-0 text-primary-strong"
                   >
                     {openingId === doc.id ? (
                       <Loader2 className="size-3 animate-spin" />
@@ -538,7 +538,7 @@ export function VehicleDocumentsPanel({
                     variant="ghost"
                     size="sm"
                     onClick={() => openEdit(doc)}
-                    className="h-7 gap-1 px-2 text-[11px] font-semibold text-primary"
+                    className="h-7 gap-1 px-2 text-[11px] font-semibold text-primary-strong"
                   >
                     <Pencil className="size-3" /> Edit
                   </Button>
@@ -628,7 +628,7 @@ export function VehicleDocumentsPanel({
             {/* ── Reminder lead time ───────────────────────────────────────── */}
             <div className="space-y-2 rounded-lg border border-border bg-muted/20 p-3">
               <div className="flex items-center gap-1.5">
-                <BellRing className="size-3.5 text-primary" />
+                <BellRing className="size-3.5 text-primary-strong" />
                 <Label className="text-[11px] font-semibold text-foreground">
                   Remind before expiry
                 </Label>
@@ -778,7 +778,7 @@ export function VehicleDocumentsPanel({
                       : 'border-border hover:border-primary/50 hover:bg-muted/20',
                   )}
                 >
-                  <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary-strong">
                     <FileUp className="size-4" />
                   </div>
                   <span className="text-[11px] font-semibold text-foreground">

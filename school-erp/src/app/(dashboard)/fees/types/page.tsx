@@ -578,7 +578,7 @@ function HeadCard({
     <Card
       className={cn(
         'group relative h-full gap-0 overflow-hidden py-0 pl-1.5 transition-all',
-        'hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md',
+        ' hover:border-primary/45 hover:shadow-md',
         'focus-within:border-primary/45 focus-within:shadow-md',
         // Faded, not hidden and not struck through: a retired head is still a
         // real record somebody may need to open and restore.

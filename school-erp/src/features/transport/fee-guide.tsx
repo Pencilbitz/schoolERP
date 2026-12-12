@@ -105,7 +105,7 @@ export function TransportFeeGuide({
               <span
                 className={cn(
                   'text-[0.65rem] font-semibold tracking-[0.11em] uppercase',
-                  active ? 'text-primary' : 'text-muted-foreground',
+                  active ? 'text-primary-strong' : 'text-muted-foreground',
                 )}
               >
                 {item.label}

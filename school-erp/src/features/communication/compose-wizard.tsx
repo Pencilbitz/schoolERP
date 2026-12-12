@@ -1598,7 +1598,7 @@ export function ComposeWizard({
           still crowned in its own colour. The colour is what keeps them
           legible as three decisions; the shared border is what stops them
           looking like three documents. */}
-      <div className="min-w-0 overflow-hidden rounded-xl border border-card-border bg-card shadow-xs">
+      <div className="min-w-0 overflow-hidden rounded-none border border-card-border bg-card shadow-xs">
 
       {/* ── The route, on the surface ─────────────────────────────────────
           How a message goes out is the one setting staff went looking for
@@ -1717,7 +1717,7 @@ export function ComposeWizard({
             {counting ? (
               <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden />
             ) : (
-              <span className="font-semibold text-primary tabular-nums">{reach.total}</span>
+              <span className="font-semibold text-primary-strong tabular-nums">{reach.total}</span>
             )}
             <span className="text-muted-foreground">
               {reach.total === 1 ? 'person' : 'people'}
@@ -1880,7 +1880,7 @@ export function ComposeWizard({
                     {on && <span className="size-2 rounded-full bg-primary" />}
                   </span>
                   <entry.icon
-                    className={`size-4 ${on ? 'text-primary' : 'text-muted-foreground'}`}
+                    className={`size-4 ${on ? 'text-primary-strong' : 'text-muted-foreground'}`}
                     aria-hidden
                   />
                   <span className="text-sm font-semibold">{entry.label}</span>
@@ -3637,7 +3637,7 @@ function AudiencePicker({
                   {SEGMENT_LABELS[kind].hint}
                 </span>
               </span>
-              {on && <Check className="size-4 shrink-0 text-primary" aria-hidden />}
+              {on && <Check className="size-4 shrink-0 text-primary-strong" aria-hidden />}
             </button>
           );
         })}
@@ -3946,7 +3946,7 @@ function MessagePreview({
 
       {(active === 'sms' || active === 'whatsapp') && (
         <div className="mx-auto max-w-sm">
-          <div className="rounded-2xl rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm whitespace-pre-wrap shadow-xs">
+          <div className="rounded-none rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm whitespace-pre-wrap shadow-xs">
             {plain}
           </div>
           <p className="mt-2 text-center text-xs text-muted-foreground tabular-nums">
@@ -3963,7 +3963,7 @@ function MessagePreview({
 
       {active === 'push' && (
         <div className="mx-auto max-w-sm">
-          <div className="flex gap-2.5 rounded-2xl border border-border bg-card p-3 shadow-xs">
+          <div className="flex gap-2.5 rounded-none border border-border bg-card p-3 shadow-xs">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg nav-chip [--nav-h:336]">
               <Bell className="size-4" aria-hidden />
             </span>
@@ -4106,7 +4106,7 @@ function RegisteredNoticePicker({
                   <p className="mb-1.5 text-xs text-muted-foreground">
                     Subject: <span className="font-medium text-foreground">{shown.title}</span>
                   </p>
-                  <div className="rounded-2xl rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm whitespace-pre-wrap shadow-xs">
+                  <div className="rounded-none rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm whitespace-pre-wrap shadow-xs">
                     {parts.map((part, index) =>
                       index % 2 === 1 ? (
                         <mark
@@ -4431,7 +4431,7 @@ function ReachPanel({
         className={`flex items-baseline justify-between gap-2 border-b border-border/60 px-4 py-3 ${TONES.audience.wash}`}
       >
         <p className="flex items-baseline gap-2">
-          <span className="text-2xl leading-none font-semibold tracking-tight text-primary tabular-nums">
+          <span className="text-2xl leading-none font-semibold tracking-tight text-primary-strong tabular-nums">
             {reach.total}
           </span>
           <span className="text-sm text-muted-foreground">
@@ -4664,7 +4664,7 @@ function PersonSearch({
                   <span className="block truncate text-xs text-muted-foreground">{hit.detail}</span>
                 )}
               </span>
-              {ticked && <Check className="size-4 shrink-0 text-primary" aria-hidden />}
+              {ticked && <Check className="size-4 shrink-0 text-primary-strong" aria-hidden />}
             </button>
           );
         })}

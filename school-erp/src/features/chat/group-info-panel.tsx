@@ -239,12 +239,12 @@ export function GroupInfoPanel({
 
           <div className="space-y-4">
             {!loaded ? (
-              <div className="space-y-2 rounded-2xl border border-border/80 bg-card p-4 shadow-xs" aria-hidden>
+              <div className="space-y-2 rounded-none border border-border/80 bg-card p-4 shadow-xs" aria-hidden>
                 <div className="h-4 w-40 animate-pulse rounded bg-muted" />
                 <div className="h-3 w-56 animate-pulse rounded bg-muted" />
               </div>
             ) : canEditDetails ? (
-              <div className="space-y-3 rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
+              <div className="space-y-3 rounded-none border border-border/80 bg-card p-4 shadow-xs">
                 <div className="space-y-1.5">
                   <Label htmlFor="group-name" className="text-[11px] font-semibold">Name</Label>
                   <Input
@@ -270,7 +270,7 @@ export function GroupInfoPanel({
                 </Button>
               </div>
             ) : (
-              <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
+              <div className="rounded-none border border-border/80 bg-card p-4 shadow-xs">
                 <p className="text-sm font-extrabold">{group.name}</p>
                 {group.description && <p className="mt-0.5 text-[11px] text-muted-foreground">{group.description}</p>}
                 {isCustom && (
@@ -305,7 +305,7 @@ export function GroupInfoPanel({
             )}
 
             {loaded && isCustom && isAdmin && !group.isBroadcast && (
-              <div className="rounded-2xl border border-border/80 bg-card shadow-xs">
+              <div className="rounded-none border border-border/80 bg-card shadow-xs">
                 <div className="flex items-center gap-2.5 border-b border-border/80 px-4 py-3">
                   <span className="flex size-9 items-center justify-center rounded-xl bg-purple-100 text-purple-600 dark:bg-purple-950/60">
                     <Shield className="size-4" aria-hidden />
@@ -341,7 +341,7 @@ export function GroupInfoPanel({
               </div>
             )}
 
-            <div className="rounded-2xl border border-border/80 bg-card shadow-xs">
+            <div className="rounded-none border border-border/80 bg-card shadow-xs">
               <div className="flex items-center justify-between gap-2 border-b border-border/80 px-4 py-3">
                 <div className="flex items-center gap-2.5">
                   <span className="flex size-9 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-950/60">

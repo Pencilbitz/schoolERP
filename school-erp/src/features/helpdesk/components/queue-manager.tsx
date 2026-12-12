@@ -54,7 +54,7 @@ export function QueueManager({
   return (
     <div className="space-y-4">
       <section className="surface-card overflow-hidden">
-        <header className="flex flex-wrap items-center gap-3 border-b border-border bg-gradient-to-br from-sky-50/90 to-transparent px-4 py-3 dark:from-sky-500/10">
+        <header className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 dark:from-sky-500/10">
           <span
             className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-200"
             aria-hidden

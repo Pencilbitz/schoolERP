@@ -281,7 +281,7 @@ export function SelectionBar({
 
   return (
     <>
-      <div className="sticky top-2 z-30 flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-card/95 px-2.5 py-1.5 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/80">
+      <div className="sticky top-2 z-30 flex flex-wrap items-center gap-2 rounded-none border border-primary/30 bg-card/95 px-2.5 py-1.5 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/80">
         <span className="inline-flex items-center gap-1.5 text-sm font-medium">
           <span className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-xs font-semibold tabular-nums text-primary-foreground">
             {rows.length}

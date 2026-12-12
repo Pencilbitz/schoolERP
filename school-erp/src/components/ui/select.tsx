@@ -37,10 +37,10 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-fit items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm whitespace-nowrap",
+        "flex w-fit items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2 text-sm whitespace-nowrap",
         "transition-[color,border-color,box-shadow] outline-none",
         "hover:border-input/80",
-        "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30",
+        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25",
         "data-[state=open]:border-ring data-[state=open]:ring-2 data-[state=open]:ring-ring/30",
         "disabled:cursor-not-allowed disabled:opacity-60",
         "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/25",
@@ -125,7 +125,7 @@ function SelectItem({
       className={cn(
         "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none",
         "focus:bg-accent focus:text-accent-foreground",
-        "data-[state=checked]:font-medium data-[state=checked]:text-primary",
+        "data-[state=checked]:font-medium data-[state=checked]:text-primary-strong",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
@@ -137,7 +137,7 @@ function SelectItem({
         className="absolute right-2 flex size-3.5 items-center justify-center"
       >
         <SelectPrimitive.ItemIndicator>
-          <CheckIcon className="size-4 text-primary" strokeWidth={2.5} />
+          <CheckIcon className="size-4 text-primary-strong" strokeWidth={2.5} />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

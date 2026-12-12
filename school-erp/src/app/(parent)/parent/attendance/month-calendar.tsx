@@ -2,17 +2,19 @@
 
 import { useState } from 'react';
 
+import {
+  CalendarChip,
+  CalendarChips,
+  CalendarDayNumber,
+  CalendarGrid,
+  CalendarWeekdays,
+  calendarCell,
+  type CalendarChipTone,
+} from '@/components/shared/month-calendar';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/format';
 import type { AttendanceStatus } from '@/types/database';
-import {
-  HALF_DAY_MEANING,
-  STATUS_CELL,
-  STATUS_DOT,
-  STATUS_LABEL,
-  STATUS_MEANING,
-  WEEK_OFF_CELL,
-} from './status';
+import { HALF_DAY_MEANING, STATUS_DOT, STATUS_LABEL, STATUS_MEANING } from './status';
 
 /**
  * One month of the register, as a grid a family can TAP.
@@ -28,11 +30,12 @@ import {
  * the mark, what the mark means, and the note if the teacher left one. The
  * `title` stays for the desktop reader who hovers.
  *
- * ── Why a dot on some days and not others ─────────────────────────────────
- * A fill alone puts the whole month at one loudness, and about nine parents in
- * a hundred cannot separate the green fill from the red one at all. The days
- * that are NOT a plain present — absent, late, leave — carry a dot as well, so
- * the days worth looking at are findable by shape rather than only by hue.
+ * ── Why the status is written, and dotted on a phone ───────────────────────
+ * Colour alone puts the whole month at one loudness, and about nine parents in
+ * a hundred cannot separate the green from the red at all. So each day's chip
+ * names its mark in words; on a phone, where the cell is too narrow for a word,
+ * the days that are NOT a plain present — absent, late, leave — carry a dot
+ * beside their colour bar, so they are findable by shape rather than by hue.
  */
 
 export type CalendarDay = {
@@ -72,9 +75,14 @@ export type CalendarDay = {
   weekOff: boolean;
 };
 
-/* Three letters rather than initials. "S M T W T F S" has two Ts and two Ss,
-   and telling which S is Sunday means counting from the left edge every time. */
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+/** The chip colour for each mark — the same status colours the rest of the app uses. */
+const STATUS_TONE: Record<AttendanceStatus, CalendarChipTone> = {
+  present: 'success',
+  late: 'warning',
+  leave: 'info',
+  holiday: 'muted',
+  absent: 'destructive',
+};
 
 function describe(cell: CalendarDay, today: string, childName: string) {
   const when = formatDate(cell.date, 'EEEE, d MMMM');
@@ -157,16 +165,8 @@ export function MonthCalendar({
 
   return (
     <div>
-      <div className="grid grid-cols-7 gap-1.5">
-        {WEEKDAYS.map((day) => (
-          <div
-            key={day}
-            className="pb-1 text-center text-[11px] font-medium text-muted-foreground"
-          >
-            {day}
-          </div>
-        ))}
-
+      <CalendarWeekdays />
+      <CalendarGrid>
         {days.map((cell) => {
           const marked = cell.inMonth ? cell.status : null;
           const holiday = cell.inMonth && !marked ? cell.holiday : null;
@@ -178,24 +178,29 @@ export function MonthCalendar({
           const flagged =
             marked === 'absent' || marked === 'late' || marked === 'leave' || Boolean(cell.halfDay);
 
-          const face = cn(
-            'relative flex aspect-square w-full items-center justify-center rounded-lg text-sm font-medium tabular-nums',
-            !cell.inMonth
-              ? 'text-muted-foreground/30'
-              : marked
-                ? STATUS_CELL[marked]
-                : holiday || weekOff
-                  ? WEEK_OFF_CELL
-                  : 'text-muted-foreground/40',
-            isToday && 'ring-2 ring-inset ring-primary',
-            isSelected && 'ring-2 ring-primary ring-offset-2 ring-offset-card',
-          );
-
           if (!cell.inMonth) {
-            return <div key={cell.date} className={face} aria-hidden />;
+            return (
+              <div
+                key={cell.date}
+                className={calendarCell({ outside: true, className: 'min-h-14 sm:min-h-[4.5rem]' })}
+                aria-hidden
+              >
+                <CalendarDayNumber day={cell.day} outside />
+              </div>
+            );
           }
 
           const said = describe(cell, today, childName);
+          const chip = marked
+            ? {
+                tone: STATUS_TONE[marked],
+                text: cell.halfDay ? `${STATUS_LABEL[marked]} · ½` : STATUS_LABEL[marked],
+              }
+            : holiday
+              ? { tone: 'muted' as const, text: 'Holiday' }
+              : weekOff
+                ? { tone: 'muted' as const, text: 'Weekly off' }
+                : null;
 
           return (
             <button
@@ -215,26 +220,42 @@ export function MonthCalendar({
                 .filter(Boolean)
                 .join('. ')}
               title={`${formatDate(cell.date)} — ${said.badge}${cell.remark ? `: ${cell.remark}` : ''}`}
-              className={cn(
-                face,
-                'cursor-pointer transition-shadow hover:ring-2 hover:ring-primary/40',
-                'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-              )}
+              className={calendarCell({
+                interactive: true,
+                className: cn(
+                  'min-h-14 sm:min-h-[4.5rem]',
+                  (holiday || weekOff) && 'bg-muted/50',
+                  isSelected && 'bg-primary-subtle ring-2 ring-primary ring-inset hover:bg-primary-subtle',
+                ),
+              })}
             >
-              {cell.day}
-              {flagged && marked && (
-                <span
-                  className={cn(
-                    'absolute bottom-1 size-1 rounded-full',
-                    STATUS_DOT[marked],
-                  )}
-                  aria-hidden
-                />
+              <CalendarDayNumber day={cell.day} today={isToday} />
+
+              {chip && (
+                <>
+                  {/* A phone's cell is too narrow for the word, so it gets the
+                      colour as a bar, and a dot beside it on the days worth
+                      finding. Wider screens say the status in words. */}
+                  <span className="flex items-center gap-1 sm:hidden" aria-hidden>
+                    <CalendarChip tone={chip.tone} className="block h-1.5 flex-1 p-0" />
+                    {flagged && marked && (
+                      <span className={cn('size-1.5 shrink-0 rounded-full', STATUS_DOT[marked])} />
+                    )}
+                  </span>
+                  <CalendarChips className="hidden sm:flex">
+                    <CalendarChip tone={chip.tone}>{chip.text}</CalendarChip>
+                    {cell.event && (
+                      <CalendarChip tone="primary" title={cell.event}>
+                        {cell.event}
+                      </CalendarChip>
+                    )}
+                  </CalendarChips>
+                </>
               )}
             </button>
           );
         })}
-      </div>
+      </CalendarGrid>
 
       {/* The answer to the tap. Always drawn, so choosing a day does not shove
           the legend and the panel below it down the page. */}
@@ -249,7 +270,7 @@ export function MonthCalendar({
               <p className="text-sm font-semibold">{detail.when}</p>
               <span className="text-xs text-muted-foreground">— {detail.badge}</span>
               {chosen?.date === today && (
-                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary">
+                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary-strong">
                   Today
                 </span>
               )}

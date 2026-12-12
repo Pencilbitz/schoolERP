@@ -389,7 +389,7 @@ export function ConcessionForm({
                         >
                           {CONCESSION_KIND_LABELS[value]}
                         </span>
-                        {on && <Check className="size-3.5 text-primary" aria-hidden />}
+                        {on && <Check className="size-3.5 text-primary-strong" aria-hidden />}
                       </span>
                       <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground">
                         {CONCESSION_KIND_NOTES[value]}
@@ -537,7 +537,7 @@ export function ConcessionForm({
                           <span
                             className={cn(
                               'shrink-0 text-xs tabular-nums',
-                              count > 0 ? 'font-semibold text-primary' : 'opacity-50',
+                              count > 0 ? 'font-semibold text-primary-strong' : 'opacity-50',
                             )}
                           >
                             {count > 0 ? count : '–'}

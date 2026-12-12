@@ -243,7 +243,7 @@ export default async function IdCardsPage({
             tab,
             bulk
               ? 'border-transparent text-muted-foreground hover:text-foreground'
-              : 'border-primary text-primary',
+              : 'border-primary text-primary-strong',
           )}
           aria-current={bulk ? undefined : 'page'}
         >
@@ -254,7 +254,7 @@ export default async function IdCardsPage({
           className={cn(
             tab,
             bulk
-              ? 'border-primary text-primary'
+              ? 'border-primary text-primary-strong'
               : 'border-transparent text-muted-foreground hover:text-foreground',
           )}
           aria-current={bulk ? 'page' : undefined}

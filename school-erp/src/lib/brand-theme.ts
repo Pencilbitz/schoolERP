@@ -104,6 +104,8 @@ const PRIMARY_LIGHT: Rung[] = [
   ['--primary', 0.52, 0.128],
   ['--primary-foreground', 0.995, 0.003],
   ['--primary-hover', 0.458, 0.118],
+  // A school's own colour is already dark enough to be read as text on white.
+  ['--primary-strong', 0.52, 0.128],
   ['--primary-subtle', 0.95, 0.034],
   ['--primary-subtle-foreground', 0.425, 0.112],
   ['--ring', 0.52, 0.128],
@@ -115,6 +117,7 @@ const PRIMARY_DARK: Rung[] = [
   ['--primary', 0.72, 0.13],
   ['--primary-foreground', 0.185, 0.045],
   ['--primary-hover', 0.775, 0.115],
+  ['--primary-strong', 0.72, 0.13],
   ['--primary-subtle', 0.302, 0.058],
   ['--primary-subtle-foreground', 0.805, 0.11],
   ['--ring', 0.72, 0.13],
@@ -148,14 +151,26 @@ function round(value: number, places = 4): number {
   return Number(value.toFixed(places));
 }
 
+/**
+ * Earlier defaults, which a school that never chose a colour may still have
+ * saved (the demo seed wrote deep lilac). They mean "the app's own colour",
+ * not a choice, so they follow the stylesheet rather than override it.
+ */
+const PREVIOUS_DEFAULT_PRIMARIES = new Set(['#836489']);
+
+function isDefaultPrimary(hex: string | null | undefined): boolean {
+  const value = hex?.toLowerCase();
+  return value === DEFAULT_THEME.primary || (!!value && PREVIOUS_DEFAULT_PRIMARIES.has(value));
+}
+
 /** The radii the picker offers. Anything else is somebody's hand-edited JSON. */
 const ALLOWED_RADII = new Set(['0rem', '0.25rem', '0.5rem', '0.75rem', '1rem']);
 
 /** The values a fresh tenant carries, which are the stylesheet's own. */
 export const DEFAULT_THEME = {
-  // Deep lilac (2026-12-12): the stylesheet's own `--primary`, oklch(0.548 0.067 321),
-  // as a hex — Figma's lilac #A47DAB 20% darker. Was emerald #007f53.
-  primary: '#836489',
+  // Figma's lilac (2026-12-12): the stylesheet's own `--primary`,
+  // oklch(0.643 0.081 321), as a hex. Was deep lilac #836489, emerald before that.
+  primary: '#a47dab',
   accent: '#2971c6',
   radius: '0.5rem',
   mode: 'system',
@@ -202,7 +217,7 @@ function themeCss(
   const darkRules: string[] = [];
 
   const primary = hexToOklch(theme.primary);
-  if (primary && (force || theme.primary?.toLowerCase() !== DEFAULT_THEME.primary)) {
+  if (primary && (force || !isDefaultPrimary(theme.primary))) {
     lightRules.push(...rungs(PRIMARY_LIGHT, primary));
     darkRules.push(...rungs(PRIMARY_DARK, primary));
 

@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist_Mono, Outfit } from 'next/font/google';
+import { Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 
 import { Providers } from '@/components/providers';
 import { SITE_NAME, SITE_ORIGIN, SITE_PUBLISHER } from '@/lib/seo';
 import './globals.css';
 
-// Outfit is the reference platform's typeface. Self-hosted by `next/font`, so
-// there is no third-party request on first paint and no layout shift when it
-// arrives.
-const sans = Outfit({ variable: '--font-sans-family', subsets: ['latin'], display: 'swap' });
+// Plus Jakarta Sans: the product's own typeface (2026-12-12), chosen for its
+// open, even letterforms at table sizes and figures that line up in columns.
+// Self-hosted by `next/font`, so there is no third-party request on first
+// paint and no layout shift when it arrives.
+const sans = Plus_Jakarta_Sans({ variable: '--font-sans-family', subsets: ['latin'], display: 'swap' });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'], display: 'swap' });
 
 export const metadata: Metadata = {

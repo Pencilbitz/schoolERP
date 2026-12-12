@@ -373,7 +373,7 @@ export function RouteDetail({
   return (
     <div className="space-y-6 pb-24">
       {/* 1. Header Card */}
-      <div className="p-6 border border-border/80 bg-card rounded-2xl shadow-xs space-y-4">
+      <div className="p-6 border border-border/80 bg-card rounded-none shadow-xs space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             {/* Bus Icon Box */}
@@ -497,7 +497,7 @@ export function RouteDetail({
       {/* 2. Key Metrics Row (6 Stat Cards) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 2xl:grid-fill-6 gap-4">
         {/* Total Stops */}
-        <div className="p-4 border border-border/80 bg-card rounded-2xl shadow-xs flex items-center gap-3">
+        <div className="p-4 border border-border/80 bg-card rounded-none shadow-xs flex items-center gap-3">
           <div className="size-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center shrink-0">
             <MapPin className="size-5" />
           </div>
@@ -508,7 +508,7 @@ export function RouteDetail({
         </div>
 
         {/* Assigned Bus */}
-        <div className="p-4 border border-border/80 bg-card rounded-2xl shadow-xs flex items-center gap-3">
+        <div className="p-4 border border-border/80 bg-card rounded-none shadow-xs flex items-center gap-3">
           <div className="size-11 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center shrink-0">
             <Bus className="size-5" />
           </div>
@@ -521,7 +521,7 @@ export function RouteDetail({
         </div>
 
         {/* Assigned Driver */}
-        <div className="p-4 border border-border/80 bg-card rounded-2xl shadow-xs flex items-center gap-3">
+        <div className="p-4 border border-border/80 bg-card rounded-none shadow-xs flex items-center gap-3">
           <div className="size-11 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 flex items-center justify-center shrink-0">
             <User className="size-5" />
           </div>
@@ -534,7 +534,7 @@ export function RouteDetail({
         </div>
 
         {/* Students Assigned */}
-        <div className="p-4 border border-border/80 bg-card rounded-2xl shadow-xs flex items-center gap-3">
+        <div className="p-4 border border-border/80 bg-card rounded-none shadow-xs flex items-center gap-3">
           <div className="size-11 rounded-xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 flex items-center justify-center shrink-0">
             <Users className="size-5" />
           </div>
@@ -545,7 +545,7 @@ export function RouteDetail({
         </div>
 
         {/* Est. Distance */}
-        <div className="p-4 border border-border/80 bg-card rounded-2xl shadow-xs flex items-center gap-3">
+        <div className="p-4 border border-border/80 bg-card rounded-none shadow-xs flex items-center gap-3">
           <div className="size-11 rounded-xl bg-cyan-100 dark:bg-cyan-950/60 text-cyan-600 flex items-center justify-center shrink-0">
             <RouteIcon className="size-5" />
           </div>
@@ -558,7 +558,7 @@ export function RouteDetail({
         </div>
 
         {/* Est. Travel Time */}
-        <div className="p-4 border border-border/80 bg-card rounded-2xl shadow-xs flex items-center gap-3">
+        <div className="p-4 border border-border/80 bg-card rounded-none shadow-xs flex items-center gap-3">
           <div className="size-11 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center shrink-0">
             <Clock className="size-5" />
           </div>
@@ -572,7 +572,7 @@ export function RouteDetail({
       {/* 3. Main Content: Left Column (Route Stops) & Right Column (Route Map) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* LEFT COLUMN: Route Stops */}
-        <div className="p-5 border border-border/80 bg-card rounded-2xl shadow-xs space-y-4">
+        <div className="p-5 border border-border/80 bg-card rounded-none shadow-xs space-y-4">
           {/* Section Header */}
           <div className="flex justify-between items-center border-b border-border/60 pb-3">
             <div className="flex items-center gap-2">
@@ -611,7 +611,7 @@ export function RouteDetail({
                 onDragOver={(e) => isEditMode && handleDragOver(e, index)}
                 onDragEnd={handleDragEnd}
                 className={cn(
-                  "group relative rounded-xl border border-border/70 bg-card transition-all shadow-2xs",
+                  "group relative rounded-none border border-border/70 bg-card transition-all shadow-2xs",
                   isEditMode && draggedIndex === index ? "opacity-50 border-emerald-500 bg-emerald-50/10" : "hover:border-border"
                 )}
               >
@@ -752,7 +752,7 @@ export function RouteDetail({
         </div>
 
         {/* RIGHT COLUMN: Route Map */}
-        <div className="p-5 border border-border/80 bg-card rounded-2xl shadow-xs space-y-4 lg:sticky lg:top-6">
+        <div className="p-5 border border-border/80 bg-card rounded-none shadow-xs space-y-4 lg:sticky lg:top-6">
           <div className="flex items-center justify-between border-b border-border/60 pb-3">
             <div className="flex items-center gap-2">
               <MapPin className="size-4 text-emerald-600" />

@@ -42,6 +42,7 @@ import {
   markOptions,
   PersonAvatar,
   PersonChip,
+  STATUS_TRACK,
   StatusChoice,
   type LeaveNote,
   type MarkOption,
@@ -563,7 +564,7 @@ export function StaffMarkPanel({
                         </span>
                       ) : (
                         <div
-                          className="flex flex-wrap justify-end gap-1"
+                          className={STATUS_TRACK}
                           role="radiogroup"
                           aria-label={`Attendance for ${row.name}`}
                         >
@@ -700,7 +701,7 @@ export function StaffMarkPanel({
           <p className="rounded-lg border border-dashed border-border bg-surface/60 px-3.5 py-2.5 text-xs text-muted-foreground">
             Everyone unaccounted for starts <strong className="text-foreground">present</strong> —
             tap only those who are away, then save. Days a terminal recorded are left alone, and{' '}
-            <Link href="/attendance/staff" className="text-primary hover:underline">
+            <Link href="/attendance/staff" className="text-primary-strong hover:underline">
               the day view
             </Link>{' '}
             still holds the punches, the spans and the month.

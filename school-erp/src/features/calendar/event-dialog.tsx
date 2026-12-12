@@ -939,7 +939,7 @@ function KindCard({
         aria-hidden
         className={cn(
           'grid size-10 shrink-0 place-items-center rounded-lg',
-          leave ? 'bg-destructive-subtle text-destructive' : 'bg-primary-subtle text-primary',
+          leave ? 'bg-destructive-subtle text-destructive' : 'bg-primary-subtle text-primary-strong',
         )}
       >
         {locked ? <Lock className="size-5" /> : <Icon className="size-5" />}
@@ -1397,7 +1397,7 @@ function EventsInTheWay({
           : `Leave cannot be added over ${one ? 'a working-day event' : 'working-day events'}`}
       </p>
 
-      <ul className="divide-y divide-border/60 overflow-hidden rounded-lg border bg-card/70">
+      <ul className="divide-y divide-border/60 overflow-hidden rounded-none border bg-card/70">
         {shown.map((removal) => (
           <li
             key={`${removal.clash.span.id ?? removal.clash.span.name}-${removal.clash.span.start_date}`}

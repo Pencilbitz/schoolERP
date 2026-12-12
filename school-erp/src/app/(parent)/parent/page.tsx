@@ -79,7 +79,7 @@ const TONE = {
   success: 'bg-success/15 text-success-strong',
   warning: 'bg-warning/20 text-warning-strong',
   info: 'bg-info/15 text-info-strong',
-  primary: 'bg-primary/12 text-primary',
+  primary: 'bg-primary/12 text-primary-strong',
   neutral: 'bg-muted text-muted-foreground',
 } as const;
 
@@ -648,8 +648,8 @@ export default async function ParentPortalHome({
           )}
 
           {can('parent_chat') && (
-            <section className="relative overflow-hidden rounded-2xl border bg-linear-to-br from-primary/15 via-primary/5 to-transparent p-4">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
+            <section className="relative overflow-hidden rounded-2xl border p-4">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-primary/15 text-primary-strong">
                 <MessageCircle className="size-4.5" aria-hidden />
               </span>
               <p className="mt-2.5 text-sm font-semibold">Need help?</p>
@@ -716,9 +716,9 @@ export default async function ParentPortalHome({
           under the banner that explains why they are settled. */}
       {!session.isReadOnlyYear &&
         (pendingLeave > 0 || pendingDocuments > 0 || overdue > 0) && (
-        <section className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border bg-card p-4 text-sm">
+        <section className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-none border bg-card p-4 text-sm">
           <span className="flex items-center gap-2 font-semibold">
-            <Sparkles className="size-4 text-primary" aria-hidden />
+            <Sparkles className="size-4 text-primary-strong" aria-hidden />
             Waiting on you
           </span>
           {overdue > 0 && can('parent_fees') && (

@@ -546,7 +546,7 @@ function BrandMark({
           href="/dashboard"
           aria-label={`${schoolName} — dashboard`}
           className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary",
+            "flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary-strong",
             "ring-1 ring-primary/15 ring-inset transition-colors hover:bg-primary/15",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
             className,

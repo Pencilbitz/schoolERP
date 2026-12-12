@@ -129,7 +129,7 @@ function Figure({
   } as const;
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-border/80 bg-card px-3.5 py-3 shadow-xs">
+    <div className="flex items-center gap-3 rounded-none border border-border/80 bg-card px-3.5 py-3 shadow-xs">
       <span
         className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', TONES[tone])}
         aria-hidden
@@ -352,7 +352,7 @@ export function MergeFieldsManager({
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
               category === null
-                ? 'border-primary/45 bg-primary/10 text-primary'
+                ? 'border-primary/45 bg-primary/10 text-primary-strong'
                 : 'border-border bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground',
             )}
           >
@@ -368,7 +368,7 @@ export function MergeFieldsManager({
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
                 name === category
-                  ? 'border-primary/45 bg-primary/10 text-primary'
+                  ? 'border-primary/45 bg-primary/10 text-primary-strong'
                   : 'border-border bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground',
               )}
             >

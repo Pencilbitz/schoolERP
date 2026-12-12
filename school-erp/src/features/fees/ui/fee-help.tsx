@@ -36,7 +36,7 @@ export function FeeHelp({
           type="button"
           variant={iconOnly ? 'ghost' : 'outline'}
           size={iconOnly ? 'icon-sm' : 'sm'}
-          className={iconOnly ? 'size-11 shrink-0 rounded-full text-primary hover:bg-primary/10 hover:text-primary' : 'min-h-11 gap-2'}
+          className={iconOnly ? 'size-11 shrink-0 rounded-full text-primary-strong hover:bg-primary/10 hover:text-primary-strong' : 'min-h-11 gap-2'}
           aria-label={iconOnly ? `Help for ${title}` : undefined}
         >
           <CircleAlert className={iconOnly ? 'size-5' : undefined} aria-hidden />

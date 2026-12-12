@@ -336,7 +336,7 @@ function Count({
       <p
         className={cn(
           'text-xl font-semibold tabular-nums',
-          tone === 'primary' && value > 0 ? 'text-primary' : 'text-foreground',
+          tone === 'primary' && value > 0 ? 'text-primary-strong' : 'text-foreground',
         )}
       >
         {value}

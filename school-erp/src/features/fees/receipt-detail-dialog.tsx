@@ -173,7 +173,7 @@ function Body({ detail, canPrint }: { detail: ReceiptDetail; canPrint: boolean }
 
       {/* ── What arrived ────────────────────────────────────────────────── */}
       <section className="overflow-hidden rounded-md border border-border">
-        <div className="bg-gradient-to-br from-primary-subtle/60 to-transparent px-4 py-3">
+        <div className=" px-4 py-3">
           <p className="eyebrow">Received</p>
           <p className="mt-0.5 text-3xl font-semibold tabular-nums">
             {formatCurrency(detail.amount)}

@@ -152,7 +152,7 @@ export function CollectionHistoryTab({
                         not also toggle the row open underneath the click. */}
                     {run.hasFile ? (
                       <a
-                        className="flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"
+                        className="flex items-center gap-1.5 text-primary-strong underline-offset-4 hover:underline"
                         href={`/api/fees/bulk-collect/file?run=${encodeURIComponent(run.id)}`}
                         title={`Download ${run.fileName}`}
                         onClick={(event) => event.stopPropagation()}

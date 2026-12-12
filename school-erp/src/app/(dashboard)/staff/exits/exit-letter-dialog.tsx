@@ -256,7 +256,7 @@ export function ExitLetterDialog({
                       <span
                         className={cn(
                           'grid size-9 shrink-0 place-items-center rounded-md',
-                          why ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary',
+                          why ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary-strong',
                         )}
                         aria-hidden
                       >

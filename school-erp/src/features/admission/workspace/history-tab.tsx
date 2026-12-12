@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 import type { AdmissionHistoryRow } from '@/types/database';
 
 const EVENT_STYLE: Record<string, { icon: AppIcon; tone: string; label: string }> = {
-  created: { icon: Plus, tone: 'bg-primary-subtle text-primary', label: 'Created' },
+  created: { icon: Plus, tone: 'bg-primary-subtle text-primary-strong', label: 'Created' },
   updated: { icon: PencilLine, tone: 'bg-muted text-muted-foreground', label: 'Edited' },
   stage_changed: { icon: Workflow, tone: 'bg-info-subtle text-info-strong', label: 'Stage changed' },
   outcome_changed: { icon: Workflow, tone: 'bg-warning-subtle text-warning-strong', label: 'Outcome changed' },

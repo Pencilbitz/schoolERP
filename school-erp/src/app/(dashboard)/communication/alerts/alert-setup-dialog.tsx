@@ -94,7 +94,7 @@ function Chip({
       className={cn(
         'flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-60',
         active
-          ? 'border-primary/50 bg-primary/10 text-primary'
+          ? 'border-primary/50 bg-primary/10 text-primary-strong'
           : 'border-border/80 bg-muted/40 text-muted-foreground hover:text-foreground',
       )}
     >
@@ -248,7 +248,7 @@ function StaffPicker({
                 className={cn(
                   'flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold',
                   person
-                    ? 'border-primary/40 bg-primary/10 text-primary'
+                    ? 'border-primary/40 bg-primary/10 text-primary-strong'
                     : 'border-warning/50 bg-warning-subtle text-warning-foreground',
                 )}
               >
@@ -945,7 +945,7 @@ function MessageTab({
                 character for character. Text registered in the wrong form is accepted and then
                 dropped silently.
               </p>
-              <p className="rounded-lg border border-border/70 bg-card p-2.5 text-xs whitespace-pre-wrap">
+              <p className="rounded-none border border-border/70 bg-card p-2.5 text-xs whitespace-pre-wrap">
                 {dltForm(draft.body)}
               </p>
             </div>

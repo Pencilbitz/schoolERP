@@ -540,7 +540,7 @@ function StepHead({ index, title, hint }: { index: number; title: string; hint: 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface/40 px-4 py-2.5 sm:px-5">
       <span
-        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary tabular-nums"
+        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary-strong tabular-nums"
         aria-hidden
       >
         {index}

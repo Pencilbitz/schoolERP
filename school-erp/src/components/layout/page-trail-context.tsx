@@ -116,7 +116,7 @@ export function PageHeaderCrumbs({ crumbs, title }: { crumbs?: PageCrumb[]; titl
               {crumb.href ? (
                 <Link
                   href={crumb.href}
-                  className="hover:text-primary focus-visible:ring-ring rounded-sm underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                  className="hover:text-primary-strong focus-visible:ring-ring rounded-sm underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none"
                 >
                   {crumb.label}
                 </Link>

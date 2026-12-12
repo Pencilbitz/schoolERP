@@ -54,12 +54,12 @@ export default async function ProfilePage() {
       <div className="space-y-8">
         {/* ── who is signed in ── */}
         <Card className="overflow-hidden p-0">
-          <div className="h-1 w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5" aria-hidden />
+          <div className="h-1 w-full hidden" aria-hidden />
           <div className="flex flex-col gap-6 p-5 sm:p-6 lg:flex-row lg:items-center">
             <div className="flex min-w-0 items-center gap-4">
               <Avatar className="size-16 text-lg">
                 {profile.avatar_url && <AvatarImage src={profile.avatar_url} alt="" />}
-                <AvatarFallback className="bg-primary-subtle font-semibold text-primary">
+                <AvatarFallback className="bg-primary-subtle font-semibold text-primary-strong">
                   {initials(name)}
                 </AvatarFallback>
               </Avatar>
@@ -137,7 +137,7 @@ function Section({
   return (
     <section className="space-y-4">
       <div className="flex items-start gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary-strong">
           {icon}
         </span>
         <div className="min-w-0">

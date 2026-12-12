@@ -25,7 +25,6 @@ import { PageHeader } from '@/components/shared/page-header';
 import { TaskCards } from '@/components/shared/task-cards';
 import { EmptyState } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import { closedMonths, monthOnMonth } from '@/features/dashboard/overview-data';
 import { getAcademicYear } from '@/lib/academic-year';
 import { requirePage } from '@/lib/auth/session';
@@ -93,7 +92,7 @@ export default async function CommunicationDashboardPage() {
       'id, title, channel, audience, status, sent_at, delivered_count, failed_count, created_at',
     );
 
-  const [statsResult, recentResult, senderResult, layout, readiness] = await Promise.all([
+  const [statsResult, recentResult, senderResult, readiness] = await Promise.all([
     supabase.rpc('communication_dashboard', { p_session_id: year.selected?.id ?? null }),
     (year.selected ? recentQuery.eq('academic_session_id', year.selected.id) : recentQuery)
       .order('created_at', { ascending: false })
@@ -114,7 +113,6 @@ export default async function CommunicationDashboardPage() {
       .select('from_email, from_name')
       .eq('kind', 'smtp')
       .maybeSingle(),
-    getDashboardLayout('communication'),
     /**
      * Whether each channel can actually deliver — the same answer the send path
      * acts on.
@@ -753,7 +751,7 @@ export default async function CommunicationDashboardPage() {
         </GlassPanel>
       )}
 
-      <ArrangeableDashboard storageKey="communication" widgets={widgets} saved={layout} />
+      <ArrangeableDashboard widgets={widgets} />
     </DashField>
   );
 }

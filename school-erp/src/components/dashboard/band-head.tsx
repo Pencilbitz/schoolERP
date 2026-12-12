@@ -28,7 +28,9 @@ export function BandHead({
   lead?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-border border-s-4 border-s-primary bg-card px-3 py-2.5">
+    // A section heading set on the page (2026-12-12), not a boxed bar: the
+    // rule under it (`BandRule`) is what divides one band from the next.
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-0.5 pt-1">
       {/* The chevron sits OUTSIDE the title block so the control stays one
           fixed column whether the heading wraps to one line or three. */}
       <div className="flex min-w-0 items-start gap-2">
@@ -43,12 +45,7 @@ export function BandHead({
   );
 }
 
-/**
- * Fading rather than flat: a full-strength rule across a page of glass is the
- * heaviest mark on it, and it is doing the lightest job.
- */
+/** One plain hairline between a band's heading and its panels. */
 export function BandRule() {
-  return (
-    <div aria-hidden className="h-px bg-linear-to-r from-primary/45 via-border to-transparent forced-colors:bg-[CanvasText]" />
-  );
+  return <div aria-hidden className="h-px bg-border forced-colors:bg-[CanvasText]" />;
 }

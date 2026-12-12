@@ -2962,7 +2962,7 @@ export function CounterWorkspace({
                         <td
                           className={cn(
                             'px-4 py-2.5 text-right font-semibold tabular-nums',
-                            paying > 0 ? 'text-primary' : 'text-muted-foreground',
+                            paying > 0 ? 'text-primary-strong' : 'text-muted-foreground',
                           )}
                         >
                           {formatCurrency(paying)}
@@ -3268,7 +3268,7 @@ function PayPlans({
             That rule is the school's, and it is `distribute` that applies it. */}
         <div
           className={cn(
-            'rounded-xl border-2 bg-gradient-to-br to-transparent p-4 transition-colors',
+            'rounded-xl border-2 p-4 transition-colors',
             plan === 'part'
               ? cn(partTone.edge, partTone.wash)
               : 'border-border from-transparent',
@@ -3349,7 +3349,7 @@ function PlanTile({
       disabled={disabled}
       aria-pressed={active}
       className={cn(
-        'group flex flex-col rounded-xl border-2 bg-gradient-to-br to-transparent p-4 text-left transition-all',
+        'group flex flex-col rounded-xl border-2 p-4 text-left transition-all',
         active
           ? cn(paint.edge, paint.wash, 'shadow-[var(--card-shadow)]')
           : 'border-border from-transparent hover:border-foreground/15 hover:bg-accent/30',
@@ -3947,7 +3947,7 @@ function ReceiptDone({
 
   return (
     <>
-      <section className="overflow-hidden rounded-lg border border-success/40 bg-card">
+      <section className="overflow-hidden rounded-none border border-success/40 bg-card">
         <div className="flex flex-wrap items-start gap-4 bg-success-subtle/40 p-5">
           <CircleCheckBig className="mt-0.5 size-6 shrink-0 text-success-strong" aria-hidden />
           <div className="min-w-0 flex-1">
@@ -4174,7 +4174,7 @@ function StudentStrip({
 
       <div
         className={cn(
-          'flex flex-wrap items-center gap-x-4 gap-y-3 bg-gradient-to-br to-transparent px-4 py-4',
+          'flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4',
           compact ? 'from-transparent' : paint.wash,
         )}
       >

@@ -121,7 +121,7 @@ export function ClassSectionView({
           column, which is what a reader scanning for gaps is doing — and
           fourteen separate planes put 10px of page background between every
           pair of them, so the column never reads as a column. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border bg-gradient-to-br from-primary-subtle/40 to-transparent px-4 py-3.5 sm:px-5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
           <p className="text-sm font-semibold">Every class, top to bottom</p>
           <p className="text-xs text-muted-foreground">

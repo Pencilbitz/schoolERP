@@ -129,7 +129,7 @@ export function ParentHeader({
       */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-primary/[0.07] via-primary/[0.02] to-transparent"
+        className="pointer-events-none absolute inset-0"
       />
 
       {/* Held to the content column, so the mark lines up with the page's left
@@ -149,7 +149,7 @@ export function ParentHeader({
             named in the account menu, which since the navigation sheet went is
             the only other place that says it.
           */}
-          <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm">
+          <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-none border border-border/60 bg-card shadow-sm">
             {logoUrl ? (
               <Image
                 src={logoUrl}

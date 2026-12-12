@@ -87,7 +87,7 @@ export function AssignBulkHistory({ runs }: { runs: AssignRun[] }) {
 
               {run.hasFile ? (
                 <a
-                  className="flex max-w-[14rem] items-center gap-1.5 text-sm text-primary underline-offset-4 hover:underline"
+                  className="flex max-w-[14rem] items-center gap-1.5 text-sm text-primary-strong underline-offset-4 hover:underline"
                   href={`/api/transport/assign-bulk/file?run=${encodeURIComponent(run.id)}`}
                   title={`Download ${run.fileName}`}
                 >

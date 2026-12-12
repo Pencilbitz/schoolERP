@@ -254,7 +254,7 @@ export function FineMap({
                           type="button"
                           disabled={disabled}
                           onClick={() => toggleRow(schedule, inst.id)}
-                          className="rounded-sm text-left hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed"
+                          className="rounded-sm text-left hover:text-primary-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed"
                           title="Every class on this line"
                         >
                           <span className="block text-sm font-medium">{inst.name}</span>

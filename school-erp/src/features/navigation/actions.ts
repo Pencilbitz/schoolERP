@@ -11,8 +11,7 @@ import { navPrefsSchema } from '@/features/navigation/schema';
  * Remembers how somebody wants their menu drawn.
  *
  * ── Why there is no permission check ───────────────────────────────────────
- * Deliberately, and for the same reason `saveDashboardLayout` has none: there
- * is nothing here to protect. The value is a menu shape and a list of module
+ * Deliberately: there is nothing here to protect. The value is a menu shape and a list of module
  * names this person wants in a certain order, and every module it can name is
  * gated by the page that renders it and by RLS underneath that. Naming a module
  * you cannot open does not open it — `resolveNav()` arranges the list the

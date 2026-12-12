@@ -124,11 +124,11 @@ export function ChatActivityWorkspace({
           like different products. */}
       <section className="surface-card overflow-hidden">
         <div
-          className="h-[3px] w-full bg-gradient-to-r from-info via-info/60 to-info/5"
+          className="h-[3px] w-full hidden"
           aria-hidden
         />
 
-        <div className="flex flex-wrap items-start gap-4 bg-gradient-to-br from-info-subtle/50 to-transparent px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap items-start gap-4 px-4 py-4 sm:px-5">
           <Button
             asChild
             variant="ghost"

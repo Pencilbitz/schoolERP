@@ -382,7 +382,7 @@ export function AssessmentCreateForm({
             head carried four step chips over a title and a subtitle, which is
             more chrome than the three questions underneath it — the panels
             below number themselves, so the bar does not repeat them. */}
-        <div className={cn('bg-gradient-to-br to-transparent p-4 sm:p-6', TONE.wash)}>
+        <div className={cn(' p-4 sm:p-6', TONE.wash)}>
           <div className="flex items-start gap-3">
             <Button
               asChild
@@ -786,7 +786,7 @@ export function AssessmentCreateForm({
                           className={cn(
                             'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm transition-colors',
                             on
-                              ? 'border-primary bg-primary/10 font-medium text-primary'
+                              ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                               : 'border-border bg-background text-muted-foreground hover:bg-surface/60',
                           )}
                         >
@@ -889,7 +889,7 @@ export function AssessmentCreateForm({
                 {/* What is about to exist, in its own words. "Ready." said the
                     button was pressable; this says what pressing it makes. */}
                 <p className="flex items-center gap-1.5 font-medium">
-                  <Sparkles className="size-4 shrink-0 text-primary" aria-hidden />
+                  <Sparkles className="size-4 shrink-0 text-primary-strong" aria-hidden />
                   <span className="truncate">{identity}</span>
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
@@ -1292,7 +1292,7 @@ function MarkRefLine({
 
   return (
     <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-      <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono font-semibold text-primary">
+      <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono font-semibold text-primary-strong">
         {trunk}
       </span>
       <span>

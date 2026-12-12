@@ -433,7 +433,7 @@ export function HierarchyCanvas({
       {/* ------------------------------------------------------- The controls */}
       <section className="overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)]">
         <div
-          className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+          className="h-[3px] w-full hidden"
           aria-hidden
         />
 
@@ -448,7 +448,7 @@ export function HierarchyCanvas({
         <div className="flex flex-wrap items-stretch divide-x divide-border">
           <div className="flex items-center gap-3 px-4 py-3">
             <span
-              className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-strong"
               aria-hidden
             >
               <Layers className="size-4.5" />
@@ -495,7 +495,7 @@ export function HierarchyCanvas({
                   <button
                     type="button"
                     onClick={() => setMethodOpen(true)}
-                    className="shrink-0 font-medium text-primary underline-offset-2 hover:underline"
+                    className="shrink-0 font-medium text-primary-strong underline-offset-2 hover:underline"
                   >
                     Change
                   </button>
@@ -525,7 +525,7 @@ export function HierarchyCanvas({
                 className={cn(
                   'inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors',
                   quickEdit
-                    ? 'border-primary/40 bg-primary/10 text-primary'
+                    ? 'border-primary/40 bg-primary/10 text-primary-strong'
                     : 'border-border text-muted-foreground hover:bg-accent/40',
                 )}
               >
@@ -1516,7 +1516,7 @@ function CreateCard({
         'flex min-h-[150px] shrink-0 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-surface/30 px-3 text-center text-[13px] font-medium text-muted-foreground transition-colors',
         closed
           ? 'cursor-not-allowed opacity-50'
-          : 'hover:border-primary/50 hover:bg-primary/[0.04] hover:text-primary',
+          : 'hover:border-primary/50 hover:bg-primary/[0.04] hover:text-primary-strong',
       )}
     >
       <span className="flex size-8 items-center justify-center rounded-full border border-dashed border-current opacity-70">

@@ -174,7 +174,7 @@ const TONE: Record<Tone, string> = {
   refused: 'bg-destructive-subtle text-destructive',
   waiting: 'bg-warning-subtle text-warning-foreground',
   idle: 'bg-muted text-muted-foreground',
-  neutral: 'bg-primary/10 text-primary',
+  neutral: 'bg-primary/10 text-primary-strong',
 };
 
 function Fact({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {

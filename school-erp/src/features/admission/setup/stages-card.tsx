@@ -111,7 +111,7 @@ export function StagesCard({
                 <span
                   className={cn(
                     'flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors',
-                    enabled ? 'bg-primary-subtle text-primary' : 'bg-muted text-muted-foreground',
+                    enabled ? 'bg-primary-subtle text-primary-strong' : 'bg-muted text-muted-foreground',
                   )}
                   aria-hidden
                 >

@@ -69,7 +69,7 @@ export function EnquiryForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 bg-card border rounded-xl p-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 bg-card border rounded-none p-6">
         {serverError && (
           <div className="rounded-lg bg-destructive/10 border border-destructive/30 p-4 text-sm text-destructive font-medium flex items-center gap-2">
             <AlertCircle className="size-4 shrink-0" />

@@ -34,7 +34,7 @@ export function TaskCards({ label, tasks }: { label: string; tasks: TaskCard[] }
             </span>
             <ChevronRight
               className={cn(
-                'absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground group-hover:text-primary',
+                'absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground group-hover:text-primary-strong',
                 !compact && 'sm:top-7 sm:translate-y-0',
               )}
               aria-hidden

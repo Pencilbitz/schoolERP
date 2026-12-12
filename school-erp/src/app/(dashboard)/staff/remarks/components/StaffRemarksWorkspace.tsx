@@ -211,9 +211,9 @@ function Th({
       {onSort &&
         (active ? (
           ascending ? (
-            <ArrowUp className="size-3 text-primary" aria-hidden />
+            <ArrowUp className="size-3 text-primary-strong" aria-hidden />
           ) : (
-            <ArrowDown className="size-3 text-primary" aria-hidden />
+            <ArrowDown className="size-3 text-primary-strong" aria-hidden />
           )
         ) : (
           <ChevronsUpDown className="size-3 text-muted-foreground/60" aria-hidden />
@@ -981,7 +981,7 @@ export function StaffRemarksWorkspace({
                     href="/settings/staff-remark"
                     target="_blank"
                     rel="noreferrer"
-                    className="font-medium text-primary underline-offset-4 hover:underline"
+                    className="font-medium text-primary-strong underline-offset-4 hover:underline"
                   >
                     Settings → Remark categories
                   </a>
@@ -1527,7 +1527,7 @@ export function StaffRemarksWorkspace({
                             setQuickCategoryError(null);
                             setIsQuickCategoryOpen(true);
                           }}
-                          className="font-medium text-primary underline-offset-4 hover:underline"
+                          className="font-medium text-primary-strong underline-offset-4 hover:underline"
                         >
                           + New
                         </button>
@@ -1758,7 +1758,7 @@ export function StaffRemarksWorkspace({
                           <span className="truncate text-sm font-medium">{st.fullName}</span>
                           <span className="font-mono text-xs text-muted-foreground">{st.employeeId}</span>
                         </span>
-                        <UserPlus className="size-4 shrink-0 text-primary" aria-hidden />
+                        <UserPlus className="size-4 shrink-0 text-primary-strong" aria-hidden />
                       </button>
                     ))}
                     {filteredTagOptions.length === 0 && (

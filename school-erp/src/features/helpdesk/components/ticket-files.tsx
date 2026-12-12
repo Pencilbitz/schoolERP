@@ -47,7 +47,7 @@ export function TicketFiles({
 
   return (
     <section className="surface-card overflow-hidden">
-      <header className="flex items-center gap-3 border-b border-border bg-gradient-to-br from-slate-50/90 to-transparent px-4 py-3 dark:from-slate-500/10">
+      <header className="flex items-center gap-3 border-b border-border px-4 py-3 dark:from-slate-500/10">
         <span
           className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-200"
           aria-hidden

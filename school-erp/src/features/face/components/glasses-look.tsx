@@ -165,7 +165,7 @@ export function GlassesLook({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary-subtle text-primary">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-primary-subtle text-primary-strong">
               <Eye className="size-4" aria-hidden />
             </span>
             Your glasses look

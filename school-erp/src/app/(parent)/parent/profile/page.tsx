@@ -88,7 +88,7 @@ export default async function ParentProfilePage() {
             is where a family checks the school has the right child, and a
             generic glyph is the one thing that cannot confirm it. */}
         <section className="overflow-hidden rounded-card border border-card-border bg-card text-card-foreground shadow-[var(--card-shadow)]">
-          <div className="h-[3px] w-full bg-gradient-to-r from-sky-500 via-sky-500/60 to-sky-500/5" aria-hidden />
+          <div className="h-[3px] w-full hidden" aria-hidden />
           <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center">
             <div className="flex min-w-0 flex-1 items-center gap-4">
               {child.photo_url ? (
@@ -101,7 +101,7 @@ export default async function ParentProfilePage() {
                   unoptimized
                 />
               ) : (
-                <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary">
+                <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary-strong">
                   <UserRound className="size-7" aria-hidden />
                 </span>
               )}
@@ -250,7 +250,7 @@ function OptionLink({
       href={href}
       className="flex items-center gap-3 px-3.5 py-3 transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary-strong">
         {icon}
       </span>
       <span className="min-w-0 flex-1">

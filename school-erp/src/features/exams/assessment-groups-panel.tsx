@@ -161,11 +161,11 @@ export function AssessmentGroupsPanel({
 
   return (
     <div className="overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)]">
-      <div className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5" aria-hidden />
+      <div className="h-[3px] w-full hidden" aria-hidden />
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-gradient-to-br from-primary/[0.07] to-transparent px-4 py-3 dark:from-primary/10">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 dark:from-primary/10">
         <span
-          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary-strong"
           aria-hidden
         >
           <Combine className="size-4" />
@@ -210,7 +210,7 @@ export function AssessmentGroupsPanel({
                           {group.shortName}
                         </span>
                       )}
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary-strong">
                         out of {group.convertsTo}
                       </span>
                       {!group.isActive && (
@@ -542,7 +542,7 @@ function GroupEditor({
             >
               <span className="flex items-center gap-1.5 text-sm font-medium">
                 {draft.calcMethod === method && (
-                  <Check className="size-3.5 text-primary" aria-hidden />
+                  <Check className="size-3.5 text-primary-strong" aria-hidden />
                 )}
                 {GROUP_CALC_LABELS[method]}
               </span>
@@ -571,7 +571,7 @@ function GroupEditor({
       {/* ------------------------------------------------ The worked example */}
       {worked && (
         <div className="rounded-lg border border-primary/25 bg-primary/[0.04] px-3 py-2.5">
-          <p className="text-xs font-medium text-primary">With a child who scored full marks</p>
+          <p className="text-xs font-medium text-primary-strong">With a child who scored full marks</p>
           <p className="mt-1 font-mono text-sm">
             {worked.maxima.join(' + ')} = {worked.totalMax}
             <span className="text-muted-foreground"> → shown as </span>
@@ -624,7 +624,7 @@ function GroupEditor({
                   >
                     <span className="flex items-center gap-1.5 text-sm font-medium">
                       {draft.rounding === mode && (
-                        <Check className="size-3.5 text-primary" aria-hidden />
+                        <Check className="size-3.5 text-primary-strong" aria-hidden />
                       )}
                       {GROUP_ROUNDING_LABELS[mode]}
                     </span>
@@ -686,7 +686,7 @@ function GroupEditor({
                   className={cn(
                     'flex h-9 w-full items-center gap-2 rounded-md border px-3 text-sm transition-colors',
                     draft.isActive
-                      ? 'border-primary bg-primary/5 font-medium text-primary'
+                      ? 'border-primary bg-primary/5 font-medium text-primary-strong'
                       : 'border-input bg-background text-muted-foreground',
                   )}
                 >

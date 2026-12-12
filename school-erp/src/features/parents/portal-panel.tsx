@@ -139,7 +139,7 @@ export function PortalPanel({
       <div
         className={cn(
           'flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-3 py-2.5 sm:px-4 sm:py-3',
-          'bg-gradient-to-br to-transparent',
+          '',
           t.wash,
         )}
       >

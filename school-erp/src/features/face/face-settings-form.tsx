@@ -663,9 +663,9 @@ export function FaceSettingsForm({
       {/* The save bar, which exists only while something is unsaved.       */}
       {/* ----------------------------------------------------------------- */}
       {dirty && canEdit && (
-        <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/30 bg-card px-4 py-3 shadow-lg">
+        <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-none border border-primary/30 bg-card px-4 py-3 shadow-lg">
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <ShieldCheck className="size-4 text-primary" aria-hidden />
+            <ShieldCheck className="size-4 text-primary-strong" aria-hidden />
             Changed, and not in force yet.
           </p>
           <div className="flex gap-2">

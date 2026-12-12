@@ -733,7 +733,7 @@ export function Mailbox({
     <div className="grid min-w-0 items-start gap-3 2xl:grid-cols-[12rem_minmax(0,1fr)] 2xl:gap-4">
       <nav
         aria-label="Message folders"
-        className="flex min-w-0 gap-1 overflow-x-auto rounded-xl border border-card-border bg-card p-2 shadow-xs 2xl:flex-col"
+        className="flex min-w-0 gap-1 overflow-x-auto rounded-none border border-card-border bg-card p-2 shadow-xs 2xl:flex-col"
       >
         {FOLDERS.map((entry) => {
           const active = folder === entry.value;
@@ -774,7 +774,7 @@ export function Mailbox({
                   entry.value === 'inbox' && unread > 0
                     ? 'bg-info text-info-foreground'
                     : active
-                      ? 'bg-primary/15 text-primary'
+                      ? 'bg-primary/15 text-primary-strong'
                       : 'bg-muted text-muted-foreground'
                 }`}
               >

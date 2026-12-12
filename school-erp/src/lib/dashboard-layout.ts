@@ -1,92 +1,14 @@
 /**
- * A dashboard the person reading it can rearrange.
+ * Dashboard grid widths, and the row-closing rule both dashboard grids share.
  *
- * Shapes and encoding only, and no `next/headers` — the grid that renders the
- * arrangement is a client component and imports the widths and labels from
- * here, so one server-only import in this file breaks the whole page. Reading
- * the cookie lives in `features/dashboard/layout.ts` for that reason.
- *
- * Held in a cookie rather than local storage for the same reason the sidebar's
- * width is (see `getSidebarCollapsed`): these pages are server-rendered, so a
- * preference the server cannot read renders the default order first and then
- * jumps once the browser catches up — on every navigation, not just the first.
- * A cookie is on the request, so the first paint is already right.
- *
- * Not a table, either. This is a view preference, not a record: it is worth
- * nothing to anyone but the person who set it, it costs a round trip to read on
- * a page that already makes several, and a school switching browsers losing its
- * widget order is a shrug rather than a support ticket.
+ * Shapes only, and no `next/headers`: the grid that renders a dashboard is a
+ * client component and imports from here.
  */
-
-export const DASHBOARD_LAYOUT_COOKIE_PREFIX = 'erp_dash_';
 
 /** Columns out of twelve. The five widths the grid actually offers. */
 export type WidgetSpan = 3 | 4 | 6 | 8 | 12;
 
-export const WIDGET_SPANS: readonly WidgetSpan[] = [3, 4, 6, 8, 12];
-
-export const SPAN_LABELS: Record<WidgetSpan, string> = {
-  3: 'Quarter',
-  4: 'Third',
-  6: 'Half',
-  8: 'Two thirds',
-  12: 'Full width',
-};
-
-export interface SavedLayout {
-  /** Widget ids, in the order the reader put them. May be partial. */
-  order: string[];
-  /** Widget ids the reader has switched off. */
-  hidden: string[];
-  /** Width overrides, keyed by widget id. Absent means "as designed". */
-  spans: Record<string, WidgetSpan>;
-}
-
-export const EMPTY_LAYOUT: SavedLayout = { order: [], hidden: [], spans: {} };
-
-/**
- * The wire form: `id`, `!id` for hidden, `id.6` for a resized one, tilde
- * separated. Compact because a cookie rides on every request to every route —
- * JSON of the same layout is roughly four times the bytes for no gain, since
- * nothing but this module ever reads it.
- */
-export function serialiseLayout(layout: SavedLayout): string {
-  const hidden = new Set(layout.hidden);
-  return layout.order
-    .map((id) => {
-      const span = layout.spans[id];
-      return `${hidden.has(id) ? '!' : ''}${id}${span ? `.${span}` : ''}`;
-    })
-    .join('~');
-}
-
-export function parseLayout(raw: string | undefined | null): SavedLayout {
-  if (!raw) return EMPTY_LAYOUT;
-
-  const order: string[] = [];
-  const hidden: string[] = [];
-  const spans: Record<string, WidgetSpan> = {};
-
-  for (const token of raw.split('~')) {
-    if (!token) continue;
-    const isHidden = token.startsWith('!');
-    const body = isHidden ? token.slice(1) : token;
-    const [id, rawSpan] = body.split('.');
-
-    // A malformed or duplicated token is dropped rather than repaired: the
-    // cookie is user-editable, and a widget rendered twice is worse than one
-    // rendered in the wrong place.
-    if (!id || order.includes(id)) continue;
-
-    order.push(id);
-    if (isHidden) hidden.push(id);
-
-    const span = Number(rawSpan);
-    if (WIDGET_SPANS.includes(span as WidgetSpan)) spans[id] = span as WidgetSpan;
-  }
-
-  return { order, hidden, spans };
-}
+const WIDGET_SPANS: readonly WidgetSpan[] = [3, 4, 6, 8, 12];
 
 /**
  * Widen panels so every row of the twelve-column grid reaches twelve.
@@ -110,8 +32,7 @@ export function parseLayout(raw: string | undefined | null): SavedLayout {
  * two thirds left over from a row of three come out as halves rather than as
  * a third beside a two-thirds. Ties go to the arrangement that moves fewest
  * panels. No panel is ever narrowed, and none grows past its `maxSpan`, which
- * is how a figure tile avoids being stretched to half a screen and how a width
- * the reader chose by hand is left exactly as they set it.
+ * is how a figure tile avoids being stretched to half a screen.
  *
  * A row no combination can settle is left short: a span with no class behind
  * it renders full width, which is worse than the gap it was closing.

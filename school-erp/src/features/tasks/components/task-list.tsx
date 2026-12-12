@@ -97,12 +97,12 @@ export function TaskList({
               {tasks.map((task) => (
                 <tr key={task.id} className="border-b border-border last:border-0 hover:bg-accent/30">
                   <Td>
-                    <Link href={`/tasks/${task.id}`} className="font-mono text-xs hover:text-primary">
+                    <Link href={`/tasks/${task.id}`} className="font-mono text-xs hover:text-primary-strong">
                       {taskNo(task.taskNo)}
                     </Link>
                   </Td>
                   <Td>
-                    <Link href={`/tasks/${task.id}`} className="font-medium hover:text-primary">
+                    <Link href={`/tasks/${task.id}`} className="font-medium hover:text-primary-strong">
                       {task.title}
                     </Link>
                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">

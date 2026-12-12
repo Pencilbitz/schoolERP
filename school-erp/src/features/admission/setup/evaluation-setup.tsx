@@ -151,7 +151,7 @@ export function EvaluationSetup({
                     aria-current={active}
                     className={cn(
                       'flex h-full min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring',
-                      active ? 'bg-primary-subtle text-primary' : 'hover:bg-muted',
+                      active ? 'bg-primary-subtle text-primary-strong' : 'hover:bg-muted',
                     )}
                   >
                     <span className="min-w-0">
@@ -159,7 +159,7 @@ export function EvaluationSetup({
                       <span
                         className={cn(
                           'block text-xs',
-                          active ? 'text-primary/80' : 'text-muted-foreground',
+                          active ? 'text-primary-strong/80' : 'text-muted-foreground',
                         )}
                       >
                         {papers.length === 0
@@ -406,7 +406,7 @@ function PassRuleCard({
       <CardHeader className="border-b">
         <div className="flex items-start gap-3">
           <span
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary-strong"
             aria-hidden
           >
             <Target className="size-4.5" />

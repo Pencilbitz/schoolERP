@@ -212,7 +212,7 @@ export function FamilyHelpDesk({
                 <div className="space-y-2">
                   <p className="text-sm font-medium">Attach a photo or file (optional)</p>
                   <label
-                    className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-primary/50 px-3 py-3 text-sm font-semibold text-primary hover:bg-primary/5 ${pending || uploading ? 'pointer-events-none opacity-50' : ''}`}
+                    className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-primary/50 px-3 py-3 text-sm font-semibold text-primary-strong hover:bg-primary/5 ${pending || uploading ? 'pointer-events-none opacity-50' : ''}`}
                   >
                     <Paperclip className="size-4" aria-hidden />
                     {files.length === 0 ? 'Attach a photo or file' : 'Attach another'}
@@ -351,7 +351,7 @@ export function FamilyHelpDesk({
                     onClick={() => setLens(key)}
                     className={`rounded-xl px-2 py-1.5 text-center transition-colors ${
                       active
-                        ? 'border border-border bg-card text-primary shadow-sm'
+                        ? 'border border-border bg-card text-primary-strong shadow-sm'
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -403,7 +403,7 @@ export function FamilyHelpDesk({
                               {formatDate(ticket.updatedAt)}
                             </span>
                           </span>
-                          <span className="mt-0.5 block truncate text-xs font-medium text-primary">
+                          <span className="mt-0.5 block truncate text-xs font-medium text-primary-strong">
                             {[
                               ticket.ticketNo,
                               ticket.queueName,

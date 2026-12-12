@@ -150,7 +150,7 @@ export function TimetableEditor({
             <span
               className={cn(
                 'flex size-7 items-center justify-center rounded-lg text-xs font-semibold tabular-nums',
-                row.date ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+                row.date ? 'bg-primary/10 text-primary-strong' : 'bg-muted text-muted-foreground',
               )}
             >
               {row.date ? index + 1 : '—'}

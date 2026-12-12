@@ -231,7 +231,7 @@ export function CollectionTable({
             >
               <button
                 type="button"
-                className="truncate font-medium text-primary underline-offset-4 hover:underline"
+                className="truncate font-medium text-primary-strong underline-offset-4 hover:underline"
                 title="Open this receipt to see what it settled, how it was paid, and what has happened since"
               >
                 {row.original.receipt_no ?? 'No number'}

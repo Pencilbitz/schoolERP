@@ -193,11 +193,11 @@ export function SubjectsWorkspace({
           see the two as one place. */}
       <section className="surface-card overflow-hidden">
         <div
-          className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+          className="h-[3px] w-full hidden"
           aria-hidden
         />
 
-        <div className="flex flex-wrap items-start gap-4 bg-gradient-to-br from-primary-subtle/60 to-transparent px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap items-start gap-4 px-4 py-4 sm:px-5">
           <Button
             asChild
             variant="ghost"
@@ -261,7 +261,7 @@ export function SubjectsWorkspace({
               className={cn(
                 'relative -mb-px shrink-0 cursor-pointer border-b-2 py-2.5 text-sm font-medium whitespace-nowrap transition-colors',
                 tab === entry.key
-                  ? 'border-primary text-primary'
+                  ? 'border-primary text-primary-strong'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >
@@ -306,7 +306,7 @@ export function SubjectsWorkspace({
 
       {tab === 'groups' && (
         <section className="surface-card overflow-hidden">
-          <div className="border-b border-border bg-gradient-to-br from-primary-subtle/50 to-transparent px-4 py-3.5 sm:px-5">
+          <div className="border-b border-border px-4 py-3.5 sm:px-5">
             <p className="text-sm font-semibold">Bundles a student chooses between</p>
             <p className="text-xs text-muted-foreground">
               “PCM”, “Humanities”, “Second Language”. A group can be scoped to a stream; leave the

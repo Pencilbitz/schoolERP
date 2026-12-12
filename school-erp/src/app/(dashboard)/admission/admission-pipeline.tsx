@@ -14,7 +14,6 @@ import {
   SquareArrowOutUpRight,
   UserRoundCheck,
   Users,
-  Wand2,
   Zap,
 } from '@/components/icon-set';
 import Link from 'next/link';
@@ -899,7 +898,7 @@ export function AdmissionPipeline({
         page background between two cards, which read as decoration rather than
         as the control they are.
       */}
-      <div className="space-y-3 rounded-xl border bg-card p-3 sm:p-4">
+      <div className="space-y-3 rounded-none border bg-card p-3 sm:p-4">
         {/*
           One row, two jobs. With nothing ticked it is the stage cuts; with a
           selection live it is what you can do to it.
@@ -984,23 +983,21 @@ export function AdmissionPipeline({
            * A school that has never saved its admission setup is not. It has no
            * session accepting admissions and no open class, so the enquiry it
            * would type here could not be applied for anything — and "capture a
-           * walk-in enquiry" sends it down that road anyway. It gets the
-           * walkthrough instead, which is the screen that opens the session, the
-           * classes and everything after them, in order.
+           * walk-in enquiry" sends it down that road anyway. It gets admission
+           * setup instead, which is the screen that opens the session, the
+           * classes and everything after them.
            */
           emptyTitle={configured ? 'No admission records' : 'Admissions are not set up yet'}
           emptyDescription={
             configured
               ? 'Capture a walk-in enquiry to start the pipeline.'
-              : 'Before the first enquiry can be taken, this school needs a session accepting admissions and at least one class open in it. The guided setup asks for those first, then everything that follows.'
+              : 'Before the first enquiry can be taken, this school needs a session accepting admissions and at least one class open in it. Both are set in Admission setup.'
           }
           emptyAction={
             !configured ? (
               canConfigure ? (
                 <Button asChild>
-                  <Link href="/settings/admission-setup/guide">
-                    <Wand2 className="size-4" aria-hidden /> Start guided setup
-                  </Link>
+                  <Link href="/settings/admission-setup">Open admission setup</Link>
                 </Button>
               ) : undefined
             ) : canEdit ? (

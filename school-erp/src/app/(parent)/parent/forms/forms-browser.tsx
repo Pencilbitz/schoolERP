@@ -138,7 +138,7 @@ export function FamilyFormsBrowser({ items }: { items: FamilyFormItem[] }) {
               className={cn(
                 'rounded-xl px-1.5 py-1.5 text-center transition-colors',
                 active
-                  ? 'border border-border bg-card text-primary shadow-sm'
+                  ? 'border border-border bg-card text-primary-strong shadow-sm'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
@@ -171,7 +171,7 @@ export function FamilyFormsBrowser({ items }: { items: FamilyFormItem[] }) {
               <li key={item.id} className="min-w-0">
                 <Link
                   href={`/parent/forms/${item.id}`}
-                  className="flex h-full gap-3 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent/35 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="flex h-full gap-3 rounded-none border bg-card p-4 transition-colors hover:bg-accent/35 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <span
                     className={cn('flex size-11 shrink-0 items-center justify-center rounded-2xl', style.tile)}

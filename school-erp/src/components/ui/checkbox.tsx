@@ -14,7 +14,7 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer size-4 shrink-0 rounded-[0.25rem] border border-input bg-background",
+        "peer size-4 shrink-0 rounded-[0.25rem] border border-input bg-card",
         "transition-[background-color,border-color,box-shadow] outline-none",
         "hover:border-primary/50",
         "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30",

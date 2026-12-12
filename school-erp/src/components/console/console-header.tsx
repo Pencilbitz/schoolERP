@@ -171,7 +171,7 @@ export function ConsoleHeader({
           <DropdownMenuLabel className="space-y-0.5">
             <p className="truncate text-sm font-medium">{operatorName}</p>
             <p className="truncate text-xs font-normal text-muted-foreground">{operatorEmail}</p>
-            <p className="text-xs font-normal text-primary">{OPERATOR_ROLE_LABELS[role]}</p>
+            <p className="text-xs font-normal text-primary-strong">{OPERATOR_ROLE_LABELS[role]}</p>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>

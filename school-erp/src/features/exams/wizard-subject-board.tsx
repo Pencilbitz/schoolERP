@@ -51,7 +51,7 @@ const GROUP_LABELS: Record<Allocation['group'], string> = {
 };
 
 const GROUP_TONES: Record<Allocation['group'], string> = {
-  scholastic: 'bg-primary/10 text-primary',
+  scholastic: 'bg-primary/10 text-primary-strong',
   co_scholastic: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
   non_scholastic: 'bg-sky-500/10 text-sky-700 dark:text-sky-400',
 };

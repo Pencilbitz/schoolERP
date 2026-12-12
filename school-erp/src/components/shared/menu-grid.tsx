@@ -52,7 +52,7 @@ export const MENU_TONES = {
     rail: 'bg-primary',
     tint: 'var(--primary)',
     hover: 'group-hover:border-primary/45',
-    action: 'text-primary',
+    action: 'text-primary-strong',
   },
   success: {
     chip: 'bg-success-subtle text-success-strong',
@@ -155,32 +155,19 @@ export function MenuGrid({
           <div
             style={glass ? ({ '--tile-tone': tone.tint } as React.CSSProperties) : undefined}
             className={cn(
-              'group relative flex h-full min-w-0 flex-col gap-2.5 overflow-hidden p-4 pl-5 sm:gap-3',
+              'group relative flex h-full min-w-0 flex-col gap-2.5 overflow-hidden p-4 sm:gap-3',
               glass
-                ? 'glass glass-tile rounded-xl'
+                ? 'glass glass-tile rounded-none'
                 : 'surface-card transition-all',
               item.disabled
                 ? cn('cursor-not-allowed opacity-55', glass && 'glass-tile-muted')
                 : glass
                   ? 'glass-tile-interactive'
-                  : cn('hover:-translate-y-0.5 hover:shadow-md', tone.hover),
+                  : cn('hover:shadow-[var(--card-shadow-hover)]', tone.hover),
             )}
           >
-            {/* The tone, at a size that survives a glance down the page. On
-                glass the strip is faded out down its length by a mask, so it
-                reads as part of the same wash rather than as a solid bar ruled
-                against a translucent pane. One mask for all six tones — the
-                colour is still whatever `rail` painted. */}
-            <span
-              className={cn(
-                'absolute inset-y-0 left-0 w-1',
-                tone.rail,
-                glass &&
-                  '[mask-image:linear-gradient(to_bottom,black_0%,black_35%,transparent_100%)]',
-              )}
-              aria-hidden
-            />
-
+            {/* The tone lives in the icon chip alone (2026-12-12): no edge
+                strip, so a grid of tiles reads as one even set. */}
             <div className="flex items-start justify-between gap-2">
               <span
                 className={cn(
@@ -194,7 +181,7 @@ export function MenuGrid({
                 <span
                   className={cn(
                     'rounded-full px-1.5 py-0.5 text-[0.65rem] font-medium text-muted-foreground',
-                    glass ? 'bg-background/55 backdrop-blur-sm' : 'bg-muted',
+                    'bg-muted',
                   )}
                 >
                   {item.badge}
@@ -239,7 +226,7 @@ export function MenuGrid({
             ) : (
               <Link
                 href={item.href}
-                className="block h-full rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                className="block h-full rounded-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
               >
                 {card}
               </Link>
@@ -253,7 +240,7 @@ export function MenuGrid({
 
 function CompactMenuItem({ item }: { item: MenuItem }) {
   const Icon = item.icon;
-  const className = 'flex h-full min-w-0 items-start gap-2.5 rounded-lg border border-card-border bg-card px-3 py-2.5';
+  const className = 'flex h-full min-w-0 items-start gap-2.5 rounded-none border border-card-border bg-card px-3 py-2.5';
   const content = (
     <>
       <span className={cn('grid size-8 shrink-0 place-items-center rounded-md', MENU_TONES[item.tone ?? 'primary'].chip)}>

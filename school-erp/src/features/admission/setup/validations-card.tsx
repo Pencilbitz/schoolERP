@@ -152,7 +152,7 @@ export function ValidationsCard({
                 <span
                   className={cn(
                     'flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors',
-                    checked ? 'bg-primary-subtle text-primary' : 'bg-muted text-muted-foreground',
+                    checked ? 'bg-primary-subtle text-primary-strong' : 'bg-muted text-muted-foreground',
                   )}
                   aria-hidden
                 >

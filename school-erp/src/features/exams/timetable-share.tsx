@@ -292,7 +292,7 @@ export function ParentVisibilitySwitch({
       {pending ? (
         <Loader2 className="size-3.5 animate-spin" />
       ) : released ? (
-        <Eye className="size-3.5 text-primary" />
+        <Eye className="size-3.5 text-primary-strong" />
       ) : (
         <EyeOff className="size-3.5 text-muted-foreground" />
       )}

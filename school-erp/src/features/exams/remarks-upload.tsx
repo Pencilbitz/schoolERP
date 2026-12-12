@@ -290,7 +290,7 @@ export function RemarksUpload({
                   className={cn(
                     'inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-sm transition-colors',
                     on
-                      ? 'border-primary bg-primary/10 font-medium text-primary'
+                      ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                       : 'border-border text-muted-foreground hover:bg-surface',
                   )}
                 >
@@ -621,7 +621,7 @@ function StepHead({ index, title, hint }: { index: number; title: string; hint: 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface/40 px-4 py-2.5 sm:px-5">
       <span
-        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary tabular-nums"
+        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary-strong tabular-nums"
         aria-hidden
       >
         {index}

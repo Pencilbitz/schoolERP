@@ -45,65 +45,24 @@ const GLYPH = "size-5";
 export interface SectionTone {
   /** The filled glyph square. */
   tile: string;
-  /** The tinted band behind a panel header. */
-  band: string;
   /** The dot on a tab, and the underline of the selected one. */
   dot: string;
   text: string;
 }
 
 /**
- * Six tones, in an order that stays put.
+ * One tone for every section (2026-12-12).
  *
- * Assigned by position rather than by name: a school renaming "Personal" to
- * "Identity" should not repaint its first section, and a school that adds a
- * ninth wraps round to the first colour rather than running out.
- *
- * None of the six is the brand emerald. A filled tile in the brand colour reads
- * as a button, and a section heading is not something you press.
+ * Sections used to rotate through six saturated colours. They are told apart
+ * by their number, title and icon now, and the tone is the product's own
+ * quiet lilac: a tinted tile on the section rail and the primary dot on the
+ * selected step.
  */
-export const SECTION_TONES: SectionTone[] = [
-  {
-    tile: "bg-violet-500 text-white dark:bg-violet-600",
-    band: "bg-violet-50 dark:bg-violet-950/40",
-    dot: "bg-violet-500",
-    text: "text-violet-700 dark:text-violet-300",
-  },
-  {
-    tile: "bg-sky-500 text-white dark:bg-sky-600",
-    band: "bg-sky-50 dark:bg-sky-950/40",
-    dot: "bg-sky-500",
-    text: "text-sky-700 dark:text-sky-300",
-  },
-  {
-    tile: "bg-fuchsia-500 text-white dark:bg-fuchsia-600",
-    band: "bg-fuchsia-50 dark:bg-fuchsia-950/40",
-    dot: "bg-fuchsia-500",
-    text: "text-fuchsia-700 dark:text-fuchsia-300",
-  },
-  {
-    tile: "bg-amber-500 text-amber-950 dark:bg-amber-600 dark:text-amber-50",
-    band: "bg-amber-50 dark:bg-amber-950/40",
-    dot: "bg-amber-500",
-    text: "text-amber-700 dark:text-amber-300",
-  },
-  {
-    tile: "bg-rose-500 text-white dark:bg-rose-600",
-    band: "bg-rose-50 dark:bg-rose-950/40",
-    dot: "bg-rose-500",
-    text: "text-rose-700 dark:text-rose-300",
-  },
-  {
-    tile: "bg-teal-500 text-white dark:bg-teal-600",
-    band: "bg-teal-50 dark:bg-teal-950/40",
-    dot: "bg-teal-500",
-    text: "text-teal-700 dark:text-teal-300",
-  },
-];
-
-export function sectionTone(index: number): SectionTone {
-  return SECTION_TONES[index % SECTION_TONES.length];
-}
+const SECTION_TONE: SectionTone = {
+  tile: "bg-primary-subtle text-primary-subtle-foreground",
+  dot: "bg-primary",
+  text: "text-primary-subtle-foreground",
+};
 
 /**
  * The glyph for a section, matched on the words it is titled with.
@@ -232,7 +191,7 @@ export function FormTabBar({ sections }: { sections: FormSection[] }) {
     <div className="-mx-1 overflow-x-auto px-1 pb-1">
       <TabsList className="h-auto gap-1 p-1">
         {sections.map((section, index) => {
-          const tone = sectionTone(index);
+          const tone = SECTION_TONE;
           const required = section.required ?? 0;
           return (
             <TabsTrigger
@@ -319,7 +278,7 @@ export function FormSectionNav({ sections }: { sections: FormSection[] }) {
         className="flex w-auto max-w-full flex-row items-stretch justify-start overflow-x-auto px-1 pb-1 xl:w-full xl:flex-col xl:overflow-visible xl:px-0 xl:pb-0"
       >
         {sections.map((section, index) => {
-          const tone = sectionTone(index);
+          const tone = SECTION_TONE;
           const required = section.required ?? 0;
 
           return (
@@ -399,14 +358,11 @@ export function FormSectionNav({ sections }: { sections: FormSection[] }) {
 }
 
 /**
- * One section's panel: a tinted header carrying the glyph and the title, and
- * the fields beneath it.
+ * One section's panel: a numbered header and the fields beneath it.
  *
- * The header repeats the tab's colour rather than introducing a second one, so
- * a reader who clicked a green tab lands on a green panel and knows the click
- * did what they meant. The step number is there for the same reason a printed
- * form numbers its parts — it tells you how far through you are without making
- * you count tabs.
+ * The step number leads, the way a printed form numbers its parts — it tells
+ * you how far through you are without making you count tabs — and the section's
+ * glyph sits quietly at the far end, the same glyph its tab carries.
  */
 export function FormPanel({
   index,
@@ -433,37 +389,17 @@ export function FormPanel({
   children: ReactNode;
   className?: string;
 }) {
-  const tone = sectionTone(index);
-
   return (
-    <section
-      className={cn(
-        "surface-card overflow-hidden",
-        className,
-      )}
-    >
-      <header
-        className={cn(
-          "flex items-center gap-3 border-b border-border px-5 py-4",
-          tone.band,
-        )}
-      >
+    <section className={cn("surface-card overflow-hidden", className)}>
+      <header className="flex items-center gap-3.5 border-b border-border bg-card px-5 py-4">
         <span
-          className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-lg shadow-sm",
-            tone.tile,
-          )}
+          className="flex size-8 shrink-0 items-center justify-center bg-primary text-sm font-semibold tabular-nums text-primary-foreground"
+          aria-hidden
         >
-          {sectionIcon(title)}
+          {index + 1}
         </span>
-        {/*
-          The position moved out of the subtitle slot and onto its own pill,
-          because it was only ever printed when the section had no description
-          — so the longest sections, the ones where knowing how far through you
-          are actually matters, were the ones that never said.
-        */}
         <div className="min-w-0 flex-1">
-          <h3 className="break-words text-base font-semibold tracking-tight">
+          <h3 className="break-words text-[0.9375rem] font-semibold tracking-[-0.01em]">
             {title}
           </h3>
           {description && (
@@ -473,20 +409,22 @@ export function FormPanel({
           )}
         </div>
         {typeof total === "number" && (
-          <span className="shrink-0 rounded-full border border-border/70 bg-card/70 px-2.5 py-1 text-[0.7rem] font-medium tabular-nums text-muted-foreground">
-            <span className="sr-only">Section </span>
-            {index + 1}
-            <span className="sr-only"> of </span>
-            <span aria-hidden> / </span>
-            {total}
+          <span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">
+            Section {index + 1} of {total}
           </span>
         )}
+        <span
+          className="hidden size-8 shrink-0 items-center justify-center text-muted-foreground sm:flex [&_svg]:size-[1.125rem]"
+          aria-hidden
+        >
+          {sectionIcon(title)}
+        </span>
       </header>
 
-      <div className="p-4 sm:p-5">{children}</div>
+      <div className="p-5 sm:p-6">{children}</div>
 
       {footer && (
-        <div className="border-t border-border bg-surface/60 px-5 py-3">
+        <div className="border-t border-border bg-surface px-5 py-3">
           {footer}
         </div>
       )}

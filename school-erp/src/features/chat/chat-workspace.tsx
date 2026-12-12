@@ -317,7 +317,7 @@ function ThreadSkeleton({
   const isGroup = conversation.kind === 'group';
   const name = displayName(conversation);
   return (
-    <div className="flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
+    <div className="flex h-full w-full min-w-0 flex-col overflow-hidden rounded-none border border-border/80 bg-card shadow-xs">
       <div className="flex shrink-0 items-center gap-3 border-b border-border/80 px-5 py-3.5">
         <Button
           variant="ghost"
@@ -882,7 +882,7 @@ export function ChatWorkspace({
     >
       <div
         className={cn(
-          'w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs md:max-w-xs lg:max-w-sm',
+          'w-full shrink-0 flex-col overflow-hidden rounded-none border border-border/80 bg-card shadow-xs md:max-w-xs lg:max-w-sm',
           // Below md the list and the thread take turns: showing both puts a
           // 320px sidebar next to a ~40px thread.
           selectedId ? 'hidden md:flex' : 'flex',
@@ -1309,7 +1309,7 @@ export function ChatWorkspace({
 
       <div className={cn('min-w-0 flex-1', selectedId ? 'flex' : 'hidden md:flex')}>
         {!selected ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-2xl border border-border/80 bg-card p-6 text-center shadow-xs">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-none border border-border/80 bg-card p-6 text-center shadow-xs">
             <div className="flex size-16 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-100 text-emerald-600 dark:border-emerald-800 dark:bg-emerald-950/60">
               <MessageCircle className="size-7" aria-hidden />
             </div>
@@ -1323,7 +1323,7 @@ export function ChatWorkspace({
             </Button>
           </div>
         ) : threadError ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-2xl border border-border/80 bg-card p-6 text-center shadow-xs">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-none border border-border/80 bg-card p-6 text-center shadow-xs">
             <div className="flex size-16 items-center justify-center rounded-2xl border border-rose-200 bg-rose-100 text-rose-600 dark:border-rose-800 dark:bg-rose-950/60">
               <MessageCircle className="size-7" aria-hidden />
             </div>

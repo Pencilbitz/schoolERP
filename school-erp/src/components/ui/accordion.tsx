@@ -36,10 +36,10 @@ function AccordionTrigger({
         data-slot="accordion-trigger"
         className={cn(
           "flex flex-1 items-start justify-between gap-4 rounded-md py-3.5 text-left text-sm font-medium",
-          "transition-colors outline-none hover:text-primary",
+          "transition-colors outline-none hover:text-primary-strong",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
           "disabled:pointer-events-none disabled:opacity-50",
-          "data-[state=open]:text-primary [&[data-state=open]>svg]:rotate-180",
+          "data-[state=open]:text-primary-strong [&[data-state=open]>svg]:rotate-180",
           className
         )}
         {...props}

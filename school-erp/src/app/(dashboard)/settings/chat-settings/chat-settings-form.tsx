@@ -77,7 +77,7 @@ function Section({
   className?: string;
 }) {
   return (
-    <section className={cn('rounded-2xl border border-border/80 bg-card p-4 shadow-xs', className)}>
+    <section className={cn('rounded-none border border-border/80 bg-card p-4 shadow-xs', className)}>
       <div className="mb-3 flex items-start gap-2.5">
         {Icon && (
           <span
@@ -291,7 +291,7 @@ export function ChatSettingsForm({
       {/* ── The state of the thing, before any control ────────────────────
           One card that answers "what is our policy" from across the room.
           Everything below is how to change that answer. */}
-      <section className="relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
+      <section className="relative overflow-hidden rounded-none border border-border/80 bg-card shadow-xs">
         <span className={cn('absolute inset-x-0 top-0 h-1', COMMUNICATION_CROWN)} aria-hidden />
 
         <div className="flex flex-col gap-4 p-5 pt-6 sm:flex-row sm:items-center">
@@ -359,7 +359,7 @@ export function ChatSettingsForm({
             return (
               <section
                 key={relationship.title}
-                className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs"
+                className="rounded-none border border-border/80 bg-card p-4 shadow-xs"
               >
                 <div className="mb-3 flex items-start gap-2.5">
                   <span

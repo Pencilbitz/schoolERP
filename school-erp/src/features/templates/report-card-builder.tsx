@@ -437,11 +437,11 @@ export function ReportCardBuilder({
           adopted a library design needs to see it land in the other tab. */}
       <section className="surface-card overflow-hidden">
         <div
-          className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+          className="h-[3px] w-full hidden"
           aria-hidden
         />
 
-        <div className="flex flex-wrap items-start gap-4 bg-gradient-to-br from-primary-subtle/60 to-transparent px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap items-start gap-4 px-4 py-4 sm:px-5">
           <Button
             asChild
             variant="ghost"
@@ -511,7 +511,7 @@ export function ReportCardBuilder({
               className={cn(
                 'relative -mb-px cursor-pointer border-b-2 py-2.5 text-sm font-medium transition-colors',
                 tab === key
-                  ? 'border-primary text-primary'
+                  ? 'border-primary text-primary-strong'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >
@@ -717,7 +717,7 @@ export function ReportCardBuilder({
                             <div className="flex items-center gap-2">
                               <Link
                                 href={editHref(row.template)}
-                                className="font-medium hover:text-primary hover:underline"
+                                className="font-medium hover:text-primary-strong hover:underline"
                               >
                                 {row.template.name}
                               </Link>
@@ -791,7 +791,7 @@ export function ReportCardBuilder({
                         <div className="min-w-0">
                           <Link
                             href={editHref(row.template)}
-                            className="font-medium hover:text-primary hover:underline"
+                            className="font-medium hover:text-primary-strong hover:underline"
                           >
                             {row.template.name}
                           </Link>
@@ -1491,7 +1491,7 @@ export function ClassPicker({
         <Label>Classes</Label>
         <button
           type="button"
-          className="cursor-pointer text-xs font-medium text-primary hover:underline"
+          className="cursor-pointer text-xs font-medium text-primary-strong hover:underline"
           onClick={() => onSet(all ? [] : classes.map((row) => row.id))}
         >
           {all ? 'Clear all' : 'Select all'}

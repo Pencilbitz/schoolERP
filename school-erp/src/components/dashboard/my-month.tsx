@@ -1,5 +1,15 @@
 import Link from 'next/link';
 
+import {
+  CalendarChip,
+  CalendarDayNumber,
+  CalendarGrid,
+  CalendarHeader,
+  CalendarWeekdays,
+  calendarCell,
+  columnOf,
+  type CalendarChipTone,
+} from '@/components/shared/month-calendar';
 import type { MyAttendance } from '@/features/dashboard/personal';
 import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -15,20 +25,21 @@ import { cn } from '@/lib/utils';
  * shape that supports that, and it costs one row of the panel to draw.
  *
  * ── Every day is coloured by status, and labelled by it too ────────────────
- * The `title` and the accessible name both name the status in words. A grid of
- * thirty coloured squares with no text in it is unreadable to anybody who
- * cannot separate the greens from the reds, and this one has four states that
- * would otherwise be distinguishable only by hue.
+ * Where the panel is wide enough each day's chip says its status in words, and
+ * the `title` and the accessible name always do. A grid of thirty coloured
+ * marks with no text in it is unreadable to anybody who cannot separate the
+ * greens from the reds, and this one has four states that would otherwise be
+ * distinguishable only by hue.
  *
  * A server component: it is a date loop.
  */
 
-const STATUS_STYLE = {
-  present: 'bg-success-subtle text-success-strong',
-  absent: 'bg-destructive-subtle text-destructive',
-  leave: 'bg-warning-subtle text-warning-foreground',
-  holiday: 'bg-muted text-muted-foreground',
-} as const;
+const STATUS_TONE = {
+  present: 'success',
+  absent: 'destructive',
+  leave: 'warning',
+  holiday: 'muted',
+} as const satisfies Record<string, CalendarChipTone>;
 
 const STATUS_LABEL = {
   present: 'Present',
@@ -37,7 +48,7 @@ const STATUS_LABEL = {
   holiday: 'Holiday',
 } as const;
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+const CELL = 'min-h-12 gap-1.5 @md:min-h-16';
 
 /** `03-14` → `14 Mar`. The form a date chip wants when the year is understood. */
 export function monthDay(key: string): string {
@@ -54,8 +65,10 @@ export function MyMonth({ mine }: { mine: MyAttendance }) {
 
   // `Date.UTC` throughout: the server's own zone must not decide which day a
   // date falls on — see the `toISOString shifts the date` rule.
-  const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const leading = columnOf(new Date(Date.UTC(year, month - 1, 1)).getUTCDay());
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const daysBefore = new Date(Date.UTC(year, month - 1, 0)).getUTCDate();
+  const trailing = (7 - ((leading + daysInMonth) % 7)) % 7;
 
   const byDate = new Map(mine.days.map((day) => [day.date, day.status]));
   const monthName = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-IN', {
@@ -74,39 +87,53 @@ export function MyMonth({ mine }: { mine: MyAttendance }) {
 
   return (
     <div className="space-y-4">
-      <p className="eyebrow">{monthName}</p>
-
-      <div className="grid grid-cols-7 gap-1">
-        {WEEKDAYS.map((day) => (
-          <div key={day} className="pb-1 text-center text-[0.6875rem] font-medium text-muted-foreground">
-            {day}
-          </div>
-        ))}
-
-        {/* The blanks before the 1st. `aria-hidden` because an empty grid cell
-            is layout, not a day somebody can be absent on. */}
-        {Array.from({ length: firstWeekday }, (_, i) => (
-          <div key={`pad-${i}`} aria-hidden />
-        ))}
-
-        {Array.from({ length: daysInMonth }, (_, i) => {
-          const day = i + 1;
-          const iso = `${mine.month.slice(0, 7)}-${String(day).padStart(2, '0')}`;
-          const status = byDate.get(iso);
-          return (
-            <div
-              key={iso}
-              title={status ? `${day} — ${STATUS_LABEL[status]}` : `${day} — not marked`}
-              aria-label={status ? `${day}, ${STATUS_LABEL[status]}` : `${day}, not marked`}
-              className={cn(
-                'flex h-8 items-center justify-center rounded-md text-xs font-medium tabular-nums',
-                status ? STATUS_STYLE[status] : 'text-muted-foreground',
-              )}
-            >
-              {day}
+      <div className="@container">
+        <CalendarHeader title={monthName} className="mb-3" />
+        <CalendarWeekdays />
+        <CalendarGrid>
+          {/* The neighbouring months' days, faded. `aria-hidden` because they
+              are layout, not days somebody can be absent on. */}
+          {Array.from({ length: leading }, (_, i) => (
+            <div key={`pad-${i}`} className={calendarCell({ outside: true, className: CELL })} aria-hidden>
+              <CalendarDayNumber day={daysBefore - leading + 1 + i} outside />
             </div>
-          );
-        })}
+          ))}
+
+          {Array.from({ length: daysInMonth }, (_, i) => {
+            const day = i + 1;
+            const iso = `${mine.month.slice(0, 7)}-${String(day).padStart(2, '0')}`;
+            const status = byDate.get(iso);
+            return (
+              <div
+                key={iso}
+                title={status ? `${day} — ${STATUS_LABEL[status]}` : `${day} — not marked`}
+                aria-label={status ? `${day}, ${STATUS_LABEL[status]}` : `${day}, not marked`}
+                className={calendarCell({ className: cn(CELL, status === 'holiday' && 'bg-muted/50') })}
+              >
+                <CalendarDayNumber day={day} />
+                {status && (
+                  <>
+                    {/* A bar where the panel is too narrow for the word. */}
+                    <CalendarChip
+                      tone={STATUS_TONE[status]}
+                      className="block h-1.5 w-full p-0 @md:hidden"
+                      aria-hidden
+                    />
+                    <CalendarChip tone={STATUS_TONE[status]} className="hidden @md:inline-block">
+                      {STATUS_LABEL[status]}
+                    </CalendarChip>
+                  </>
+                )}
+              </div>
+            );
+          })}
+
+          {Array.from({ length: trailing }, (_, i) => (
+            <div key={`end-${i}`} className={calendarCell({ outside: true, className: CELL })} aria-hidden>
+              <CalendarDayNumber day={i + 1} outside />
+            </div>
+          ))}
+        </CalendarGrid>
       </div>
 
       <dl className="flex flex-wrap gap-x-4 gap-y-1.5">
@@ -137,7 +164,7 @@ export function MyMonth({ mine }: { mine: MyAttendance }) {
                   prefetch={false}
                   style={{ '--tile-tone': balance.colour } as React.CSSProperties}
                   className={cn(
-                    'glass-tile glass-tile-interactive block rounded-lg border border-border/60 px-2.5 py-2',
+                    'glass-tile glass-tile-interactive block rounded-none border border-border/60 px-2.5 py-2',
                     'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                     balance.available <= 0 && 'opacity-60',
                   )}

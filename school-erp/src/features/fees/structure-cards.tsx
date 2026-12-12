@@ -161,13 +161,13 @@ export function SetupPath({
       {/* Inside the rounding rather than a `border-top`, which would square the
           card's two upper corners off. */}
       <div
-        className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+        className="h-[3px] w-full hidden"
         aria-hidden
       />
 
-      <div className="flex flex-wrap items-center gap-4 bg-gradient-to-br from-primary-subtle/50 to-transparent px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-center gap-4 px-4 py-4 sm:px-5">
         <span
-          className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary"
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary-strong"
           aria-hidden
         >
           <Layers className="size-5.5" />
@@ -260,7 +260,7 @@ export function SetupPath({
             'flex size-9 shrink-0 items-center justify-center rounded-lg',
             next.tone === 'warn'
               ? 'bg-warning/20 text-warning-strong'
-              : 'bg-primary/12 text-primary',
+              : 'bg-primary/12 text-primary-strong',
           )}
           aria-hidden
         >
@@ -460,7 +460,7 @@ export function ClassCard({
     <article
       className={cn(
         'group surface-card relative flex h-full flex-col overflow-hidden py-0 transition-all',
-        'hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md',
+        ' hover:border-primary/45 hover:shadow-md',
         'focus-within:border-primary/45 focus-within:shadow-md',
       )}
     >
@@ -664,7 +664,7 @@ export function CategoryCard({
     <article
       className={cn(
         'surface-card relative flex h-full flex-col overflow-hidden py-0 pl-1.5 transition-all',
-        'hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md',
+        ' hover:border-primary/45 hover:shadow-md',
         'focus-within:border-primary/45 focus-within:shadow-md',
       )}
     >

@@ -115,7 +115,7 @@ export function MarkAttendance({
             <button
               type="button"
               onClick={() => setDate(today)}
-              className="rounded-sm text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="rounded-sm text-sm font-medium text-primary-strong hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               Back to today
             </button>

@@ -27,7 +27,7 @@ export function TicketMenuSwitch({
   const [pending, startTransition] = useTransition();
 
   return (
-    <div className="flex max-w-sm items-start gap-3 rounded-lg border border-border bg-card px-3 py-2">
+    <div className="flex max-w-sm items-start gap-3 rounded-none border border-border bg-card px-3 py-2">
       <Switch
         id="wa-ticket-menu"
         checked={enabled}

@@ -546,7 +546,7 @@ export function StudentCustomReportView({
           <PreviousPageLink
             fallbackHref="/students/reports"
             aria-label="Back to the previous page"
-            className="flex size-9 items-center justify-center rounded-xl bg-card border border-border/80 hover:bg-muted text-foreground transition-all shadow-xs"
+            className="flex size-9 items-center justify-center rounded-none bg-card border border-border/80 hover:bg-muted text-foreground transition-all shadow-xs"
           >
             <ArrowLeft className="size-4" />
           </PreviousPageLink>
@@ -788,7 +788,7 @@ export function StudentCustomReportView({
                 <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                   Report Column Fields
                   {pendingFieldIds.size > 0 && (
-                    <span className="ml-2 text-primary font-semibold">({pendingFieldIds.size} Selected)</span>
+                    <span className="ml-2 text-primary-strong font-semibold">({pendingFieldIds.size} Selected)</span>
                   )}
                 </h3>
               </div>
@@ -969,8 +969,8 @@ export function StudentCustomReportView({
       {/* Generated Report Results Section */}
       <div className="space-y-4">
         {loading && (
-          <div className="flex flex-col items-center justify-center py-16 bg-card rounded-2xl border border-border/80 space-y-3">
-            <Loader2 className="size-8 animate-spin text-primary" />
+          <div className="flex flex-col items-center justify-center py-16 bg-card rounded-none border border-border/80 space-y-3">
+            <Loader2 className="size-8 animate-spin text-primary-strong" />
             <p className="text-sm font-medium text-muted-foreground">Generating custom report metrics…</p>
           </div>
         )}
@@ -984,7 +984,7 @@ export function StudentCustomReportView({
         {!loading && !error && generatedData && (
           generatedData.rows.length === 0 ? (
             /* No Students Found Empty State */
-            <div className="flex flex-col items-center justify-center py-16 px-4 bg-card rounded-2xl border border-dashed border-border text-center space-y-3">
+            <div className="flex flex-col items-center justify-center py-16 px-4 bg-card rounded-none border border-dashed border-border text-center space-y-3">
               <div className="p-3 rounded-full bg-muted/60 text-muted-foreground">
                 <UserSearch className="size-8" />
               </div>
@@ -1004,7 +1004,7 @@ export function StudentCustomReportView({
             </div>
           ) : (
             /* Student Custom Result Table */
-            <div className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs space-y-3">
+            <div className="rounded-none border border-border/80 bg-card overflow-hidden shadow-xs space-y-3">
               <div className="p-4 border-b border-border/60 bg-muted/20 flex items-center justify-between">
                 <span className="text-xs font-bold text-foreground uppercase tracking-wider">
                   Custom Student Report ({generatedData.total} Records)

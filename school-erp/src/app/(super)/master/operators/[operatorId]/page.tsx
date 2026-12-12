@@ -79,7 +79,7 @@ export default async function OperatorDetailPage({
                   <p className="truncate text-sm font-medium">
                     {device.label ?? 'Unnamed device'}
                     {device.isCurrent && (
-                      <span className="ml-2 rounded bg-primary-subtle px-1.5 py-0.5 text-[0.625rem] text-primary">
+                      <span className="ml-2 rounded bg-primary-subtle px-1.5 py-0.5 text-[0.625rem] text-primary-strong">
                         Current
                       </span>
                     )}

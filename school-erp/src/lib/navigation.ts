@@ -65,7 +65,6 @@ import {
   MessageCircle,
   MessageSquare,
   MessageSquareText,
-  Monitor,
   Network,
   Package,
   PackageCheck,
@@ -112,7 +111,6 @@ import {
   UsersRound,
   Variable,
   Wallet,
-  Wand2,
   Warehouse,
   Wrench,
   type AppIcon,
@@ -573,8 +571,7 @@ export interface NavSection {
 export const MODULE_SECTIONS: Record<string, NavSection[]> = {
   /**
    * One group, in the order a day runs: read the numbers, take an enquiry, work
-   * the pipeline, read what it produced — and, last, the season's setup: the
-   * guided walkthrough, then the settings group behind it.
+   * the pipeline, read what it produced — and, last, the season's setup.
    *
    * Seat Matrix and Merit List moved to Settings → Admission. Both are things a
    * school arranges before a season and then leaves alone — capacity per class,
@@ -587,17 +584,6 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
     {
       title: 'Admission',
       links: [
-        // First row, above the day's work.
-        //
-        // It used to be a tile in the settings hub and a row at the foot of this
-        // menu, which put the one screen written for somebody who does not yet
-        // know the vocabulary behind two things they would have to already know
-        // the vocabulary to look for. A person meeting a module opens the
-        // module, and the first thing in it now offers to walk them through it.
-        //
-        // Gated on 'admissions', which is what the guide's own route requires,
-        // rather than on 'settings' like the group row at the foot.
-        { href: '/settings/admission-setup/guide', label: 'Guided Setup', page: 'admissions', icon: Wand2, tone: 'neutral' },
         { href: '/admission/dashboard', label: 'Admission Dashboard', page: 'admissions', icon: LayoutDashboard },
         // Not "Add New Student". This route creates an ADMISSION record — an
         // enquiry, or whichever later step the school starts records at — and a
@@ -636,12 +622,6 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
     {
       title: 'Students',
       links: [
-        // First row, for the reason the Admission menu gives: somebody who has
-        // never enrolled a child through this system opens THIS menu, not the
-        // settings hub, and "Student Settings" is precisely the phrase that
-        // reads as "not yet, I am still learning this". Gated on 'students',
-        // which is what the guide's own route requires.
-        { href: '/settings/student-setup/guide', label: 'Guided Setup', page: 'students', icon: Wand2, tone: 'neutral' },
         { href: '/students/dashboard', label: 'Student Dashboard', page: 'students', icon: LayoutDashboard },
         { href: '/students', label: 'All Students', page: 'students', icon: Users, exact: true },
         // Reached from both modules, because it is the same screen with a
@@ -1004,9 +984,6 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
         { href: '/attendance/reports/register', label: 'Monthly Register', page: 'attendance', icon: Table2, tone: 'info' },
         { href: '/attendance/reports', label: 'Attendance Reports', page: 'attendance', icon: BarChart3, tone: 'info' },
         { href: '/attendance/devices', label: 'Biometric Platforms', page: 'attendance', icon: ScanLine },
-        // The face kiosk (0646): set up once per gate, like the terminals above
-        // it, and read afterwards — its scan log is a record, not an act.
-        { href: '/attendance/faces/kiosks', label: 'Face Kiosks', page: 'attendance', icon: Monitor },
       ],
     },
   ],
@@ -1062,9 +1039,6 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
     {
       title: 'Staff',
       links: [
-        // First row, as in the Admission and Students menus — see the note
-        // there. Gated on 'staff', which is what the guide's own route requires.
-        { href: '/settings/staff-setup/guide', label: 'Guided Setup', page: 'staff', icon: Wand2, tone: 'neutral' },
         { href: '/staff/dashboard', label: 'Staff Dashboard', page: 'staff', icon: LayoutDashboard },
         // Adding somebody is an action the directory owns — it has the button
         // in its header and another in its empty state — not a place of its
@@ -1146,23 +1120,6 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
        */
       title: 'Daily Fee Work',
       links: [
-        /*
-         * First row, above the day's work — the same place admission's,
-         * students' and staff's guides sit.
-         *
-         * It matters more here than on any of those. This module fails
-         * SILENTLY when half-configured: break any link in the chain from head
-         * to price to category to child and every screen reports ₹0, which is
-         * indistinguishable from a school that has collected everything. The
-         * one screen written for somebody who does not yet know that chain
-         * should not be reachable only through a settings hub of nineteen
-         * tiles, which is a place you have to already know the vocabulary to
-         * search.
-         *
-         * Gated on 'fees', which is what the guide's own route requires,
-         * rather than on 'settings' like the group row at the foot.
-         */
-        { href: '/settings/fees/guide', label: 'Guided Setup', page: 'fees', icon: Wand2, tone: 'neutral' },
         { href: '/fees', label: 'Fee Dashboard', page: 'fees', exact: true, icon: LayoutDashboard },
         // "Collect Fees" used to point at /fees/collection, which is the receipt
         // ledger: a list of money already taken. The label promised the one
@@ -1727,12 +1684,6 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     /*
      * Four tiles, in the order a school works through them: configure the
      * process, price the form, then design the two pieces of paper it prints.
-     *
-     * Guided Setup is not among them. It was the first tile here, and a tile is
-     * the wrong shape for it: the one screen written for somebody who does not
-     * yet know the vocabulary was reachable only from a hub they would have to
-     * already know the vocabulary to search. It is the FIRST ROW of the
-     * Admission menu now — where a person meeting the module actually is.
      *
      * There were seven. Age criteria, Admission documents and Evaluation setup
      * are tabs of Admission setup now — three screens that could not tell you
@@ -2352,18 +2303,6 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     icon: ShieldCheck,
     tone: 'destructive',
     entries: [
-      {
-        // First, because it is the tile for somebody who does not yet know that
-        // roles come before logins, or that a family account is keyed on a
-        // mobile number rather than on a child. Everything it walks can also be
-        // reached directly below — this is the order, not another screen.
-        href: '/settings/accounts/guide',
-        title: 'Login Setup Wizard',
-        description: 'Set signing in up step by step — roles, staff logins, then the families',
-        icon: Wand2,
-        page: 'accounts',
-        tone: 'primary',
-      },
       {
         href: '/settings/roles',
         title: 'Roles & Permissions',

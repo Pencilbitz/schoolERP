@@ -99,7 +99,7 @@ export function ScheduledMessagesDialog({
                 className={
                   row.status === 'failed'
                     ? 'rounded-xl border border-rose-300 bg-rose-50 p-3 dark:border-rose-800 dark:bg-rose-950/40'
-                    : 'rounded-xl border border-border/80 bg-card p-3'
+                    : 'rounded-none border border-border/80 bg-card p-3'
                 }
               >
                 <div className="flex items-start gap-2">

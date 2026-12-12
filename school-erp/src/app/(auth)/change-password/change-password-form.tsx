@@ -40,7 +40,7 @@ export function ChangePasswordForm({ next }: { next: string }) {
     <div className="space-y-6">
       <div className="space-y-1.5">
         <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-          <KeyRound className="size-5 text-primary" aria-hidden />
+          <KeyRound className="size-5 text-primary-strong" aria-hidden />
           Choose your own password
         </h1>
         <p className="text-sm text-muted-foreground">

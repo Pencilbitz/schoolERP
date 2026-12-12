@@ -146,7 +146,7 @@ export function MarksPicker({
                       ? 'bg-primary text-primary-foreground'
                       : blocked
                         ? 'bg-muted text-muted-foreground'
-                        : 'bg-primary/15 text-primary',
+                        : 'bg-primary/15 text-primary-strong',
                   )}
                   aria-hidden
                 >

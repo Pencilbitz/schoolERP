@@ -76,7 +76,6 @@ import {
 import { staffTodayPresentDays, todayPresentDays } from '@/features/attendance/dashboard-credit';
 import { loadHomeExtras } from '@/features/dashboard/home-data';
 import { getFoldedSections } from '@/features/dashboard/folds';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import {
   closedMonths,
   loadSchoolOverview,
@@ -225,7 +224,7 @@ export default async function SchoolOverviewPage({
 
   const showActivity = canView(ctx, 'audit_logs');
 
-  const [overview, extras, recentResult, layout, folded, activity] = await Promise.all([
+  const [overview, extras, recentResult, folded, activity] = await Promise.all([
     loadSchoolOverview(ctx, sessionId, {
       schoolId: session.schoolId,
       profileId: session.userId,
@@ -240,7 +239,6 @@ export default async function SchoolOverviewPage({
         ? recentQuery.eq('academic_session_id', sessionId)
         : recentQuery
       : Promise.resolve({ data: [] as never[] }),
-    getDashboardLayout('overview'),
     getFoldedSections(),
     // Same shape as every other gated load on this page: no grant, no query.
     showActivity ? loadRecentActivity() : Promise.resolve([]),
@@ -2626,9 +2624,7 @@ export default async function SchoolOverviewPage({
    * match a design would have been the design deciding what the school is
    * allowed to ask.
    *
-   * So they moved into the grid, off by default, where the arrange strip names
-   * every one of them. A head who wants "Action required" back at the top drags
-   * it there once and it stays.
+   * They are kept here, marked `defaultHidden`, and are not drawn.
    */
   const retiredBands: ArrangeableWidget[] = [
     {
@@ -2910,13 +2906,8 @@ export default async function SchoolOverviewPage({
    * ── Why the depth panels arrive switched off ───────────────────────────────
    * There are thirty-odd of them and each is a real answer to a real question,
    * but a landing page that opens with thirty-six panels has no landing on it.
-   * They are all still here — the arrange strip lists every one by name, and
-   * turning one on puts it back permanently — which is a different thing from
-   * deleting them, and the difference is the whole point of the grid.
-   *
-   * `defaultHidden` only bites on a widget this browser has never been offered,
-   * so a reader who had arranged the old dashboard keeps their arrangement.
-   * Nothing anybody deliberately placed is taken away by this default.
+   * They are listed here but not drawn: `ArrangeableDashboard` drops every
+   * `defaultHidden` panel on the server, before anything is rendered.
    */
   const widgets: ArrangeableWidget[] = [
     // Widened to tile, rather than written to tile: which of the panels above
@@ -3128,16 +3119,14 @@ export default async function SchoolOverviewPage({
 
       {/* ── Everything else ──────────────────────────────────────────────────
           The fourteen panels of the common dashboard, in the school's agreed
-          order, followed by every depth panel switched off. One grid, so a
-          reader moving a hidden panel up among the defaults is doing the same
-          thing as reordering two defaults. */}
+          order. The depth panels marked `defaultHidden` are not drawn. */}
       <DashBand
         title="The whole school"
-        description="Move, resize or hide any panel. This browser saves your layout."
+        description="Every module's headline panels, in one place."
         foldKey="admin-panels"
         folded={folded.has('admin-panels')}
       >
-        <ArrangeableDashboard storageKey="overview" widgets={widgets} saved={layout} />
+        <ArrangeableDashboard widgets={widgets} />
       </DashBand>
     </DashField>
   );

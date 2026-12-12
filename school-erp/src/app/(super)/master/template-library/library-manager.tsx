@@ -166,7 +166,7 @@ export function LibraryManager({
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-fill-3 xl:grid-cols-4">
           {shown.map((row) => (
-            <li key={row.id} className="flex flex-col overflow-hidden rounded-lg border bg-card">
+            <li key={row.id} className="flex flex-col overflow-hidden rounded-none border bg-card">
               {/* The design itself, at a fifth of the size — see TemplateThumb
                   for why this is a live render rather than a stored picture. */}
               <TemplateThumb

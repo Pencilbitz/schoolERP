@@ -407,7 +407,7 @@ export function MessageTimeline({
     <div className="space-y-4">
       <nav
         aria-label="Channel"
-        className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto rounded-xl border border-card-border bg-card p-1.5 shadow-[var(--card-shadow)]"
+        className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto rounded-none border border-card-border bg-card p-1.5 shadow-[var(--card-shadow)]"
       >
         {CHANNELS.map((entry) => {
           const selected = tab === entry.value;
@@ -438,7 +438,7 @@ export function MessageTimeline({
               <span
                 className={cn(
                   'rounded-full px-1.5 text-[0.6875rem] font-semibold tabular-nums',
-                  selected ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground',
+                  selected ? 'bg-primary/15 text-primary-strong' : 'bg-muted text-muted-foreground',
                 )}
               >
                 {count}
@@ -464,7 +464,7 @@ export function MessageTimeline({
             className={cn(
               'shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
               tag === null
-                ? 'border-primary bg-primary/10 text-primary'
+                ? 'border-primary bg-primary/10 text-primary-strong'
                 : 'border-card-border bg-card text-muted-foreground hover:text-foreground',
             )}
           >
@@ -479,7 +479,7 @@ export function MessageTimeline({
               className={cn(
                 'shrink-0 rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
                 tag === entry
-                  ? 'border-primary bg-primary/10 text-primary'
+                  ? 'border-primary bg-primary/10 text-primary-strong'
                   : 'border-card-border bg-card text-muted-foreground hover:text-foreground',
               )}
             >

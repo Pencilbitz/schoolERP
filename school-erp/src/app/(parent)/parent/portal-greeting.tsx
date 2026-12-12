@@ -69,10 +69,10 @@ export function PortalGreeting({
   return (
     <section
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-card-border bg-card p-4 shadow-xs sm:p-6',
+        'relative overflow-hidden rounded-none border border-card-border bg-card p-4 shadow-xs sm:p-6',
         // The brand's own green, via the theme tokens rather than a literal, so
         // a school that re-colours the product re-colours this band with it.
-        'bg-linear-to-br from-primary/18 via-primary/8 to-transparent',
+        '',
       )}
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -120,12 +120,12 @@ export function PortalGreeting({
           <Link
             href={aside.href}
             className={cn(
-              'group flex shrink-0 items-center gap-3 rounded-2xl border bg-card p-3 shadow-sm',
+              'group flex shrink-0 items-center gap-3 rounded-none border bg-card p-3 shadow-sm',
               'transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               'lg:w-72',
             )}
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-strong">
               <CalendarDays className="size-5" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">

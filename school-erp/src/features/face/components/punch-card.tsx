@@ -393,7 +393,7 @@ export function PunchCard({ schoolId, status, onPunched, onRegisterAgain }: Prop
         </dl>
 
         {pending && (
-          <div className="mt-4 rounded-lg border border-border bg-card p-3">
+          <div className="mt-4 rounded-none border border-border bg-card p-3">
             <p className="mb-2 text-center text-sm font-medium">{LABEL[pending]}</p>
             <LazyFaceCapture
               actionLabel={LABEL[pending]}
@@ -435,9 +435,9 @@ export function PunchCard({ schoolId, status, onPunched, onRegisterAgain }: Prop
         <button
           type="button"
           onClick={() => setGlasses({ open: true, matchId: null })}
-          className="flex w-full items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-accent/40"
+          className="flex w-full items-center gap-3 rounded-none border border-border bg-card p-3 text-left transition-colors hover:bg-accent/40"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary-strong">
             <Eye className="size-4" aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
@@ -454,7 +454,7 @@ export function PunchCard({ schoolId, status, onPunched, onRegisterAgain }: Prop
         <button
           type="button"
           onClick={onRegisterAgain}
-          className="flex w-full items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-accent/40"
+          className="flex w-full items-center gap-3 rounded-none border border-border bg-card p-3 text-left transition-colors hover:bg-accent/40"
         >
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <RotateCcw className="size-4" aria-hidden />
@@ -508,7 +508,7 @@ export function PunchCard({ schoolId, status, onPunched, onRegisterAgain }: Prop
                 match that makes it safe is still fresh. */}
             {success.misses > 0 && success.matchId && (
               <div className="mx-auto flex w-full items-start gap-3 rounded-lg bg-muted/50 p-3 text-left text-sm">
-                <Eye className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                <Eye className="mt-0.5 size-4 shrink-0 text-primary-strong" aria-hidden />
                 <div className="space-y-2">
                   <p>
                     The face check took more than one try. If you usually wear glasses, add your

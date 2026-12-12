@@ -36,7 +36,7 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default:
-          "gap-1 rounded-md border border-border bg-surface p-1 group-data-[orientation=horizontal]/tabs:h-9",
+          "gap-0.5 rounded-lg bg-muted p-[3px] group-data-[orientation=horizontal]/tabs:h-9",
         line: "gap-4 rounded-none border-b border-border bg-transparent p-0 group-data-[orientation=horizontal]/tabs:h-10 group-data-[orientation=vertical]/tabs:border-r group-data-[orientation=vertical]/tabs:border-b-0",
         /**
          * A list of places rather than a control.
@@ -89,23 +89,23 @@ function TabsTrigger({
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 
         // Segmented: the active segment lifts out of the track.
-        "group-data-[variant=default]/tabs-list:h-full group-data-[variant=default]/tabs-list:rounded-sm group-data-[variant=default]/tabs-list:px-3",
+        "group-data-[variant=default]/tabs-list:h-full group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:px-3",
         "group-data-[variant=default]/tabs-list:hover:text-foreground",
         "group-data-[variant=default]/tabs-list:data-[state=active]:bg-card group-data-[variant=default]/tabs-list:data-[state=active]:text-foreground group-data-[variant=default]/tabs-list:data-[state=active]:shadow-xs",
 
         // Line: a teal rail sitting on the list's own border.
         "group-data-[variant=line]/tabs-list:h-full group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:px-0.5",
         "group-data-[variant=line]/tabs-list:hover:text-foreground",
-        "group-data-[variant=line]/tabs-list:data-[state=active]:text-primary",
+        "group-data-[variant=line]/tabs-list:data-[state=active]:text-primary-strong",
         "group-data-[variant=line]/tabs-list:after:absolute group-data-[variant=line]/tabs-list:after:bg-primary group-data-[variant=line]/tabs-list:after:opacity-0 group-data-[variant=line]/tabs-list:after:transition-opacity",
         "group-data-[variant=line]/tabs-list:group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[variant=line]/tabs-list:group-data-[orientation=horizontal]/tabs:after:-bottom-px group-data-[variant=line]/tabs-list:group-data-[orientation=horizontal]/tabs:after:h-0.5",
         "group-data-[variant=line]/tabs-list:group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[variant=line]/tabs-list:group-data-[orientation=vertical]/tabs:after:-right-px group-data-[variant=line]/tabs-list:group-data-[orientation=vertical]/tabs:after:w-0.5",
         "group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100",
 
         // Rail: a row that lifts off the page when it is the one you are on.
-        "group-data-[variant=rail]/tabs-list:h-auto group-data-[variant=rail]/tabs-list:rounded-lg group-data-[variant=rail]/tabs-list:border group-data-[variant=rail]/tabs-list:border-transparent group-data-[variant=rail]/tabs-list:px-2.5 group-data-[variant=rail]/tabs-list:py-2",
+        "group-data-[variant=rail]/tabs-list:h-auto group-data-[variant=rail]/tabs-list:rounded-none group-data-[variant=rail]/tabs-list:border group-data-[variant=rail]/tabs-list:border-transparent group-data-[variant=rail]/tabs-list:px-2.5 group-data-[variant=rail]/tabs-list:py-2",
         "group-data-[variant=rail]/tabs-list:hover:bg-muted group-data-[variant=rail]/tabs-list:hover:text-foreground",
-        "group-data-[variant=rail]/tabs-list:data-[state=active]:border-border group-data-[variant=rail]/tabs-list:data-[state=active]:bg-card group-data-[variant=rail]/tabs-list:data-[state=active]:text-foreground group-data-[variant=rail]/tabs-list:data-[state=active]:shadow-sm",
+        "group-data-[variant=rail]/tabs-list:data-[state=active]:border-border group-data-[variant=rail]/tabs-list:data-[state=active]:bg-card group-data-[variant=rail]/tabs-list:data-[state=active]:text-foreground group-data-[variant=rail]/tabs-list:data-[state=active]:shadow-[inset_3px_0_0_0_var(--primary)]",
 
         className
       )}

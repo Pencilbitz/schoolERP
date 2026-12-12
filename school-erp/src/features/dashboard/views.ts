@@ -206,17 +206,6 @@ export function parseView(raw: string | string[] | undefined): DashboardView {
   return (value && VIEW_BY_ID[value]) || DEFAULT_VIEW;
 }
 
-/**
- * Where a view's arrangement is stored.
- *
- * One cookie per view, so rearranging Academics cannot disturb Administration.
- * The slug must satisfy `saveDashboardLayout`'s own check — lower case, digits
- * and hyphens — which every view id above does by construction.
- */
-export function storageKeyFor(view: DashboardView): string {
-  return `board-${view.id}`;
-}
-
 /* -------------------------------------------------------------------------- */
 /* Which views this reader actually has                                        */
 /* -------------------------------------------------------------------------- */

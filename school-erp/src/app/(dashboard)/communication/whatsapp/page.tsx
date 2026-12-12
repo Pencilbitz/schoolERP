@@ -394,7 +394,7 @@ export default async function WhatsappPage({
               {open ? (
                 <>
                   <header className="flex items-center gap-3 border-b border-border px-4 py-3">
-                    <Link href={link({ with: null })} className="text-sm text-primary lg:hidden" aria-label="All conversations">
+                    <Link href={link({ with: null })} className="text-sm text-primary-strong lg:hidden" aria-label="All conversations">
                       ←
                     </Link>
                     <Avatar name={open.name} />

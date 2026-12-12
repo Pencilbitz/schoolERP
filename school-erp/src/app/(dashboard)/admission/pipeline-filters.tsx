@@ -740,7 +740,7 @@ export function ActiveFilterPills({
           onClick={() => onChange({ ...filters, ...pill.clear })}
           className={cn(
             'inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary-subtle px-2.5 py-1',
-            'text-xs font-medium text-primary transition-colors hover:bg-primary/15',
+            'text-xs font-medium text-primary-strong transition-colors hover:bg-primary/15',
             'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
           )}
           aria-label={`Remove filter: ${pill.label}`}
@@ -857,7 +857,7 @@ function ChoiceGroup({
               'rounded-md border px-2 py-1 text-xs transition-colors',
               'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               value === option.value
-                ? 'border-primary bg-primary-subtle font-medium text-primary'
+                ? 'border-primary bg-primary-subtle font-medium text-primary-strong'
                 : 'border-border hover:bg-muted',
             )}
           >

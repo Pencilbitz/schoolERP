@@ -85,7 +85,7 @@ export function PanelHead({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-gradient-to-br to-transparent px-4 py-3',
+        'flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3',
         GRADING_TONES[tone].wash,
       )}
     >
@@ -237,7 +237,7 @@ export function FilterField({
         <span
           className={cn(
             'flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums',
-            answered ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary',
+            answered ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary-strong',
           )}
           aria-hidden
         >
@@ -290,7 +290,7 @@ export function RuleGroup({
     <section className="space-y-3">
       <header className="flex items-start gap-2 border-b border-border pb-2">
         <span
-          className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary tabular-nums"
+          className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary-strong tabular-nums"
           aria-hidden
         >
           {step}

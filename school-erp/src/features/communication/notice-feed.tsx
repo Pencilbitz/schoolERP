@@ -153,7 +153,7 @@ export function NoticeFeed({
       </div>
 
       {shown.length === 0 ? (
-        <div className="mx-auto max-w-xl rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center">
+        <div className="mx-auto max-w-xl rounded-none border border-dashed border-border bg-card px-6 py-10 text-center">
           <p className="text-sm font-medium">
             {scope === 'mine' ? 'You have not put up a notice yet' : 'Nothing on the board'}
           </p>
@@ -245,10 +245,10 @@ function FeedPost({
         : { label: row.status.charAt(0).toUpperCase() + row.status.slice(1), icon: null };
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--card-shadow)]">
+    <article className="overflow-hidden rounded-none border border-border bg-card shadow-[var(--card-shadow)]">
       {/* Who, when, and the post's menu. */}
       <header className="flex items-start gap-3 px-4 pt-4">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-sm font-semibold text-primary">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-sm font-semibold text-primary-strong">
           {initials(author)}
         </span>
         <div className="min-w-0 flex-1">
@@ -325,7 +325,7 @@ function FeedPost({
               <button
                 type="button"
                 onClick={() => setExpanded(!expanded)}
-                className="font-medium text-primary hover:underline"
+                className="font-medium text-primary-strong hover:underline"
               >
                 {expanded ? 'Show less' : 'Show more'}
               </button>

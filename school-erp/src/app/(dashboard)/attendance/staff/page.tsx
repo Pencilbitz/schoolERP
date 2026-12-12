@@ -69,7 +69,7 @@ export default async function StaffAttendancePage({
         actions={
           <Link
             href="/attendance/devices"
-            className="text-sm font-medium text-primary hover:underline"
+            className="text-sm font-medium text-primary-strong hover:underline"
           >
             Platforms &amp; PINs
           </Link>

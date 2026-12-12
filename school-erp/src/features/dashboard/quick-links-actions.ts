@@ -34,10 +34,10 @@ function pageFor(path: string): string | null {
 /**
  * Pins or unpins a shortcut.
  *
- * ── Why this one IS gated, when the layout action is not ──────────────────
- * `saveDashboardLayout` is ungated because a widget name reveals nothing and
- * every widget it can name is separately gated where it renders. This is
- * different in one way that matters: it accepts an arbitrary PATH, and the
+ * ── Why this one IS gated, when the fold action is not ────────────────────
+ * `setSectionFolded` is ungated because a band name reveals
+ * nothing and everything it can name is separately gated where it renders.
+ * This is different in one way that matters: it accepts an arbitrary PATH, and the
  * panel renders whatever is pinned as a link with a label on it. Unchecked, a
  * crafted call could put a row reading "Roles & Permissions" on the dashboard
  * of somebody who may not open it — a door that refuses them, advertised as if

@@ -44,7 +44,6 @@ import { TaskCards } from '@/components/shared/task-cards';
 import { EmptyState } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import { getStaffAnalytics } from '@/features/staff/dashboard-analytics';
 import { requirePage } from '@/lib/auth/session';
 import { formatCurrency, formatDate, formatNumber, fullName } from '@/lib/format';
@@ -82,7 +81,7 @@ export default async function StaffDashboardPage() {
   await requirePage('staff');
   const supabase = await createClient();
 
-  const [statsResult, recentResult, analytics, layout] = await Promise.all([
+  const [statsResult, recentResult, analytics] = await Promise.all([
     supabase.rpc('staff_dashboard'),
     supabase
       .from('staff')
@@ -92,7 +91,6 @@ export default async function StaffDashboardPage() {
       .order('created_at', { ascending: false })
       .limit(6),
     getStaffAnalytics(),
-    getDashboardLayout('staff'),
   ]);
 
   const stats = statsResult.data as StaffDashboard | null;
@@ -1740,7 +1738,7 @@ export default async function StaffDashboardPage() {
         </GlassPanel>
       )}
 
-      <ArrangeableDashboard storageKey="staff" widgets={widgets} saved={layout} />
+      <ArrangeableDashboard widgets={widgets} />
     </DashField>
   );
 }

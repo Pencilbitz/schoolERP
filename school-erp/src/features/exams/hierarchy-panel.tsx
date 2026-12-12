@@ -254,7 +254,7 @@ export function HierarchyPanel({
                 className={cn(
                   'border-b-2 pb-2.5 text-sm font-medium transition-colors',
                   tab === key
-                    ? 'border-primary text-primary'
+                    ? 'border-primary text-primary-strong'
                     : 'border-transparent text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -1545,7 +1545,7 @@ function GroupForm({
       <button
         type="button"
         onClick={() => setAdvanced((was) => !was)}
-        className="mt-1 self-start text-sm font-medium text-primary"
+        className="mt-1 self-start text-sm font-medium text-primary-strong"
       >
         {advanced ? 'Advanced settings ▴' : 'Advanced settings ▾'}
       </button>

@@ -14,15 +14,23 @@ import { useMemo, useState } from 'react';
 import {
   CalendarDays,
   CalendarOff,
-  ChevronLeft,
-  ChevronRight,
   Palmtree,
   PlaneTakeoff,
   Users,
 } from '@/components/icons';
+import {
+  CalendarChip,
+  CalendarChips,
+  CalendarDayNumber,
+  CalendarGrid,
+  CalendarNav,
+  CalendarWeekdays,
+  WEEKDAY_OF_COLUMN,
+  calendarCell,
+  columnOf,
+} from '@/components/shared/month-calendar';
 import { StatCard } from '@/components/shared/stat-card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
@@ -45,7 +53,6 @@ import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const ALL = 'all';
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 /** What a day costs somebody who books it. */
 type DayClass = 'working' | 'half_day' | 'weekly_off' | 'closed';
@@ -187,7 +194,9 @@ export function LeaveCalendarPanel({ calendar }: { calendar: LeaveCalendar }) {
     };
   }, [days]);
 
-  const leading = startOfMonth(month).getDay();
+  const leading = columnOf(startOfMonth(month).getDay());
+  const trailing = (7 - ((leading + days.length) % 7)) % 7;
+  const daysBefore = endOfMonth(addDays(startOfMonth(month), -1)).getDate();
 
   return (
     <div className="space-y-4">
@@ -266,19 +275,14 @@ export function LeaveCalendarPanel({ calendar }: { calendar: LeaveCalendar }) {
                 </SelectContent>
               </Select>
 
-              <div className="flex items-center gap-1">
-                <Button
-                  size="icon"
-                  variant="outline"
-                  className="size-9"
-                  aria-label="Previous month"
-                  disabled={index === 0}
-                  onClick={() => setIndex((value) => Math.max(0, value - 1))}
-                >
-                  <ChevronLeft className="size-4" aria-hidden />
-                </Button>
+              <CalendarNav
+                previousDisabled={index === 0}
+                nextDisabled={index >= months.length - 1}
+                onPrevious={() => setIndex((value) => Math.max(0, value - 1))}
+                onNext={() => setIndex((value) => Math.min(months.length - 1, value + 1))}
+              >
                 <Select value={String(index)} onValueChange={(value) => setIndex(Number(value))}>
-                  <SelectTrigger className="h-9 w-36">
+                  <SelectTrigger className="h-9 w-40">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -289,17 +293,7 @@ export function LeaveCalendarPanel({ calendar }: { calendar: LeaveCalendar }) {
                     ))}
                   </SelectContent>
                 </Select>
-                <Button
-                  size="icon"
-                  variant="outline"
-                  className="size-9"
-                  aria-label="Next month"
-                  disabled={index >= months.length - 1}
-                  onClick={() => setIndex((value) => Math.min(months.length - 1, value + 1))}
-                >
-                  <ChevronRight className="size-4" aria-hidden />
-                </Button>
-              </div>
+              </CalendarNav>
             </div>
           </div>
         </CardHeader>
@@ -307,31 +301,35 @@ export function LeaveCalendarPanel({ calendar }: { calendar: LeaveCalendar }) {
         <CardContent className="space-y-3">
           <div className="overflow-x-auto">
             <div className="min-w-[42rem]">
-              <div className="grid grid-cols-7 gap-1 pb-1">
-                {WEEKDAYS.map((name, weekday) => (
-                  <div
-                    key={name}
-                    className={cn(
-                      'px-1 text-center text-xs font-medium',
-                      calendar.workingWeekdays[weekday]
-                        ? 'text-muted-foreground'
-                        : 'text-muted-foreground/60',
-                    )}
-                  >
-                    {name}
-                  </div>
-                ))}
-              </div>
+              <CalendarWeekdays
+                dim={(column) => !calendar.workingWeekdays[WEEKDAY_OF_COLUMN[column]]}
+              />
 
-              <div className="grid grid-cols-7 gap-1">
+              <CalendarGrid>
                 {Array.from({ length: leading }, (_, position) => (
-                  <div key={`pad-${position}`} className="min-h-24 rounded-md" />
+                  <div
+                    key={`pad-${position}`}
+                    className={calendarCell({ outside: true, className: 'min-h-24' })}
+                    aria-hidden
+                  >
+                    <CalendarDayNumber day={daysBefore - leading + 1 + position} outside />
+                  </div>
                 ))}
 
                 {days.map((day) => (
                   <DayTile key={day.iso} day={day} onOpen={() => setOpenDay(day)} />
                 ))}
-              </div>
+
+                {Array.from({ length: trailing }, (_, position) => (
+                  <div
+                    key={`end-${position}`}
+                    className={calendarCell({ outside: true, className: 'min-h-24' })}
+                    aria-hidden
+                  >
+                    <CalendarDayNumber day={position + 1} outside />
+                  </div>
+                ))}
+              </CalendarGrid>
             </div>
           </div>
 
@@ -403,10 +401,10 @@ export function LeaveCalendarPanel({ calendar }: { calendar: LeaveCalendar }) {
 }
 
 const TILE_TONES: Record<DayClass, string> = {
-  working: 'bg-card border-border',
-  half_day: 'bg-warning-subtle/50 border-warning/30',
-  weekly_off: 'bg-muted border-transparent',
-  closed: 'bg-info-subtle/60 border-info/30',
+  working: '',
+  half_day: 'bg-warning-subtle/50 hover:bg-warning-subtle',
+  weekly_off: 'bg-muted/70 hover:bg-muted',
+  closed: 'bg-info-subtle/60 hover:bg-info-subtle',
 };
 
 /** How many names a cell shows before the rest fold into a "+n". */
@@ -420,53 +418,40 @@ function DayTile({ day, onOpen }: { day: DayCell; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className={cn(
-        'flex min-h-24 flex-col gap-1 rounded-md border p-1.5 text-left transition-colors hover:border-primary/50 hover:bg-accent/40',
-        TILE_TONES[day.dayClass],
-      )}
+      className={calendarCell({ interactive: true, className: cn('min-h-24', TILE_TONES[day.dayClass]) })}
     >
-      <span className="flex items-center justify-between gap-1">
-        <span
-          className={cn(
-            'flex size-5 items-center justify-center rounded-full text-xs font-medium tabular-nums',
-            today ? 'bg-primary text-primary-foreground' : 'text-foreground',
-          )}
-        >
-          {format(day.date, 'd')}
-        </span>
+      <span className="flex items-start justify-between gap-1">
+        <CalendarDayNumber day={day.date.getDate()} today={today} />
         {day.absences.length > 0 && (
-          <span className="rounded-full bg-muted px-1.5 text-[0.625rem] leading-4 font-semibold tabular-nums text-muted-foreground">
+          <span className="rounded-md bg-muted px-1.5 text-[0.625rem] leading-4 font-semibold tabular-nums text-muted-foreground">
             {day.absences.length}
           </span>
         )}
       </span>
 
-      {day.closure && (
-        <span className="line-clamp-2 text-[0.6875rem] leading-tight font-medium text-info-strong">
-          {day.closure}
-        </span>
+      {(day.closure || day.absences.length > 0) && (
+        <CalendarChips>
+          {day.closure && (
+            <CalendarChip tone="info" title={day.closure}>
+              {day.closure}
+            </CalendarChip>
+          )}
+          {day.absences.slice(0, NAMES_PER_TILE).map((absence) => (
+            <CalendarChip
+              key={`${day.iso}-${absence.id}`}
+              color={leaveTypeColor(absence.color)}
+              title={`${absence.name} — ${absence.typeName}`}
+            >
+              {absence.name}
+            </CalendarChip>
+          ))}
+          {overflow > 0 && (
+            <span className="self-center text-[0.6875rem] leading-tight text-muted-foreground">
+              +{overflow} more
+            </span>
+          )}
+        </CalendarChips>
       )}
-
-      <span className="flex flex-col gap-0.5">
-        {day.absences.slice(0, NAMES_PER_TILE).map((absence) => (
-          <span
-            key={`${day.iso}-${absence.id}`}
-            className="flex items-center gap-1 truncate text-[0.6875rem] leading-tight"
-          >
-            <span
-              className="size-1.5 shrink-0 rounded-full"
-              style={{ backgroundColor: leaveTypeColor(absence.color) }}
-              aria-hidden
-            />
-            <span className="truncate">{absence.name}</span>
-          </span>
-        ))}
-        {overflow > 0 && (
-          <span className="text-[0.6875rem] leading-tight text-muted-foreground">
-            +{overflow} more
-          </span>
-        )}
-      </span>
     </button>
   );
 }

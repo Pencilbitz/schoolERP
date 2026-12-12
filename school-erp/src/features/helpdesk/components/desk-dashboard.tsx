@@ -148,7 +148,7 @@ export function DeskDashboard({ summary }: { summary: DeskSummary }) {
         />
 
         <section className="surface-card overflow-hidden">
-          <header className="border-b border-border bg-gradient-to-br from-violet-50/90 to-transparent px-4 py-3 dark:from-violet-500/10">
+          <header className="border-b border-border px-4 py-3 dark:from-violet-500/10">
             <h2 className="text-sm font-semibold tracking-tight">The shape of the board</h2>
             <p className="text-xs text-muted-foreground">
               Every ticket, by status, by urgency and by who raised it.
@@ -182,7 +182,7 @@ export function DeskDashboard({ summary }: { summary: DeskSummary }) {
                   <li key={priority} className="flex items-center gap-2.5">
                     <Link
                       href={`/helpdesk?priority=${priority}`}
-                      className="w-16 shrink-0 text-xs hover:text-primary"
+                      className="w-16 shrink-0 text-xs hover:text-primary-strong"
                     >
                       {priorityLabel(priority)}
                     </Link>
@@ -207,7 +207,7 @@ export function DeskDashboard({ summary }: { summary: DeskSummary }) {
                   .filter((door) => byRaisedAs[door] > 0)
                   .map((door) => (
                     <li key={door} className="text-xs">
-                      <Link href={`/helpdesk?door=${door}`} className="hover:text-primary">
+                      <Link href={`/helpdesk?door=${door}`} className="hover:text-primary-strong">
                         {raisedAsLabel(door)}
                       </Link>
                       <span className="ml-1.5 font-semibold tabular-nums">{byRaisedAs[door]}</span>
@@ -243,7 +243,7 @@ function CountPanel({
 
   return (
     <section className="surface-card overflow-hidden">
-      <header className="border-b border-border bg-gradient-to-br from-slate-50/90 to-transparent px-4 py-3 dark:from-slate-500/10">
+      <header className="border-b border-border px-4 py-3 dark:from-slate-500/10">
         <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
         <p className="text-xs text-muted-foreground">{hint}</p>
       </header>
@@ -259,7 +259,7 @@ function CountPanel({
                 <li key={row.id} className="flex items-center gap-2.5">
                   <span className="min-w-0 flex-1 basis-32 truncate text-sm">
                     {target ? (
-                      <Link href={target} className="hover:text-primary">
+                      <Link href={target} className="hover:text-primary-strong">
                         {row.name}
                       </Link>
                     ) : (

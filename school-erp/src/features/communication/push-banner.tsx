@@ -130,7 +130,7 @@ export function PushBanner() {
       aria-label="Turn on notifications"
       className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary-subtle px-4 py-3"
     >
-      <Bell className="size-5 shrink-0 text-primary" aria-hidden />
+      <Bell className="size-5 shrink-0 text-primary-strong" aria-hidden />
       <p className="min-w-0 flex-1 text-sm">
         <span className="font-medium">Turn on notifications</span>
         <span className="text-muted-foreground">

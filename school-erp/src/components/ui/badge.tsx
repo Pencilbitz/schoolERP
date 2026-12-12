@@ -36,7 +36,7 @@ const badgeVariants = cva(
           "bg-transparent text-foreground ring-border [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost:
           "bg-transparent text-muted-foreground ring-transparent [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
-        link: "bg-transparent text-primary ring-transparent underline-offset-4 [a&]:hover:underline",
+        link: "bg-transparent text-primary-strong ring-transparent underline-offset-4 [a&]:hover:underline",
       },
     },
     defaultVariants: {

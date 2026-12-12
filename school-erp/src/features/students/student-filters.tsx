@@ -330,13 +330,13 @@ export function StudentFilters({
       {/* Main Filter Panel */}
       <div
         className={cn(
-          'rounded-xl border border-border/80 bg-card p-4 shadow-xs transition-all',
+          'rounded-none border border-border/80 bg-card p-4 shadow-xs transition-all',
           !mobileFilterOpen && 'hidden lg:block'
         )}
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
-            <Filter className="size-4 text-primary" />
+            <Filter className="size-4 text-primary-strong" />
             <h3 className="text-sm font-semibold text-foreground">Filters</h3>
           </div>
           <span className="text-xs text-muted-foreground">
@@ -764,10 +764,10 @@ function SearchableSelect({
                   }}
                   className="flex cursor-pointer items-center justify-between gap-2 py-2 text-xs"
                 >
-                  <span className={cn('truncate', opt.value === value && 'font-semibold text-primary')}>
+                  <span className={cn('truncate', opt.value === value && 'font-semibold text-primary-strong')}>
                     {opt.label}
                   </span>
-                  {opt.value === value && <Check className="size-3.5 shrink-0 text-primary" />}
+                  {opt.value === value && <Check className="size-3.5 shrink-0 text-primary-strong" />}
                 </CommandItem>
               ))}
             </CommandGroup>

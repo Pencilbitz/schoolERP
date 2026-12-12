@@ -8,12 +8,12 @@ import { cn } from "@/lib/utils"
  * the one treatment that works in both themes without a shadow.
  */
 const fieldClasses = [
-  "w-full min-w-0 rounded-md border border-input bg-background text-foreground",
+  "w-full min-w-0 rounded-md border border-input bg-card text-foreground",
   "transition-[color,border-color,box-shadow] outline-none",
   "selection:bg-primary selection:text-primary-foreground",
   "placeholder:text-muted-foreground/70",
   "hover:border-input/80",
-  "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30",
+  "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25",
   "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60",
   "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/25",
 ]

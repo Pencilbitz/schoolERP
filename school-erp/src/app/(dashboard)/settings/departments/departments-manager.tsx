@@ -358,7 +358,7 @@ export function DepartmentsManager({
                             <button
                               type="button"
                               onClick={() => setDeptDialog({ open: true, record: selected })}
-                              className="rounded-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                              className="rounded-sm font-medium text-primary-strong underline underline-offset-2 hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                             >
                               Assign one
                             </button>

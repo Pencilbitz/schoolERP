@@ -38,7 +38,7 @@ export function DashTabs({ tabs }: { tabs: DashTab[] }) {
   return (
     <nav
       aria-label="Dashboards"
-      className="flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-2xl border border-white/20 bg-black/15 p-0.5 backdrop-blur-sm"
+      className="flex max-w-full flex-wrap items-center gap-x-1"
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;
@@ -50,12 +50,16 @@ export function DashTabs({ tabs }: { tabs: DashTab[] }) {
             prefetch={false}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-colors',
-              'focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none',
-              active ? 'bg-white text-lilac-deep shadow-sm' : 'text-white/90 hover:text-white',
+              // Underlined tabs (2026-12-12): the active one carries a 2px
+              // primary rule along the strip's bottom edge.
+              'relative -mb-px flex items-center gap-1.5 border-b-2 px-2.5 py-3 text-[13px] font-medium transition-colors',
+              'focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+              active
+                ? 'border-primary text-foreground'
+                : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
             )}
           >
-            <Icon className="size-4" aria-hidden />
+            <Icon className={cn('size-4', active && 'text-primary-strong')} aria-hidden />
             {tab.label}
           </Link>
         );

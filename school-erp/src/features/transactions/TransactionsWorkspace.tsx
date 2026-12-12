@@ -71,13 +71,13 @@ export function TransactionsWorkspace({
           <TabsList className="grid w-full grid-cols-2 bg-transparent">
             <TabsTrigger 
               value="sales_order" 
-              className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none"
+              className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary-strong rounded-none"
             >
               Sale Order
             </TabsTrigger>
             <TabsTrigger 
               value="issue"
-              className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none"
+              className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary-strong rounded-none"
             >
               ISSUE
             </TabsTrigger>
@@ -95,26 +95,26 @@ export function TransactionsWorkspace({
                 {currentTab === 'sales_order' || currentTab === 'all' ? (
                   <>
                     <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="radio" name="orderType" className="w-4 h-4 text-primary accent-primary" defaultChecked />
+                      <input type="radio" name="orderType" className="w-4 h-4 text-primary-strong accent-primary" defaultChecked />
                       <span>My Orders</span>
                     </label>
                     <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="radio" name="orderType" className="w-4 h-4 text-primary accent-primary" />
+                      <input type="radio" name="orderType" className="w-4 h-4 text-primary-strong accent-primary" />
                       <span>Rejected Returns</span>
                     </label>
                   </>
                 ) : (
                   <>
                     <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="radio" name="issueType" className="w-4 h-4 text-primary accent-primary" defaultChecked />
+                      <input type="radio" name="issueType" className="w-4 h-4 text-primary-strong accent-primary" defaultChecked />
                       <span>Issues</span>
                     </label>
                     <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="radio" name="issueType" className="w-4 h-4 text-primary accent-primary" />
+                      <input type="radio" name="issueType" className="w-4 h-4 text-primary-strong accent-primary" />
                       <span>Rejected Issue</span>
                     </label>
                     <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="radio" name="issueType" className="w-4 h-4 text-primary accent-primary" />
+                      <input type="radio" name="issueType" className="w-4 h-4 text-primary-strong accent-primary" />
                       <span className="flex items-center gap-1">
                         To Be Approved
                         <span className="flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-[10px] text-white">0</span>

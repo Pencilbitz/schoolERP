@@ -264,7 +264,7 @@ export function LeaveApprovalsPanel({
                 return (
                   <div
                     key={index}
-                    className="grid gap-2 rounded-lg border bg-card p-3 sm:grid-cols-[2rem_1fr_auto]"
+                    className="grid gap-2 rounded-none border bg-card p-3 sm:grid-cols-[2rem_1fr_auto]"
                   >
                     <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold tabular-nums text-muted-foreground">
                       {index + 1}

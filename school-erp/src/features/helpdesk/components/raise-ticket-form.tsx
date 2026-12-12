@@ -157,7 +157,7 @@ export function RaiseTicketForm({
             typing. It used to sit under the subject, which made the first thing
             on the page the hardest thing to write. */}
         <section className="surface-card overflow-hidden">
-          <header className="flex flex-wrap items-center gap-3 border-b border-border bg-gradient-to-br from-violet-50/90 to-transparent px-4 py-3 dark:from-violet-500/10">
+          <header className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 dark:from-violet-500/10">
             <span
               className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-200"
               aria-hidden
@@ -228,7 +228,7 @@ export function RaiseTicketForm({
 
         {/* ── 2. What is wrong ──────────────────────────────────────────── */}
         <section className="surface-card overflow-hidden">
-          <header className="border-b border-border bg-gradient-to-br from-sky-50/90 to-transparent px-4 py-3 dark:from-sky-500/10">
+          <header className="border-b border-border px-4 py-3 dark:from-sky-500/10">
             <h2 className="text-sm font-semibold tracking-tight">What is the problem?</h2>
             <p className="text-xs text-muted-foreground">
               Whoever picks this up will read only what is on this page.
@@ -297,7 +297,7 @@ export function RaiseTicketForm({
 
         {/* ── 3. Logging somebody else's call ──────────────────────────── */}
         <section className="surface-card overflow-hidden">
-          <header className="flex flex-wrap items-center gap-3 border-b border-border bg-gradient-to-br from-amber-50/90 to-transparent px-4 py-3 dark:from-amber-500/10">
+          <header className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 dark:from-amber-500/10">
             <div className="min-w-0 flex-1">
               <h2 className="text-sm font-semibold tracking-tight">
                 Is this someone else&apos;s decision?

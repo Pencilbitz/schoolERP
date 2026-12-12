@@ -532,7 +532,7 @@ export default async function AttendanceSummaryPage({
               <h2 className="text-sm font-semibold text-foreground">Staff</h2>
               <Link
                 href="/attendance/staff?view=month"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-primary-strong hover:underline"
               >
                 Open the staff register
               </Link>

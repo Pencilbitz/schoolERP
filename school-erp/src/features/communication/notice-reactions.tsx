@@ -83,7 +83,7 @@ export function NoticeReactions({
       {href && (
         <Link
           href={href}
-          className="ml-auto rounded-md px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-muted"
+          className="ml-auto rounded-md px-2.5 py-1.5 text-xs font-medium text-primary-strong hover:bg-muted"
         >
           Open
         </Link>

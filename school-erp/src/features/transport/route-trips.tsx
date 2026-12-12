@@ -229,7 +229,7 @@ function TripCard({
   };
 
   return (
-    <div className="border border-border/80 bg-card rounded-2xl shadow-xs overflow-hidden flex flex-col">
+    <div className="border border-border/80 bg-card rounded-none shadow-xs overflow-hidden flex flex-col">
       {/* Banner */}
       <div className={cn('px-5 py-4 bg-gradient-to-r text-white', meta.accent)}>
         <div className="flex items-center justify-between gap-3">
@@ -388,7 +388,7 @@ function TripCard({
               {stops.map((stop, index) => (
                 <div
                   key={stop.stopId}
-                  className="flex items-center gap-3 p-2.5 rounded-xl border border-border/80 bg-card shadow-2xs"
+                  className="flex items-center gap-3 p-2.5 rounded-none border border-border/80 bg-card shadow-2xs"
                 >
                   <div className="flex items-center justify-center size-7 rounded-full bg-emerald-600 text-white font-bold text-xs shrink-0">
                     {index + 1}

@@ -156,7 +156,7 @@ export function StockList({
 
 function Tile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border bg-card px-4 py-3">
+    <div className="rounded-none border bg-card px-4 py-3">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-0.5 text-xl font-semibold tabular-nums">{value}</p>
     </div>

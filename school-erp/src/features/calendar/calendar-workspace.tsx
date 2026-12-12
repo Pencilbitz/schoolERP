@@ -17,8 +17,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
   CalendarOff,
-  ChevronLeft,
-  ChevronRight,
   Filter,
   Info,
   Palmtree,
@@ -30,6 +28,17 @@ import {
   Users,
 } from '@/components/icons';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import {
+  CalendarChip,
+  CalendarChips,
+  CalendarDayNumber,
+  CalendarGrid,
+  CalendarHeader,
+  CalendarNav,
+  CalendarWeekdays,
+  WEEK_STARTS_ON,
+  calendarCell,
+} from '@/components/shared/month-calendar';
 import { EmptyState } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -68,7 +77,6 @@ import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 
 const ALL = 'all';
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 /**
  * The school calendar.
@@ -204,8 +212,8 @@ export function CalendarWorkspace({
   const grid = useMemo(
     () =>
       eachDayOfInterval({
-        start: startOfWeek(startOfMonth(cursor)),
-        end: endOfWeek(endOfMonth(cursor)),
+        start: startOfWeek(startOfMonth(cursor), { weekStartsOn: WEEK_STARTS_ON }),
+        end: endOfWeek(endOfMonth(cursor), { weekStartsOn: WEEK_STARTS_ON }),
       }),
     [cursor],
   );
@@ -353,175 +361,137 @@ export function CalendarWorkspace({
 
         <TabsContent value="month" className="space-y-3">
           <Card className="overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/30 px-3 py-2.5 sm:px-4">
-              <div className="flex items-center gap-1">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="size-8"
-                  aria-label="Previous month"
-                  onClick={() => setCursor((current) => addMonths(current, -1))}
-                >
-                  <ChevronLeft className="size-4" aria-hidden />
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="size-8"
-                  aria-label="Next month"
-                  onClick={() => setCursor((current) => addMonths(current, 1))}
-                >
-                  <ChevronRight className="size-4" aria-hidden />
-                </Button>
-                <p className="ml-2 text-lg font-semibold tracking-tight">
-                  {format(cursor, 'MMMM yyyy')}
-                </p>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="ml-1"
-                  onClick={() => setCursor(startOfMonth(new Date()))}
-                >
-                  Today
-                </Button>
-              </div>
+            <CardContent className="space-y-4 px-3 sm:px-5">
+              <CalendarHeader
+                title={format(cursor, 'MMMM yyyy')}
+                actions={
+                  <CalendarNav
+                    onPrevious={() => setCursor((current) => addMonths(current, -1))}
+                    onNext={() => setCursor((current) => addMonths(current, 1))}
+                  >
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setCursor(startOfMonth(new Date()))}
+                    >
+                      Today
+                    </Button>
+                  </CalendarNav>
+                }
+              />
 
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-destructive-subtle px-2.5 py-1 font-medium text-destructive">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-destructive-subtle px-2.5 py-1 font-medium text-destructive">
                   <Palmtree className="size-3.5" aria-hidden />
                   {monthStats.leaveDays} leave {monthStats.leaveDays === 1 ? 'day' : 'days'}
                 </span>
                 {monthStats.partLeaveDays > 0 && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-subtle px-2.5 py-1 font-medium text-warning-strong">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-warning-subtle px-2.5 py-1 font-medium text-warning-strong">
                     <Users className="size-3.5" aria-hidden />
                     {monthStats.partLeaveDays} {monthStats.partLeaveDays === 1 ? 'day' : 'days'} with
                     some classes on leave
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-subtle px-2.5 py-1 font-medium text-primary-subtle-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-primary-subtle px-2.5 py-1 font-medium text-primary-subtle-foreground">
                   <CalendarDays className="size-3.5" aria-hidden />
                   {monthStats.busyDays} {monthStats.busyDays === 1 ? 'day' : 'days'} with events
                 </span>
               </div>
-            </div>
 
-            <CardContent className="p-2 sm:p-3">
-              <div
-                className="grid select-none grid-cols-7 gap-1"
-                onPointerUp={finishDrag}
-              >
-                {WEEKDAYS.map((day) => (
-                  <div
-                    key={day}
-                    className="px-1 pb-1 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-                  >
-                    {day}
-                  </div>
-                ))}
+              <div>
+                <CalendarWeekdays />
+                <CalendarGrid className="select-none" onPointerUp={finishDrag}>
+                  {grid.map((day) => {
+                    const iso = format(day, 'yyyy-MM-dd');
+                    const entries = byDay.get(iso) ?? [];
+                    const outside = !isSameMonth(day, cursor);
+                    const leaveName = leaveByDay.get(iso);
+                    const partLeave = leaveName ? undefined : partLeaveByDay.get(iso);
+                    const inDrag = dragLow !== null && dragHigh !== null && iso >= dragLow && iso <= dragHigh;
 
-                {grid.map((day) => {
-                  const iso = format(day, 'yyyy-MM-dd');
-                  const entries = byDay.get(iso) ?? [];
-                  const outside = !isSameMonth(day, cursor);
-                  const leaveName = leaveByDay.get(iso);
-                  const partLeave = leaveName ? undefined : partLeaveByDay.get(iso);
-                  const inDrag = dragLow !== null && dragHigh !== null && iso >= dragLow && iso <= dragHigh;
-
-                  return (
-                    <button
-                      key={iso}
-                      type="button"
-                      onPointerDown={(event) => {
-                        if (!canEdit || event.pointerType !== 'mouse' || event.button !== 0) return;
-                        setDragRange({ from: iso, to: iso });
-                      }}
-                      onPointerEnter={() => {
-                        if (dragRef.current) setDragRange({ ...dragRef.current, to: iso });
-                      }}
-                      onClick={() =>
-                        entries.length > 0 || leaveName || partLeave
-                          ? setOpenDay(iso)
-                          : canEdit && openNew({ start: iso, end: iso })
-                      }
-                      className={cn(
-                        'group relative flex min-h-24 flex-col gap-1 rounded-lg border p-1.5 text-left transition',
-                        'hover:border-primary/40 hover:shadow-sm',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                        leaveName
-                          ? 'border-destructive/25 bg-destructive-subtle/50 hover:border-destructive/50'
-                          : partLeave
-                            ? 'border-warning/40 bg-warning-subtle/40 hover:border-warning/70'
-                            : 'bg-card',
-                        outside && 'opacity-40',
-                        inDrag && 'border-primary bg-primary-subtle ring-1 ring-primary/40',
-                      )}
-                      aria-label={`${formatDate(iso)}${leaveName ? ` — leave (${leaveName})` : partLeave ? ' — some classes on leave' : ''} — ${entries.length} ${entries.length === 1 ? 'event' : 'events'}`}
-                    >
-                      <span className="flex items-center justify-between gap-1">
-                        <span
-                          className={cn(
-                            'flex size-6 shrink-0 items-center justify-center rounded-full text-xs tabular-nums',
-                            isToday(day) && 'bg-primary font-semibold text-primary-foreground',
-                            !isToday(day) && leaveName && 'font-semibold text-destructive',
-                          )}
-                        >
-                          {format(day, 'd')}
-                        </span>
-                        {leaveName ? (
-                          <span className="rounded-full bg-destructive px-1.5 py-px text-[0.625rem] font-semibold uppercase tracking-wide text-destructive-foreground">
-                            Leave
-                          </span>
-                        ) : partLeave ? (
-                          <span
-                            title={`Leave for some classes: ${partLeave.map((span) => span.name).join(', ')}`}
-                            className="rounded-full border border-warning/60 bg-warning-subtle px-1.5 py-px text-[0.625rem] font-semibold uppercase tracking-wide text-warning-strong"
-                          >
-                            Part leave
-                          </span>
-                        ) : (
-                          canEdit &&
-                          !outside &&
-                          entries.length === 0 && (
-                            <Plus
-                              className="size-3.5 text-muted-foreground opacity-0 transition group-hover:opacity-100"
-                              aria-hidden
-                            />
-                          )
-                        )}
-                      </span>
-
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        {entries.slice(0, 3).map((entry) => (
-                          <span
-                            key={`${entry.event.id}-${iso}`}
-                            className={cn(
-                              'flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-[11px] leading-tight',
-                              entry.event.closes_school && 'font-medium',
-                            )}
-                            style={{ backgroundColor: `${entry.series.color}24` }}
-                          >
+                    return (
+                      <button
+                        key={iso}
+                        type="button"
+                        onPointerDown={(event) => {
+                          if (!canEdit || event.pointerType !== 'mouse' || event.button !== 0) return;
+                          setDragRange({ from: iso, to: iso });
+                        }}
+                        onPointerEnter={() => {
+                          if (dragRef.current) setDragRange({ ...dragRef.current, to: iso });
+                        }}
+                        onClick={() =>
+                          entries.length > 0 || leaveName || partLeave
+                            ? setOpenDay(iso)
+                            : canEdit && openNew({ start: iso, end: iso })
+                        }
+                        className={calendarCell({
+                          outside,
+                          interactive: true,
+                          className: cn(
+                            'group min-h-24 sm:min-h-28',
+                            leaveName
+                              ? 'bg-destructive-subtle/60 hover:bg-destructive-subtle'
+                              : partLeave && 'bg-warning-subtle/50 hover:bg-warning-subtle',
+                            inDrag && 'bg-primary-subtle ring-2 ring-primary/50 ring-inset',
+                          ),
+                        })}
+                        aria-label={`${formatDate(iso)}${leaveName ? ` — leave (${leaveName})` : partLeave ? ' — some classes on leave' : ''} — ${entries.length} ${entries.length === 1 ? 'event' : 'events'}`}
+                      >
+                        <span className="flex items-start justify-between gap-1">
+                          <CalendarDayNumber
+                            day={day.getDate()}
+                            today={isToday(day)}
+                            outside={outside}
+                            className={cn(!isToday(day) && !outside && leaveName && 'font-semibold text-destructive')}
+                          />
+                          {leaveName ? (
+                            <span className="rounded-md bg-destructive px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wide text-destructive-foreground uppercase">
+                              Leave
+                            </span>
+                          ) : partLeave ? (
                             <span
-                              className="size-1.5 shrink-0 rounded-full"
-                              style={{ backgroundColor: entry.series.color }}
-                              aria-hidden
-                            />
-                            {/* min-w-0 on the flex parent above; a grid item defaults
-                                to min-width:auto and this would overflow the cell. */}
-                            <span className="min-w-0 truncate">{entry.series.name}</span>
-                          </span>
-                        ))}
-                        {entries.length > 3 && (
-                          <span className="px-1 text-[11px] text-muted-foreground">
-                            +{entries.length - 3} more
-                          </span>
+                              title={`Leave for some classes: ${partLeave.map((span) => span.name).join(', ')}`}
+                              className="rounded-md border border-warning/60 bg-warning-subtle px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wide text-warning-strong uppercase"
+                            >
+                              Part leave
+                            </span>
+                          ) : (
+                            canEdit &&
+                            !outside &&
+                            entries.length === 0 && (
+                              <Plus
+                                className="size-3.5 text-muted-foreground opacity-0 transition group-hover:opacity-100"
+                                aria-hidden
+                              />
+                            )
+                          )}
+                        </span>
+
+                        {entries.length > 0 && (
+                          <CalendarChips>
+                            {entries.slice(0, 3).map((entry) => (
+                              <CalendarChip
+                                key={`${entry.event.id}-${iso}`}
+                                color={entry.series.color}
+                                title={entry.series.name}
+                                className={cn(entry.event.closes_school && 'font-bold')}
+                              >
+                                {entry.series.name}
+                              </CalendarChip>
+                            ))}
+                            {entries.length > 3 && (
+                              <span className="self-center text-[0.6875rem] text-muted-foreground">
+                                +{entries.length - 3} more
+                              </span>
+                            )}
+                          </CalendarChips>
                         )}
-                      </span>
-                    </button>
-                  );
-                })}
+                      </button>
+                    );
+                  })}
+                </CalendarGrid>
               </div>
             </CardContent>
           </Card>

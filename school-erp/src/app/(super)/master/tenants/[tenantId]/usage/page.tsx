@@ -32,7 +32,7 @@ export default async function TenantUsagePage({
         title="Current period"
         description="Against what the school's plan allows."
       >
-        <div className="grid gap-5 rounded-lg border bg-card p-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-fill-3">
+        <div className="grid gap-5 rounded-none border bg-card p-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-fill-3">
           <QuotaMeter label="Students" used={tenant.studentCount} limit={tenant.quota?.maxStudents} />
           <QuotaMeter label="Staff" used={tenant.staffCount} limit={tenant.quota?.maxStaff} />
           <QuotaMeter
@@ -58,7 +58,7 @@ export default async function TenantUsagePage({
             description="This school has no recorded messages or stored files for this period."
           />
         ) : (
-          <div className="overflow-x-auto rounded-lg border bg-card">
+          <div className="overflow-x-auto rounded-none border bg-card">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left">

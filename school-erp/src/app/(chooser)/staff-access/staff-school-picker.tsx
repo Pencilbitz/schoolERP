@@ -67,22 +67,22 @@ export function StaffSchoolPicker({
   return (
     <div className="auth-rise mx-auto w-full max-w-4xl space-y-7 [--rise-index:1]">
       <header className="space-y-3">
-        <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-lilac/25 bg-lilac/10 px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-lilac uppercase">
+        <p className="inline-flex max-w-full items-center gap-2 rounded-md bg-primary-subtle px-2.5 py-1 text-[11px] font-semibold tracking-[0.12em] text-primary-subtle-foreground uppercase">
           <span
             aria-hidden
-            className="size-1.5 shrink-0 rounded-full bg-lilac shadow-[0_0_8px_2px_rgba(164,125,171,0.7)]"
+            className="size-1.5 shrink-0 rounded-full bg-primary"
           />
           <span className="truncate">SchoolRadar team · {userName}</span>
         </p>
 
-        <h1 className="text-[2rem] leading-[1.15] font-light tracking-tight text-white sm:text-[2.5rem]">
+        <h1 className="text-[2rem] leading-[1.15] font-semibold tracking-[-0.025em] text-foreground sm:text-[2.5rem]">
           Open a{' '}
-          <span className="bg-gradient-to-r from-lilac to-lilac bg-clip-text font-medium text-transparent">
+          <span className="text-primary-strong">
             school
           </span>
         </h1>
 
-        <p className="max-w-2xl text-sm leading-relaxed text-white/60">
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           {accessLine(mode, writeUntil)}
         </p>
       </header>
@@ -104,7 +104,7 @@ export function StaffSchoolPicker({
       )}
 
       {shown.length === 0 ? (
-        <p className="text-sm text-white/60">
+        <p className="text-sm text-muted-foreground">
           {schools.length === 0 ? 'There are no active schools to open.' : 'No school matches that search.'}
         </p>
       ) : (
@@ -117,20 +117,20 @@ export function StaffSchoolPicker({
                   type="button"
                   onClick={() => open(school)}
                   disabled={Boolean(busy)}
-                  className="group flex h-full w-full items-start gap-4 rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.09] to-white/[0.03] p-4 text-left shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-colors hover:border-lilac/40 hover:from-white/[0.14] hover:to-white/[0.06] focus-visible:ring-2 focus-visible:ring-lilac/60 focus-visible:outline-none disabled:opacity-60 sm:p-5"
+                  className="group flex h-full w-full items-start gap-4 rounded-none border border-[var(--card-border)] bg-card p-4 text-left shadow-[var(--card-shadow)] transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-[var(--card-shadow-hover)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 sm:p-5"
                 >
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]">
-                    <School className="size-6 text-lilac/70" aria-hidden />
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary-subtle">
+                    <School className="size-6 text-primary-strong" aria-hidden />
                   </span>
 
                   <span className="min-w-0 flex-1 space-y-1">
-                    <span className="block truncate text-base font-medium text-white">{school.name}</span>
-                    <span className="block truncate text-xs text-white/50">Code {school.code}</span>
+                    <span className="block truncate text-base font-medium text-foreground">{school.name}</span>
+                    <span className="block truncate text-xs text-muted-foreground">Code {school.code}</span>
                     <span
                       className={
                         mode === 'write'
-                          ? 'inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-medium text-amber-200'
-                          : 'inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium text-white/75'
+                          ? 'inline-flex items-center gap-1.5 rounded-md bg-warning-subtle px-2 py-0.5 text-xs font-medium text-warning-strong'
+                          : 'inline-flex items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground'
                       }
                     >
                       {mode === 'write' ? (
@@ -143,10 +143,10 @@ export function StaffSchoolPicker({
                   </span>
 
                   {pending ? (
-                    <Loader2 className="size-4 animate-spin text-lilac" aria-hidden />
+                    <Loader2 className="size-4 animate-spin text-primary-strong" aria-hidden />
                   ) : (
                     <ChevronRight
-                      className="size-4 text-white/35 transition-transform group-hover:translate-x-0.5 group-hover:text-lilac motion-reduce:transition-none"
+                      className="size-4 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong motion-reduce:transition-none"
                       aria-hidden
                     />
                   )}
@@ -157,11 +157,11 @@ export function StaffSchoolPicker({
         </ul>
       )}
 
-      <div className="flex justify-center text-sm text-white/60">
+      <div className="flex justify-center text-sm text-muted-foreground">
         <form action={guardFormAction(signOut)}>
           <button
             type="submit"
-            className="rounded underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-lilac/60 focus-visible:outline-none"
+            className="rounded underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             Sign out
           </button>

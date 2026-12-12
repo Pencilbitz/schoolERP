@@ -55,7 +55,7 @@ export function EmailCard({ email }: { email: string | null }) {
     <Card id="email" className="scroll-mt-20">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <AtSign className="size-4 text-primary" aria-hidden />
+          <AtSign className="size-4 text-primary-strong" aria-hidden />
           Sign-in email
         </CardTitle>
         <CardDescription>

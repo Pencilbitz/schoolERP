@@ -97,7 +97,7 @@ export function SeriesRailEntry({
       </span>
 
       <ChevronRight
-        className={cn('size-3.5 shrink-0 text-muted-foreground', active && 'text-primary')}
+        className={cn('size-3.5 shrink-0 text-muted-foreground', active && 'text-primary-strong')}
         aria-hidden
       />
     </button>

@@ -499,7 +499,7 @@ function PriceHint({
           <button
             type="button"
             onClick={onUseList}
-            className="font-medium text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="font-medium text-primary-strong underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             Use list price
           </button>

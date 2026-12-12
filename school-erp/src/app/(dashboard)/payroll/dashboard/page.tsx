@@ -25,7 +25,6 @@ import { TaskCards } from '@/components/shared/task-cards';
 import { EmptyState } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import {
   loadPayrollDashboardAnalytics,
   TREND_MONTHS,
@@ -58,9 +57,8 @@ export const metadata: Metadata = { title: 'Payroll dashboard' };
 export default async function PayrollDashboardPage() {
   await requirePage('payroll');
 
-  const [analytics, layout] = await Promise.all([
+  const [analytics] = await Promise.all([
     loadPayrollDashboardAnalytics(),
-    getDashboardLayout('payroll'),
   ]);
 
   const { cycles, issued, netByMonth, latest, byKind, topComponents, drafts, uncovered, covered, loans, lopDays } =
@@ -514,7 +512,7 @@ export default async function PayrollDashboardPage() {
         </GlassPanel>
       )}
 
-      <ArrangeableDashboard storageKey="payroll" widgets={widgets} saved={layout} />
+      <ArrangeableDashboard widgets={widgets} />
     </DashField>
   );
 }

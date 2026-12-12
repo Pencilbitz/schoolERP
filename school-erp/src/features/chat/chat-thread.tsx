@@ -1313,7 +1313,7 @@ export function ChatThread({
 
   return (
     <div className="flex h-full w-full min-w-0 gap-3">
-    <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
+    <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-none border border-border/80 bg-card shadow-xs">
       <div className="flex shrink-0 items-center gap-3 border-b border-border/80 px-5 py-3.5">
         <Button
           variant="ghost"
@@ -1352,7 +1352,7 @@ export function ChatThread({
           <p className="truncate text-sm font-extrabold">{headerTitle}</p>
           <p className="truncate text-[11px] font-semibold text-muted-foreground">
             {otherTyping ? (
-              <span className="text-primary">{isGroup ? 'Someone is typing…' : 'typing…'}</span>
+              <span className="text-primary-strong">{isGroup ? 'Someone is typing…' : 'typing…'}</span>
             ) : isGroup ? (
               `${conversation.group?.memberCount ?? 0} members`
             ) : contactLabel ? (
@@ -2166,7 +2166,7 @@ export function ChatThread({
       so it still reads as the column it is on a desktop.
     */}
     {infoOpen && (
-      <div className="hidden w-72 shrink-0 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs lg:block">
+      <div className="hidden w-72 shrink-0 overflow-hidden rounded-none border border-border/80 bg-card shadow-xs lg:block">
         {infoPanel}
       </div>
     )}
@@ -2310,7 +2310,7 @@ function MentionText({ body, mine }: { body: string; mine: boolean }) {
         ) : (
           <span
             key={index}
-            className={cn('rounded px-0.5 font-medium', mine ? 'bg-primary-foreground/20' : 'bg-primary/15 text-primary')}
+            className={cn('rounded px-0.5 font-medium', mine ? 'bg-primary-foreground/20' : 'bg-primary/15 text-primary-strong')}
           >
             @{part.name}
           </span>

@@ -153,7 +153,7 @@ export function IssueWithDuesDialog({
             href={`/students/${studentId}/fees`}
             target="_blank"
             rel="noopener"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-strong hover:underline"
           >
             Collect at the fee card
             <ExternalLink className="size-3.5" aria-hidden />

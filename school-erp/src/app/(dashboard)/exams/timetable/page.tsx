@@ -190,7 +190,7 @@ export default async function ExamTimetablePage({
                 className={cn(
                   'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
                   chosenClass?.id === row.id
-                    ? 'border-primary bg-primary/10 text-primary'
+                    ? 'border-primary bg-primary/10 text-primary-strong'
                     : 'border-border text-muted-foreground hover:bg-muted',
                 )}
               >

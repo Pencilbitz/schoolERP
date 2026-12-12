@@ -420,7 +420,7 @@ export function StaffMonthView({
                       'w-7 px-0 pt-0.5 pb-2 text-center text-xs font-medium tabular-nums',
                       day.isSunday && 'bg-muted/60',
                       day.isToday
-                        ? 'text-primary'
+                        ? 'text-primary-strong'
                         : day.isFuture
                           ? 'text-muted-foreground/40'
                           : 'text-muted-foreground',

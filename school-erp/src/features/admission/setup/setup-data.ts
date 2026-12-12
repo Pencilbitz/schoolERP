@@ -16,11 +16,9 @@ import type { ScopeClass, ScopeSession } from './scope-card';
  * Everything the admission setup screens are built from, as one value.
  *
  * ── Why one object and not seventeen props ─────────────────────────────────
- * Two pages render these cards now — the tabbed workspace and the guided setup
- * that lives on its own route — and each of them would otherwise have to accept
- * and forward the same seventeen props. A prop added to a card would then be a
- * four-file change, and the day somebody forgot the second page is the day the
- * two screens start configuring different things.
+ * The tabbed workspace would otherwise have to accept and forward the same
+ * seventeen props to every card, and a prop added to a card would be a
+ * multi-file change.
  *
  * So the page loads it, hands it over whole, and both surfaces read the same
  * shape. `readinessFor` derives the checklist from exactly this and nothing

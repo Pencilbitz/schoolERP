@@ -361,7 +361,7 @@ const TONES = {
     rail: 'bg-primary',
     chip: 'bg-primary-subtle text-primary-subtle-foreground',
     hover: 'hover:border-primary/45',
-    action: 'text-primary',
+    action: 'text-primary-strong',
   },
   info: {
     rail: 'bg-info',
@@ -461,7 +461,7 @@ function Choice({
 
   const shell = cn(
     'group relative flex h-full flex-col gap-3 overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-5 pl-6 transition-all',
-    allowed ? cn('hover:-translate-y-0.5 hover:shadow-md', hover) : 'opacity-60',
+    allowed ? cn(' hover:shadow-md', hover) : 'opacity-60',
   );
 
   if (!allowed) {

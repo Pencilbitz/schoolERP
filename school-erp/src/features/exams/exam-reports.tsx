@@ -582,7 +582,7 @@ export function ExamReport({
     <div className="space-y-4">
       {/* ---- Filters ------------------------------------------------------ */}
       {descriptor.filters.length > 0 && (
-        <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-4">
+        <div className="flex flex-wrap items-end gap-3 rounded-none border bg-card p-4">
           {descriptor.filters.map((filter) => {
             const options = filterOptions[filter.id] ?? [];
             const value = valueOf(filter.id);
@@ -646,7 +646,7 @@ export function ExamReport({
               {config.metrics.map((metric) => {
                 const raw = metric.calculate(shown);
                 return (
-                  <div key={metric.id} className="rounded-lg border bg-card px-4 py-3">
+                  <div key={metric.id} className="rounded-none border bg-card px-4 py-3">
                     <p className="text-xs text-muted-foreground">{metric.label}</p>
                     <p className="mt-0.5 text-xl font-semibold tabular-nums">
                       {metric.format ? metric.format(raw) : raw}

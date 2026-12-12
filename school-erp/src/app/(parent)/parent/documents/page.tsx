@@ -186,7 +186,7 @@ export default async function ParentDocumentsPage() {
             />
             <div
               className={cn(
-                'space-y-3 bg-gradient-to-br to-transparent p-5',
+                'space-y-3 p-5',
                 outstanding.length > 0 ? 'from-warning-subtle/70' : 'from-success-subtle/70',
               )}
             >

@@ -106,14 +106,14 @@ export function TicketList({
                   <span
                     className={cn(
                       'shrink-0 text-[11px] tabular-nums',
-                      answered || settled ? 'text-muted-foreground' : 'font-semibold text-primary',
+                      answered || settled ? 'text-muted-foreground' : 'font-semibold text-primary-strong',
                     )}
                   >
                     {formatDateTime(ticket.updatedAt)}
                   </span>
                 </span>
 
-                <span className="mt-0.5 block truncate text-xs font-medium text-primary">
+                <span className="mt-0.5 block truncate text-xs font-medium text-primary-strong">
                   {[
                     ticket.ticketNo,
                     ticket.raisedByName,

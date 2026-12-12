@@ -98,7 +98,7 @@ export function SubjectWiseView({ data, rows }: { data: MappingWorkspace; rows: 
   return (
     <section className="surface-card overflow-hidden">
       {/* ---- The head band ------------------------------------------------- */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border bg-gradient-to-br from-primary-subtle/40 to-transparent px-4 py-3.5 sm:px-5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
           <p className="text-sm font-semibold">Every subject, across the school</p>
           <p className="text-xs text-muted-foreground">
@@ -437,7 +437,7 @@ export function SubjectWiseView({ data, rows }: { data: MappingWorkspace; rows: 
               {data.subjects.length === 0 ? (
                 <>
                   This school has no subjects yet.{' '}
-                  <Link href="/settings/subjects" className="text-primary underline">
+                  <Link href="/settings/subjects" className="text-primary-strong underline">
                     Create the subject list
                   </Link>{' '}
                   and they appear here.

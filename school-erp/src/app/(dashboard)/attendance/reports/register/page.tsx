@@ -620,7 +620,7 @@ function DayHeader({ day, rules }: { day: RegisterDay; rules: boolean }) {
         day.isSunday && 'bg-muted/60',
         rules && 'border-l border-border',
         day.isToday
-          ? 'text-primary'
+          ? 'text-primary-strong'
           : day.isWorking
             ? 'text-muted-foreground'
             : 'text-muted-foreground/40',

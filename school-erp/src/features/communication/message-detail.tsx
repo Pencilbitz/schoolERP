@@ -232,7 +232,7 @@ export function MessageDetailDialog({
                   )}
                   {failure?.hint && <p className="text-muted-foreground">{failure.hint}</p>}
                   {row.reason && (
-                    <p className="rounded-lg border border-border/60 bg-card px-2.5 py-1.5 font-mono text-[11px] break-words text-muted-foreground">
+                    <p className="rounded-none border border-border/60 bg-card px-2.5 py-1.5 font-mono text-[11px] break-words text-muted-foreground">
                       {describeReason(row.reason)}
                     </p>
                   )}

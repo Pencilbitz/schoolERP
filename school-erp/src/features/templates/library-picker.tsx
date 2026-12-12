@@ -160,7 +160,7 @@ export function LibraryPicker({
             {shown.map((design) => (
               <li
                 key={design.id}
-                className="group flex flex-col overflow-hidden rounded-lg border bg-card transition-colors hover:border-primary/40"
+                className="group flex flex-col overflow-hidden rounded-none border bg-card transition-colors hover:border-primary/40"
               >
                 <TemplateThumb
                   kind={design.kind}

@@ -186,7 +186,7 @@ export function ApplicationFeesManager({
 
   return (
     <div className="min-w-0 space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-card-border bg-card p-3 shadow-xs">
+      <div className="flex flex-wrap items-end justify-between gap-3 rounded-none border border-card-border bg-card p-3 shadow-xs">
         <div className="w-full min-w-0 space-y-1.5 sm:w-auto">
           <Label htmlFor="fee-session" className="text-xs text-muted-foreground">
             Academic session
@@ -353,7 +353,7 @@ function Stat({
   }[tone];
 
   return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-card-border bg-card px-3 py-2.5">
+    <div className="flex min-w-0 items-center gap-2.5 rounded-none border border-card-border bg-card px-3 py-2.5">
       <span
         className={cn('flex size-8 shrink-0 items-center justify-center rounded-md ring-1', chip)}
         aria-hidden

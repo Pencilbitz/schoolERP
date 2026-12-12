@@ -62,7 +62,7 @@ export function ApprovalChainCell({ chain }: { chain: ChainView | null }) {
       <p
         className={cn(
           'text-xs font-medium tabular-nums',
-          chain.yours ? 'text-primary' : 'text-muted-foreground',
+          chain.yours ? 'text-primary-strong' : 'text-muted-foreground',
         )}
       >
         {chain.signed} of {chain.total} signed
@@ -78,7 +78,7 @@ export function ApprovalChainCell({ chain }: { chain: ChainView | null }) {
               step.status === 'approved' && 'text-success-strong',
               step.status === 'rejected' && 'text-destructive',
               step.status === 'pending' && 'text-muted-foreground',
-              step.status === 'pending' && step.isViewer && 'font-medium text-primary',
+              step.status === 'pending' && step.isViewer && 'font-medium text-primary-strong',
             )}
           >
             {step.status === 'approved' ? (

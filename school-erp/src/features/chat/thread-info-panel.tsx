@@ -215,7 +215,7 @@ function SectionHeading({
         {title} <span className="font-normal text-muted-foreground">({count})</span>
       </p>
       {onSeeAll && (
-        <button type="button" onClick={onSeeAll} className="text-xs font-medium text-primary hover:underline">
+        <button type="button" onClick={onSeeAll} className="text-xs font-medium text-primary-strong hover:underline">
           See all
         </button>
       )}

@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { MetricTile } from '@/components/dashboard/metric-tile';
 import { PanelEmpty, PanelList, PanelRow, PortalPanel } from '@/features/parents/portal-panel';
 import { Meter } from '@/components/shared/board-atoms';
+import { columnOf } from '@/components/shared/month-calendar';
 import { PageHeader } from '@/components/shared/page-header';
 import { requireParentPage, sessionCan } from '@/lib/auth/parent-session';
 import { PreviewNotice } from '@/features/parents/portal-states';
@@ -260,8 +261,9 @@ export default async function ParentAttendancePage({
   const month = /^\d{4}-\d{2}$/.test(params.month ?? '') ? params.month! : thisMonth;
   const { from, to, label } = monthBounds(month);
 
-  const gridStart = addDaysUTC(from, -weekdayOf(from));
-  const gridEnd = addDaysUTC(to, 6 - weekdayOf(to));
+  // Whole weeks, Monday first, like every month grid in the app.
+  const gridStart = addDaysUTC(from, -columnOf(weekdayOf(from)));
+  const gridEnd = addDaysUTC(to, 6 - columnOf(weekdayOf(to)));
 
   /* One query, a year wide — the month on screen AND the trail beside it come
      out of the same rows. Asked as a second round trip it would have been a
@@ -469,7 +471,7 @@ export default async function ParentAttendancePage({
           <div className="flex flex-wrap items-center gap-2">
             {/* The month stepper, as one control rather than three loose links:
                 a back arrow, the month it is showing, a forward arrow. */}
-            <div className="flex items-center gap-0.5 rounded-lg border border-border bg-card p-0.5">
+            <div className="flex items-center gap-0.5 rounded-none border border-border bg-card p-0.5">
               <StepLink
                 href={`/parent/attendance?month=${shiftMonth(month, -1)}`}
                 label={`Show ${monthBounds(shiftMonth(month, -1)).label}`}

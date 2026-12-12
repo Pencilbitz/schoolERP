@@ -211,7 +211,7 @@ export function MarkTableDialog({ onInsert }: { onInsert: (html: string) => void
                   className={cn(
                     'rounded-full border px-2.5 py-1 text-xs transition-colors',
                     on
-                      ? 'border-primary bg-primary/10 font-medium text-primary'
+                      ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                       : 'border-input bg-background text-muted-foreground',
                   )}
                 >

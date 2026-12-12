@@ -23,7 +23,6 @@ import { PageHeader } from '@/components/shared/page-header';
 import { TaskCards } from '@/components/shared/task-cards';
 import { EmptyState } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import {
   loadInventoryDashboardAnalytics,
   WINDOW_DAYS,
@@ -58,10 +57,9 @@ export default async function InventoryDashboardPage() {
   await requirePage('inventory');
   const supabase = await createClient();
 
-  const [{ data }, analytics, layout] = await Promise.all([
+  const [{ data }, analytics] = await Promise.all([
     supabase.rpc('inventory_dashboard'),
     loadInventoryDashboardAnalytics(),
-    getDashboardLayout('inventory'),
   ]);
 
   const stats = data as InventoryDashboard | null;
@@ -672,7 +670,7 @@ export default async function InventoryDashboardPage() {
         </GlassPanel>
       )}
 
-      <ArrangeableDashboard storageKey="inventory" widgets={widgets} saved={layout} />
+      <ArrangeableDashboard widgets={widgets} />
     </DashField>
   );
 }

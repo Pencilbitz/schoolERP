@@ -119,7 +119,7 @@ export function TeacherWiseView({ data, rows }: { data: MappingWorkspace; rows: 
           The filters belong to the list, so they sit on it. Floating above it
           on the page background, they read as page chrome — and the table
           under them reads as a second, unrelated thing. */}
-      <div className="border-b border-border bg-gradient-to-br from-primary-subtle/40 to-transparent px-4 py-3.5 sm:px-5">
+      <div className="border-b border-border px-4 py-3.5 sm:px-5">
         <p className="text-sm font-semibold">The staff room, from the other side</p>
         <p className="text-xs text-muted-foreground">
           What each person is on, and who still has room. Both titles count — a class teacher who

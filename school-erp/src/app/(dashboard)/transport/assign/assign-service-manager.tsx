@@ -369,7 +369,7 @@ export function AssignServiceManager({
       {/* 4. The roll */}
       {isPending ? (
         <div className="flex flex-col items-center justify-center gap-3 py-20">
-          <Loader2 className="size-8 animate-spin text-primary" />
+          <Loader2 className="size-8 animate-spin text-primary-strong" />
           <span className="text-sm text-muted-foreground">Loading records…</span>
         </div>
       ) : !hasFilters && currentTab === 'student' ? (
@@ -424,7 +424,7 @@ export function AssignServiceManager({
                         <div className="flex items-center gap-3">
                           <Avatar className="size-9 border border-border">
                             {student.photo_url && <AvatarImage src={student.photo_url} />}
-                            <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                            <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary-strong">
                               {initials}
                             </AvatarFallback>
                           </Avatar>

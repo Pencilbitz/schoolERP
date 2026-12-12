@@ -82,7 +82,7 @@ export function SettingsHub({ groups }: { groups: SettingsHubGroup[] }) {
         <div className={cn('aurora', !searching && 'grid items-start gap-4 lg:grid-cols-[11rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)]')}>
           {!searching && (
             <>
-              <details className="rounded-lg border border-card-border bg-card p-2 lg:hidden">
+              <details className="rounded-none border border-card-border bg-card p-2 lg:hidden">
                 <summary className="min-h-10 cursor-pointer rounded-md px-2.5 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                   Browse sections
                 </summary>
@@ -90,7 +90,7 @@ export function SettingsHub({ groups }: { groups: SettingsHubGroup[] }) {
               </details>
               <SectionLinks
                 groups={groups}
-                className="hidden rounded-lg border border-card-border bg-card p-2 lg:sticky lg:top-20 lg:grid lg:max-h-[calc(100dvh-6rem)] lg:gap-1 lg:overflow-y-auto"
+                className="hidden rounded-none border border-card-border bg-card p-2 lg:sticky lg:top-20 lg:grid lg:max-h-[calc(100dvh-6rem)] lg:gap-1 lg:overflow-y-auto"
               />
             </>
           )}
@@ -106,7 +106,7 @@ export function SettingsHub({ groups }: { groups: SettingsHubGroup[] }) {
                 <Link
                   href={`/settings/${group.slug}`}
                   style={{ '--tile-tone': MENU_TONES[group.tone ?? 'neutral'].tint } as CSSProperties}
-                  className="group/heading glass glass-tile glass-tile-interactive flex items-center gap-3 rounded-xl px-4 py-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="group/heading glass glass-tile glass-tile-interactive flex items-center gap-3 rounded-none px-4 py-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <span className={cn('grid size-10 shrink-0 place-items-center rounded-lg', MENU_TONES[group.tone ?? 'neutral'].chip)}>
                     <group.icon className="size-5" aria-hidden />

@@ -397,7 +397,7 @@ function DrilledModule({
             href={item.href}
             {...hoverProps(item.href)}
             onClick={onNavigate}
-            className="text-xs text-primary underline-offset-2 hover:underline"
+            className="text-xs text-primary-strong underline-offset-2 hover:underline"
           >
             Open {item.label}
           </Link>

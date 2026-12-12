@@ -111,7 +111,7 @@ function Section({
   className?: string;
 }) {
   return (
-    <section className={cn('rounded-2xl border border-border/80 bg-card p-4 shadow-xs', className)}>
+    <section className={cn('rounded-none border border-border/80 bg-card p-4 shadow-xs', className)}>
       <div className="mb-3">
         <h2 className="text-xs font-extrabold tracking-wide uppercase">{title}</h2>
         {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
@@ -186,7 +186,7 @@ export function MessageApprovalForm({
       {/* ── The state of the thing, before any control ────────────────────
           One card that answers "is this on, and what does it do" from across
           the room. Everything below is how to change that answer. */}
-      <section className="relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
+      <section className="relative overflow-hidden rounded-none border border-border/80 bg-card shadow-xs">
         <span className={cn('absolute inset-x-0 top-0 h-1', COMMUNICATION_CROWN)} aria-hidden />
 
         <div className="flex flex-col gap-4 p-5 pt-6 sm:flex-row sm:items-center">
@@ -379,7 +379,7 @@ export function MessageApprovalForm({
                   <span
                     className={cn(
                       'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg',
-                      on ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+                      on ? 'bg-primary/10 text-primary-strong' : 'bg-muted text-muted-foreground',
                     )}
                     aria-hidden
                   >

@@ -100,7 +100,7 @@ export function ErrorState({
 export function LoadingState({ label = 'Loading…' }: { label?: string }) {
   return (
     <div role="status" className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-      <Loader2 className="size-4 animate-spin text-primary" aria-hidden />
+      <Loader2 className="size-4 animate-spin text-primary-strong" aria-hidden />
       <span>{label}</span>
     </div>
   );

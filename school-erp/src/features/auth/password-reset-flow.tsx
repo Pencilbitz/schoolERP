@@ -381,7 +381,7 @@ function EnterCodeStep({
           </Button>
 
           {resendNote && (
-            <p className="text-xs text-white/70" role="status">
+            <p className="text-xs text-muted-foreground" role="status">
               {resendNote}
             </p>
           )}
@@ -502,7 +502,7 @@ function Finished({ activation = false }: { activation?: boolean }) {
 
   return (
     <div className="space-y-[var(--auth-gap)] text-center">
-      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-lilac/15 text-lilac">
+      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary-subtle text-primary-strong">
         <CheckCircle2 className="size-6" aria-hidden />
       </span>
       <Header
@@ -535,7 +535,7 @@ function Finished({ activation = false }: { activation?: boolean }) {
 function LinkSent({ hint }: { hint: string }) {
   return (
     <div className="space-y-[var(--auth-gap)] text-center">
-      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-lilac/15 text-lilac">
+      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary-subtle text-primary-strong">
         <MailCheck className="size-6" aria-hidden />
       </span>
       <Header
@@ -553,20 +553,17 @@ function LinkSent({ hint }: { hint: string }) {
 /* -------------------------------------------------------------------------- */
 
 /**
- * An h2, not an h1, and white rather than `muted-foreground`.
- *
- * The shell's wordmark is this page's h1 — two of them leaves a screen reader
- * with two documents and no hierarchy — and the card is dark at every theme
- * setting, which is why the type here is set the same way `login-form` sets it
- * rather than against the default foreground tokens.
+ * An h2, not an h1: the shell's wordmark is this page's h1, and two of them
+ * leaves a screen reader with two documents and no hierarchy. Set the same way
+ * `login-form` sets its heading, so the two screens read as one.
  */
 function Header({ title, lead, centred }: { title: string; lead: string; centred?: boolean }) {
   return (
     <div className={`space-y-[var(--auth-gap-sm)] ${centred ? 'text-center' : ''}`}>
-      <h2 className="text-[length:var(--auth-title)] leading-[1.15] font-medium tracking-tight text-white">
+      <h2 className="text-[length:var(--auth-title)] leading-[1.15] font-semibold tracking-[-0.02em] text-foreground">
         {title}
       </h2>
-      <p className="text-sm leading-relaxed text-white/90">{lead}</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{lead}</p>
     </div>
   );
 }
@@ -581,11 +578,11 @@ function Notice({
   detail: string;
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-white/12 bg-white/[0.06] p-3 text-left">
-      <Icon className="mt-0.5 size-5 shrink-0 text-lilac" aria-hidden />
+    <div className="flex items-start gap-3 rounded-lg border border-border bg-surface p-3 text-left">
+      <Icon className="mt-0.5 size-5 shrink-0 text-primary-strong" aria-hidden />
       <div className="min-w-0 space-y-0.5">
-        <p className="text-sm font-medium text-white">{title}</p>
-        <p className="text-xs leading-relaxed text-white/75">{detail}</p>
+        <p className="text-sm font-medium text-foreground">{title}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{detail}</p>
       </div>
     </div>
   );
@@ -598,7 +595,7 @@ function BackToSignIn({ centred }: { centred?: boolean }) {
     <div className={centred ? 'flex justify-center' : undefined}>
       <Link
         href={returnTo}
-        className="inline-flex items-center gap-1.5 rounded text-sm text-white/75 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="inline-flex items-center gap-1.5 rounded text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <ArrowLeft className="size-3.5" aria-hidden />
         Back to sign in

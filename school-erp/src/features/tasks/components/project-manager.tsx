@@ -197,7 +197,7 @@ function ProjectCard({
             {project.openTasks} open · {project.totalTasks} in all
             {project.myRole && <> · you are {project.myRole === 'coordinator' ? 'a coordinator' : 'on the team'}</>}
           </span>
-          <Link href={`/tasks?tab=all&stage=all&project=${project.id}`} className="font-medium text-primary hover:underline">
+          <Link href={`/tasks?tab=all&stage=all&project=${project.id}`} className="font-medium text-primary-strong hover:underline">
             See its tasks
           </Link>
         </div>

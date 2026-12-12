@@ -3,12 +3,11 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import { LogoMark } from '@/features/auth/brand-mark';
 import { cn } from '@/lib/utils';
 
 /**
- * The route indicator: a jade line across the top of the window while a page is
- * on its way, and — only if the wait runs long — a radar chip under it.
+ * The route indicator: a thin line across the top of the window while a page is
+ * on its way.
  *
  * ── Why this is not just `loading.tsx` ─────────────────────────────────────
  * The shells already have skeletons, and they answer a different question. A
@@ -152,8 +151,6 @@ export function RouteBusy() {
 
 /** Long enough that a fast navigation never flashes a bar at all. */
 const SHOW_AFTER_MS = 220;
-/** Long enough that the radar chip means "this one is slow", not "this one is". */
-const RADAR_AFTER_MS = 1_200;
 
 function isPlainLeftClick(event: MouseEvent) {
   return (
@@ -175,7 +172,6 @@ export function RouteProgress() {
   );
   const [shown, setShown] = useState(false);
   const [value, setValue] = useState(0);
-  const [slow, setSlow] = useState(false);
 
   /**
    * The click listener, in the CAPTURE phase on the document.
@@ -248,7 +244,6 @@ export function RouteProgress() {
          */
         setValue((v) => (v === 0 ? 12 : v));
       }, SHOW_AFTER_MS);
-      const radar = setTimeout(() => setSlow(true), RADAR_AFTER_MS);
       /**
        * It creeps toward 92 and never reaches it. The width is not a
        * measurement — a server render has no progress to report — so the honest
@@ -261,7 +256,6 @@ export function RouteProgress() {
       }, 240);
       return () => {
         clearTimeout(appear);
-        clearTimeout(radar);
         clearInterval(tick);
       };
     }
@@ -269,15 +263,11 @@ export function RouteProgress() {
     /**
      * Done, in two beats rather than one. The bar holds at its full width long
      * enough to be seen arriving there, then fades; the reset comes after the
-     * fade has finished, so nothing on screen is taken away mid-transition —
-     * the chip would otherwise vanish on the first frame of a 200ms fade while
-     * the line under it was still going.
+     * fade has finished, so the line does not jump back to zero while it is
+     * still fading out.
      */
     const hide = setTimeout(() => setShown(false), 280);
-    const reset = setTimeout(() => {
-      setSlow(false);
-      setValue(0);
-    }, 520);
+    const reset = setTimeout(() => setValue(0), 520);
     return () => {
       clearTimeout(hide);
       clearTimeout(reset);
@@ -308,34 +298,6 @@ export function RouteProgress() {
           <span className="route-progress-sheen" />
         </div>
       </div>
-
-      {/* The chip is not a second indicator — it is the same one, admitting the
-          wait is long. It says which product is thinking, in that product's own
-          mark, rather than showing a generic spinner that could belong to
-          anything. `role="status"` announces it once, at the moment the wait
-          becomes worth announcing.
-
-          The mark is held still. It used to be drawn in SVG with a sweep
-          turning inside it; the logo is one piece of artwork now and there is
-          nothing inside it to turn. The motion in this component is the bar
-          above, which is the part that actually reports progress — the chip
-          only ever said who was thinking, and a logo says that standing still.
-       */}
-      {slow && (
-        // `mt-14` clears the 56px header rather than centring on it. Centred at
-        // the top the chip landed squarely on the global search box — the one
-        // control somebody is most likely to be reaching for while a page they
-        // already asked for is still coming.
-        <div className="mt-14 flex justify-center">
-          <span
-            role="status"
-            className="route-progress-chip inline-flex items-center gap-2 rounded-full border border-card-border bg-card/90 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur"
-          >
-            <LogoMark className="size-4" />
-            Scanning…
-          </span>
-        </div>
-      )}
     </div>
   );
 }

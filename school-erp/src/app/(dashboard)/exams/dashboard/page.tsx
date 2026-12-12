@@ -25,7 +25,6 @@ import { TaskCards } from '@/components/shared/task-cards';
 import { EmptyState } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import {
   ENTRY_WINDOW_DAYS,
   loadExamsDashboardAnalytics,
@@ -84,10 +83,9 @@ export default async function ExamsDashboardPage() {
     );
   }
 
-  const [{ data }, analytics, layout] = await Promise.all([
+  const [{ data }, analytics] = await Promise.all([
     supabase.rpc('exams_dashboard', { p_session_id: year.selected.id }),
     loadExamsDashboardAnalytics(year.selected.id),
-    getDashboardLayout('exams'),
   ]);
 
   const stats = data as ExamsDashboard | null;
@@ -682,7 +680,7 @@ export default async function ExamsDashboardPage() {
         </GlassPanel>
       )}
 
-      <ArrangeableDashboard storageKey="exams" widgets={widgets} saved={layout} />
+      <ArrangeableDashboard widgets={widgets} />
     </DashField>
   );
 }

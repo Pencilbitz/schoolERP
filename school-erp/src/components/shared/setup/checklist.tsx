@@ -80,7 +80,7 @@ export function SetupChecklist<K extends string>({
   noun: string;
   steps: ReadinessStep<K>[];
   onOpenStep: (key: K) => void;
-  /** Optional row under the list — where the guided walkthrough is offered. */
+  /** Optional row under the list. */
   footer?: React.ReactNode;
 }) {
   const { done, total } = readinessScore(steps);

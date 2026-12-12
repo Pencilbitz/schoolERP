@@ -524,7 +524,7 @@ export const TemplateSidePanel = memo(function TemplateSidePanel({
                           )}
                         >
                           <span className="flex items-center gap-1 text-sm font-medium">
-                            <Plus className="size-3 shrink-0 text-primary" aria-hidden />
+                            <Plus className="size-3 shrink-0 text-primary-strong" aria-hidden />
                             {asset.label}
                           </span>
                           <span className="mt-0.5 block text-xs text-muted-foreground">
@@ -595,7 +595,7 @@ export const TemplateSidePanel = memo(function TemplateSidePanel({
                       'sticky top-0 z-10 -mx-2 flex w-[calc(100%+1rem)] items-center gap-1 px-2 py-1',
                       'bg-surface/95 text-left backdrop-blur-sm',
                       'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                      category === COMMON_GROUP ? 'text-primary' : 'text-muted-foreground',
+                      category === COMMON_GROUP ? 'text-primary-strong' : 'text-muted-foreground',
                     )}
                   >
                     <ChevronRight
@@ -728,7 +728,7 @@ export const TemplateSidePanel = memo(function TemplateSidePanel({
                                     onSelect={() => onSetFillRule(field.token, option)}
                                     className="flex-col items-start gap-0.5"
                                   >
-                                    <span className={cn('text-xs', option === rule && 'font-semibold text-primary')}>
+                                    <span className={cn('text-xs', option === rule && 'font-semibold text-primary-strong')}>
                                       {option === rule ? '✓ ' : ''}
                                       {FILL_RULE_LABELS[option]}
                                     </span>

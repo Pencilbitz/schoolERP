@@ -241,7 +241,7 @@ export const TONE_TILE: Record<NavTone, string> = {
  * the meaning out of the other five.
  */
 export const TONE_INK: Record<NavTone, string> = {
-  primary: 'text-primary',
+  primary: 'text-primary-strong',
   success: 'text-success-strong',
   warning: 'text-warning-strong',
   info: 'text-info-strong',

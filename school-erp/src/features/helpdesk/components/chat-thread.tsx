@@ -175,7 +175,7 @@ function Bubble({
         )}
       >
         {showWho && !mine && item.who && (
-          <p className="mb-0.5 truncate text-xs font-bold text-primary">{item.who}</p>
+          <p className="mb-0.5 truncate text-xs font-bold text-primary-strong">{item.who}</p>
         )}
 
         {item.kind === 'opening' && (

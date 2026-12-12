@@ -53,7 +53,7 @@ import type { ExamApprovalMode, ExamBatchStatus } from '@/types/database';
 
 const TONE: Record<ExamBatchStatus, string> = {
   draft: 'bg-muted text-muted-foreground',
-  submitted: 'bg-primary/10 text-primary',
+  submitted: 'bg-primary/10 text-primary-strong',
   sent_back: 'bg-warning/15 text-warning-strong',
   approved: 'bg-success-subtle text-success-strong',
   locked: 'bg-success-subtle text-success-strong',

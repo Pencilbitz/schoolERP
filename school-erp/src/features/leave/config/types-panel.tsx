@@ -135,7 +135,7 @@ export function LeaveTypesPanel({ types, grants, canEdit }: TypesPanelProps) {
                   <div
                     key={type.id}
                     className={cn(
-                      'relative overflow-hidden rounded-lg border bg-card p-3 transition-colors hover:border-border/60 hover:bg-accent/20',
+                      'relative overflow-hidden rounded-none border bg-card p-3 transition-colors hover:border-border/60 hover:bg-accent/20',
                       !type.is_active && 'opacity-70',
                     )}
                   >

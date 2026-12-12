@@ -1035,7 +1035,7 @@ export function ReportCardDesigner({
                     'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
                     theme.accent === preset.theme.accent &&
                       theme.fontFamily === preset.theme.fontFamily
-                      ? 'border-primary bg-primary/10 font-medium text-primary'
+                      ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                       : 'border-input bg-background text-muted-foreground hover:text-foreground',
                   )}
                 >
@@ -1297,7 +1297,7 @@ export function ReportCardDesigner({
 
             <DragOverlay>
               {dragging ? (
-                <div className="rotate-1 rounded-lg border border-primary/40 bg-card px-3 py-2 text-sm shadow-lg ring-2 ring-primary/20">
+                <div className="rotate-1 rounded-none border border-primary/40 bg-card px-3 py-2 text-sm shadow-lg ring-2 ring-primary/20">
                   {BLOCK_LABELS[blocks.find((b) => b.id === dragging)?.type ?? 'text']}
                 </div>
               ) : null}
@@ -1704,7 +1704,7 @@ const CanvasBlock = memo(function CanvasBlock({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        'rounded-lg border bg-card transition-shadow',
+        'rounded-none border bg-card transition-shadow',
         selected ? 'border-primary shadow-sm ring-1 ring-primary/20' : 'border-border hover:shadow-sm',
         isDragging && 'opacity-40',
       )}
@@ -2164,7 +2164,7 @@ function BlockSettings({
                     className={cn(
                       'rounded-full border px-2.5 py-1 text-xs transition-colors',
                       on
-                        ? 'border-primary bg-primary/10 font-medium text-primary'
+                        ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                         : 'border-input bg-background text-muted-foreground',
                     )}
                   >
@@ -2225,7 +2225,7 @@ function BlockSettings({
                 className={cn(
                   'rounded-full border px-2.5 py-1 text-xs transition-colors',
                   !block.slots
-                    ? 'border-primary bg-primary/10 font-medium text-primary'
+                    ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                     : 'border-input bg-background text-muted-foreground',
                 )}
               >
@@ -2237,7 +2237,7 @@ function BlockSettings({
                 className={cn(
                   'rounded-full border px-2.5 py-1 text-xs transition-colors',
                   block.slots
-                    ? 'border-primary bg-primary/10 font-medium text-primary'
+                    ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                     : 'border-input bg-background text-muted-foreground',
                 )}
               >
@@ -2276,7 +2276,7 @@ function BlockSettings({
                       className={cn(
                         'rounded-full border px-2.5 py-1 text-xs transition-colors',
                         (block.slotFallback ?? 'blank') === mode
-                          ? 'border-primary bg-primary/10 font-medium text-primary'
+                          ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                           : 'border-input bg-background text-muted-foreground',
                       )}
                     >
@@ -2342,7 +2342,7 @@ function BlockSettings({
                           className={cn(
                             'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition-colors',
                             on
-                              ? 'border-primary bg-primary/10 text-primary'
+                              ? 'border-primary bg-primary/10 text-primary-strong'
                               : 'border-input bg-background text-muted-foreground line-through',
                           )}
                           title={on ? 'Printed on this table' : 'Skipped'}
@@ -2388,7 +2388,7 @@ function BlockSettings({
                   className={cn(
                     'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors',
                     on
-                      ? 'border-primary bg-primary/10 font-medium text-primary'
+                      ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                       : 'border-input bg-background text-muted-foreground',
                   )}
                 >
@@ -2453,7 +2453,7 @@ function BlockSettings({
             className={cn(
               'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors',
               (block.showClassAverage ?? true)
-                ? 'border-primary bg-primary/10 font-medium text-primary'
+                ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                 : 'border-input bg-background text-muted-foreground',
             )}
           >
@@ -2501,7 +2501,7 @@ function BlockSettings({
                   className={cn(
                     'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors',
                     on
-                      ? 'border-primary bg-primary/10 font-medium text-primary'
+                      ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                       : 'border-input bg-background text-muted-foreground',
                   )}
                 >

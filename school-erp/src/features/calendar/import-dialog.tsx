@@ -273,7 +273,7 @@ export function CalendarImportDialog({
               {busy === 'read' ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden />
               ) : fileName ? (
-                <FileSpreadsheet className="size-4 text-primary" aria-hidden />
+                <FileSpreadsheet className="size-4 text-primary-strong" aria-hidden />
               ) : (
                 <Upload className="size-4" aria-hidden />
               )}

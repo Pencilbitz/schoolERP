@@ -454,7 +454,7 @@ function Acknowledgement({
       </div>
 
       {/* ---- What happens next, in the order it happens ------------------- */}
-      <div className="rounded-lg border bg-card p-4">
+      <div className="rounded-none border bg-card p-4">
         <p className="flex items-center gap-2 text-sm font-semibold">
           <Clock3 className="size-4 text-muted-foreground" aria-hidden />
           What happens next

@@ -480,7 +480,7 @@ export function ExamStructureEditor({
                      below are both the primary green; a blue "you are here" in
                      between reads as a third, unrelated kind of state. */
                   on
-                    ? 'border-primary bg-primary/10 font-medium text-primary'
+                    ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                     : 'border-input bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground',
                 )}
               >
@@ -495,7 +495,7 @@ export function ExamStructureEditor({
                     (builtPerClass[klass.id] ?? 0) === 0
                       ? 'bg-warning-subtle text-warning-strong'
                       : on
-                        ? 'bg-primary/15 text-primary'
+                        ? 'bg-primary/15 text-primary-strong'
                         : 'bg-muted text-muted-foreground',
                   )}
                   title={
@@ -677,7 +677,7 @@ export function ExamStructureEditor({
 
         <div className="min-w-0">
           <p className="text-sm font-medium">
-            <span className="text-primary">{className}</span>
+            <span className="text-primary-strong">{className}</span>
             {' · '}
             {subjects.length} subject{subjects.length === 1 ? '' : 's'}
             {subjects.length > 0 && (

@@ -79,7 +79,7 @@ export function ItemTransferRegister({
                   <td className="px-4 py-3">
                     <Link
                       href={`/inventory/item-transfer/${row.id}`}
-                      className="font-mono font-medium text-primary hover:underline"
+                      className="font-mono font-medium text-primary-strong hover:underline"
                     >
                       {row.transferNumber}
                     </Link>

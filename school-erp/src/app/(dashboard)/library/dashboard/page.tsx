@@ -25,7 +25,6 @@ import { PageHeader } from '@/components/shared/page-header';
 import { TaskCards } from '@/components/shared/task-cards';
 import { EmptyState } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import {
   loadLibraryDashboardAnalytics,
   WINDOW_DAYS,
@@ -54,10 +53,9 @@ export default async function LibraryDashboardPage() {
   await requirePage('library');
   const supabase = await createClient();
 
-  const [{ data }, analytics, layout] = await Promise.all([
+  const [{ data }, analytics] = await Promise.all([
     supabase.rpc('library_dashboard'),
     loadLibraryDashboardAnalytics(),
-    getDashboardLayout('library'),
   ]);
 
   const stats = data as LibraryDashboard | null;
@@ -561,7 +559,7 @@ export default async function LibraryDashboardPage() {
         </GlassPanel>
       )}
 
-      <ArrangeableDashboard storageKey="library" widgets={widgets} saved={layout} />
+      <ArrangeableDashboard widgets={widgets} />
     </DashField>
   );
 }

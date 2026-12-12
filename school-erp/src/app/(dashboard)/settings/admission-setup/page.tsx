@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Wand2 } from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/shared/page-header';
@@ -14,11 +13,7 @@ export const metadata: Metadata = { title: 'Admission setup' };
 const TABS: SetupTabKey[] = ['steps', 'scope', 'age', 'documents', 'exam', 'rules', 'form'];
 
 /**
- * One screen, seven decisions — for the school that already knows them.
- *
- * Somebody meeting admissions for the first time wants Guided setup, which is
- * the first row of the Admission menu and walks the same seven in order. This
- * is the screen for changing the one you came for.
+ * One screen, seven decisions, each on its own tab.
  */
 export default async function AdmissionSetupPage({
   searchParams,
@@ -39,12 +34,6 @@ export default async function AdmissionSetupPage({
           <>
             <Button asChild variant="outline">
               <Link href="/admission">Admission Desk</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/settings/admission-setup/guide">
-                <Wand2 className="size-4" aria-hidden />
-                Guided setup
-              </Link>
             </Button>
           </>
         }

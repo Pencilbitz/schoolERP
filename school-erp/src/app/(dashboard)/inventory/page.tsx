@@ -251,7 +251,7 @@ export default async function InventoryPage() {
                 {lowStock.length > lowStockPreview.length && (
                   <p className="pt-2 text-xs text-muted-foreground">
                     +{lowStock.length - lowStockPreview.length} more.{' '}
-                    <Link href="/inventory/opening-stock" className="text-primary hover:underline">
+                    <Link href="/inventory/opening-stock" className="text-primary-strong hover:underline">
                       Review opening stock
                     </Link>
                   </p>
@@ -278,7 +278,7 @@ export default async function InventoryPage() {
             <>
               <StockLedgerTable rows={ledgerRows} />
               <p className="pt-3 text-xs text-muted-foreground">
-                <Link href="/inventory/transactions" className="text-primary hover:underline">
+                <Link href="/inventory/transactions" className="text-primary-strong hover:underline">
                   View all transactions
                 </Link>
               </p>
@@ -292,7 +292,7 @@ export default async function InventoryPage() {
           <h2 className="text-base font-semibold tracking-tight">Masters & setup</h2>
           <p className="text-sm text-muted-foreground">
             Categories, items, stores and the rest of the Day 1 setup — also in{' '}
-            <Link href="/settings/inventory" className="text-primary hover:underline">
+            <Link href="/settings/inventory" className="text-primary-strong hover:underline">
               Settings → Inventory
             </Link>
             .

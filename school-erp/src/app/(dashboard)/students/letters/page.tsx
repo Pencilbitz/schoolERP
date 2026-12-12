@@ -57,7 +57,7 @@ function RegisterTabs({
           tab,
           bulk
             ? 'border-transparent text-muted-foreground hover:text-foreground'
-            : 'border-primary text-primary',
+            : 'border-primary text-primary-strong',
         )}
         aria-current={bulk ? undefined : 'page'}
       >
@@ -68,7 +68,7 @@ function RegisterTabs({
         className={cn(
           tab,
           bulk
-            ? 'border-primary text-primary'
+            ? 'border-primary text-primary-strong'
             : 'border-transparent text-muted-foreground hover:text-foreground',
         )}
         aria-current={bulk ? 'page' : undefined}

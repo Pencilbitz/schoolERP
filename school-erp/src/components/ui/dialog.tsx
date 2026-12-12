@@ -185,7 +185,7 @@ const bandClasses = [
   "dialog-band relative text-left",
   /*
    * The band owns the colour of what it holds. Callers wrote their titles for
-   * a white panel — `text-primary` icons, `text-muted-foreground` asides,
+   * a white panel — `text-primary-strong` icons, `text-muted-foreground` asides,
    * `text-foreground` names in bold — and on the band every one of those is
    * green-on-green or grey-on-green. A descendant rule outranks the caller's
    * single class, so all of them take the band's ink without 200 edits. A
@@ -196,7 +196,7 @@ const bandClasses = [
   "[&_:is([data-slot$=dialog-title],[data-slot$=dialog-description],[data-slot=sheet-title],[data-slot=sheet-description])_:is(svg,strong,b,em,a,p,span:not([data-slot=badge]))]:text-inherit",
 ]
 
-/** The frosted square the header's icon sits in. */
+/** The toned square the header's icon sits in. */
 function BandIcon({ icon }: { icon: IconComponent | React.ReactElement }) {
   return (
     <span
@@ -283,7 +283,7 @@ function DialogHeader({
       {showCloseButton && (
         <DialogPrimitive.Close
           data-slot="dialog-header-close"
-          className="absolute top-3.5 right-3.5 grid size-8 place-items-center rounded-lg text-(--band-ink) opacity-80 transition-[opacity,background-color] outline-none hover:bg-white/15 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/70 disabled:pointer-events-none"
+          className="absolute top-3.5 right-3.5 grid size-8 place-items-center rounded-lg text-muted-foreground transition-[color,background-color] outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
         >
           <XIcon className="size-4" />
           <span className="sr-only">Close</span>

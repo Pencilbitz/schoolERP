@@ -47,7 +47,7 @@ function RegisterTabs({
 
   const tab = 'border-b-2 px-4 py-2.5 text-sm font-medium transition-colors';
   const off = 'border-transparent text-muted-foreground hover:text-foreground';
-  const on = 'border-primary text-primary';
+  const on = 'border-primary text-primary-strong';
 
   return (
     <div className="flex gap-2 border-b border-border">

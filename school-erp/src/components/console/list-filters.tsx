@@ -428,7 +428,7 @@ export function BulkActionBar({
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
       <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-lg border bg-popover px-3 py-2 shadow-lg">
         <span className="inline-flex items-center gap-1.5 pr-1 text-sm">
-          <Check className="size-4 text-primary" aria-hidden />
+          <Check className="size-4 text-primary-strong" aria-hidden />
           <span className="font-medium tabular-nums">{count}</span>
           <span className="text-muted-foreground">selected</span>
         </span>

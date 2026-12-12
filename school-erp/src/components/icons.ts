@@ -29,7 +29,7 @@
  * to refresh the list. Forgetting is not a silent failure: an unnamed icon is a
  * missing export, so `tsc --noEmit` — which `npm run ci` runs — stops on it.
  */
-export type { AppIcon, IconProps } from './icon-set';
+export type { AppIcon, IconProps } from '@/components/icon-set';
 
 // --- generated: do not edit by hand, run scripts/generate-icon-exports.mjs ---
 export {
@@ -435,4 +435,4 @@ export {
   XCircle,
   XIcon,
   Zap,
-} from './icon-set';
+} from '@/components/icon-set';

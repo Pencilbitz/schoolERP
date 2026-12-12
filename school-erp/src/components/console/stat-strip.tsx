@@ -27,7 +27,7 @@ export interface StatItem {
 }
 
 const TONE_CLASS = {
-  primary: 'text-primary',
+  primary: 'text-primary-strong',
   success: 'text-success-strong',
   warning: 'text-warning-strong',
   destructive: 'text-destructive',

@@ -3,11 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import {
-  DashboardBoard,
-  type BoardWidget,
-  type GalleryFamily,
-} from '@/components/dashboard/board';
+import { DashboardBoard, type BoardWidget } from '@/components/dashboard/board';
 import { DashTabs } from '@/components/dashboard/dash-tabs';
 import { EventRail } from '@/components/dashboard/event-rail';
 import { DashBand, DashField, GlassPanel } from '@/components/dashboard/glass';
@@ -18,11 +14,10 @@ import { MyApprovalsPanels } from '@/components/dashboard/my-approvals';
 import { QuickLinksPanel } from '@/components/dashboard/quick-links';
 import { EmptyState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
-import { boardWidgets, permittedFamilies, sourcesFor } from '@/features/dashboard/access';
+import { boardWidgets, sourcesFor } from '@/features/dashboard/access';
 import { parseWindow } from '@/features/dashboard/analysis';
 import { loadMyApprovals } from '@/features/dashboard/approvals';
 import { getFoldedSections } from '@/features/dashboard/folds';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import { actionsFor, pathsFor } from '@/features/dashboard/paths';
 import { loadQuickLinks } from '@/features/dashboard/quick-links';
 import { renderWidget } from '@/features/dashboard/render';
@@ -30,7 +25,6 @@ import { loadBoardData } from '@/features/dashboard/sources';
 import {
   dashboardTabs,
   parseView,
-  storageKeyFor,
   widgetsInView,
 } from '@/features/dashboard/views';
 import { getMyFaceAccess } from '@/features/face/access';
@@ -139,8 +133,7 @@ export default async function MyDashboardPage({
   /* The board, and only what the board costs                                */
   /* ---------------------------------------------------------------------- */
 
-  const storageKey = storageKeyFor(view);
-  const [saved, folded] = await Promise.all([getDashboardLayout(storageKey), getFoldedSections()]);
+  const folded = await getFoldedSections();
 
   /*
    * The view narrows the catalogue before the grants do.
@@ -151,7 +144,7 @@ export default async function MyDashboardPage({
    * though their grants would allow it on another tab.
    */
   const inView = new Set(widgetsInView(view).map((widget) => widget.id));
-  const placed = boardWidgets(ctx, saved, {
+  const placed = boardWidgets(ctx, {
     inView,
     starters: view.starters,
   });
@@ -173,74 +166,22 @@ export default async function MyDashboardPage({
    * Rendered here, passed to the client grid as opaque nodes.
    *
    * The panels stay server components — they hold the queries, the currency
-   * formatting and the charts — so making the board draggable costs one client
+   * formatting and the charts — so the board costs one client
    * boundary around the grid rather than pulling all of that across it.
    *
-   * ── A panel with nothing to say ────────────────────────────────────────
-   * A starter this reader never chose is dropped without a word: the default
-   * board is the design's opinion, and a first-time reader met by six "nothing
-   * to show" cards would think the application was broken rather than that
-   * their school had not marked the register.
-   *
-   * A widget they went into the gallery for is different — if it fails to
-   * appear, the gallery says it is on the board and the board does not have it.
-   * Those get a card that says so.
-   *
-   * `chosen` excludes starters by what they ARE rather than by whether the
-   * cookie names them: the first drag writes the whole arrangement down, so a
-   * plain `saved.order.includes(id)` would flip every starter's behaviour the
-   * moment somebody nudged one card.
+   * A panel with nothing to say today is dropped without a word: a first-time
+   * reader met by six "nothing to show" cards would think the application was
+   * broken rather than that their school had not marked the register.
    */
-  const chosen = (id: string, starter: boolean) => !starter && saved.order.includes(id);
-
   const rendered: BoardWidget[] = placed
-    .map((widget): BoardWidget => {
-      const node = renderWidget(widget.id, scope);
-      return {
-        id: widget.id,
-        title: widget.title,
-        span: widget.span,
-        kpi: widget.kpi,
-        node:
-          node ??
-          (chosen(widget.id, widget.starter === true) ? (
-            <GlassPanel className="h-full" title={widget.title} description={widget.blurb}>
-              <EmptyState
-                icon={widget.icon}
-                title="Nothing to show yet"
-                description="This panel has no figures for the year you are looking at. It stays on your board and fills in as soon as there are."
-                className="h-full py-8"
-              />
-            </GlassPanel>
-          ) : null),
-      };
-    })
-    .filter((widget) => widget.node !== null);
-
-  /*
-   * The gallery: every widget this view offers that the reader's grants allow.
-   *
-   * Metadata only — no icons and no React — because it crosses the client
-   * boundary. A widget the reader may not have is not in this list at all, so
-   * the picker has no refusable rows and the client never learns the name of a
-   * panel it could not have drawn.
-   */
-  const families: GalleryFamily[] = permittedFamilies(ctx)
-    .map(({ family, widgets }) => ({
-      id: family.id,
-      label: family.label,
-      blurb: family.blurb,
-      tone: family.tone,
-      widgets: widgets
-        .filter((widget) => inView.has(widget.id))
-        .map((widget) => ({
-          id: widget.id,
-          title: widget.title,
-          blurb: widget.blurb,
-          span: widget.span,
-        })),
+    .map((widget) => ({
+      id: widget.id,
+      title: widget.title,
+      span: widget.span,
+      kpi: widget.kpi,
+      node: renderWidget(widget.id, scope),
     }))
-    .filter((group) => group.widgets.length > 0);
+    .filter((widget) => widget.node !== null);
 
   /* ---------------------------------------------------------------------- */
   /* Where else this reader may go                                           */
@@ -402,27 +343,17 @@ export default async function MyDashboardPage({
         </DashBand>
       )}
 
-      {/* ── Band 5 — the board ───────────────────────────────────────────────
-          `placed` rather than `rendered` for the id list: a panel with no
-          figures today drew nothing and took no cell, but it is still on this
-          reader's board and must stay in the saved order. See `placedIds`. */}
+      {/* ── Band 5 — the board ─────────────────────────────────────────────── */}
       <DashBand
         title={`${view.label} board`}
-        description="Only you see this arrangement. Add a widget from any module your access covers."
+        description="The headline panels for this view, from every module your access covers."
         // One key for the board on every view rather than one per view: the
         // reader who folds it away has decided they are here for the bands
         // above, and that is not a decision they want to take six times.
         foldKey="home-board"
         folded={folded.has('home-board')}
       >
-        <DashboardBoard
-          storageKey={storageKey}
-          widgets={rendered}
-          placedIds={placed.map((widget) => widget.id)}
-          families={families}
-          removed={saved.hidden}
-          spans={saved.spans}
-        />
+        <DashboardBoard widgets={rendered} />
       </DashBand>
     </DashField>
   );

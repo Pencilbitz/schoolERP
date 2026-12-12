@@ -147,7 +147,7 @@ function SheetHeader({
       {showCloseButton && (
         <SheetPrimitive.Close
           data-slot="sheet-header-close"
-          className="absolute top-3 right-3 grid size-8 place-items-center rounded-lg text-(--band-ink) opacity-80 transition-[opacity,background-color] outline-none hover:bg-white/15 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/70"
+          className="absolute top-3 right-3 grid size-8 place-items-center rounded-lg text-muted-foreground transition-[color,background-color] outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           <XIcon className="size-4" />
           <span className="sr-only">Close</span>

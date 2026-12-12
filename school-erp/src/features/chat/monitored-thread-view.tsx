@@ -176,7 +176,7 @@ export function MonitoredThreadView({
   }
 
   return (
-    <div className="flex h-[calc(100dvh-13rem)] min-h-[26rem] flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
+    <div className="flex h-[calc(100dvh-13rem)] min-h-[26rem] flex-col overflow-hidden rounded-none border border-border/80 bg-card shadow-xs">
       <div className="flex shrink-0 items-center gap-3 border-b border-border/80 px-5 py-3.5">
         <div
           className={cn(
@@ -293,7 +293,7 @@ export function MonitoredThreadView({
                                 ) : (
                                   <span
                                     key={partIndex}
-                                    className="rounded bg-primary/15 px-0.5 font-medium text-primary"
+                                    className="rounded bg-primary/15 px-0.5 font-medium text-primary-strong"
                                   >
                                     @{part.name}
                                   </span>
@@ -307,7 +307,7 @@ export function MonitoredThreadView({
                               href={attachment.url ?? undefined}
                               target="_blank"
                               rel="noreferrer"
-                              className="mt-1 flex items-center gap-1.5 text-xs text-primary underline underline-offset-2"
+                              className="mt-1 flex items-center gap-1.5 text-xs text-primary-strong underline underline-offset-2"
                             >
                               <Paperclip className="size-3" aria-hidden />
                               {attachment.fileName}

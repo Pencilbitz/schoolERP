@@ -83,11 +83,11 @@ export function MappingTabs({
   return (
     <section className="surface-card mb-5 overflow-hidden">
       <div
-        className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+        className="h-[3px] w-full hidden"
         aria-hidden
       />
 
-      <div className="flex flex-wrap items-start gap-4 bg-gradient-to-br from-primary-subtle/60 to-transparent px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-start gap-4 px-4 py-4 sm:px-5">
         <Button
           asChild
           variant="ghost"
@@ -166,7 +166,7 @@ export function MappingTabs({
               className={cn(
                 'relative -mb-px flex shrink-0 items-center gap-1.5 border-b-2 py-2.5 text-sm font-medium whitespace-nowrap transition-colors',
                 isActive
-                  ? 'border-primary text-primary'
+                  ? 'border-primary text-primary-strong'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
               aria-current={isActive ? 'page' : undefined}

@@ -1,8 +1,8 @@
 /**
  * Regenerates the explicit re-export list in `src/components/icons.ts` from
- * the icons `src/components/icon-set.tsx` defines.
+ * the icons `src/components/icon-set.ts` defines.
  *
- * Run after mapping a new icon in `icon-set.tsx`:
+ * Run after mapping a new icon in `icon-set.ts`:
  *
  *   node scripts/generate-icon-exports.mjs
  *
@@ -11,7 +11,7 @@
  */
 import fs from 'node:fs';
 
-const SOURCE = 'src/components/icon-set.tsx';
+const SOURCE = 'src/components/icon-set.ts';
 const TARGET = 'src/components/icons.ts';
 const MARKER = '// --- generated: do not edit by hand, run scripts/generate-icon-exports.mjs ---';
 
@@ -25,6 +25,6 @@ if (at < 0) throw new Error(`marker not found in ${TARGET}`);
 
 fs.writeFileSync(
   TARGET,
-  `${file.slice(0, at)}${MARKER}\nexport {\n${names.map((n) => `  ${n},`).join('\n')}\n} from './icon-set';\n`,
+  `${file.slice(0, at)}${MARKER}\nexport {\n${names.map((n) => `  ${n},`).join('\n')}\n} from '@/components/icon-set';\n`,
 );
 console.log(`${TARGET}: ${names.length} icons re-exported`);

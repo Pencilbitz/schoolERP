@@ -190,7 +190,7 @@ export function RoleAssignment({
           if (row.original.is_admin) {
             return (
               <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                <ShieldCheck className="size-4 text-primary" aria-hidden />
+                <ShieldCheck className="size-4 text-primary-strong" aria-hidden />
                 Administrator · full access
               </span>
             );
@@ -298,7 +298,7 @@ export function RoleAssignment({
                 {canEdit && (
                   <Link
                     href={`/settings/roles/${parentRole.id}`}
-                    className="mt-1.5 inline-block text-xs font-medium text-primary underline underline-offset-4"
+                    className="mt-1.5 inline-block text-xs font-medium text-primary-strong underline underline-offset-4"
                   >
                     Edit the {parentRole.name} role
                   </Link>
@@ -569,7 +569,7 @@ function RolesDialog({
         {single && (
           <div className="space-y-2 rounded-lg border border-dashed p-3">
             <p className="flex items-center gap-1.5 text-sm font-medium">
-              <Sparkles className="size-4 text-primary" aria-hidden />
+              <Sparkles className="size-4 text-primary-strong" aria-hidden />
               Custom access for {single.name.split(' ')[0]}
             </p>
             <p className="text-xs text-muted-foreground">

@@ -659,14 +659,14 @@ function TicketDetails({ ticket }: { ticket: Ticket }) {
           </Detail>
           <Detail label="Phone">
             {ticket.requesterPhone ? (
-              <a className="text-primary hover:underline" href={`tel:${ticket.requesterPhone}`}>
+              <a className="text-primary-strong hover:underline" href={`tel:${ticket.requesterPhone}`}>
                 {ticket.requesterPhone}
               </a>
             ) : null}
           </Detail>
           <Detail label="Email">
             {ticket.requesterEmail ? (
-              <a className="text-primary hover:underline" href={`mailto:${ticket.requesterEmail}`}>
+              <a className="text-primary-strong hover:underline" href={`mailto:${ticket.requesterEmail}`}>
                 {ticket.requesterEmail}
               </a>
             ) : null}

@@ -38,7 +38,6 @@ import { FeeTaskCards } from '@/features/fees/ui/fee-task-cards';
 import { EmptyState, ErrorState } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import { loadFeeDashboardAnalytics, RECENT_DAYS } from '@/features/fees/dashboard-analytics';
 import { FeeSetupChecklist } from '@/features/fees/setup-checklist';
 import { loadFeeReadiness } from '@/features/fees/readiness';
@@ -100,14 +99,13 @@ export default async function FeesDashboardPage() {
     .order('created_at', { ascending: false })
     .limit(6);
 
-  const [statsResult, recentResult, readiness, analytics, layout] = await Promise.all([
+  const [statsResult, recentResult, readiness, analytics] = await Promise.all([
     supabase.rpc('fees_dashboard', { p_session_id: sessionId }),
     // Filtered only when there is a year to filter by — an empty string is not a
     // uuid, and PostgREST answers that with an error rather than no rows.
     sessionId ? recentQuery.eq('academic_session_id', sessionId) : recentQuery,
     loadFeeReadiness(),
     loadFeeDashboardAnalytics(sessionId),
-    getDashboardLayout('fees'),
   ]);
 
   const stats = statsResult.data as FeesDashboard | null;
@@ -1131,7 +1129,7 @@ export default async function FeesDashboardPage() {
         </GlassPanel>
       )}
 
-      <ArrangeableDashboard storageKey="fees" widgets={widgets} saved={layout} />
+      <ArrangeableDashboard widgets={widgets} />
     </DashField>
   );
 }

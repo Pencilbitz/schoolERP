@@ -89,7 +89,7 @@ export function TicketConversation({
 
   return (
     <section className="surface-card overflow-hidden">
-      <header className="flex items-center gap-3 border-b border-border bg-gradient-to-br from-sky-50/90 to-transparent px-4 py-3 dark:from-sky-500/10">
+      <header className="flex items-center gap-3 border-b border-border px-4 py-3 dark:from-sky-500/10">
         <span
           className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-200"
           aria-hidden
@@ -163,7 +163,7 @@ export function TicketInternalNotes({
 
   return (
     <section className="surface-card overflow-hidden">
-      <header className="flex items-center gap-3 border-b border-border bg-gradient-to-br from-amber-50/90 to-transparent px-4 py-3 dark:from-amber-500/10">
+      <header className="flex items-center gap-3 border-b border-border px-4 py-3 dark:from-amber-500/10">
         <span
           className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-200"
           aria-hidden

@@ -36,7 +36,6 @@ import { Button } from '@/components/ui/button';
 import { todayPresentDays } from '@/features/attendance/dashboard-credit';
 import { getAttendanceAnalytics } from '@/features/attendance/dashboard-analytics';
 import { formatDays } from '@/features/attendance/status-types';
-import { getDashboardLayout } from '@/features/dashboard/layout';
 import { getAcademicYear } from '@/lib/academic-year';
 import { canView } from '@/lib/auth/permissions';
 import { requirePage } from '@/lib/auth/session';
@@ -81,10 +80,9 @@ export default async function AttendanceDashboardPage() {
   const year = await getAcademicYear();
   const sessionId = year.selected?.id ?? null;
 
-  const [statsResult, analytics, layout] = await Promise.all([
+  const [statsResult, analytics] = await Promise.all([
     supabase.rpc('attendance_dashboard', { p_session_id: sessionId }),
     getAttendanceAnalytics(sessionId),
-    getDashboardLayout('attendance'),
   ]);
 
   const stats = statsResult.data as AttendanceDashboard | null;
@@ -965,7 +963,7 @@ export default async function AttendanceDashboardPage() {
         </GlassPanel>
       )}
 
-      <ArrangeableDashboard storageKey="attendance" widgets={widgets} saved={layout} />
+      <ArrangeableDashboard widgets={widgets} />
     </DashField>
   );
 }

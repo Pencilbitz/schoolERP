@@ -134,7 +134,7 @@ export default async function AttendancePage({
         actions={
           <Link
             href="/attendance/reports/register"
-            className="text-sm font-medium text-primary hover:underline"
+            className="text-sm font-medium text-primary-strong hover:underline"
           >
             Monthly register
           </Link>

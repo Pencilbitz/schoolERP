@@ -205,12 +205,12 @@ export function ReportCardMappingScreen({
       {/* ----------------------------------------------------------- Toolbar */}
       <section className="overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)]">
         <div
-          className="h-[3px] w-full bg-gradient-to-r from-primary via-primary/60 to-primary/5"
+          className="h-[3px] w-full hidden"
           aria-hidden
         />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-gradient-to-br from-primary/[0.07] to-transparent px-4 py-3 dark:from-primary/10">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 dark:from-primary/10">
           <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary"
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary-strong"
             aria-hidden
           >
             <FileText className="size-4" />
@@ -786,7 +786,7 @@ export function MapDialog({
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors',
                       on
-                        ? 'border-primary bg-primary/10 font-medium text-primary'
+                        ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                         : 'border-border text-muted-foreground hover:bg-surface',
                       blocked && on && 'border-warning/50 bg-warning/10 text-warning-strong',
                     )}

@@ -20,7 +20,6 @@ import {
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '@/components/icon-set';
 import { useEffect, useRef, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 /**
@@ -28,7 +27,9 @@ import { cn } from '@/lib/utils';
  *
  * Written rather than installed: a picker is a week of layout decisions and a
  * day of behaviour, and the layout decisions here are the design system's
- * (`--primary` for the chosen day, a hairline for today, density over air).
+ * (`--primary` for the chosen day, a hairline for today, and the same header,
+ * weekday band and ruled cells as every month grid in the app — see
+ * `components/shared/month-calendar`).
  * A third-party calendar would have arrived with its own opinion about all
  * three and been fought with overrides ever since.
  *
@@ -157,21 +158,20 @@ export function Calendar({
 
   return (
     <div className={cn('w-[17.5rem] select-none', className)}>
-      <div className="flex items-center justify-between gap-1 pb-2">
-        <div className="flex items-center gap-0.5">
+      {/* The month on the left and the steps on the right, the same header
+          every month grid in the app has. */}
+      <div className="flex items-center justify-between gap-2 pb-2.5">
+        <p aria-live="polite" className="min-w-0 truncate text-sm font-semibold">
+          {format(month, 'LLLL yyyy')}
+        </p>
+
+        <div className="flex shrink-0 items-center gap-1">
           <Step label="Previous year" onClick={() => setMonth(addYears(month, -1))}>
             <ChevronsLeft />
           </Step>
           <Step label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
             <ChevronLeft />
           </Step>
-        </div>
-
-        <p aria-live="polite" className="text-sm font-medium">
-          {format(month, 'LLLL yyyy')}
-        </p>
-
-        <div className="flex items-center gap-0.5">
           <Step label="Next month" onClick={() => setMonth(addMonths(month, 1))}>
             <ChevronRight />
           </Step>
@@ -181,13 +181,13 @@ export function Calendar({
         </div>
       </div>
 
-      <div className="grid grid-cols-7 pb-1">
+      <div className="grid grid-cols-7 rounded-md bg-muted">
         {weekdays.map((day) => (
           <span
             key={day.toISOString()}
-            className="text-center text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase"
+            className="py-1.5 text-center text-[0.6875rem] font-medium text-foreground/80"
           >
-            {format(day, 'EEEEE')}
+            {format(day, 'EEEEEE')}
           </span>
         ))}
       </div>
@@ -198,7 +198,7 @@ export function Calendar({
         role="grid"
         aria-label={format(month, 'LLLL yyyy')}
         onKeyDown={onKeyDown}
-        className="grid grid-cols-7 gap-y-0.5"
+        className="mt-1.5 grid grid-cols-7 border-t border-l border-border/80"
       >
         {days.map((day) => {
           const isSelected = Boolean(selected && isSameDay(day, selected));
@@ -229,11 +229,13 @@ export function Calendar({
               className={cn(
                 // `relative` so the marker dot can sit under the number without
                 // shifting it — every existing caller renders identically.
-                'relative mx-auto flex size-9 items-center justify-center rounded-md text-sm tabular-nums',
-                'transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                'hover:bg-accent hover:text-accent-foreground',
-                outside && 'text-muted-foreground/55',
-                isToday(day) && !isSelected && 'border border-primary/60 font-medium text-primary',
+                'relative flex h-9 w-full items-center justify-center border-r border-b border-border/80 bg-card text-sm tabular-nums',
+                'transition-colors outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+                'hover:bg-muted',
+                outside && 'text-muted-foreground/45',
+                isToday(day) &&
+                  !isSelected &&
+                  'font-semibold text-primary-strong shadow-[inset_0_0_0_1.5px_var(--primary)]',
                 marker?.className,
                 isSelected &&
                   'bg-primary font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground',
@@ -268,8 +270,13 @@ function Step({
   children: React.ReactNode;
 }) {
   return (
-    <Button type="button" variant="ghost" size="icon-sm" aria-label={label} onClick={onClick}>
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="inline-flex size-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&_svg]:size-3.5"
+    >
       {children}
-    </Button>
+    </button>
   );
 }

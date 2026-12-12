@@ -191,7 +191,7 @@ export function ExamCardDialog({
                     className={cn(
                       'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors',
                       on
-                        ? 'border-primary bg-primary/10 font-medium text-primary'
+                        ? 'border-primary bg-primary/10 font-medium text-primary-strong'
                         : 'border-border text-muted-foreground hover:bg-surface/60',
                     )}
                   >

@@ -563,7 +563,7 @@ function issueButton(busy: boolean) {
 
 const STATUS: Record<ExitStatus, { label: string; tone: string }> = {
   requested: { label: 'Waiting for a decision', tone: 'bg-warning/15 text-warning-strong' },
-  approved: { label: 'Approved — not yet issued', tone: 'bg-primary/10 text-primary' },
+  approved: { label: 'Approved — not yet issued', tone: 'bg-primary/10 text-primary-strong' },
   rejected: { label: 'Refused', tone: 'bg-destructive-subtle text-destructive' },
   issued: { label: 'Issued', tone: 'bg-success-subtle text-success-strong' },
 };

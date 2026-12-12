@@ -7,36 +7,17 @@ import { ArrowRight, Building2 } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 /**
- * The band the school dashboard opens on.
+ * The header the school dashboard opens on.
  *
- * ── Why it is painted rather than toned ────────────────────────────────────
- * Every other surface on this page takes its colour from the theme, so it can
- * be read at a glance in either mode and nothing on it fights the data. This
- * one does the opposite on purpose: it carries no figure a reader has to judge,
- * only who they are, which school they are in and which year they are looking
- * at. A band with nothing to compare is the one place a fixed brand lilac costs
- * the reader nothing — and it is what separates the greeting from the KPI row
- * beneath it without a rule or a gap doing the work.
+ * A white card like every other surface (2026-12-12), so it reads in either
+ * theme from the tokens alone: the reader's name as the page title, the school
+ * and their role above it, one line of context under it, and the dashboards'
+ * tabs along its foot.
  *
- * Fixed hex, not `var(--primary)`: the token moves between light and dark, and
- * white text on the dark-mode primary is under contrast. The band is the same
- * lilac in both, so the text on it can be too. Two colours only (2026-12-12):
- * the band is deep lilac #836489 — white on it at 5.06:1, which is why every
- * line of text on it is full white and the controls sit on a black/15 film
- * rather than white/15 — with Figma's lilac #A47DAB as the corner glow.
- *
- * ── The crest, and nothing else in the picture ─────────────────────────────
- * The only artwork on the band is the school's own logo, from Settings → School
- * profile. A photograph and a drawn building were each tried behind it and each
- * was removed: the band already carries the school's name, the reader's name,
- * the year and the roll, and a picture behind all of that is competing with the
- * one mark that identifies this tenant rather than supporting it.
- *
- * The crest sits on a plate, which is what makes it work for every tenant — a
- * logo dropped straight onto the lilac would be legible for the schools whose
- * mark happens to be light and invisible for the rest, and which of those a
- * tenant uploaded is not knowable here. A school with no logo yet simply gets a
- * plain band, which is a clean result rather than a gap.
+ * The only artwork is the school's own crest, from Settings → School profile,
+ * on a white plate so a dark logo has something to sit on in dark mode too. A
+ * school with no logo yet gets the text alone, which is a clean result rather
+ * than a gap.
  */
 
 export interface HeroChip {
@@ -89,106 +70,85 @@ export function HomeHero({
   className,
 }: HomeHeroProps) {
   return (
-    <div className="space-y-3">
-      <section
-        aria-label="Welcome"
-        className={cn(
-          'relative isolate overflow-hidden rounded-2xl',
-          'px-5 py-6 sm:px-8 sm:py-8',
-          'shadow-[0_1px_2px_rgba(45,31,47,0.10),0_8px_24px_-12px_rgba(45,31,47,0.35)]',
-          className,
-        )}
-        style={{
-          backgroundImage:
-            'radial-gradient(ellipse at 95% 0%, #a47dab66, transparent 58%), linear-gradient(#836489, #836489)',
-        }}
-      >
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-white">
-              <Building2 className="size-4 shrink-0" aria-hidden />
-              <span className="truncate">{schoolName}</span>
-              {role && (
-                <span className="rounded-full border border-white/20 bg-black/15 px-2 py-0.5 text-[0.6875rem] font-semibold tracking-wide text-white uppercase">
-                  {role}
-                </span>
-              )}
-            </p>
-
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              {greeting}, {name}! <span aria-hidden>👋</span>
-            </h1>
-            <p className="mt-1 text-sm text-white">{caption}</p>
-
-            {tabs && <div className="mt-4">{tabs}</div>}
-
-          </div>
-
-          {/* The button and the crest share one right-hand column.
-              Floated separately they collide: the band is about three lines tall,
-              both want the same corner, and a logo laid over a link is a logo
-              that eats the click. Stacked, the column sizes itself and neither
-              can reach the other. */}
-          {(profileHref || logoUrl) && (
-            <div className="flex shrink-0 flex-col items-end gap-4">
-              {profileHref && (
-                <Link
-                  href={profileHref}
-                  prefetch={false}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full',
-                    'border border-white/25 bg-black/15 px-4 py-2 text-sm font-medium text-white',
-                    'backdrop-blur-sm transition-colors hover:bg-black/25',
-                    'focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none',
-                  )}
-                >
-                  View school profile
-                  <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              )}
-
-              {/* The school's own mark, on a plate that gives a dark logo
-                  something to sit on — dropped straight onto the lilac it would
-                  be legible for the schools whose mark happens to be light and
-                  invisible for the rest, and which of those a tenant uploaded is
-                  not knowable here.
-
-                  `unoptimized` for the same reason the header's brand mark is:
-                  the URL points at whichever storage host this tenant uploaded
-                  to, and `next/image`'s optimiser refuses a domain the build has
-                  never been told about — a broken crest rather than a slow one. */}
-              {logoUrl && (
-                <div
-                  aria-hidden
-                  className="hidden size-20 items-center justify-center rounded-2xl border border-white/20 bg-white/90 p-2.5 shadow-lg backdrop-blur-sm sm:flex lg:size-24"
-                >
-                  <Image
-                    src={logoUrl}
-                    alt=""
-                    width={96}
-                    height={96}
-                    unoptimized
-                    className="size-full object-contain"
-                  />
-                </div>
-              )}
+    <div className="space-y-4">
+      {/*
+        A header card (2026-12-12), not a painted banner: the school's crest,
+        the greeting set as the page title, one line of context, and the way to
+        the school's profile. The dashboards' tabs run along its foot, so the
+        strip reads as this card's own navigation.
+      */}
+      <section aria-label="Welcome" className={cn('surface-card overflow-hidden', className)}>
+        <div
+          className={cn(
+            'flex flex-col gap-4 px-5 pt-5 sm:flex-row sm:items-start sm:justify-between sm:px-6 sm:pt-6',
+            !tabs && 'pb-5 sm:pb-6',
+          )}
+        >
+          <div className="flex min-w-0 items-start gap-4">
+            {/* `unoptimized`: the URL points at whichever storage host this
+                tenant uploaded to, and the optimiser refuses a domain the
+                build was never told about. */}
+            {logoUrl && (
+              <div
+                aria-hidden
+                className="hidden size-14 shrink-0 items-center justify-center rounded-xl border border-border bg-white p-2 sm:flex"
+              >
+                <Image
+                  src={logoUrl}
+                  alt=""
+                  width={56}
+                  height={56}
+                  unoptimized
+                  className="size-full object-contain"
+                />
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-muted-foreground">
+                <Building2 className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">{schoolName}</span>
+                {role && (
+                  <span className="rounded-md bg-primary-subtle px-1.5 py-0.5 text-[0.65rem] font-semibold tracking-wide text-primary-subtle-foreground uppercase">
+                    {role}
+                  </span>
+                )}
+              </p>
+              <h1 className="mt-1.5 text-[1.5rem] leading-tight font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
+                {greeting}, {name}
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">{caption}</p>
             </div>
+          </div>
+          {profileHref && (
+            <Link
+              href={profileHref}
+              prefetch={false}
+              className={cn(
+                'inline-flex h-9 shrink-0 items-center gap-1.5 self-start rounded-md border border-input bg-card px-3.5 text-sm font-medium text-foreground',
+                'transition-colors hover:border-primary/45 hover:bg-accent hover:text-accent-foreground',
+                'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+              )}
+            >
+              View school profile
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
           )}
         </div>
+        {tabs && <div className="mt-4 border-t border-border px-3 sm:px-4">{tabs}</div>}
       </section>
       {chips.length > 0 && (
         <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
           {chips.map(({ icon: Icon, label, value }) => (
             <div
               key={label}
-              className="dashboard-summary-card flex min-w-0 items-center gap-4 rounded-2xl border border-border bg-card px-4 py-4 shadow-sm"
+              className="dashboard-summary-card surface-card flex min-w-0 items-center gap-3.5 px-4 py-3.5"
             >
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-subtle text-primary-subtle-foreground ring-1 ring-inset ring-primary/20">
-                <Icon className="size-5" aria-hidden />
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary-subtle-foreground">
+                <Icon className="size-[1.125rem]" aria-hidden />
               </span>
               <div className="min-w-0">
                 <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-                <dd className="mt-1 break-words text-xl font-bold leading-tight tracking-tight tabular-nums">{value}</dd>
+                <dd className="mt-0.5 break-words text-lg font-semibold leading-tight tracking-tight tabular-nums">{value}</dd>
               </div>
             </div>
           ))}

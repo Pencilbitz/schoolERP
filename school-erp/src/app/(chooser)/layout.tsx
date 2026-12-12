@@ -28,10 +28,8 @@ export default function ChooserLayout({ children }: { children: ReactNode }) {
       <AuthHeader />
 
       {/*
-        The input restyle the sign-in card applies to its own contents, repeated
-        for the one input out here — the door search. Without it the search box
-        is the app's default flat field sitting on glass, which is the exact
-        mismatch the card's rule exists to prevent.
+        The sign-in form's field height, repeated for the one input out here —
+        the door search — so the two screens' fields match.
       */}
       {/*
         `safe center` and not plain centring: a centred flex column that
@@ -48,7 +46,7 @@ export default function ChooserLayout({ children }: { children: ReactNode }) {
         `min-h-0` it would refuse to shrink and the footer would be pushed off
         the bottom edge instead.
       */}
-      <main className="relative z-10 mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col justify-center overflow-y-auto [justify-content:safe_center] px-6 py-[var(--auth-gap)] sm:px-10 [&_input:focus-visible]:bg-white/[0.11] [&_input]:h-[var(--auth-field)] [&_input]:rounded-xl [&_input]:border-white/12 [&_input]:bg-white/[0.07] [&_input]:text-[0.95rem]">
+      <main className="relative z-10 mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col justify-center overflow-y-auto [justify-content:safe_center] px-6 py-[var(--auth-gap)] sm:px-10 [&_input]:h-[var(--auth-field)] [&_input]:text-[0.95rem]">
         {children}
       </main>
 

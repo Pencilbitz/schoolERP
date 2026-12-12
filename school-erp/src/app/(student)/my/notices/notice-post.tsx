@@ -50,7 +50,7 @@ export function NoticePost({
       <CardContent className="space-y-3 pt-5">
         {/* Who and when, the way a feed post opens. */}
         <div className="flex items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary-strong">
             <Megaphone className="size-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
@@ -77,7 +77,7 @@ export function NoticePost({
           {clipped && (
             <>
               {' '}
-              <Link href={href} className="font-medium text-primary hover:underline">
+              <Link href={href} className="font-medium text-primary-strong hover:underline">
                 Read more
               </Link>
             </>
@@ -96,7 +96,7 @@ export function NoticePost({
                     href={file.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+                    className="flex items-center gap-2 text-sm font-medium text-primary-strong hover:underline"
                   >
                     <Paperclip className="size-4 shrink-0" aria-hidden />
                     <span className="min-w-0 truncate">{file.name}</span>

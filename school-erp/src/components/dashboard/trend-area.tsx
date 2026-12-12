@@ -250,7 +250,7 @@ export function TrendArea({
           contrast warning requires, and the thing somebody copying figures into
           a report actually wants. */}
       <details className="group">
-        <summary className="w-fit cursor-pointer text-xs text-muted-foreground transition-colors hover:text-primary">
+        <summary className="w-fit cursor-pointer text-xs text-muted-foreground transition-colors hover:text-primary-strong">
           <span className="group-open:hidden">Show the figures</span>
           <span className="hidden group-open:inline">Hide the figures</span>
         </summary>

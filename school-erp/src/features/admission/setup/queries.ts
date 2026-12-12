@@ -13,11 +13,8 @@ import type { AdmissionSetupData } from './setup-data';
 /**
  * Everything the admission setup screens read, in one place.
  *
- * Two routes render these cards — the tabbed workspace and the guided setup —
- * and both have to see the same school. Loaded once here rather than twice in
- * two page files, because the readiness checklist and the wizard's rail are the
- * same seven answers and a second copy of these queries is how one of them ends
- * up a session behind the other.
+ * Loaded once here, so the readiness checklist and the tabs read the same seven
+ * answers and neither can end up a session behind the other.
  *
  * Nine reads, all small. They were four separate screens' worth of round trips
  * a school made by hand before 0328 folded them together.

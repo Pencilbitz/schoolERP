@@ -58,7 +58,7 @@ export function FeePrintableTabs({
                 'group flex-none rounded-t-md border-b-2 px-3 py-2.5 transition-colors sm:px-4',
                 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                 current
-                  ? 'border-primary text-primary'
+                  ? 'border-primary text-primary-strong'
                   : 'border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground',
               )}
             >
@@ -71,7 +71,7 @@ export function FeePrintableTabs({
                     count === 0
                       ? 'bg-muted text-muted-foreground'
                       : current
-                        ? 'bg-primary/10 text-primary'
+                        ? 'bg-primary/10 text-primary-strong'
                         : 'bg-muted text-foreground',
                   )}
                 >
@@ -81,7 +81,7 @@ export function FeePrintableTabs({
               <span
                 className={cn(
                   'mt-0.5 hidden pl-6 text-[0.7rem] sm:block',
-                  current ? 'text-primary/70' : 'text-muted-foreground',
+                  current ? 'text-primary-strong/70' : 'text-muted-foreground',
                 )}
               >
                 {doc.hint}

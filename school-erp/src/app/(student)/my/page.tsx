@@ -106,7 +106,7 @@ export default async function StudentPortalHome({
       {nextHoliday && (
         <Card>
           <CardContent className="flex items-center gap-3 pt-5">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary-strong">
               <CalendarDays className="size-4" aria-hidden />
             </span>
             <div className="min-w-0">

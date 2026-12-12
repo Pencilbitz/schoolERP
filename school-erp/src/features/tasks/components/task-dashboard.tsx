@@ -181,7 +181,7 @@ export function TaskDashboard({ data }: { data: Dashboard }) {
                 <li key={project.id}>
                   <Link
                     href={`/tasks?tab=all&project=${project.id}`}
-                    className="flex items-baseline justify-between gap-2 text-sm hover:text-primary"
+                    className="flex items-baseline justify-between gap-2 text-sm hover:text-primary-strong"
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: ink(project.hue) }} aria-hidden />
@@ -239,7 +239,7 @@ function ReportsPanel({ data }: { data: Dashboard }) {
           {counts
             .filter((c) => c.n > 0)
             .map((c) => (
-              <Link key={c.words} href={c.href} className="hover:text-primary">
+              <Link key={c.words} href={c.href} className="hover:text-primary-strong">
                 {c.n} {c.words}
               </Link>
             ))}
@@ -387,7 +387,7 @@ function StatusBreakdown({ data }: { data: Dashboard }) {
       <ul className="space-y-1.5">
         {data.byStatus.map((s) => (
           <li key={s.id} className="flex items-center justify-between gap-2 text-sm">
-            <Link href={`/tasks?tab=all&stage=all&status=${s.id}`} className="flex min-w-0 items-center gap-2 hover:text-primary">
+            <Link href={`/tasks?tab=all&stage=all&status=${s.id}`} className="flex min-w-0 items-center gap-2 hover:text-primary-strong">
               <span className={cn('size-2 shrink-0 rounded-full', STAGE_DOT[s.stage])} aria-hidden />
               <span className="truncate">{s.label}</span>
             </Link>

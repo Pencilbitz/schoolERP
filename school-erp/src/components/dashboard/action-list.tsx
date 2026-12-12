@@ -68,7 +68,7 @@ export function ActionList({ rows }: { rows: ActionRow[] }) {
               {formatNumber(row.value)}
             </span>
 
-            <span className="flex shrink-0 items-center gap-0.5 rounded-md border border-border/70 px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors group-hover:border-primary/40 group-hover:text-primary">
+            <span className="flex shrink-0 items-center gap-0.5 rounded-md border border-border/70 px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors group-hover:border-primary/40 group-hover:text-primary-strong">
               {row.action ?? 'Review'}
               <ChevronRight
                 className="size-3 transition-transform group-hover:translate-x-0.5"

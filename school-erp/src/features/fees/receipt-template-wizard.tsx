@@ -220,7 +220,7 @@ export function ReceiptTemplateWizard({
               <span
                 className={cn(
                   'text-center text-xs font-medium sm:text-sm',
-                  i === step ? 'text-primary' : 'text-muted-foreground',
+                  i === step ? 'text-primary-strong' : 'text-muted-foreground',
                 )}
               >
                 {label}

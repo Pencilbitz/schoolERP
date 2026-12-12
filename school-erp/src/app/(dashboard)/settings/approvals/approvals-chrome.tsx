@@ -58,7 +58,7 @@ export function ApprovalsHeader({
               scroll={false}
               aria-current={selected ? 'page' : undefined}
               className={cn(
-                'flex min-w-0 items-start gap-2.5 rounded-lg border bg-card p-2.5 transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none',
+                'flex min-w-0 items-start gap-2.5 rounded-none border bg-card p-2.5 transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none',
                 selected ? 'border-primary bg-primary/5' : 'border-card-border',
               )}
             >

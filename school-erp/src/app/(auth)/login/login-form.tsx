@@ -165,14 +165,14 @@ export function LoginForm({
         students are not.
       */}
       <div className="space-y-[var(--auth-gap-sm)]">
-        <h2 className="text-[length:var(--auth-title)] leading-[1.15] font-medium tracking-tight text-white">
+        <h2 className="text-[length:var(--auth-title)] leading-[1.15] font-semibold tracking-[-0.02em] text-foreground">
           {mode === 'add' ? 'Add another account' : 'Sign in'}
         </h2>
         {/* On a phone with the school's welcome strip under it, this line is
             the one to drop: the strip already says whose door this is. */}
         <p
           className={cn(
-            'text-sm leading-relaxed text-white/90',
+            'text-sm leading-relaxed text-muted-foreground',
             hostSchool && !isMasterCode(hostSchool.code) && 'hidden sm:block',
           )}
         >
@@ -194,8 +194,8 @@ export function LoginForm({
       <PasswordForm banner={banner} next={landing} />
 
       <div className="space-y-1">
-        <p className="flex items-center justify-center gap-1.5 text-xs text-white/85 [@media(max-width:639.98px)_and_(max-height:760px)]:hidden">
-          <ShieldCheck className="size-3.5 text-lilac" aria-hidden />
+        <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground [@media(max-width:639.98px)_and_(max-height:760px)]:hidden">
+          <ShieldCheck className="size-3.5 text-primary-strong" aria-hidden />
           No public sign-up. Your school issues accounts.
         </p>
         <LegalConsent />
@@ -221,18 +221,18 @@ export function LoginForm({
  */
 function LegalConsent() {
   return (
-    <p className="text-center text-xs leading-relaxed text-white/75">
+    <p className="text-center text-xs leading-relaxed text-muted-foreground">
       By signing in you agree to our{' '}
       <Link
         href="/terms"
-        className="rounded font-medium whitespace-nowrap text-lilac underline underline-offset-4 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="rounded font-medium whitespace-nowrap text-primary-strong underline underline-offset-4 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         Terms &amp; Conditions
       </Link>{' '}
       and{' '}
       <Link
         href="/privacy"
-        className="rounded font-medium whitespace-nowrap text-lilac underline underline-offset-4 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="rounded font-medium whitespace-nowrap text-primary-strong underline underline-offset-4 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         Privacy Policy
       </Link>
@@ -325,30 +325,16 @@ function PasswordForm({ banner, next }: { banner: React.ReactNode; next: string 
         <PasswordField control={form.control} />
 
         {/*
-          The one filled control on the screen, and everything about it says so:
-          a mint gradient rather than the flat token fill, a jade glow under it,
-          and a sheen that crosses it every six seconds. It is the only element
-          on the page allowed to be this loud.
-
-          The gradient is set as a background IMAGE over the variant's
-          background COLOUR rather than replacing it, so the disabled and
-          focus-ring behaviour of the shared Button is untouched.
-
-          The sheen and the arrow are both `aria-hidden` decoration, and both
-          stop under `prefers-reduced-motion`.
+          The one filled control on the screen: the shared primary Button at
+          the auth field height, so its disabled and focus-ring behaviour is
+          the same as everywhere else. The arrow is `aria-hidden` decoration.
         */}
         <Button
           type="submit"
           size="lg"
-          className="group relative mt-1 h-[var(--auth-field)] w-full overflow-hidden rounded-xl bg-lilac text-base font-semibold text-lilac-950 shadow-[0_10px_30px_-10px_rgba(164,125,171,0.85)] transition-shadow hover:brightness-110 hover:shadow-[0_14px_40px_-10px_rgba(164,125,171,0.95)]"
+          className="group mt-1 h-[var(--auth-field)] w-full rounded-lg text-[0.95rem] font-semibold"
           disabled={pending}
         >
-          {!pending && (
-            <span
-              aria-hidden
-              className="auth-sheen pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent"
-            />
-          )}
           {pending ? (
             <Loader2 className="size-4 animate-spin" aria-hidden />
           ) : (

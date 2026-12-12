@@ -99,7 +99,7 @@ export default async function StudentProfilePage() {
       <div className="space-y-4">
         {/* ── who is signed in ── */}
         <section className="overflow-hidden rounded-card border border-card-border bg-card text-card-foreground shadow-[var(--card-shadow)]">
-          <div className="h-[3px] w-full bg-gradient-to-r from-sky-500 via-sky-500/60 to-sky-500/5" aria-hidden />
+          <div className="h-[3px] w-full hidden" aria-hidden />
           <div className="flex min-w-0 items-center gap-4 p-5">
             {photo ? (
               <Image
@@ -111,7 +111,7 @@ export default async function StudentProfilePage() {
                 unoptimized
               />
             ) : (
-              <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary">
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary-strong">
                 <UserRound className="size-7" aria-hidden />
               </span>
             )}
@@ -224,7 +224,7 @@ function OptionLink({ href, icon, title, hint }: { href: string; icon: ReactNode
       href={href}
       className="flex items-center gap-3 px-3.5 py-3 transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary-strong">
         {icon}
       </span>
       <span className="min-w-0 flex-1">

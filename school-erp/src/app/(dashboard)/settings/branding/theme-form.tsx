@@ -149,7 +149,7 @@ export function ThemeForm({
                       />
                     </span>
                     <span className="min-w-0 flex-1 truncate font-medium">{preset.label}</span>
-                    {active && <Check className="size-4 shrink-0 text-primary" aria-hidden />}
+                    {active && <Check className="size-4 shrink-0 text-primary-strong" aria-hidden />}
                   </button>
                 );
               })}
@@ -265,7 +265,7 @@ function ThemePreview({ schoolName, logoUrl }: { schoolName: string; logoUrl: st
           <span className="inline-flex h-9 items-center rounded-md bg-info px-3.5 text-sm font-medium text-info-foreground">
             Accent
           </span>
-          <span className="text-sm font-medium text-primary underline underline-offset-4">
+          <span className="text-sm font-medium text-primary-strong underline underline-offset-4">
             A link
           </span>
         </div>

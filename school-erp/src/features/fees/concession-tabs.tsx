@@ -146,7 +146,7 @@ export async function ConcessionTabs({
             )}
           >
             <Icon
-              className={cn('size-4 shrink-0', on ? 'text-primary' : 'opacity-70')}
+              className={cn('size-4 shrink-0', on ? 'text-primary-strong' : 'opacity-70')}
               aria-hidden
             />
             <span className="truncate">{tab.label}</span>

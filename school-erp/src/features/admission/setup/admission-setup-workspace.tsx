@@ -48,15 +48,6 @@ import { SetupStep, STEP_INTROS } from './setup-steps';
  * make this screen mean something different to two people looking at it. They
  * are named in "Set up elsewhere" at the foot instead.
  *
- * ── Where the guided setup is ──────────────────────────────────────────────
- * Its own route, and the first row of the Admission menu — because a school
- * meeting admissions for the first time has to find the guide BEFORE it finds
- * the screen the guide exists to explain. It was once a mode this screen
- * switched into, which is the one place it could not be found from.
- *
- * The page header also links to the guide. Both surfaces use readinessFor
- * to determine which steps are set up.
- *
  * ── Why the tab is state, seeded from the URL ──────────────────────────────
  * Every switch on this page calls `router.refresh()`, which re-renders the
  * server component and keeps client state — so `useState` survives exactly the
@@ -107,7 +98,7 @@ export function AdmissionSetupWorkspace({
           ref={tabList}
           aria-label="Admission settings"
           variant="rail"
-          className="relative w-full min-w-0 justify-start overflow-x-auto rounded-xl border border-card-border bg-card p-2 shadow-xs"
+          className="relative w-full min-w-0 justify-start overflow-x-auto rounded-none border border-card-border bg-card p-2 shadow-xs"
         >
           {TABS.map(({ key, label, icon: Icon }) => (
             <TabsTrigger
@@ -124,7 +115,7 @@ export function AdmissionSetupWorkspace({
 
         {TABS.map(({ key, label, icon: Icon }) => (
           <TabsContent key={key} value={key} className="min-w-0 space-y-4">
-            <div className="flex items-start gap-3 rounded-xl border border-card-border bg-card px-3 py-3 sm:px-4">
+            <div className="flex items-start gap-3 rounded-none border border-card-border bg-card px-3 py-3 sm:px-4">
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary-subtle-foreground">
                 <Icon className="size-4" aria-hidden />
               </span>

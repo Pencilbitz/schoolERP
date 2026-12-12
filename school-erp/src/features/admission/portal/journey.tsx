@@ -389,7 +389,7 @@ function JourneyPanel({
   return (
     <section
       ref={panelRef}
-      className="scroll-mt-4 overflow-clip rounded-xl border border-border bg-card"
+      className="scroll-mt-4 overflow-clip rounded-none border border-border bg-card"
     >
       {/* Inside the rounding rather than a `border-top`, which cannot follow a
           radius without squaring both corners off. */}
@@ -397,7 +397,7 @@ function JourneyPanel({
 
       <div
         className={cn(
-          'flex items-start gap-3 border-b border-border/70 bg-gradient-to-br to-transparent px-5 py-4',
+          'flex items-start gap-3 border-b border-border/70 px-5 py-4',
           TONES[tone].wash,
         )}
       >
@@ -523,7 +523,7 @@ function StatusPanel({
                   {ADMISSION_STAGE_LABELS[stage]}
                 </p>
                 {here && (
-                  <p className="text-xs font-medium text-primary">You are here</p>
+                  <p className="text-xs font-medium text-primary-strong">You are here</p>
                 )}
               </div>
             </li>

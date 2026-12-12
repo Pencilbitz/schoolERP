@@ -723,7 +723,7 @@ function Panel({
       <header
         className={cn(
           'flex flex-wrap items-center gap-3 border-b border-border px-4 py-3',
-          'bg-gradient-to-br to-transparent',
+          '',
           t.wash,
         )}
       >

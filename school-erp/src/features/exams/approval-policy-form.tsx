@@ -84,7 +84,7 @@ export function ApprovalPolicyForm({
   return (
     <div className="space-y-5">
       <section className="panel">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 bg-gradient-to-br from-primary-subtle/50 to-transparent px-4 py-3">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3">
           <h2 className="text-sm font-semibold">Who may key a mark</h2>
           <p className="text-xs text-muted-foreground">
             Read from the timetable, not set here.
@@ -121,7 +121,7 @@ export function ApprovalPolicyForm({
       </section>
 
       <section className="panel">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 bg-gradient-to-br from-primary-subtle/50 to-transparent px-4 py-3">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3">
           <h2 className="text-sm font-semibold">Who signs them off</h2>
           <p className="text-xs text-muted-foreground">
             {configured
@@ -248,7 +248,7 @@ export function ApprovalPolicyForm({
         default is what every school ran before the control existed.
       */}
       <section className="panel">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 bg-gradient-to-br from-primary-subtle/50 to-transparent px-4 py-3">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3">
           <h2 className="text-sm font-semibold">Who releases the report cards</h2>
           <p className="text-xs text-muted-foreground">
             Releasing is what makes a card visible to a family.

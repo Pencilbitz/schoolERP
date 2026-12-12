@@ -398,7 +398,7 @@ function StudentCard({
   return (
     <article
       className={cn(
-        'group relative flex overflow-hidden rounded-xl border bg-card shadow-xs transition-all',
+        'group relative flex overflow-hidden rounded-none border bg-card shadow-xs transition-all',
         'hover:border-primary/40 hover:shadow-md focus-within:border-primary/40',
         checked ? 'border-primary ring-1 ring-primary/30' : 'border-border',
       )}
@@ -479,7 +479,7 @@ function StudentCard({
           <Link
             href={row.href}
             {...hoverProps(row.href)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-primary before:absolute before:inset-0 before:z-0 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-primary-strong before:absolute before:inset-0 before:z-0 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <SquareArrowOutUpRight className="size-3.5" aria-hidden />
             Open record

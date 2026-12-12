@@ -1653,7 +1653,7 @@ function ResultPopup({
       icon = <Users className="size-8" aria-hidden />;
       title = 'Your face is approved for two people';
       line = "The kiosk can't tell which one to mark.";
-      note = 'Ask the office to choose who the kiosk should mark (Attendance → Face kiosks).';
+      note = 'Ask the office to choose who the kiosk should mark.';
       break;
     case 'busy':
       tone = 'from-amber-500 to-orange-700';

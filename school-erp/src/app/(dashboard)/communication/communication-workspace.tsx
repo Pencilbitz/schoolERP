@@ -288,7 +288,7 @@ export function CommunicationWorkspace({
           ].map((tile) => (
             <div
               key={tile.label}
-              className="flex min-w-0 items-start gap-3 rounded-xl border border-card-border bg-card p-4 shadow-xs sm:flex-col sm:p-5 xl:flex-row"
+              className="flex min-w-0 items-start gap-3 rounded-none border border-card-border bg-card p-4 shadow-xs sm:flex-col sm:p-5 xl:flex-row"
             >
               <span
                 className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tile.chip}`}

@@ -37,7 +37,7 @@ export function ExamBuildReview({
   if (summary.length === 0) {
     return (
       <div className="rounded-card border border-card-border bg-card p-8 text-center shadow-[var(--card-shadow)]">
-        <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-lg bg-primary/15 text-primary">
+        <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-lg bg-primary/15 text-primary-strong">
           <BookOpen className="size-5" aria-hidden />
         </span>
         <p className="font-medium">{examName} examines nobody yet</p>
@@ -113,8 +113,8 @@ export function ExamBuildReview({
   return (
     <div className="space-y-4">
       <div className="overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)]">
-        <div className="h-[3px] w-full bg-gradient-to-r from-emerald-500 via-emerald-500/60 to-emerald-500/5" aria-hidden />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-gradient-to-br from-emerald-50/90 to-transparent px-4 py-3 dark:from-emerald-500/10">
+        <div className="h-[3px] w-full hidden" aria-hidden />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 dark:from-emerald-500/10">
           <span
             className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200"
             aria-hidden

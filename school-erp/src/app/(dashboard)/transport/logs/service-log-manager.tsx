@@ -919,7 +919,7 @@ export function ServiceLogManager({
                           size="xs"
                           onClick={() => openDocument(row)}
                           disabled={openingDocId === row.id}
-                          className="text-primary"
+                          className="text-primary-strong"
                         >
                           {openingDocId === row.id ? (
                             <Loader2 className="size-3 animate-spin" aria-hidden />
@@ -1172,7 +1172,7 @@ export function ServiceLogManager({
                     disabled={uploadingDoc}
                   />
                   {uploadingDoc && (
-                    <Loader2 className="size-4 shrink-0 animate-spin text-primary" aria-hidden />
+                    <Loader2 className="size-4 shrink-0 animate-spin text-primary-strong" aria-hidden />
                   )}
                 </div>
               )}

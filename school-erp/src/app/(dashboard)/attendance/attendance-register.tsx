@@ -52,6 +52,7 @@ import {
   markOptions,
   PersonAvatar,
   PersonChip,
+  STATUS_TRACK,
   StatusChoice,
   type LeaveNote,
   type MarkOption,
@@ -799,7 +800,7 @@ export function AttendanceRegister({
                           )}
 
                           <div
-                            className="flex flex-wrap justify-end gap-1"
+                            className={STATUS_TRACK}
                             role="radiogroup"
                             aria-label={`Attendance for ${row.name}`}
                           >

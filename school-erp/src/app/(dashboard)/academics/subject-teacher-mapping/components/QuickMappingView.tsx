@@ -270,7 +270,7 @@ export function QuickMappingView({
       <div className="grid items-start gap-3 lg:grid-cols-[300px_1fr]">
         {/* ---- Who -------------------------------------------------------- */}
         <div className="surface-card overflow-hidden">
-          <div className="border-b border-border bg-gradient-to-br from-primary-subtle/40 to-transparent px-3 py-3">
+          <div className="border-b border-border px-3 py-3">
             <p className="mb-2 flex items-baseline gap-1.5 text-sm font-semibold">
               Teachers
               <span className="text-xs font-normal text-muted-foreground tabular-nums">
@@ -319,7 +319,7 @@ export function QuickMappingView({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
                       <span className="truncate text-sm font-medium">{person.name}</span>
-                      {isArmed && <Zap className="size-3.5 shrink-0 text-primary" aria-hidden />}
+                      {isArmed && <Zap className="size-3.5 shrink-0 text-primary-strong" aria-hidden />}
                     </span>
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                       {showEmployeeNo && person.employee_no
@@ -360,7 +360,7 @@ export function QuickMappingView({
         {/* ---- What ------------------------------------------------------- */}
         <div className="surface-card overflow-hidden">
           {!armedPerson && (
-            <div className="border-b border-border bg-gradient-to-br from-primary-subtle/40 to-transparent px-4 py-3">
+            <div className="border-b border-border px-4 py-3">
               <p className="text-sm font-semibold">What there is to map</p>
               <p className="text-xs text-muted-foreground">
                 Every allocation in {data.year?.name ?? 'this academic year'}. Pick somebody on the

@@ -15,11 +15,8 @@ import { ValidationsCard } from './validations-card';
 /**
  * One step's cards — the only place that says what a step is made of.
  *
- * The tabbed workspace and the guided setup both render this and nothing else,
- * so a card added to a step appears on both the same day. That is the whole
- * reason it is a component rather than a `switch` inside each screen: those two
- * switches drifted the moment one of them was edited, and a wizard that
- * configures less than the tab it claims to walk is worse than no wizard.
+ * The tabbed workspace renders this and nothing else, so a card added to a
+ * step appears in its tab the same day.
  *
  * Every card here saves itself, against its own server action, exactly as it
  * did when each of these was a page of its own. Neither surface owns a draft.

@@ -112,7 +112,7 @@ export function ChildSwitcher({
           <Avatar child={active} />
           <Identity name={fullName(active.first_name, active.last_name)} summary={summary} />
           {pending ? (
-            <Loader2 className="size-4 shrink-0 animate-spin text-primary" aria-hidden />
+            <Loader2 className="size-4 shrink-0 animate-spin text-primary-strong" aria-hidden />
           ) : (
             <ChevronsUpDown
               className="size-3.5 shrink-0 text-muted-foreground opacity-70"
@@ -175,7 +175,7 @@ function Identity({ name, summary }: { name: string; summary: string }) {
       <span className="block truncate text-sm leading-tight font-semibold tracking-tight">
         {name}
       </span>
-      <span className="block truncate text-[11px] leading-tight font-medium text-primary/80">
+      <span className="block truncate text-[11px] leading-tight font-medium text-primary-strong/80">
         {summary || 'Student'}
       </span>
     </span>

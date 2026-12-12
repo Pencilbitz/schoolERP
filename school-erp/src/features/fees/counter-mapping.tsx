@@ -984,7 +984,7 @@ function OptionalPanel({
                       'mt-1 inline-flex items-center gap-0.5 text-[0.7rem] font-medium',
                       head.taken
                         ? 'text-muted-foreground hover:text-destructive'
-                        : 'text-primary hover:underline',
+                        : 'text-primary-strong hover:underline',
                     )}
                   >
                     {busy === head.id && pending ? (
@@ -1042,7 +1042,7 @@ function Panel({
         {aside}
         <Link
           href={href}
-          className="ml-auto inline-flex items-center gap-1 text-[0.7rem] font-medium text-primary hover:underline"
+          className="ml-auto inline-flex items-center gap-1 text-[0.7rem] font-medium text-primary-strong hover:underline"
         >
           {hrefLabel}
           <ExternalLink className="size-3" aria-hidden />
