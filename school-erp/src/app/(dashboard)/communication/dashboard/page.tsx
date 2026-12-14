@@ -292,7 +292,6 @@ export default async function CommunicationDashboardPage() {
           value={formatNumber(usage.sms ?? 0)}
           icon={MessageSquare}
           tone={quota.sms && (usage.sms ?? 0) >= quota.sms * 0.85 ? 'destructive' : 'info'}
-          href="/settings/subscription"
           hint={quota.sms ? `of ${formatNumber(quota.sms)} on the plan` : 'No plan quota recorded'}
         />
       ),
@@ -309,7 +308,6 @@ export default async function CommunicationDashboardPage() {
           value={formatNumber(usage.email ?? 0)}
           icon={Mail}
           tone={quota.email && (usage.email ?? 0) >= quota.email * 0.85 ? 'destructive' : 'success'}
-          href="/settings/subscription"
           hint={
             quota.email ? `of ${formatNumber(quota.email)} on the plan` : 'No plan quota recorded'
           }
@@ -388,7 +386,6 @@ export default async function CommunicationDashboardPage() {
           title="This month's allowance"
           description="What the plan permits, against what has been spent."
           tone="warning"
-          more={{ href: '/settings/subscription', label: 'Plan and usage' }}
         >
           {quota.sms || quota.email ? (
             <div className="space-y-4">

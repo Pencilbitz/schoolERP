@@ -36,7 +36,6 @@ import {
   type ReceiptData,
 } from '@/features/fees/receipt-print';
 import { RECEIPT_BUNDLE_LIMIT, renderReceiptBundle } from '@/features/fees/receipt-bundle';
-import { loadDayBook } from '@/features/fees/daybook-data';
 import {
   CERTIFICATE_KINDS,
   CERTIFICATES,
@@ -3475,7 +3474,6 @@ const CANCEL_PATHS = [
   '/fees/collection',
   '/fees/collect',
   '/fees/dues',
-  '/fees/daybook',
 ];
 
 const WAIVER_PATHS = ['/fees', '/fees/waivers', '/fees/waivers/approve', '/fees/dues', '/fees/collect'];
@@ -8462,7 +8460,6 @@ export async function saveFeeTax(input: unknown) {
       for (const path of [...FEE_PATHS, ...OPTIONAL_FEE_PATHS]) revalidatePath(path);
       revalidatePath('/settings/fee-tax');
       revalidatePath('/fees/challans');
-      revalidatePath('/fees/daybook');
 
       return rule;
     },
@@ -11467,131 +11464,6 @@ export interface ReceiptBundleDelivery {
   designs: number;
 }
 
-const receiptBundleSchema = z.object({
-  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a valid date'),
-  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a valid date'),
-  /**
-   * The rows a clerk ticked, when they ticked any.
-   *
-   * Never trusted as the definition of what may be printed: the ids are
-   * intersected with what the day book returns for the range, which is already
-   * scoped to this school by RLS. So a posted id that belongs to another school
-   * does not fetch that school's receipt, it simply matches nothing.
-   */
-  receiptIds: z.array(z.string().uuid()).optional(),
-});
-
-/**
- * The day's receipts as one document, for paper.
- *
- * ── Why this is not sixty presses of the Print button ──────────────────────
- * Because a browser blocks the third pop-up. A school closing its day wants the
- * receipts it issued — the actual paper a parent was handed, not a summary of
- * it — in receipt-number order, in one press.
- */
-export async function printDayBookReceipts(
-  input: unknown,
-): Promise<ActionResult<ReceiptBundleDelivery>> {
-  return deliverReceiptBundle(input, { autoPrint: true });
-}
-
-/**
- * The same stack, saved as a PDF the school keeps.
- *
- * ── Why the file is named after the range ──────────────────────────────────
- * `receipts-2026-09-12.pdf` in a folder is the day's collection, findable in
- * March when an auditor asks for it. That is the whole point of the button: the
- * day book already exports the FIGURES as a spreadsheet, and what an auditor
- * asks for is the receipts.
- */
-export async function downloadDayBookReceipts(
-  input: unknown,
-): Promise<ActionResult<ReceiptBundleDelivery>> {
-  return deliverReceiptBundle(input, { autoPrint: false });
-}
-
-async function deliverReceiptBundle(
-  input: unknown,
-  options: { autoPrint: boolean },
-): Promise<ActionResult<ReceiptBundleDelivery>> {
-  try {
-    await requirePage('fees', 'print');
-
-    const parsed = receiptBundleSchema.safeParse(input);
-    if (!parsed.success) return invalid(parsed.error);
-    const { from, to, receiptIds } = parsed.data;
-
-    /*
-     * The day book decides what is in the range — this does not ask again.
-     *
-     * It owns the one definition of a school day (`paid_on` in the school's own
-     * calendar, not `created_at` on the server's) and of which receipts fall in
-     * it. A second query here would be a second answer, and the day the two
-     * disagreed the file would be missing a receipt the screen above it had
-     * just listed.
-     */
-    const book = await loadDayBook(from, to);
-
-    const picked = receiptIds?.length ? new Set(receiptIds) : null;
-    /*
-     * Oldest first. The day book reads newest-first because a clerk opening it
-     * wants the payment they just took at the top; a BUNDLE reads like the
-     * receipt book it is filed beside, which runs forwards.
-     */
-    const rows = book.rows.filter((row) => !picked || picked.has(row.id)).reverse();
-
-    if (rows.length === 0) {
-      return fail(
-        picked
-          ? 'None of the selected receipts are in this range any more. Reload the day book and try again.'
-          : 'Nothing was collected in this range, so there are no receipts to save.',
-      );
-    }
-
-    /*
-     * Refused rather than truncated.
-     *
-     * A file that silently held the first two hundred of three hundred receipts
-     * would be filed as "the day", and the missing hundred would be discovered
-     * by an auditor rather than here. Narrowing the range is one field on the
-     * screen this was pressed from.
-     */
-    if (rows.length > RECEIPT_BUNDLE_LIMIT) {
-      return fail(
-        `That range holds ${rows.length} receipts and at most ${RECEIPT_BUNDLE_LIMIT} fit in one file. ` +
-          `Narrow the dates, or tick the rows you need.`,
-      );
-    }
-
-    const stamp = picked ? `${from}-selected` : from === to ? from : `${from}-to-${to}`;
-    const filename = `receipts-${stamp}`
-      .replace(/[^\w.-]+/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '');
-
-    const bundle = await renderReceiptBundle(
-      rows.map((row) => row.id),
-      { title: filename, autoPrint: options.autoPrint },
-    );
-
-    if (bundle.count === 0) {
-      return fail('None of those receipts could be rendered. Try printing one of them on its own.');
-    }
-
-    return ok({
-      delivery: options.autoPrint ? 'print' : 'file',
-      html: bundle.html,
-      filename,
-      count: bundle.count,
-      missing: bundle.missing,
-      designs: bundle.designs,
-    });
-  } catch (error) {
-    if (isRedirectError(error)) throw error;
-    return failed(error, { action: 'deliverReceiptBundle' });
-  }
-}
-
 /* -------------------------------------------------------------------------- */
 /* A ticked set of receipts, as one document                                  */
 /* -------------------------------------------------------------------------- */
@@ -11599,10 +11471,8 @@ async function deliverReceiptBundle(
 /**
  * The same stack, from rows a clerk ticked rather than from a date range.
  *
- * ── Why this is not `deliverReceiptBundle` ─────────────────────────────────
- * That one answers a question about a DAY, and it is right that it does: the
- * day book owns what a school day means, and the bundle it produces is filed as
- * "the 12th". The collection register asks a different question. It is every
+ * ── Why ticked rows ────────────────────────────────────────────────────────
+ * The collection register asks a different question from a date range. It is every
  * receipt raised, filtered by mode, by class, by status and by date at the same
  * time, and what a clerk wants out of it is "these eleven" — the ones they just
  * narrowed to, which is not a range and cannot be expressed as one.
@@ -11650,7 +11520,7 @@ async function deliverReceiptStack(
     const ids = [...new Set(parsed.data.receiptIds)];
 
     /*
-     * Refused rather than truncated, for the reason the day book gives: a file
+     * Refused rather than truncated, because a file
      * silently holding the first two hundred of three hundred would be filed as
      * though it were all of them.
      */

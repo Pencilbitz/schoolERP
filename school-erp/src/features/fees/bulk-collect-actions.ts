@@ -626,7 +626,6 @@ export async function importFeeCollection(
 
   revalidatePath('/fees/collect');
   revalidatePath('/fees/collection');
-  revalidatePath('/fees/daybook');
   revalidatePath('/fees');
 
   return ok({ collected, failed, total });

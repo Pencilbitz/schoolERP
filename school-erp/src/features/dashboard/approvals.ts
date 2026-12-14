@@ -2,8 +2,6 @@ import 'server-only';
 
 import { getMessageApprovalSettings } from '@/features/communication/approval-settings';
 import { loadExamEntryScope, maySign } from '@/features/exams/entry-scope';
-import { loadFeePolicy } from '@/features/fees/collection-rules-data';
-import { inFeeYear } from '@/features/fees/year-scope';
 import { getMyStaffId } from '@/features/leave/queries';
 import { getAcademicYear, type AcademicYearOption } from '@/lib/academic-year';
 import { can, canApprove, canEdit, type AccessContext } from '@/lib/auth/permissions';
@@ -130,9 +128,6 @@ function failed(what: string, error: { message: string } | null): boolean {
   return true;
 }
 
-const plural = (n: number, one: string, many: string) =>
-  `${formatNumber(n)} ${n === 1 ? one : many}`;
-
 export async function loadMyApprovals(
   ctx: AccessContext,
   profileId: string,
@@ -144,20 +139,18 @@ export async function loadMyApprovals(
 
   const env: Env = { supabase, ctx, profileId, schoolId, staffId, year: selected };
 
-  const [staffLeave, studentLeave, fees, messages, marks, myLeave, myFees, myMessages, myMarks] =
+  const [staffLeave, studentLeave, messages, marks, myLeave, myMessages, myMarks] =
     await Promise.all([
       waitingStaffLeave(env),
       waitingStudentLeave(env),
-      waitingFees(env),
       waitingMessages(env),
       waitingMarks(env),
       mineLeave(env),
-      mineFees(env),
       mineMessages(env),
       mineMarks(env),
     ]);
 
-  const waiting = [staffLeave, studentLeave, fees, messages, marks].filter(
+  const waiting = [staffLeave, studentLeave, messages, marks].filter(
     (queue): queue is WaitingQueue => queue !== null,
   );
 
@@ -167,7 +160,7 @@ export async function loadMyApprovals(
    * others appear once there is something in them: a teacher who has never
    * raised a refund does not need a row telling her so.
    */
-  const requests = [myLeave, myFees, myMessages, myMarks].filter(
+  const requests = [myLeave, myMessages, myMarks].filter(
     (kind): kind is MyRequestKind => kind !== null && (kind.key === 'leave' || sizeOf(kind.tally) > 0),
   );
 
@@ -295,72 +288,6 @@ async function waitingStudentLeave(env: Env): Promise<WaitingQueue | null> {
   };
 }
 
-/**
- * The fee hub's four queues, counted the way `/fees/approvals` counts them —
- * the selected year, and only the queues the school has switched on — less the
- * reader's own requests while four-eyes holds.
- */
-async function waitingFees(env: Env): Promise<WaitingQueue | null> {
-  const { supabase, ctx, schoolId, profileId, year } = env;
-  if (!canApprove(ctx, 'fees')) return null;
-
-  const { approvals } = await loadFeePolicy(schoolId);
-  const yearId = year?.id ?? null;
-  const notMine = `requested_by.is.null,requested_by.neq.${profileId}`;
-
-  const concessions = () => {
-    const q = supabase
-      .from('student_fee_concessions')
-      .select('id, students!inner(academic_session_id)', { count: 'exact', head: true })
-      .eq('status', 'pending')
-      .eq('students.academic_session_id', yearId ?? '');
-    return approvals.four_eyes ? q.or(notMine) : q;
-  };
-  const waivers = () => {
-    const q = supabase.from('fee_waivers').select('id', { count: 'exact', head: true }).eq('status', 'pending');
-    return inFeeYear(approvals.four_eyes ? q.or(notMine) : q, yearId);
-  };
-  const refunds = () => {
-    const q = supabase.from('fee_refunds').select('id', { count: 'exact', head: true }).eq('status', 'pending');
-    return inFeeYear(approvals.four_eyes ? q.or(notMine) : q, yearId);
-  };
-  const cancellations = () => {
-    const q = supabase
-      .from('fee_cancellation_requests')
-      .select('id, students!inner(academic_session_id)', { count: 'exact', head: true })
-      .eq('status', 'pending')
-      .eq('students.academic_session_id', yearId ?? '');
-    return approvals.four_eyes ? q.or(notMine) : q;
-  };
-
-  const none = Promise.resolve({ count: 0, error: null });
-  const [c, w, r, x] = await Promise.all([
-    approvals.concession_approval ? concessions() : none,
-    approvals.waiver_approval ? waivers() : none,
-    approvals.refund_approval ? refunds() : none,
-    approvals.cancel_queue ? cancellations() : none,
-  ]);
-  if ([c, w, r, x].some((result) => failed('fee queue', result.error))) return null;
-
-  const parts = [
-    { n: c.count ?? 0, one: 'concession', many: 'concessions' },
-    { n: w.count ?? 0, one: 'write-off', many: 'write-offs' },
-    { n: r.count ?? 0, one: 'refund', many: 'refunds' },
-    { n: x.count ?? 0, one: 'cancellation', many: 'cancellations' },
-  ].filter((part) => part.n > 0);
-
-  return {
-    key: 'fees',
-    label: 'Fee approvals',
-    hint:
-      parts.length > 0
-        ? parts.map((part) => plural(part.n, part.one, part.many)).join(', ')
-        : 'Concessions, write-offs, refunds and cancellations',
-    count: parts.reduce((sum, part) => sum + part.n, 0),
-    href: '/fees/approvals',
-  };
-}
-
 /** Messages held for a signature — every one, as the Waiting tab shows them. */
 async function waitingMessages(env: Env): Promise<WaitingQueue | null> {
   const { supabase, ctx, schoolId, profileId } = env;
@@ -468,34 +395,6 @@ async function mineLeave(env: Env): Promise<MyRequestKind | null> {
     label: 'Leave',
     href: '/staff/leave',
     tally: tally(data ?? [], STANDARD),
-  };
-}
-
-/** Concessions, write-offs, refunds and cancellations you raised. */
-async function mineFees(env: Env): Promise<MyRequestKind | null> {
-  const { supabase, ctx, profileId, year } = env;
-  if (!can(ctx, 'fees')) return null;
-
-  const window = pendingOrDecidedIn(year, 'status', 'pending');
-  const scoped = <Q extends { or(filter: string): Q; limit(n: number): Q }>(query: Q) =>
-    (window ? query.or(window) : query).limit(1000);
-
-  const results = await Promise.all([
-    scoped(supabase.from('student_fee_concessions').select('status').eq('requested_by', profileId)),
-    scoped(supabase.from('fee_waivers').select('status').eq('requested_by', profileId)),
-    scoped(supabase.from('fee_refunds').select('status').eq('requested_by', profileId)),
-    scoped(supabase.from('fee_cancellation_requests').select('status').eq('requested_by', profileId)),
-  ]);
-  if (results.some((result) => failed('my fee requests', result.error))) return null;
-
-  return {
-    key: 'fees',
-    label: 'Fee requests',
-    href: '/fees/approvals',
-    tally: results.reduce(
-      (sum, result) => add(sum, tally((result.data ?? []) as { status: string }[], STANDARD)),
-      { ...ZERO },
-    ),
   };
 }
 

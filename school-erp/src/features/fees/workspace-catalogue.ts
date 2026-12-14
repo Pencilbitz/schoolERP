@@ -1,6 +1,5 @@
 import {
   Banknote,
-  BookOpen,
   ChartNoAxesColumn,
   CircleOff,
   HandCoins,
@@ -60,7 +59,6 @@ export const FEE_WORKSPACE: FeeWorkSection[] = [
       { title: 'Overview', icon: LayoutDashboard, href: '/fees' },
       { title: 'Collect fee', icon: HandCoins, href: '/fees/collect' },
       { title: 'Receipts', icon: Receipt, href: '/fees/collection' },
-      { title: 'Day book', icon: BookOpen, href: '/fees/daybook' },
     ],
   },
   {

@@ -139,7 +139,7 @@ export interface WidgetFamily {
  * sidebar uses, so a reader hunting for "the fee one" looks in the same place
  * in both.
  */
-export const WIDGET_FAMILIES: readonly WidgetFamily[] = [
+const ALL_WIDGET_FAMILIES: readonly WidgetFamily[] = [
   {
     id: 'attendance',
     label: 'Attendance',
@@ -252,6 +252,13 @@ export const WIDGET_FAMILIES: readonly WidgetFamily[] = [
 
 export type WidgetFamilyId = (typeof WIDGET_FAMILIES)[number]['id'];
 
+/** Modules hidden from the dashboards. Take one out of this list to bring it back. */
+const HIDDEN_PAGES: readonly PageKey[] = ['library', 'inventory'];
+
+export const WIDGET_FAMILIES = ALL_WIDGET_FAMILIES.filter(
+  (family) => !HIDDEN_PAGES.includes(family.page),
+);
+
 export const FAMILY_BY_ID: Record<string, WidgetFamily> = Object.fromEntries(
   WIDGET_FAMILIES.map((family) => [family.id, family]),
 );
@@ -307,7 +314,7 @@ export interface WidgetDef {
  * shows and what a fresh board inherits, so it is worth it being the order
  * somebody would actually read the module in.
  */
-export const WIDGET_CATALOGUE: readonly WidgetDef[] = [
+const ALL_WIDGETS: readonly WidgetDef[] = [
   /* ── Attendance ─────────────────────────────────────────────────────────── */
   {
     id: 'att-rate',
@@ -1147,6 +1154,10 @@ export const WIDGET_CATALOGUE: readonly WidgetDef[] = [
     icon: Wrench,
   },
 ] as const;
+
+export const WIDGET_CATALOGUE: readonly WidgetDef[] = ALL_WIDGETS.filter(
+  (widget) => !HIDDEN_PAGES.includes(widget.page),
+);
 
 export const WIDGET_BY_ID: Record<string, WidgetDef> = Object.fromEntries(
   WIDGET_CATALOGUE.map((widget) => [widget.id, widget]),

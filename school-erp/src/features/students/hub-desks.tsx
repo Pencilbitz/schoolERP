@@ -41,7 +41,6 @@ import { canView, type AccessContext, type PageKey } from '@/lib/auth/permission
 
 const DESKS: { href: string; label: string; icon: AppIcon; page: PageKey }[] = [
   { href: '/students/dashboard', label: 'Dashboard', icon: BarChart3, page: 'students' },
-  { href: '/students/family', label: 'Siblings', icon: UsersRound, page: 'students' },
   { href: '/students/id-cards', label: 'Identity cards', icon: IdCard, page: 'students' },
   {
     href: '/students/letters',

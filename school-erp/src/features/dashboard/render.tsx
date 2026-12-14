@@ -2189,7 +2189,6 @@ export function renderWidget(id: string, scope: RenderContext): ReactNode | null
           icon={def.icon}
           title="Recent activity"
           description="What people have been changing."
-          more={{ href: '/settings/audit', label: 'Audit trail' }}
         >
           {activity.length === 0
             ? nothing('Nothing logged yet', 'Changes across the school appear here as they happen.')

@@ -11,7 +11,6 @@ import {
   IndianRupee,
   Megaphone,
   Network,
-  Package,
   Percent,
   Receipt,
   Send,
@@ -602,14 +601,6 @@ export default async function SchoolOverviewPage({
         href: '/students/exits',
         late: false,
         action: 'Issue',
-      },
-      showFees && {
-        label: 'Refunds awaiting a signature',
-        hint: 'Approved money that has not gone back',
-        value: fees?.refunds?.pending?.n ?? 0,
-        href: '/fees/approvals',
-        late: false,
-        action: 'Approve',
       },
       showFees && {
         label: 'Challans issued and unpaid',
@@ -1808,7 +1799,6 @@ export default async function SchoolOverviewPage({
                 label="Siblings on the roll"
                 value={formatNumber(students?.siblings ?? 0)}
                 hint="Families with more than one child here"
-                href="/students/family"
               />
             )}
             {showAttendance && (
@@ -1859,7 +1849,6 @@ export default async function SchoolOverviewPage({
                 { href: '/attendance/dashboard', label: 'Attendance', icon: ClipboardList, page: 'attendance', tone: 'var(--success)' },
                 { href: '/exams/dashboard', label: 'Exams', icon: CalendarClock, page: 'exams', tone: 'var(--primary)' },
                 { href: '/fees', label: 'Fee Counter', icon: IndianRupee, page: 'fees', tone: 'var(--success)' },
-                { href: '/inventory/dashboard', label: 'Inventory', icon: Package, page: 'inventory', tone: 'var(--info)' },
                 { href: '/communication/dashboard', label: 'Messages', icon: Network, page: 'communication', tone: 'var(--destructive)' },
               ] as const
             )
@@ -2441,7 +2430,6 @@ export default async function SchoolOverviewPage({
                 title="Recent activity"
                 description="Changes across every module."
                 tone="neutral"
-                more={{ href: '/settings/audit', label: 'Full audit trail' }}
               >
                 <ActivityFeed entries={activity.slice(0, 6)} />
               </GlassPanel>
@@ -2803,11 +2791,6 @@ export default async function SchoolOverviewPage({
                       label="Late fees within it"
                       value={formatCurrency(fees?.fines ?? 0)}
                       href="/fees/fines"
-                    />
-                    <StatRow
-                      label="Refunds awaiting a signature"
-                      value={formatNumber(fees?.refunds?.pending?.n ?? 0)}
-                      href="/fees/approvals"
                     />
                   </div>
                 </div>

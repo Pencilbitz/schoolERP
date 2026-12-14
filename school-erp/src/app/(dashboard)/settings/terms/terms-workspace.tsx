@@ -141,7 +141,6 @@ const TONES = {
     label: 'Running now',
     icon: CircleDot,
     badge: 'success',
-    rail: 'bg-success',
     chip: 'bg-success-subtle text-success-strong ring-success/25',
     card: 'border-success/40 bg-success-subtle/35',
     bar: 'bg-success text-success-foreground',
@@ -151,7 +150,6 @@ const TONES = {
     label: 'Upcoming',
     icon: Clock,
     badge: 'info',
-    rail: 'bg-info',
     chip: 'bg-info-subtle text-info-strong ring-info/25',
     card: 'border-info/30 hover:bg-info-subtle/25',
     bar: 'bg-info text-info-foreground',
@@ -161,7 +159,6 @@ const TONES = {
     label: 'Finished',
     icon: CheckCircle2,
     badge: 'secondary',
-    rail: 'bg-border',
     chip: 'bg-muted text-muted-foreground ring-border',
     card: 'hover:bg-accent/20',
     bar: 'bg-muted-foreground/45 text-background',
@@ -171,7 +168,6 @@ const TONES = {
     label: 'Switched off',
     icon: PauseCircle,
     badge: 'outline',
-    rail: 'bg-muted-foreground/30',
     chip: 'bg-muted text-muted-foreground ring-border',
     card: 'border-dashed bg-surface/50',
     bar: 'bg-muted-foreground/25 text-muted-foreground',
@@ -634,10 +630,9 @@ function TermCard({
     key === 'running' ? Math.round(progressOf(term.start_date!, term.end_date!, today)) : null;
 
   return (
-    <Card className={cn('relative gap-4 overflow-hidden transition-colors', tone.card)}>
-      <span className={cn('absolute inset-y-0 left-0 w-1.5', tone.rail)} aria-hidden />
+    <Card className={cn('gap-4 transition-colors', tone.card)}>
 
-      <CardContent className="space-y-3 pl-6">
+      <CardContent className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
             <span

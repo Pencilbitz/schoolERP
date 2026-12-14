@@ -27,7 +27,6 @@ import {
   UsersRound,
   type AppIcon,
 } from '@/components/icons';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, type CSSProperties } from 'react';
 
@@ -1209,11 +1208,7 @@ function MembersTab({ members, roleName }: { members: RoleMember[]; roleName: st
   if (members.length === 0) {
     return (
       <section className="surface-card p-5 text-sm text-muted-foreground">
-        Nobody holds {roleName} yet. Assign it from{' '}
-        <Link href="/settings/role-assignment" className="font-medium underline underline-offset-4">
-          Role assignment
-        </Link>
-        .
+        Nobody holds {roleName} yet.
       </section>
     );
   }

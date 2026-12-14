@@ -176,7 +176,7 @@ export function AccountTabs({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.22, delay: index * 0.04, ease: 'easeOut' }}
               className={cn(
-                'group relative flex items-center gap-3 overflow-hidden rounded-xl border p-4 text-left',
+                'group flex items-center gap-3 rounded-xl border p-4 text-left',
                 'transition-[background-color,border-color,box-shadow] outline-none',
                 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
                 open
@@ -184,14 +184,6 @@ export function AccountTabs({
                   : 'border-border bg-card hover:border-border/60 hover:bg-accent/25',
               )}
             >
-              {/* The rail that says which desk is open, read before any word is. */}
-              <span
-                className={cn(
-                  'absolute inset-y-0 left-0 w-1 transition-colors',
-                  open ? 'bg-primary' : 'bg-transparent',
-                )}
-                aria-hidden
-              />
 
               <span
                 className={cn(

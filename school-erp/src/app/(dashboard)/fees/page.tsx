@@ -7,7 +7,6 @@ import {
   Coins,
   FileMinus2,
   Gauge,
-  HandCoins,
   Landmark,
   Layers,
   PenLine,
@@ -29,7 +28,6 @@ import { ChartWell, DashField, GlassPanel, StatRow } from '@/components/dashboar
 import { DashHero } from '@/components/dashboard/hero';
 import { Meter } from '@/components/dashboard/meter';
 import { MetricTile } from '@/components/dashboard/metric-tile';
-import { STATUS } from '@/components/dashboard/palette';
 import { RecordList } from '@/components/dashboard/record-list';
 import { ShareBar } from '@/components/dashboard/share-bar';
 import { TrendArea } from '@/components/dashboard/trend-area';
@@ -186,10 +184,6 @@ export default async function FeesDashboardPage() {
 
   const { recent: last30, queues, window } = analytics;
 
-  /** Everything sitting on somebody's desk. The one number a principal wants. */
-  const waiting =
-    (refundsPending?.n ?? 0) + queues.waivers.n + queues.concessions.n + queues.cancellations.n;
-
   const period = year.selected ? ` in ${year.selected.name}` : '';
   const since = `${formatDate(window.from)} – ${formatDate(window.to)}`;
 
@@ -239,7 +233,7 @@ export default async function FeesDashboardPage() {
           value={money(stats?.today)}
           icon={Banknote}
           tone={statsError ? 'neutral' : 'success'}
-          href="/fees/daybook"
+          href="/fees/collection"
           // The last fortnight of the window, so the tile answers "and is that a
           // normal day?" rather than only "how much".
           trend={last30.byDay.slice(-14).map((point) => point.value)}
@@ -478,7 +472,7 @@ export default async function FeesDashboardPage() {
     {
       id: 'adhoc',
       title: 'Adhoc charges raised',
-      span: 4,
+      span: 6,
       node: (
         <MetricTile
           className="h-full"
@@ -499,7 +493,7 @@ export default async function FeesDashboardPage() {
     {
       id: 'backdated',
       title: 'Back-dated receipts',
-      span: 4,
+      span: 6,
       node: (
         <MetricTile
           className="h-full"
@@ -508,7 +502,7 @@ export default async function FeesDashboardPage() {
           value={formatNumber(last30.backdated)}
           icon={CalendarClock}
           tone={last30.backdated > 0 ? 'warning' : 'neutral'}
-          href="/fees/daybook"
+          href="/fees/collection"
           hint={
             last30.backdated > 0
               ? `Dated before the day they were keyed, in the last ${window.days} days`
@@ -517,28 +511,6 @@ export default async function FeesDashboardPage() {
         />
       ),
     },
-    {
-      id: 'waiting',
-      title: 'Waiting on a signature',
-      span: 4,
-      node: (
-        <MetricTile
-          className="h-full"
-          index={13}
-          label="Waiting on a signature"
-          value={formatNumber(waiting)}
-          icon={HandCoins}
-          tone={waiting > 0 ? 'warning' : 'success'}
-          href="/fees/waivers/approve"
-          hint={
-            waiting > 0
-              ? 'Refunds, waivers, concessions and cancellations together'
-              : 'Every request has been decided'
-          }
-        />
-      ),
-    },
-
     /* ---- The charts ----------------------------------------------------- */
 
     {
@@ -625,7 +597,7 @@ export default async function FeesDashboardPage() {
           title="The counter, day by day"
           description={`Money in each day over the last ${window.days} days — ${since}.`}
           tone="success"
-          more={{ href: '/fees/daybook', label: 'Day book' }}
+          more={{ href: '/fees/collection', label: 'Receipts' }}
         >
           {last30.collected > 0 ? (
             <ChartWell>
@@ -748,82 +720,16 @@ export default async function FeesDashboardPage() {
       ),
     },
     {
-      id: 'queues',
-      title: 'Waiting on a signature',
-      span: 4,
-      node: (
-        <GlassPanel
-          className="h-full"
-          title="Waiting on a signature"
-          description="Each of these is someone at a counter who cannot complete their work."
-          tone={waiting > 0 ? 'warning' : 'success'}
-          /* The hub, not the waiver queue. This panel counts four queues and
-             used to send all four to one of them, so a reader who came for the
-             three pending concessions landed on an empty waiver list and
-             concluded the count was wrong. */
-          more={{ href: '/fees/approvals', label: 'Check requests' }}
-        >
-          <div className="space-y-3">
-            {/* Four queues, one unit — people waiting — so they are drawn
-                against a common baseline and the longest one is visible without
-                reading four figures. Counted, not totalled by value: an approver
-                works through decisions, and one large refund is still one
-                signature. */}
-            <BarList
-            data={[
-              {
-                label: 'Refunds',
-                hint: refundsPending?.n ? formatCurrency(refundsPending.amount) : undefined,
-                value: refundsPending?.n ?? 0,
-                href: '/fees/refunds',
-              },
-              {
-                label: 'Waivers',
-                hint: queues.waivers.n ? formatCurrency(queues.waivers.amount) : undefined,
-                value: queues.waivers.n,
-                href: '/fees/waivers/approve',
-              },
-              {
-                label: 'Concessions',
-                hint: 'nothing is discounted until signed',
-                value: queues.concessions.n,
-                href: '/fees/concessions/approve',
-              },
-              {
-                label: 'Receipt cancellations',
-                hint: queues.cancellations.n
-                  ? formatCurrency(queues.cancellations.amount)
-                  : undefined,
-                value: queues.cancellations.n,
-                href: '/fees/cancel',
-              },
-              ].sort((a, b) => b.value - a.value)}
-              format={formatNumber}
-              measure="Decisions waiting on an approver"
-              slot={STATUS.warning}
-            />
-            <div className="border-t border-border/50 pt-2">
-              <StatRow
-                label="Refunds approved and paid"
-                value={formatCurrency(queues.refundsApproved.amount)}
-                hint={`${formatNumber(queues.refundsApproved.n)} refunds${period}`}
-              />
-            </div>
-          </div>
-        </GlassPanel>
-      ),
-    },
-    {
       id: 'collectors',
       title: 'Who took the money',
-      span: 4,
+      span: 6,
       node: (
         <GlassPanel
           className="h-full"
           title="Who took the money"
           description={`By the person who keyed the receipt, over the last ${window.days} days.`}
           tone="info"
-          more={{ href: '/fees/daybook', label: 'Day book' }}
+          more={{ href: '/fees/collection', label: 'Receipts' }}
         >
           {last30.byCollector.length ? (
             <div className="space-y-3">
@@ -857,7 +763,7 @@ export default async function FeesDashboardPage() {
     {
       id: 'weekday',
       title: 'Which days are busy',
-      span: 4,
+      span: 6,
       node: (
         <GlassPanel
           className="h-full"
@@ -1105,29 +1011,6 @@ export default async function FeesDashboardPage() {
           },
         ]}
       />
-
-      {waiting > 0 && (
-        <GlassPanel tone="warning">
-          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-medium">
-                {formatNumber(waiting)} fee requests need a decision
-              </p>
-              <p className="text-sm text-muted-foreground">
-                See refund, fee waiver, discount and receipt cancellation requests that need a decision.
-              </p>
-            </div>
-            <Button asChild variant="outline">
-              {/* Same reason as the panel above: the sentence beside it names
-                  four queues. */}
-              <Link href="/fees/approvals">
-                <HandCoins className="size-4" aria-hidden />
-                Work the approvals
-              </Link>
-            </Button>
-          </div>
-        </GlassPanel>
-      )}
 
       <ArrangeableDashboard widgets={widgets} />
     </DashField>

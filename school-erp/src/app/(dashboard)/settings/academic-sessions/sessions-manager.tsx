@@ -62,12 +62,12 @@ import type { AcademicSessionRow } from '@/types/database';
  * A session is in one of three states, and each owns a colour: the year the
  * school is running, a year open for admissions, and a year that is neither.
  * The palette is the dashboard's tile palette — emerald for identity, blue for
- * note — so a rail means the same thing on every screen that uses one.
+ * note — so a colour means the same thing on every screen that uses one.
  */
 const TONES = {
-  active: { rail: 'bg-primary', wash: 'bg-primary-subtle text-primary-subtle-foreground' },
-  open: { rail: 'bg-info', wash: 'bg-info-subtle text-info-strong' },
-  past: { rail: 'bg-border', wash: 'bg-muted text-muted-foreground' },
+  active: { wash: 'bg-primary-subtle text-primary-subtle-foreground' },
+  open: { wash: 'bg-info-subtle text-info-strong' },
+  past: { wash: 'bg-muted text-muted-foreground' },
 } as const;
 
 interface SessionsManagerProps {
@@ -128,18 +128,13 @@ export function SessionsManager({ sessions, classCounts, canEdit }: SessionsMana
               <Card
                 key={row.id}
                 className={cn(
-                  'relative overflow-hidden transition-colors',
+                  'transition-colors',
                   row.is_active ? 'border-primary/45 bg-primary-subtle/35' : 'hover:bg-accent/20',
                 )}
                 style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
               >
-                {/* The colour down the left edge is the card's state, readable
-                    before a single word is: emerald is this year, blue is a
-                    year taking admissions, grey is one that is neither. Same
-                    rail the dashboard tiles use, for the same reason. */}
-                <span className={cn('absolute inset-y-0 left-0 w-1', tone.rail)} aria-hidden />
 
-                <CardContent className="space-y-3 pl-5">
+                <CardContent className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
                       <span

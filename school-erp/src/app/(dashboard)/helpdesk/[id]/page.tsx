@@ -114,12 +114,9 @@ export default async function TicketDetailPage({
             <TicketPriorityChip priority={ticket.priority} />
             <TicketDoorChip raisedAs={ticket.raisedAs} />
             {ticket.whatsappNumber && (
-              <Link
-                href={`/communication/whatsapp?with=${ticket.whatsappNumber.replace(/\D/g, '').slice(-10)}`}
-                className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-700 hover:underline dark:text-emerald-300"
-              >
-                raised on WhatsApp — open chat
-              </Link>
+              <span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                raised on WhatsApp
+              </span>
             )}
             {ticket.reopenedCount > 0 && (
               <span className="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">

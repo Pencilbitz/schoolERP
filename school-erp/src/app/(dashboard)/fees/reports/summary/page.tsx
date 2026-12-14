@@ -257,11 +257,7 @@ export default async function FeeCollectionDashboardPage({
           <div className="space-y-2 text-xs text-muted-foreground">
             <p>
               A day runs midnight to midnight in the school’s own timezone (IST), not the
-              server’s — the same boundary the{' '}
-              <Link href="/fees/daybook" className="underline">
-                Day Book
-              </Link>{' '}
-              uses, so the two always reconcile. Cancelled receipts are excluded from Collected
+              server’s. Cancelled receipts are excluded from Collected
               and reported separately. A refund counts in the period it was approved, which is
               when the money actually left.
             </p>

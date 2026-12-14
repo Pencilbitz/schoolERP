@@ -37,12 +37,10 @@ import {
   DialogSection,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Form, FormDescription, FormLabel } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Form } from '@/components/ui/form';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { createCalendarEvent, updateCalendarEvent } from '@/features/calendar/actions';
 import {
-  COLOR_SWATCHES,
   EVENT_TYPES,
   EVENT_TYPE_META,
   MAX_OCCURRENCES,
@@ -376,7 +374,7 @@ export function CalendarEventDialog({
     applyKind(kind, false);
   }
 
-  /** Changing the type re-suggests the colour, and the kind until one is chosen. */
+  /** Changing the type sets the colour, and the kind until one is chosen. */
   function onTypeChange(next: string | null) {
     const meta = EVENT_TYPE_META.get(next as HolidayType);
     if (!meta) return;
@@ -636,14 +634,13 @@ export function CalendarEventDialog({
             </DialogSection>
 
             <DialogSection title="Details">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-4">
                 <TextField
                   control={form.control}
                   name="name"
                   label="Event name"
                   placeholder={isLeave ? 'Diwali holidays' : 'Annual Sports Day'}
                   required
-                  className="sm:col-span-2"
                 />
 
                 <SelectField
@@ -654,12 +651,6 @@ export function CalendarEventDialog({
                   options={typeOptions}
                   description={typeMeta?.description}
                   onValueChange={onTypeChange}
-                />
-
-                <ColourPicker
-                  value={values.color ?? '#64748b'}
-                  onChange={(color) => form.setValue('color', color, { shouldDirty: true })}
-                  error={form.formState.errors.color?.message}
                 />
               </div>
             </DialogSection>
@@ -1061,65 +1052,6 @@ function FooterSummary({
     audienceCount === 0 ? 'whole school' : `${audienceCount} selected`,
   ].filter(Boolean);
   return <>{parts.join(' · ')}</>;
-}
-
-/**
- * The colour, as twelve swatches and an escape hatch.
- *
- * A bare `<input type="color">` is the smaller component and produces a
- * calendar in twelve shades of nearly-white, because the OS picker opens on
- * whatever was used last and there is nothing steering the choice. The swatches
- * are the Tailwind 500s — they hold up against both themes — and the text input
- * is still there for a school with a house colour to match.
- */
-function ColourPicker({
-  value,
-  onChange,
-  error,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  error?: string;
-}) {
-  return (
-    <div className="space-y-2">
-      <FormLabel>Colour</FormLabel>
-      <div className="flex flex-wrap items-center gap-1.5">
-        {COLOR_SWATCHES.map((swatch) => {
-          const active = swatch.value.toLowerCase() === value.toLowerCase();
-          return (
-            <button
-              key={swatch.value}
-              type="button"
-              title={swatch.name}
-              aria-label={swatch.name}
-              aria-pressed={active}
-              onClick={() => onChange(swatch.value)}
-              className={cn(
-                'flex size-6 items-center justify-center rounded-full ring-offset-background transition hover:scale-110',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                active && 'ring-2 ring-foreground ring-offset-2',
-              )}
-              style={{ backgroundColor: swatch.value }}
-            >
-              {active && <Check className="size-3.5 text-white drop-shadow" aria-hidden />}
-            </button>
-          );
-        })}
-        <Input
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="h-7 w-24 font-mono text-xs"
-          aria-label="Colour hex code"
-        />
-      </div>
-      {error ? (
-        <p className="text-sm text-destructive">{error}</p>
-      ) : (
-        <FormDescription>The dot beside this event everywhere it appears.</FormDescription>
-      )}
-    </div>
-  );
 }
 
 /** Nothing ticked means the whole school — said in words, not left to inference. */

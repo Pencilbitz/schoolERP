@@ -32,7 +32,10 @@ function ScrollArea({
           `!important`: the display it is overriding is an inline style. */}
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
-        className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-1 [&>div]:block!"
+        // `relative` keeps absolutely positioned children (the hidden input
+        // Radix puts beside each checkbox in a form) inside the scroller. Without
+        // it they escape the clip and add blank space to whatever holds the list.
+        className="relative size-full rounded-[inherit]transition-[color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-1 [&>div]:block!"
       >
         {children}
       </ScrollAreaPrimitive.Viewport>

@@ -159,10 +159,6 @@ export default async function FeeCollectionPage() {
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning-strong" aria-hidden />
           <span>
             Summary covers the latest {LIMIT} receipts.{' '}
-            <Link href="/fees/daybook" className="underline">
-              Day book
-            </Link>
-            {' · '}
             <Link href="/fees/reports" className="underline">
               Fee reports
             </Link>

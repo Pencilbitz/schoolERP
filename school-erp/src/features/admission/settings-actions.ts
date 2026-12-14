@@ -270,7 +270,7 @@ export async function saveAdmissionOptions(input: unknown): Promise<ActionResult
       revalidatePath('/admission/family');
       return fail(
         `The setting was saved, but the existing records could not be matched for ${sweepFailed.join(' or ')} just now. ` +
-          'Open Admission → Siblings & staff children and use Check every record, or save this page once more.',
+          'Save this page once more to try again.',
       );
     }
 

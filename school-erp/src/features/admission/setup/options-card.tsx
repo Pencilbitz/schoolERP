@@ -109,7 +109,7 @@ const SWITCHES: {
     icon: UsersRound,
     label: 'Ask whether the child already has a brother or sister here',
     detail:
-      'Matches the application against the students already enrolled, by the parents\u2019 names, the mobile and the email. Shown beside the record and on Admission \u2192 Siblings & staff children.',
+      'Matches the application against the students already enrolled, by the parents\u2019 names, the mobile and the email. Shown beside the record.',
     live: true,
   },
   {
@@ -117,7 +117,7 @@ const SWITCHES: {
     icon: UsersRound,
     label: 'Recognise a child whose father or mother works here',
     detail:
-      'Matches the parents named on an application against the staff list, using name, mobile number, email and spouse name. The result is shown beside the record and under Admission, Siblings and staff children. Nothing is applied automatically, neither a concession nor a seat.',
+      'Matches the parents named on an application against the staff list, using name, mobile number, email and spouse name. The result is shown beside the record. Nothing is applied automatically, neither a concession nor a seat.',
     live: true,
   },
   {

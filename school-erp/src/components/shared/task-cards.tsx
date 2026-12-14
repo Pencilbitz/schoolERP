@@ -15,7 +15,7 @@ interface TaskCard {
 export function TaskCards({ label, tasks }: { label: string; tasks: TaskCard[] }) {
   const compact = tasks.length <= 2;
   return (
-    <nav aria-label={label} className={cn('grid gap-3 sm:grid-cols-2', !compact && 'xl:grid-cols-4')}>
+    <nav aria-label={label} className={cn('grid gap-3 sm:grid-cols-2', !compact && (tasks.length === 3 ? 'lg:grid-cols-3' : 'xl:grid-cols-4'))}>
       {tasks.map(({ href, title, description, icon: Icon, primary }) => (
         <Link
           key={href}

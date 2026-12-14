@@ -137,7 +137,6 @@ export const ROUTE_PATTERNS: readonly string[] = [
   '/fees/concessions/approvers',
   '/fees/concessions/assign',
   '/fees/concessions/new',
-  '/fees/daybook',
   '/fees/dues',
   '/fees/fines',
   '/fees/fines/[id]',

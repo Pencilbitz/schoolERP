@@ -393,84 +393,13 @@ export const PRIMARY_NAV: NavItem[] = [
     group: 'money',
     tone: 'success',
   },
-  {
-    href: '/front-office',
-    label: 'Front Desk',
-    icon: IdCard,
-    page: 'front_office',
-    group: 'daily',
-    tone: 'info',
-  },
-  {
-    /*
-     * One row for what used to be three: Inventory, Purchases and Transactions.
-     *
-     * They were never three jobs. The same storekeeper raises a request, turns
-     * it into an order, receives the goods against it, books the bill and then
-     * issues the stock — one errand that crossed three top-level rows and made
-     * the reader guess which of them owned the step they were on. Worse, the
-     * rows lied about the split: Transactions redirected into /inventory, and
-     * Purchases' own submenu pointed at two screens that do not exist.
-     *
-     * `covers` is what makes the merge real rather than cosmetic — /purchases
-     * and /transactions keep their URLs and now light this row.
-     */
-    href: '/inventory',
-    label: 'Inventory Store',
-    icon: Package,
-    page: 'inventory',
-    covers: ['/purchases', '/transactions'],
-    group: 'operations',
-    tone: 'warning',
-  },
-  {
-    href: '/library',
-    label: 'Library',
-    icon: BookMarked,
-    page: 'library',
-    group: 'academics',
-    tone: 'primary',
-  },
 
-  {
-    /*
-     * The Help Desk, in `daily` rather than `operations`.
-     *
-     * It belongs beside the Attendance Register and the Front Desk because it is
-     * the same kind of screen: something a clerk opens in the morning to see what
-     * is waiting, not something configured once. Filing it under Operations —
-     * with the fleet and the store — is where a queue of unanswered parent
-     * complaints goes quiet.
-     *
-     * NOT `yearScoped`. A ticket raised in March is still open in June, and the
-     * sidebar marking it "read only" on a historical year would be a claim the
-     * screen does not honour — the desk shows every open ticket regardless of
-     * which year is selected, because an open ticket does not stop being open
-     * when the session rolls over.
-     */
-    href: '/helpdesk',
-    label: 'Help Desk',
-    icon: Headset,
-    page: 'helpdesk',
-    group: 'daily',
-    tone: 'primary',
-  },
-  {
-    /*
-     * Work staff hand to each other (0644). "Board" because no other row ends
-     * in it, and because that is what a staffroom calls the place work is
-     * pinned up. Every staff role holds the key from the start, so this row is
-     * on everybody's rail, which is the point: a module for handing a colleague
-     * work is no use if the colleague cannot find it.
-     */
-    href: '/tasks',
-    label: 'Task Board',
-    icon: ListChecks,
-    page: 'tasks',
-    group: 'daily',
-    tone: 'success',
-  },
 
+  /*
+   * Front Desk, Inventory Store, Library, Help Desk and Task Board have no
+   * module row: hidden from the menu. Their MODULE_SECTIONS entries and pages
+   * are kept, so putting a row back restores the module.
+   */
   {
     href: '/settings',
     label: 'Settings',
@@ -592,9 +521,6 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
         // already on the roll landed on an applicant form and had to back out.
         { href: '/admission/new', label: 'New Admission Entry', page: 'admissions', icon: UserPlus },
         { href: '/admission', label: 'Admission Desk', page: 'admissions', icon: ClipboardList, exact: true },
-        // Beside the hub rather than under Settings: it is a season's worklist
-        // the office clears, not a preference it sets once.
-        { href: '/admission/family', label: 'Siblings & Staff Children', page: 'admissions', icon: UsersRound },
         // Plural: the row opens a gallery of eighteen reports, not one report.
         { href: '/admission/reports', label: 'Admission Reports', page: 'admissions', icon: BarChart3, tone: 'info' },
         // The Settings group page, not one setting inside it, and gated on
@@ -631,10 +557,6 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
         // exports the register it would write into, so the label says so
         // rather than sending people hunting for a separate download page.
         { href: '/bulk-upload?entity=student', label: 'Bulk Upload & Download', page: 'students', icon: UploadCloud },
-        // The roll's own family board (0260). Beside the list rather than under
-        // Admission, because the children it answers about are the ones that
-        // never went through the admission desk.
-        { href: '/students/family', label: 'Siblings & Staff Children', page: 'students', icon: UsersRound },
         { href: '/students/exits', label: 'Exits & Transfer Certificate', page: 'students', icon: LogOut, tone: 'destructive' },
         { href: '/students/id-cards', label: 'Identity Cards', page: 'students', icon: IdCard },
         { href: '/students/letters', label: 'Letters & Certificates', page: 'student_letters', icon: FileSignature },
@@ -1150,7 +1072,6 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
         // that return is keyed. Hence the bank glyph, and a label that says
         // which direction the paper is travelling.
         { href: '/fees/challans', label: 'Challan Payment Entry', page: 'fees', icon: Landmark },
-        { href: '/fees/daybook', label: 'Day Book (Daily Collection)', page: 'fees', icon: ScrollText, tone: 'info' },
         // Paid-fee and fee-due certificates. Both could already be issued from
         // a child's fee card, which is the right place when you are already
         // looking at a family and the wrong place to be sent when the errand IS
@@ -1173,37 +1094,8 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
         { href: '/fees/gateway', label: 'Online Payments', page: 'fees', icon: CreditCard },
       ],
     },
-    /**
-     * ── Why the approval queues are a section of their own ─────────────────
-     * They came back out of Settings, where the concession and waiver queues
-     * had been filed with the screens that CREATE a concession or a waiver.
-     * That grouping is right for setup and wrong for a decision: an approver is
-     * not configuring anything, they are answering "is anybody waiting on me",
-     * and the answer was four levels down a settings hub.
-     *
-     * They are not mixed into the list above either. Everything there is work a
-     * clerk does; everything here is work somebody else has to countersign, and
-     * a queue sitting between "Collect Fee" and "Day Book" is one a counter
-     * clerk opens by mistake and an approver never finds.
-     *
-     * The hub leads, because the commonest case is that three of the four are
-     * empty and the useful screen is the one that says which.
-     */
-    {
-      title: 'Approvals',
-      links: [
-        // "Fee Approvals" sat above four rows that all said Approve, and read
-        // as their heading rather than as a destination. It is the inbox: the
-        // one screen that answers "is anything waiting on me at all".
-        { href: '/fees/approvals', label: 'Approval Inbox', page: 'fees', icon: ListChecks, tone: 'warning' },
-        { href: '/fees/concessions/approve', label: 'Approve Concessions', page: 'fees', icon: Percent, tone: 'warning' },
-        { href: '/fees/waivers/approve', label: 'Approve Waivers', page: 'fees', icon: HeartHandshake, tone: 'warning' },
-        // The cancellation queue is a panel on the cancel register rather than
-        // a screen of its own, so this lands on it by id.
-        { href: '/fees/cancel#cancellation-queue', label: 'Approve Cancellations', page: 'fees', icon: Ban, tone: 'destructive' },
-        { href: '/fees/refunds?status=pending', label: 'Approve Refunds', page: 'fees', icon: Undo2, tone: 'destructive' },
-      ],
-    },
+    // The fee Approvals section (inbox, concessions, waivers, cancellations,
+    // refunds) is hidden from the menu. The pages still open by address.
   ],
 
   /**
@@ -1219,9 +1111,7 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
         { href: '/communication', label: 'Compose & Send', page: 'communication', icon: Send, exact: true },
         { href: '/communication/compose', label: 'New Message', page: 'communication', icon: SquarePen },
         { href: '/communication/templates', label: 'Message Templates', page: 'communication', icon: LayoutTemplate },
-        { href: '/communication/whatsapp', label: 'WhatsApp Conversations', page: 'communication', icon: MessageCircle },
         { href: '/communication/alerts', label: 'Automatic Alerts', page: 'communication', icon: BellRing },
-        { href: '/communication/forms', label: 'Forms & Surveys', page: 'communication', icon: ClipboardList },
         { href: '/communication/approvals', label: 'Message Approvals', page: 'communication', icon: ListChecks, tone: 'warning' },
         { href: '/communication/reports', label: 'Communication Reports', page: 'communication', icon: BarChart3, tone: 'info' },
         { href: '/settings/communication', label: 'Communication Settings', page: 'settings', icon: Settings, tone: 'neutral' },
@@ -1344,7 +1234,7 @@ const APPROVAL_TILES: Record<
  * The settings hub. Mirrors the module → setting card structure of the
  * reference ERP so the mental model carries over for existing users.
  */
-export const SETTINGS_GROUPS: SettingsGroup[] = [
+const ALL_SETTINGS_GROUPS: SettingsGroup[] = [
   {
     slug: 'school-setup',
     title: 'School Setup',
@@ -2397,5 +2287,17 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     ],
   },
 ];
+
+/** Groups hidden from Settings. Their pages are kept; take a slug out to restore. */
+const HIDDEN_SETTINGS_GROUPS = ['inventory', 'library', 'organisation'];
+/** Single tiles hidden from a group that is otherwise shown. */
+const HIDDEN_SETTINGS_PAGES = ['/settings/role-assignment', '/settings/security'];
+
+export const SETTINGS_GROUPS: SettingsGroup[] = ALL_SETTINGS_GROUPS.filter(
+  (group) => !HIDDEN_SETTINGS_GROUPS.includes(group.slug),
+).map((group) => ({
+  ...group,
+  entries: group.entries.filter((entry) => !HIDDEN_SETTINGS_PAGES.includes(entry.href)),
+}));
 
 export const MODULE_ICONS = { GraduationCap };
