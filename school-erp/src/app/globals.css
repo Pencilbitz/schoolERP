@@ -334,6 +334,25 @@
   --card-shadow-hover:
     0 1px 2px 0 hsl(var(--shadow-color) / 0.06),
     0 6px 16px -8px hsl(var(--shadow-color) / 0.16);
+
+  /* ---- Record surfaces (2026-12-15) ------------------------------------
+     `--paper` is the brand's Off White, one step brighter than `--card`: the
+     ground of everything that SHOWS records — tables, figure tiles, read-only
+     panels — so they stand off the ivory page instead of being a hairline on
+     it. Cards holding form fields keep `--card` (see "Record surfaces" below).
+     `--gold` is the brand gold: a rule, a tab or a wash, never text — it is
+     under 2:1 on ivory. */
+  --paper: #fffdf7;
+  --paper-border: #e3d9c1;
+  --paper-shadow:
+    0 1px 0 0 hsl(var(--shadow-color) / 0.04),
+    0 14px 30px -24px hsl(var(--shadow-color) / 0.38);
+  --gold: #e0b868;
+  --gold-wash: color-mix(in oklab, #e0b868 16%, #fffdf7);
+  /* The card values as forms keep them — see "Record surfaces". */
+  --ivory: #f8f3e8;
+  --ivory-border: #e1d8c2;
+  --ivory-shadow: 0 1px 2px 0 hsl(var(--shadow-color) / 0.05);
 }
 
 .dark {
@@ -487,6 +506,17 @@
   --card-shadow-hover:
     0 1px 2px 0 hsl(var(--shadow-color) / 0.4),
     0 6px 16px -8px hsl(var(--shadow-color) / 0.6);
+
+  --paper: #142d5d;
+  --paper-border: #2b4880;
+  --paper-shadow:
+    0 1px 0 0 hsl(var(--shadow-color) / 0.3),
+    0 14px 30px -20px hsl(var(--shadow-color) / 0.75);
+  --gold: #e0b868;
+  --gold-wash: color-mix(in oklab, #e0b868 12%, #142d5d);
+  --ivory: #122854;
+  --ivory-border: #27427a;
+  --ivory-shadow: 0 1px 2px 0 hsl(var(--shadow-color) / 0.35);
 }
 
 /* ---- The two brand palette classes --------------------------------------------
@@ -545,6 +575,10 @@
 
   --color-border: var(--border);
   --color-card-border: var(--card-border);
+  --color-paper: var(--paper);
+  --color-paper-border: var(--paper-border);
+  --color-gold: var(--gold);
+  --color-gold-wash: var(--gold-wash);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
@@ -1040,14 +1074,6 @@
     }
   }
 
-  /* The plane. A card, the frame around a table, a toolbar, a stat tile — one
-     declaration, so the four never drift apart by a pixel of radius. */
-  .surface-card {
-    background-color: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: var(--card-radius);
-    box-shadow: var(--card-shadow);
-  }
 
   /* A plane that answers to the pointer. The lift is 1px: enough that the
      shadow visibly spreads, small enough that a grid of twelve does not appear
@@ -1070,18 +1096,6 @@
     }
   }
 
-  /* `.panel` predates all of this and is used across the app for "a bordered
-     box with its contents clipped to the rounding". It is now the same plane as
-     everything else rather than a second, flatter one — which is the point of
-     putting the values in tokens: the old callers move with the new look
-     without being touched. */
-  .panel {
-    background-color: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: var(--card-radius);
-    box-shadow: var(--card-shadow);
-    overflow: hidden;
-  }
 
   /* Forced colours replaces both the ground and the ink; a wash left under them
      is paint the reader has explicitly asked not to have, and a shadow there is
@@ -2878,14 +2892,19 @@
 }
 
 [class~='h-[3px]'][class~='w-full']:not([data-keep-line]),
-[class~='h-1'][class~='w-full']:not([class~='rounded-full']),
+[class~='h-1'][class~='w-full']:not([class~='rounded-full'], [data-keep-line]),
 [class~='absolute'][class~='inset-x-0'][class~='top-0']:is([class~='h-1'], [class~='h-[3px]']) {
   display: none;
 }
 
-/* A table placed straight on the page is white too, not the page colour. */
+/* A table placed straight on the page is paper, not the page colour. Inside a
+   card it takes the card's own ground — paper in a record card, ivory in a
+   form — rather than printing a second, different rectangle on it. */
 [data-slot='table-container'] {
-  background-color: var(--card);
+  background-color: var(--paper);
+}
+:is(form, [data-slot='card'], .panel, .surface-card, [role='dialog']) [data-slot='table-container'] {
+  background-color: transparent;
 }
 
 /* The dashboard's colour wash is clipped at the content's edge, which drew a
@@ -2897,4 +2916,261 @@
 /* The scrollbar track takes the page colour instead of showing as a white strip. */
 html:has(.app-canvas) {
   scrollbar-color: color-mix(in oklab, var(--primary) 55%, var(--background)) var(--background);
+}
+
+/* ===========================================================================
+   Every screen table, one heading row (2026-12-15).
+
+   About 140 screens build their own <table> rather than using `ui/table`, each
+   with its own heading classes — `bg-muted/80`, `uppercase`, a grey eyebrow.
+   One rule gives all of them the ledger heading `ui/table` has: the gold-washed
+   band, the gold rule under it, navy labels in sentence case. It is unlayered
+   on purpose, so it outranks those per-screen utilities; the heading is the
+   part that has to read the same on every screen.
+
+   Only the heading. Body rows stay each table's own: status rails, sticky
+   columns and dense mark grids are what make those tables work. Not in print,
+   not in a document preview, and not in a calendar's day grid (`role=grid`).
+   =========================================================================== */
+@media screen {
+  .workspace-content table:not([role='grid'], .rdp-root table, [data-document] table) > thead {
+    background-color: var(--gold-wash);
+    background-image: none;
+  }
+  .workspace-content table:not([role='grid'], .rdp-root table, [data-document] table) > thead > tr:last-child > th {
+    border-bottom: 2px solid var(--gold);
+  }
+  .workspace-content table:not([role='grid'], .rdp-root table, [data-document] table) > thead th {
+    color: var(--primary-strong);
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+
+/* ===========================================================================
+   Every screen's progress bar, one gauge (2026-12-15).
+
+   Forty-odd screens draw their own bar: a thin rounded track holding an
+   `h-full` fill whose width is set inline. That shape is a progress bar by
+   definition, so this matches the shape rather than asking each screen to opt
+   in — and gives it what `ui/progress` has: square ends and the segmented
+   cut (`.meter-track`). Colours stay each screen's own; they carry meaning.
+   =========================================================================== */
+@media screen {
+  .workspace-content [class~='rounded-full']:is([class~='h-1'], [class~='h-1.5'], [class~='h-2'], [class~='h-2.5'], [class~='h-3']):has(> [class~='h-full'][style*='width']) {
+    border-radius: 0;
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+    mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+  }
+  .workspace-content [class~='rounded-full']:is([class~='h-1'], [class~='h-1.5'], [class~='h-2'], [class~='h-2.5'], [class~='h-3']):has(> [class~='h-full'][style*='width']) > [class~='h-full'] {
+    border-radius: 0;
+  }
+}
+@media screen and (forced-colors: active) {
+  .workspace-content [class~='rounded-full']:is([class~='h-1'], [class~='h-1.5'], [class~='h-2'], [class~='h-2.5'], [class~='h-3']):has(> [class~='h-full'][style*='width']) {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* ===========================================================================
+   Surfaces, in the components layer (moved here 2026-12-15).
+
+   `.surface-card` and `.panel` used to sit in `@layer utilities`, where they
+   tied on specificity with the caller's own classes and the winner was decided
+   by source order. Here, ANY utility a caller writes — `bg-primary-subtle`,
+   `shadow-none`, `border-0` — beats the default, every time, which is what a
+   default is for. It is also what lets the record-surface rule below repaint
+   the default without overriding a single deliberately tinted card.
+   =========================================================================== */
+@layer components {
+  /* The plane. A card, the frame around a table, a toolbar, a stat tile — one
+     declaration, so the four never drift apart by a pixel of radius. */
+  .surface-card {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+  }
+
+  /* `.panel` predates all of this and is used across the app for "a bordered
+     box with its contents clipped to the rounding". It is now the same plane as
+     everything else rather than a second, flatter one — which is the point of
+     putting the values in tokens: the old callers move with the new look
+     without being touched. */
+  .panel {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  /* ===========================================================================
+     Record surfaces (2026-12-15)
+
+     Inside the workspace the card colour IS paper — the brand's Off White, one
+     step brighter than the ivory page — and so are the card's rim and shadow.
+     Set as the variables rather than as a background, so every surface that
+     paints `bg-card` moves with it: `Card`, `.panel`, `.surface-card`, and the
+     few hundred boxes that spell the same recipe out by hand. A caller's own
+     `bg-*` is untouched, because only the variable moved.
+
+     A form is the exception, and keeps ivory: any `<form>`, and any card, panel
+     or `bg-card` box holding fields or a month calendar (forms and calendars
+     were redesigned on their own and are not part of this pass). Fields in a
+     data table's search band don't make its card a form — `[data-record-frame]`.
+
+     The card's own ground and shadow are set here, in the components layer,
+     rather than as utilities on `Card`, so a caller's `bg-*` / `shadow-*` wins.
+     =========================================================================== */
+  [data-slot='card'] {
+    background-color: var(--card);
+    box-shadow: var(--card-shadow);
+  }
+
+  @media screen {
+    .workspace-content {
+      --card: var(--paper);
+      --card-border: var(--paper-border);
+      --card-shadow: var(--paper-shadow);
+    }
+
+    .workspace-content form,
+    .workspace-content
+      :is([data-slot='card'], .panel, .surface-card, [class~='bg-card']):has(
+        form,
+          input:not([type='search'], [type='checkbox'], [type='radio'], [type='hidden'], [data-record-frame] input),
+          textarea:not([data-record-frame] textarea),
+          select:not([data-record-frame] select),
+          [role='combobox']:not([data-record-frame] [role='combobox']),
+          [role='switch'],
+          [role='radiogroup'],
+          [data-month-grid]
+      ) {
+      --card: var(--ivory);
+      --card-border: var(--ivory-border);
+      --card-shadow: var(--ivory-shadow);
+    }
+
+    /* A titled record card carries the gold tab before its title — the one
+       mark that says "this is a panel" from across the room, in the brand's
+       accent rather than in another hairline. Not on a form's cards. */
+    .workspace-content
+      [data-slot='card']:not(
+        :has(
+          form,
+          input:not([type='search'], [type='checkbox'], [type='radio'], [type='hidden'], [data-record-frame] input),
+          textarea:not([data-record-frame] textarea),
+          select:not([data-record-frame] select),
+          [role='combobox']:not([data-record-frame] [role='combobox']),
+          [role='switch'],
+          [role='radiogroup'],
+          [data-month-grid]
+        )
+      ):not(form *)
+      > [data-slot='card-header']
+      [data-slot='card-title']::before {
+      content: '';
+      display: inline-block;
+      flex: none;
+      width: 3px;
+      height: 0.95em;
+      margin-right: 0.55rem;
+      vertical-align: -0.1em;
+      background: var(--gold);
+    }
+  }
+
+  /* The segmented track. Masked rather than painted, so the gaps show whatever
+     ground the bar sits on — a card, a table row, a tinted tile — instead of a
+     stripe of one fixed colour. Segments are a fixed 8px (6 on, 2 off) rather
+     than a share of the width, so a 64px bar in a table cell reads as eight
+     blocks, not as a hatching. */
+  .meter-track {
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+    mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+  }
+  @media (forced-colors: active) {
+    .meter-track {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+}
+
+/* ===========================================================================
+   Pinned columns (2026-12-15).
+
+   `components/layout/table-pins.tsx` marks a table `data-pin="1|2|3"` while it
+   overflows its scroll box sideways; these rules keep that many leading
+   columns in place and let the rest scroll under them.
+
+   A pinned cell must be opaque or the columns sliding under it show through,
+   and it must still look like its row — hovered, selected, striped, tinted.
+   So it paints three layers, bottom to top:
+     ::before  the ground the table sits on (--pin-ground, read off the page)
+               with its section's own colour over it (the gold heading band);
+     ::after   the row's colour, inherited — `background-color: inherit` on the
+               cell takes the `<tr>`'s current value, hover included;
+     content.
+   `background-clip: padding-box` keeps the cell off its collapsed borders,
+   so the row rules run unbroken under a pinned column.
+
+   No rule and no shadow marks the pinned edge: the columns simply slide
+   under it. Rows with a spanning cell (group headings, empty states) are not
+   pinned — their "first cell" is not the first column.
+   =========================================================================== */
+@media screen {
+  table[data-pin] > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(1),
+  table:is([data-pin='2'], [data-pin='3']) > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(2),
+  table[data-pin='3'] > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(3) {
+    position: sticky;
+    z-index: 1;
+    background-color: inherit;
+    background-clip: padding-box;
+    --pin-section: var(--pin-body, transparent);
+  }
+  table[data-pin] > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(1) {
+    left: 0;
+  }
+  table:is([data-pin='2'], [data-pin='3']) > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(2) {
+    left: var(--pin-1, 0px);
+  }
+  table[data-pin='3'] > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(3) {
+    left: var(--pin-2, 0px);
+  }
+  /* Above any heading cell that is itself sticky (top-0, z-10/z-20), so the
+     headings scrolling sideways pass under the pinned ones. */
+  table[data-pin] > thead > tr > :nth-child(1),
+  table:is([data-pin='2'], [data-pin='3']) > thead > tr > :nth-child(2),
+  table[data-pin='3'] > thead > tr > :nth-child(3) {
+    z-index: 25;
+    --pin-section: var(--pin-head, transparent);
+  }
+  table[data-pin] > tfoot > tr > :nth-child(-n + 3) {
+    --pin-section: var(--pin-foot, transparent);
+  }
+  table[data-pin] > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(1)::before,
+  table:is([data-pin='2'], [data-pin='3']) > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(2)::before,
+  table[data-pin='3'] > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(3)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--pin-ground, var(--paper));
+    background-image: linear-gradient(var(--pin-section), var(--pin-section));
+  }
+  table[data-pin] > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(1)::after,
+  table:is([data-pin='2'], [data-pin='3']) > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(2)::after,
+  table[data-pin='3'] > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(3)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: inherit;
+  }
 }

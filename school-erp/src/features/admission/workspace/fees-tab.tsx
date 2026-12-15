@@ -23,6 +23,7 @@ import { Form } from '@/components/ui/form';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { SelectField, TextAreaField, TextField } from '@/components/shared/form-fields';
 import { EmptyState } from '@/components/shared/states';
+import { StatFace } from '@/components/shared/stat-card';
 import { notifyActionFailure } from '@/components/feedback/notice';
 import { cancelReceipt, collectApplicationFee } from '@/features/admission/actions';
 import { renderAdmissionReceipt } from '@/features/admission/receipt-actions';
@@ -319,23 +320,13 @@ function SummaryTile({
   tone?: 'neutral' | 'success' | 'warning';
 }) {
   return (
-    <Card>
-      <CardContent>
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p
-          className={
-            tone === 'warning'
-              ? 'text-xl font-semibold tabular-nums text-warning-strong'
-              : tone === 'success'
-                ? 'text-xl font-semibold tabular-nums text-success-strong'
-                : 'text-xl font-semibold tabular-nums'
-          }
-        >
-          {value}
-        </p>
-        {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
-      </CardContent>
-    </Card>
+    <StatFace
+      label={label}
+      value={value}
+      hint={hint}
+      chip={tone === 'warning' ? 'bg-warning-subtle' : tone === 'success' ? 'bg-success-subtle' : 'bg-primary-subtle'}
+      valueClassName={tone === 'warning' ? 'text-warning-strong' : tone === 'success' ? 'text-success-strong' : undefined}
+    />
   );
 }
 

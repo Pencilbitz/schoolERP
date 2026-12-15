@@ -110,14 +110,22 @@ export function LoadingState({ label = 'Loading…' }: { label?: string }) {
  * Shaped like the table it stands in for — a header strip over hairline-
  * separated rows — so the page does not jump when the real rows arrive.
  */
-export function TableSkeleton({ rows = 6, columns = 5 }: { rows?: number; columns?: number }) {
+export function TableSkeleton({
+  rows = 6,
+  columns = 5,
+  className,
+}: {
+  rows?: number;
+  columns?: number;
+  className?: string;
+}) {
   return (
     <div
-      className="surface-card overflow-hidden"
+      className={cn('surface-card overflow-hidden', className)}
       aria-busy="true"
       aria-label="Loading table"
     >
-      <div className="flex h-9 items-center gap-4 border-b border-border bg-surface px-3">
+      <div className="flex h-11 items-center gap-4 border-b-2 border-gold bg-gold-wash px-4">
         {Array.from({ length: columns }).map((_, i) => (
           <Skeleton key={i} className={cn('h-2.5 flex-1', i === 0 && 'max-w-[4rem]')} />
         ))}
@@ -125,7 +133,7 @@ export function TableSkeleton({ rows = 6, columns = 5 }: { rows?: number; column
       {Array.from({ length: rows }).map((_, rowIndex) => (
         <div
           key={rowIndex}
-          className="flex items-center gap-4 border-b border-border px-3 py-3 last:border-0"
+          className="flex items-center gap-4 border-b border-border/70 px-4 py-4 last:border-0"
         >
           {Array.from({ length: columns }).map((_, colIndex) => (
             <Skeleton

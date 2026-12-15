@@ -13,6 +13,7 @@ import {
   LIBRARY_BOOK_COPY_STATUS_LABELS,
 } from '@/features/library/schema';
 import { formatCurrency } from '@/lib/format';
+import { StatFace } from '@/components/shared/stat-card';
 
 export interface StockRow {
   id: string;
@@ -155,12 +156,7 @@ export function StockList({
 }
 
 function Tile({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-none border bg-card px-4 py-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-0.5 text-xl font-semibold tabular-nums">{value}</p>
-    </div>
-  );
+  return <StatFace compact label={label} value={value} chip="bg-primary-subtle" />;
 }
 
 function Filter({

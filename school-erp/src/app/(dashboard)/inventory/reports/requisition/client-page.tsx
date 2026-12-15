@@ -9,7 +9,7 @@ import { ReportExportBar } from '@/components/shared/report-export-bar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
+import { StatFace } from '@/components/shared/stat-card';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogClose, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -183,29 +183,29 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'completed':
-      case 'fulfilled': return <Badge className="bg-emerald-100 text-emerald-800 font-normal">Fulfilled</Badge>;
-      case 'approved': return <Badge className="bg-blue-100 text-blue-800 font-normal">Approved</Badge>;
-      case 'pending': return <Badge className="bg-amber-100 text-amber-800 font-normal">Pending</Badge>;
-      case 'rejected': return <Badge className="bg-rose-100 text-rose-800 font-normal">Rejected</Badge>;
-      case 'draft': return <Badge className="bg-gray-100 text-gray-800 font-normal">Draft</Badge>;
-      default: return <Badge className="bg-gray-100 text-gray-800 font-normal capitalize">{status || 'Unknown'}</Badge>;
+      case 'fulfilled': return <Badge className="bg-success-subtle text-success-strong font-normal">Fulfilled</Badge>;
+      case 'approved': return <Badge className="bg-info-subtle text-info-strong font-normal">Approved</Badge>;
+      case 'pending': return <Badge className="bg-warning-subtle text-warning-foreground font-normal">Pending</Badge>;
+      case 'rejected': return <Badge className="bg-destructive-subtle text-destructive font-normal">Rejected</Badge>;
+      case 'draft': return <Badge className="bg-muted text-muted-foreground font-normal">Draft</Badge>;
+      default: return <Badge className="bg-muted text-muted-foreground font-normal capitalize">{status || 'Unknown'}</Badge>;
     }
   };
 
   return (
-    <div className="flex flex-col h-full w-full bg-slate-50/50">
+    <div className="flex flex-col h-full w-full">
       {/* 1. PAGE HEADER */}
-      <div className="flex-none bg-white border-b px-6 py-4 flex items-center justify-between z-10">
+      <div className="flex-none bg-paper border-b px-6 py-4 flex items-center justify-between z-10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl font-semibold text-gray-900 tracking-tight">Stock Request Report</h1>
+            <h1 className="text-xl font-semibold text-foreground tracking-tight">Stock Request Report</h1>
           </div>
           <div className="text-sm text-muted-foreground ml-8 flex items-center gap-2">
-            <Link href="/inventory/reports" className="hover:text-gray-900 transition-colors">Reports</Link>
+            <Link href="/inventory/reports" className="hover:text-foreground transition-colors">Reports</Link>
             <span>/</span>
-            <Link href="/inventory/reports" className="hover:text-gray-900 transition-colors">Purchase Reports</Link>
+            <Link href="/inventory/reports" className="hover:text-foreground transition-colors">Purchase Reports</Link>
             <span>/</span>
-            <span className="text-gray-900 font-medium">Stock Request Report</span>
+            <span className="text-foreground font-medium">Stock Request Report</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -228,12 +228,12 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
       </div>
 
       {/* 2. REPORT TOOLBAR & ACTIVE FILTERS */}
-      <div className="flex-none bg-white border-b px-6 py-4 flex flex-col gap-4 z-10">
+      <div className="flex-none bg-paper border-b px-6 py-4 flex flex-col gap-4 z-10">
         <div className="flex items-center gap-4">
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="outline" className="relative h-10 px-4 shadow-sm">
-                <Filter className="h-4 w-4 mr-2 text-gray-500" />
+                <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
                 Filters
                 {activeFilterCount > 0 && (
                   <span className="ml-2 inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
@@ -249,24 +249,24 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
               <div className="py-4 space-y-6">
                 
                 <div className="space-y-4">
-                  <h3 className="text-sm font-medium text-gray-900">Date Range</h3>
+                  <h3 className="text-sm font-medium text-foreground">Date Range</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label className="text-xs text-gray-500">From Date</Label>
+                      <Label className="text-xs text-muted-foreground">From Date</Label>
                       <Input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="h-10" />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs text-gray-500">To Date</Label>
+                      <Label className="text-xs text-muted-foreground">To Date</Label>
                       <Input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="h-10" />
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <h3 className="text-sm font-medium text-gray-900">Stock request filters</h3>
+                  <h3 className="text-sm font-medium text-foreground">Stock request filters</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label className="text-xs text-gray-500">Store / Location</Label>
+                      <Label className="text-xs text-muted-foreground">Store / Location</Label>
                       <Select value={activeStore} onValueChange={setActiveStore}>
                         <SelectTrigger className="h-10"><SelectValue placeholder="All Stores" /></SelectTrigger>
                         <SelectContent>
@@ -276,7 +276,7 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs text-gray-500">Status</Label>
+                      <Label className="text-xs text-muted-foreground">Status</Label>
                       <Select value={activeStatus} onValueChange={setActiveStatus}>
                         <SelectTrigger className="h-10"><SelectValue placeholder="All Statuses" /></SelectTrigger>
                         <SelectContent>
@@ -310,17 +310,17 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
           </Dialog>
 
           <div className="relative flex-1 max-w-lg">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input 
               placeholder="Search by request number or person"
-              className="pl-10 h-10 bg-gray-50/50 border-gray-200 focus-visible:ring-1 focus-visible:ring-gray-300"
+              className="pl-10 h-10 border-transparent bg-surface shadow-none focus-visible:bg-card"
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
           </div>
           
-          <div className="flex items-center gap-2 text-sm text-gray-600 border border-gray-200 rounded-md px-4 h-10 bg-white shadow-sm">
-            <Calendar className="h-4 w-4 text-gray-400" />
+          <div className="flex items-center gap-2 text-sm text-muted-foreground border border-border rounded-md px-4 h-10 bg-paper shadow-sm">
+            <Calendar className="h-4 w-4 text-muted-foreground" />
             <span className="font-medium">{dateFrom ? format(new Date(dateFrom), 'dd-MMM-yyyy') : 'Any'} &rarr; {dateTo ? format(new Date(dateTo), 'dd-MMM-yyyy') : 'Any'}</span>
           </div>
         </div>
@@ -328,21 +328,21 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
         {activeFilterCount > 0 && (
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {(dateFrom || dateTo) && (
-              <Badge variant="secondary" className="flex items-center gap-1.5 font-medium bg-blue-50/80 text-blue-700 hover:bg-blue-100 border border-blue-100 py-1 px-3">
+              <Badge variant="secondary" className="flex items-center gap-1.5 font-medium bg-primary-subtle text-primary-strong hover:bg-primary-subtle/80 border border-primary/15 py-1 px-3">
                 Date: {dateFrom} to {dateTo}
-                <X className="h-3 w-3 cursor-pointer ml-1 text-blue-400 hover:text-blue-700" onClick={() => removeFilter('date')} />
+                <X className="h-3 w-3 cursor-pointer ml-1 text-primary/60 hover:text-primary-strong" onClick={() => removeFilter('date')} />
               </Badge>
             )}
             {activeStore !== 'all' && (
-              <Badge variant="secondary" className="flex items-center gap-1.5 font-medium bg-blue-50/80 text-blue-700 hover:bg-blue-100 border border-blue-100 py-1 px-3">
+              <Badge variant="secondary" className="flex items-center gap-1.5 font-medium bg-primary-subtle text-primary-strong hover:bg-primary-subtle/80 border border-primary/15 py-1 px-3">
                 Store: {stores.find(s => s.id === activeStore)?.name || 'Unknown'}
-                <X className="h-3 w-3 cursor-pointer ml-1 text-blue-400 hover:text-blue-700" onClick={() => removeFilter('store')} />
+                <X className="h-3 w-3 cursor-pointer ml-1 text-primary/60 hover:text-primary-strong" onClick={() => removeFilter('store')} />
               </Badge>
             )}
             {activeStatus !== 'all' && (
-              <Badge variant="secondary" className="flex items-center gap-1.5 font-medium bg-blue-50/80 text-blue-700 hover:bg-blue-100 border border-blue-100 py-1 px-3">
+              <Badge variant="secondary" className="flex items-center gap-1.5 font-medium bg-primary-subtle text-primary-strong hover:bg-primary-subtle/80 border border-primary/15 py-1 px-3">
                 Status: {activeStatus.replace('_', ' ')}
-                <X className="h-3 w-3 cursor-pointer ml-1 text-blue-400 hover:text-blue-700" onClick={() => removeFilter('status')} />
+                <X className="h-3 w-3 cursor-pointer ml-1 text-primary/60 hover:text-primary-strong" onClick={() => removeFilter('status')} />
               </Badge>
             )}
           </div>
@@ -354,54 +354,29 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
         
         {/* SUMMARY CARDS */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <Card className="shadow-sm border-gray-200 bg-white">
-            <CardContent className="p-5">
-              <p className="text-sm text-gray-500 mb-1 font-medium tracking-tight">Total Requisitions</p>
-              <div className="text-2xl font-bold text-gray-900">{loading ? <Skeleton className="h-8 w-16" /> : totalItems}</div>
-            </CardContent>
-          </Card>
-          <Card className="shadow-sm border-gray-200 bg-white">
-            <CardContent className="p-5">
-              <p className="text-sm text-gray-500 mb-1 font-medium tracking-tight">Pending</p>
-              <div className="text-2xl font-bold text-gray-900">{loading ? <Skeleton className="h-8 w-16" /> : countPending}</div>
-            </CardContent>
-          </Card>
-          <Card className="shadow-sm border-gray-200 bg-white">
-            <CardContent className="p-5">
-              <p className="text-sm text-gray-500 mb-1 font-medium tracking-tight">Approved</p>
-              <div className="text-2xl font-bold text-blue-600">{loading ? <Skeleton className="h-8 w-16" /> : countApproved}</div>
-            </CardContent>
-          </Card>
-          <Card className="shadow-sm border-gray-200 bg-white">
-            <CardContent className="p-5">
-              <p className="text-sm text-gray-500 mb-1 font-medium tracking-tight">Rejected</p>
-              <div className="text-2xl font-bold text-rose-600">{loading ? <Skeleton className="h-8 w-16" /> : countRejected}</div>
-            </CardContent>
-          </Card>
-          <Card className="shadow-sm border-emerald-200 bg-emerald-50/30">
-            <CardContent className="p-5">
-              <p className="text-sm text-emerald-700 mb-1 font-medium tracking-tight">Fulfilled</p>
-              <div className="text-2xl font-bold text-emerald-900">{loading ? <Skeleton className="h-8 w-16" /> : countFulfilled}</div>
-            </CardContent>
-          </Card>
+          <StatFace label="Total Requisitions" value={loading ? <Skeleton className="h-8 w-16" /> : totalItems} />
+          <StatFace label="Pending" value={loading ? <Skeleton className="h-8 w-16" /> : countPending} />
+          <StatFace label="Approved" value={loading ? <Skeleton className="h-8 w-16" /> : countApproved} tab="bg-info" />
+          <StatFace label="Rejected" value={loading ? <Skeleton className="h-8 w-16" /> : countRejected} tab="bg-destructive" />
+          <StatFace label="Fulfilled" value={loading ? <Skeleton className="h-8 w-16" /> : countFulfilled} tab="bg-success" />
         </div>
 
         {/* MAIN DATA TABLE */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+        <div className="flex flex-col overflow-hidden border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
           <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="bg-gray-50/80 border-b">
+              <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11">Req No.</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11">Request Date</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11">Requested By</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11">Store</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11">Categories</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11 text-right">Items Requested</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11 text-right">Total Qty</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11 text-center">Status</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11">Approved By</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11 text-right">Actions</TableHead>
+                  <TableHead>Req No.</TableHead>
+                  <TableHead>Request Date</TableHead>
+                  <TableHead>Requested By</TableHead>
+                  <TableHead>Store</TableHead>
+                  <TableHead>Categories</TableHead>
+                  <TableHead className="text-right">Items Requested</TableHead>
+                  <TableHead className="text-right">Total Qty</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
+                  <TableHead>Approved By</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -417,12 +392,12 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
                   <TableRow>
                     <TableCell colSpan={10} className="h-64 text-center">
                       <div className="flex flex-col items-center justify-center space-y-3">
-                        <div className="h-12 w-12 rounded-full bg-rose-50 flex items-center justify-center text-rose-500">
+                        <div className="h-12 w-12 rounded-full bg-destructive-subtle flex items-center justify-center text-destructive">
                           <FileText className="h-6 w-6" />
                         </div>
                         <div>
-                          <p className="text-gray-900 font-medium">Unable to Load Report</p>
-                          <p className="text-sm text-gray-500 mt-1">We could not load the stock requests. Try again.</p>
+                          <p className="text-foreground font-medium">Unable to Load Report</p>
+                          <p className="text-sm text-muted-foreground mt-1">We could not load the stock requests. Try again.</p>
                         </div>
                         <div className="flex gap-2 mt-2">
                           <Button variant="outline" onClick={fetchData}>Retry</Button>
@@ -435,12 +410,12 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
                   <TableRow>
                     <TableCell colSpan={10} className="h-64 text-center">
                       <div className="flex flex-col items-center justify-center space-y-3">
-                        <div className="h-12 w-12 rounded-full bg-gray-50 flex items-center justify-center text-gray-400">
+                        <div className="h-12 w-12 rounded-full bg-surface flex items-center justify-center text-muted-foreground">
                           <Search className="h-6 w-6" />
                         </div>
                         <div>
-                          <p className="text-gray-900 font-medium">No Records Found</p>
-                          <p className="text-sm text-gray-500 mt-1">No stock requests match your filters.</p>
+                          <p className="text-foreground font-medium">No Records Found</p>
+                          <p className="text-sm text-muted-foreground mt-1">No stock requests match your filters.</p>
                         </div>
                         <div className="flex gap-2 mt-2">
                           <Button variant="outline" onClick={resetFilters}>Clear Filters</Button>
@@ -463,28 +438,28 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
                     const catText = Array.from(catSet).join(', ') || '-';
                     
                     return (
-                      <TableRow key={row.id} className="hover:bg-gray-50/60 transition-colors">
-                        <TableCell className="font-medium text-blue-600">{row.code}</TableCell>
-                        <TableCell className="whitespace-nowrap text-gray-600">{row.created_at ? format(new Date(row.created_at), 'dd MMM yyyy') : '-'}</TableCell>
-                        <TableCell className="text-gray-900 font-medium">{row.requested_by || 'Unknown'}</TableCell>
-                        <TableCell className="text-gray-600">{(row.store as any)?.name || '-'}</TableCell>
-                        <TableCell className="text-gray-600 max-w-[150px] truncate" title={catText}>{catText}</TableCell>
-                        <TableCell className="text-right text-gray-600">{itemsArr.length}</TableCell>
-                        <TableCell className="text-right text-gray-900 font-medium">{rowQty}</TableCell>
+                      <TableRow key={row.id}>
+                        <TableCell className="font-medium text-primary-strong">{row.code}</TableCell>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">{row.created_at ? format(new Date(row.created_at), 'dd MMM yyyy') : '-'}</TableCell>
+                        <TableCell className="text-foreground font-medium">{row.requested_by || 'Unknown'}</TableCell>
+                        <TableCell className="text-muted-foreground">{(row.store as any)?.name || '-'}</TableCell>
+                        <TableCell className="text-muted-foreground max-w-[150px] truncate" title={catText}>{catText}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">{itemsArr.length}</TableCell>
+                        <TableCell className="text-right text-foreground font-medium">{rowQty}</TableCell>
                         <TableCell className="text-center">{getStatusBadge(row.status)}</TableCell>
-                        <TableCell className="text-gray-600 truncate max-w-[150px]">{row.decided_by || '-'}</TableCell>
+                        <TableCell className="text-muted-foreground truncate max-w-[150px]">{row.decided_by || '-'}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-1">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500 hover:text-blue-600" title="View Details" asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary-strong" title="View Details" asChild>
                               <Link href={`/inventory/requisition/${row.id}`}><Eye className="h-4 w-4" /></Link>
                             </Button>
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500"><MoreVertical className="h-4 w-4" /></Button>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground"><MoreVertical className="h-4 w-4" /></Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-40">
-                                <DropdownMenuItem><Printer className="h-4 w-4 mr-2 text-gray-500" />Print Req</DropdownMenuItem>
-                                <DropdownMenuItem><Download className="h-4 w-4 mr-2 text-gray-500" />Download PDF</DropdownMenuItem>
+                                <DropdownMenuItem><Printer className="h-4 w-4 mr-2 text-muted-foreground" />Print Req</DropdownMenuItem>
+                                <DropdownMenuItem><Download className="h-4 w-4 mr-2 text-muted-foreground" />Download PDF</DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
                           </div>
@@ -499,15 +474,15 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
           
           {/* PAGINATION */}
           {!loading && !error && totalItems > 0 && (
-            <div className="flex items-center justify-between px-6 py-4 border-t bg-gray-50/50 text-sm">
-              <div className="text-gray-500">
-                Showing <span className="font-medium text-gray-900">{((page - 1) * pageSize) + 1}–{Math.min(page * pageSize, totalItems)}</span> of <span className="font-medium text-gray-900">{totalItems}</span> records
+            <div className="flex items-center justify-between px-6 py-4 border-t border-border/70 bg-surface/70 text-sm">
+              <div className="text-muted-foreground">
+                Showing <span className="font-medium text-foreground">{((page - 1) * pageSize) + 1}–{Math.min(page * pageSize, totalItems)}</span> of <span className="font-medium text-foreground">{totalItems}</span> records
               </div>
               <div className="flex items-center gap-6">
                 <div className="flex items-center gap-2">
-                  <span className="text-gray-500">Rows per page:</span>
+                  <span className="text-muted-foreground">Rows per page:</span>
                   <Select value={pageSize.toString()} onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}>
-                    <SelectTrigger className="h-8 w-16 text-xs bg-white border-gray-200"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-8 w-16 text-xs bg-paper border-border"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="10">10</SelectItem>
                       <SelectItem value="25">25</SelectItem>
@@ -517,11 +492,11 @@ export function RequisitionClient({ schoolName }: { schoolName?: string }) {
                   </Select>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button variant="outline" size="icon" className="h-8 w-8 bg-white border-gray-200" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>
+                  <Button variant="outline" size="icon" className="h-8 w-8 bg-paper border-border" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
-                  <span className="px-2 text-gray-600 font-medium min-w-[3rem] text-center">{page} / {totalPages}</span>
-                  <Button variant="outline" size="icon" className="h-8 w-8 bg-white border-gray-200" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}>
+                  <span className="px-2 text-muted-foreground font-medium min-w-[3rem] text-center">{page} / {totalPages}</span>
+                  <Button variant="outline" size="icon" className="h-8 w-8 bg-paper border-border" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}>
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>

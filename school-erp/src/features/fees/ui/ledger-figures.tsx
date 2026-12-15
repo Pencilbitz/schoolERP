@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from 'react';
 
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { StatFace } from '@/components/shared/stat-card';
 
 /**
  * The money at the top of a fee screen, set as a statement rather than a card.
@@ -187,7 +188,6 @@ export function LedgerFigure({
   value: string;
   label: string;
   hint: string;
-  /** A tile that is also the way out of the state it reports. */
   href?: string;
 }) {
   const chip = {
@@ -199,34 +199,23 @@ export function LedgerFigure({
     destructive: 'bg-destructive-subtle text-destructive',
   }[tone];
 
-  const body = (
-    <>
-      <span
-        className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', chip)}
-        aria-hidden
-      >
-        <Icon className="size-5" />
-      </span>
-      <div className="min-w-0">
-        <p className="break-words text-2xl leading-tight font-semibold tracking-tight tabular-nums">
-          {value}
-        </p>
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="text-xs leading-snug text-muted-foreground">{hint}</p>
-      </div>
-    </>
-  );
-
-  const className = cn(
-    'surface-card flex min-w-0 items-center gap-3.5 px-4 py-3.5',
-    href && 'surface-lift',
+  const face = (
+    <StatFace
+      icon={<Icon />}
+      label={label}
+      value={value}
+      hint={hint}
+      chip={chip}
+      valueClassName="whitespace-normal break-words"
+      className={href ? 'transition-[border-color,box-shadow] group-hover:border-primary/40 group-hover:shadow-[var(--card-shadow-hover)]' : undefined}
+    />
   );
 
   return href ? (
-    <Link href={href} className={className}>
-      {body}
+    <Link href={href} className="group block min-w-0">
+      {face}
     </Link>
   ) : (
-    <div className={className}>{body}</div>
+    face
   );
 }

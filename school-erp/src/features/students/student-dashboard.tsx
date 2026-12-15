@@ -25,6 +25,7 @@ import { StudentStatusToggle } from '@/features/students/status-toggle';
 import { ageInYears, formatCurrency, formatDate, formatDateTime, fullName } from '@/lib/format';
 import { dayAfter } from '@/lib/school-time';
 import { createClient } from '@/lib/supabase/server';
+import { StatFace } from '@/components/shared/stat-card';
 import { cn } from '@/lib/utils';
 import type { StudentRow } from '@/types/database';
 
@@ -596,41 +597,25 @@ function StatTile({
   tone: Tone;
   href?: string;
 }) {
-  const body = (
-    <>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <p className="mt-1 truncate text-2xl font-semibold">{value}</p>
-        </div>
-        <span
-          className={cn(
-            'flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4.5',
-            TONES[tone].tile,
-          )}
-          aria-hidden
-        >
-          {icon}
-        </span>
-      </div>
-      <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{note}</p>
-    </>
+  const face = (
+    <StatFace
+      icon={icon}
+      label={label}
+      value={value}
+      hint={note}
+      chip={TONES[tone].tile}
+      className={href ? 'transition-[border-color,box-shadow] group-hover:border-primary/40 group-hover:shadow-[var(--card-shadow-hover)]' : undefined}
+    />
   );
 
-  const shell = 'rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4';
-
-  if (!href) return <div className={shell}>{body}</div>;
+  if (!href) return face;
 
   return (
     <Link
       href={href}
-      className={cn(
-        shell,
-        'block transition-colors hover:border-primary/40 hover:bg-accent/40',
-        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
-      )}
+      className="group block h-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
-      {body}
+      {face}
     </Link>
   );
 }

@@ -2,6 +2,7 @@
 
 import type { AppIcon } from '@/components/icon-set';
 
+import { StatFace } from '@/components/shared/stat-card';
 import { cn } from '@/lib/utils';
 
 /**
@@ -37,29 +38,13 @@ export function StatTile({
   big?: boolean;
 }) {
   return (
-    <div className="p-4 border border-border/80 bg-card rounded-none shadow-xs flex items-center gap-3">
-      <div
-        className={cn(
-          'size-11 rounded-xl flex items-center justify-center shrink-0',
-          TILE_COLOURS[colour],
-        )}
-      >
-        <Icon className="size-5" />
-      </div>
-      <div className="min-w-0">
-        <div className="text-[11px] text-muted-foreground font-semibold truncate">{label}</div>
-        <div
-          className={cn(
-            'font-extrabold text-foreground truncate',
-            big ? 'text-lg tabular-nums tracking-tight' : 'text-xs',
-            mono && 'font-mono',
-          )}
-          title={value}
-        >
-          {value}
-        </div>
-        {hint && <div className="text-[10px] text-muted-foreground font-mono">{hint}</div>}
-      </div>
-    </div>
+    <StatFace
+      icon={<Icon />}
+      chip={TILE_COLOURS[colour]}
+      label={label}
+      value={<span title={value}>{value}</span>}
+      valueClassName={cn(!big && 'text-sm', mono && 'font-mono')}
+      hint={hint ? <span className="font-mono">{hint}</span> : undefined}
+    />
   );
 }

@@ -79,6 +79,7 @@ import {
 import { useTransition } from '@/hooks/use-transition';
 import { fullName } from '@/lib/format';
 import { handleActionResult, toastResult } from '@/lib/forms';
+import { StatFace } from '@/components/shared/stat-card';
 import { cn } from '@/lib/utils';
 import type { ClassRow, SectionRow } from '@/types/database';
 
@@ -164,15 +165,9 @@ function StatTile({
   value: string;
   tone: string;
 }) {
-  return (
-    <div className={cn('flex items-center gap-3 rounded-xl px-3 py-2.5 ring-1 ring-inset', tone)}>
-      <Icon className="size-4 shrink-0 opacity-80" aria-hidden />
-      <div className="min-w-0">
-        <p className="truncate text-lg font-semibold leading-none tabular-nums">{value}</p>
-        <p className="truncate text-xs opacity-80">{label}</p>
-      </div>
-    </div>
-  );
+  // The app's figure tile (2026-12-15); `tone` is the glyph chip's wash and
+  // names the tab colour.
+  return <StatFace compact icon={<Icon />} label={label} value={value} chip={tone} />;
 }
 
 export function ClassesManager({

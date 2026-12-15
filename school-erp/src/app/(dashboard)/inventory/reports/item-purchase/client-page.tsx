@@ -11,7 +11,7 @@ import { ReportExportBar } from '@/components/shared/report-export-bar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
+import { StatFace } from '@/components/shared/stat-card';
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -234,10 +234,10 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
   return (
     <div className="flex flex-col h-full w-full">
       {/* 1. PAGE HEADER */}
-      <div className="flex-none bg-white border-b px-6 py-3 flex items-center justify-between shadow-sm z-10">
+      <div className="flex-none bg-paper border-b px-6 py-3 flex items-center justify-between shadow-sm z-10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl font-semibold text-gray-900 tracking-tight">Item Purchase Report</h1>
+            <h1 className="text-xl font-semibold text-foreground tracking-tight">Item Purchase Report</h1>
           </div>
           <div className="text-xs text-muted-foreground">
             Reports / Purchase Reports / Item Purchase Report
@@ -272,21 +272,21 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
       </div>
 
       {/* 2. REPORT TOOLBAR & ACTIVE FILTERS */}
-      <div className="flex-none bg-white border-b px-6 py-3 flex flex-col gap-3 shadow-sm z-10">
+      <div className="flex-none bg-paper border-b px-6 py-3 flex flex-col gap-3 shadow-sm z-10">
         <div className="flex items-center gap-4">
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="outline" className="relative h-9">
-                <Filter className="h-4 w-4 mr-2 text-gray-500" />
+                <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
                 Filters
                 {activeFilterCount > 0 && (
-                  <span className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center border-2 border-white">
+                  <span className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center border-2 border-paper">
                     {activeFilterCount}
                   </span>
                 )}
               </Button>
             </DialogTrigger>
-            <DialogContent className="w-[380px] p-0 shadow-lg border-gray-200">
+            <DialogContent className="w-[380px] p-0 shadow-lg border-border">
               <DialogHeader icon={Filter} className="px-4 py-3">
                 <DialogTitle>Custom Filters</DialogTitle>
               </DialogHeader>
@@ -294,18 +294,18 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="relative pt-1">
-                    <Label className="absolute top-0 left-2 inline-block bg-white px-1 text-[10px] text-gray-500 z-10">From Date *</Label>
+                    <Label className="absolute top-0 left-2 inline-block bg-paper px-1 text-[10px] text-muted-foreground z-10">From Date *</Label>
                     <Input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="h-9 text-xs" />
                   </div>
                   <div className="relative pt-1">
-                    <Label className="absolute top-0 left-2 inline-block bg-white px-1 text-[10px] text-gray-500 z-10">To Date *</Label>
+                    <Label className="absolute top-0 left-2 inline-block bg-paper px-1 text-[10px] text-muted-foreground z-10">To Date *</Label>
                     <Input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="h-9 text-xs" />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="relative pt-1">
-                    <Label className="absolute top-0 left-2 inline-block bg-white px-1 text-[10px] text-gray-500 z-10">Store *</Label>
+                    <Label className="absolute top-0 left-2 inline-block bg-paper px-1 text-[10px] text-muted-foreground z-10">Store *</Label>
                     <Select value={activeStore} onValueChange={setActiveStore}>
                       <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="All" /></SelectTrigger>
                       <SelectContent>
@@ -315,7 +315,7 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
                     </Select>
                   </div>
                   <div className="relative pt-1">
-                    <Label className="absolute top-0 left-2 inline-block bg-white px-1 text-[10px] text-gray-500 z-10">Supplier *</Label>
+                    <Label className="absolute top-0 left-2 inline-block bg-paper px-1 text-[10px] text-muted-foreground z-10">Supplier *</Label>
                     <Select value={activeSupplier} onValueChange={setActiveSupplier}>
                       <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="All" /></SelectTrigger>
                       <SelectContent>
@@ -327,7 +327,7 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
                 </div>
 
                 <div className="relative pt-1">
-                  <Label className="absolute top-0 left-2 inline-block bg-white px-1 text-[10px] text-gray-500 z-10">Item Category *</Label>
+                  <Label className="absolute top-0 left-2 inline-block bg-paper px-1 text-[10px] text-muted-foreground z-10">Item Category *</Label>
                   <Select value={activeCategory} onValueChange={setActiveCategory}>
                     <SelectTrigger className="h-9 text-xs w-full"><SelectValue placeholder="All" /></SelectTrigger>
                     <SelectContent>
@@ -339,7 +339,7 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
 
                 <div className="flex items-center gap-2">
                   <div className="relative pt-1 flex-1">
-                    <Label className="absolute top-0 left-2 inline-block bg-white px-1 text-[10px] text-gray-500 z-10">Select Format *</Label>
+                    <Label className="absolute top-0 left-2 inline-block bg-paper px-1 text-[10px] text-muted-foreground z-10">Select Format *</Label>
                     <Select value={reportFormat} onValueChange={setReportFormat}>
                       <SelectTrigger className="h-9 text-xs w-2/3"><SelectValue placeholder="Format 1" /></SelectTrigger>
                       <SelectContent>
@@ -348,7 +348,7 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="text-gray-400 -ml-16 mt-1 flex-none" title="Select how you want the report structured">
+                  <div className="text-muted-foreground -ml-16 mt-1 flex-none" title="Select how you want the report structured">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                   </div>
                 </div>
@@ -365,7 +365,7 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
           </Dialog>
 
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input 
               placeholder="Search item, purchase, supplier..." 
               className="pl-9 h-9"
@@ -379,30 +379,30 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
           <div className="flex flex-wrap items-center gap-2 pt-2">
             <span className="text-xs text-muted-foreground font-medium mr-1">Active Filters:</span>
             {(dateFrom || dateTo) && (
-              <Badge variant="secondary" className="flex items-center gap-1 font-normal bg-blue-50 text-blue-700 hover:bg-blue-100">
+              <Badge variant="secondary" className="flex items-center gap-1 font-normal bg-primary-subtle text-primary-strong hover:bg-primary-subtle/80">
                 Date: {dateFrom} to {dateTo}
-                <X className="h-3 w-3 cursor-pointer ml-1 hover:text-blue-900" onClick={() => removeFilter('date')} />
+                <X className="h-3 w-3 cursor-pointer ml-1 hover:text-primary-strong" onClick={() => removeFilter('date')} />
               </Badge>
             )}
             {activeSupplier !== 'all' && (
-              <Badge variant="secondary" className="flex items-center gap-1 font-normal bg-blue-50 text-blue-700 hover:bg-blue-100">
+              <Badge variant="secondary" className="flex items-center gap-1 font-normal bg-primary-subtle text-primary-strong hover:bg-primary-subtle/80">
                 Supplier: {suppliers.find(s => s.id === activeSupplier)?.name || 'Unknown'}
-                <X className="h-3 w-3 cursor-pointer ml-1 hover:text-blue-900" onClick={() => removeFilter('supplier')} />
+                <X className="h-3 w-3 cursor-pointer ml-1 hover:text-primary-strong" onClick={() => removeFilter('supplier')} />
               </Badge>
             )}
             {activeStore !== 'all' && (
-              <Badge variant="secondary" className="flex items-center gap-1 font-normal bg-blue-50 text-blue-700 hover:bg-blue-100">
+              <Badge variant="secondary" className="flex items-center gap-1 font-normal bg-primary-subtle text-primary-strong hover:bg-primary-subtle/80">
                 Store: {stores.find(s => s.id === activeStore)?.name || 'Unknown'}
-                <X className="h-3 w-3 cursor-pointer ml-1 hover:text-blue-900" onClick={() => removeFilter('store')} />
+                <X className="h-3 w-3 cursor-pointer ml-1 hover:text-primary-strong" onClick={() => removeFilter('store')} />
               </Badge>
             )}
             {activeCategory !== 'all' && (
-              <Badge variant="secondary" className="flex items-center gap-1 font-normal bg-blue-50 text-blue-700 hover:bg-blue-100">
+              <Badge variant="secondary" className="flex items-center gap-1 font-normal bg-primary-subtle text-primary-strong hover:bg-primary-subtle/80">
                 Category: {categories.find(c => c.id === activeCategory)?.name || 'Unknown'}
-                <X className="h-3 w-3 cursor-pointer ml-1 hover:text-blue-900" onClick={() => removeFilter('category')} />
+                <X className="h-3 w-3 cursor-pointer ml-1 hover:text-primary-strong" onClick={() => removeFilter('category')} />
               </Badge>
             )}
-            <Button variant="ghost" size="sm" className="h-6 text-xs text-gray-500 hover:text-gray-900 px-2" onClick={resetFilters}>
+            <Button variant="ghost" size="sm" className="h-6 text-xs text-muted-foreground hover:text-foreground px-2" onClick={resetFilters}>
               Clear all
             </Button>
           </div>
@@ -414,30 +414,30 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
         
         {/* SUMMARY CARDS */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4">
-          <Card className="shadow-sm border-gray-200"><CardContent className="p-4"><div className="text-xs text-muted-foreground mb-1 font-medium">Total Item Purchases</div><div className="text-xl font-bold text-gray-900">{loading ? <Skeleton className="h-7 w-20" /> : totalItemsCount}</div></CardContent></Card>
-          <Card className="shadow-sm border-gray-200"><CardContent className="p-4"><div className="text-xs text-muted-foreground mb-1 font-medium">Total Quantity</div><div className="text-xl font-bold text-gray-900">{loading ? <Skeleton className="h-7 w-12" /> : sumQty}</div></CardContent></Card>
-          <Card className="shadow-sm border-gray-200"><CardContent className="p-4"><div className="text-xs text-muted-foreground mb-1 font-medium">Total Discount</div><div className="text-xl font-bold text-gray-900">{loading ? <Skeleton className="h-7 w-12" /> : formatCurrency(sumDiscount)}</div></CardContent></Card>
-          <Card className="shadow-sm border-gray-200"><CardContent className="p-4"><div className="text-xs text-muted-foreground mb-1 font-medium">Total Value</div><div className="text-xl font-bold text-teal-700">{loading ? <Skeleton className="h-7 w-20" /> : formatCurrency(sumTotal)}</div></CardContent></Card>
+          <StatFace label="Total Item Purchases" value={loading ? <Skeleton className="h-7 w-20" /> : totalItemsCount} compact />
+          <StatFace label="Total Quantity" value={loading ? <Skeleton className="h-7 w-12" /> : sumQty} compact />
+          <StatFace label="Total Discount" value={loading ? <Skeleton className="h-7 w-12" /> : formatCurrency(sumDiscount)} compact />
+          <StatFace label="Total Value" value={loading ? <Skeleton className="h-7 w-20" /> : formatCurrency(sumTotal)} tab="bg-success" compact />
         </div>
 
         {/* MAIN DATA TABLE */}
-        <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+        <div className="flex flex-col overflow-hidden border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
           <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="bg-gray-50/80">
+              <TableHeader>
                 <TableRow>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700">Date</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700">Bill No.</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700">Supplier</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700">Store</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700">Item Name</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700">Category</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 text-right">Qty</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 text-right">Unit Price</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 text-right">Tax %</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 text-right">Discount</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 text-right">Total Price</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 text-right">Actions</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Bill No.</TableHead>
+                  <TableHead>Supplier</TableHead>
+                  <TableHead>Store</TableHead>
+                  <TableHead>Item Name</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead className="text-right">Qty</TableHead>
+                  <TableHead className="text-right">Unit Price</TableHead>
+                  <TableHead className="text-right">Tax %</TableHead>
+                  <TableHead className="text-right">Discount</TableHead>
+                  <TableHead className="text-right">Total Price</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -453,8 +453,8 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
                   <TableRow>
                     <TableCell colSpan={12} className="h-48 text-center">
                       <div className="flex flex-col items-center justify-center space-y-2">
-                        <p className="text-rose-600 font-medium">Unable to Load Report</p>
-                        <p className="text-sm text-gray-500 mb-2">We could not load the item purchase data. Please try again.</p>
+                        <p className="text-destructive font-medium">Unable to Load Report</p>
+                        <p className="text-sm text-muted-foreground mb-2">We could not load the item purchase data. Please try again.</p>
                         <div className="flex gap-2">
                           <Button variant="outline" size="sm" onClick={fetchData}>Retry</Button>
                           <Button variant="outline" size="sm" onClick={resetFilters}>Reset Filters</Button>
@@ -466,8 +466,8 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
                   <TableRow>
                     <TableCell colSpan={12} className="h-48 text-center">
                       <div className="flex flex-col items-center justify-center space-y-2">
-                        <p className="text-gray-900 font-medium">No Items Found</p>
-                        <p className="text-sm text-gray-500 mb-2">No items match these filters.</p>
+                        <p className="text-foreground font-medium">No Items Found</p>
+                        <p className="text-sm text-muted-foreground mb-2">No items match these filters.</p>
                         <div className="flex gap-2">
                           <Button variant="outline" size="sm" onClick={resetFilters}>Clear Filters</Button>
                           <Button variant="outline" size="sm" onClick={fetchData}>Refresh</Button>
@@ -483,21 +483,21 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
                     const categoryName = item?.category?.name || '-';
 
                     return (
-                      <TableRow key={row.id} className="hover:bg-gray-50/50">
-                        <TableCell className="whitespace-nowrap text-gray-600">{bill?.bill_date ? format(new Date(bill.bill_date), 'dd MMM yyyy') : '-'}</TableCell>
-                        <TableCell className="font-medium text-blue-600">{bill?.bill_number || '-'}</TableCell>
-                        <TableCell className="truncate max-w-[150px] text-gray-800">{bill?.supplier?.company_name || '-'}</TableCell>
-                        <TableCell className="text-gray-600">{storeName}</TableCell>
-                        <TableCell className="font-medium text-gray-900">{item?.name || 'Unknown Item'}</TableCell>
-                        <TableCell className="text-gray-600">{categoryName}</TableCell>
-                        <TableCell className="text-right font-medium text-gray-900">{row.quantity || 0}</TableCell>
-                        <TableCell className="text-right text-gray-600">{formatCurrency(row.unit_price)}</TableCell>
-                        <TableCell className="text-right text-gray-600">{row.tax_rate ? `${row.tax_rate}%` : '-'}</TableCell>
-                        <TableCell className="text-right text-gray-600">{formatCurrency(row.discount_amount)}</TableCell>
-                        <TableCell className="text-right font-medium text-emerald-700">{formatCurrency(row.total_price)}</TableCell>
+                      <TableRow key={row.id}>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">{bill?.bill_date ? format(new Date(bill.bill_date), 'dd MMM yyyy') : '-'}</TableCell>
+                        <TableCell className="font-medium text-primary-strong">{bill?.bill_number || '-'}</TableCell>
+                        <TableCell className="truncate max-w-[150px] text-foreground">{bill?.supplier?.company_name || '-'}</TableCell>
+                        <TableCell className="text-muted-foreground">{storeName}</TableCell>
+                        <TableCell className="font-medium text-foreground">{item?.name || 'Unknown Item'}</TableCell>
+                        <TableCell className="text-muted-foreground">{categoryName}</TableCell>
+                        <TableCell className="text-right font-medium text-foreground">{row.quantity || 0}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">{formatCurrency(row.unit_price)}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">{row.tax_rate ? `${row.tax_rate}%` : '-'}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">{formatCurrency(row.discount_amount)}</TableCell>
+                        <TableCell className="text-right font-medium text-success-strong">{formatCurrency(row.total_price)}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-1">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500 hover:text-blue-600" title="View Bill" asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary-strong" title="View Bill" asChild>
                               <Link href={bill?.id ? `/inventory/reports/purchase-report/details/${bill.id}` : '#'}><Eye className="h-4 w-4" /></Link>
                             </Button>
                           </div>
@@ -512,7 +512,7 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
           
           {/* PAGINATION */}
           {!loading && !error && totalItemsCount > 0 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t bg-gray-50 text-sm">
+            <div className="flex items-center justify-between px-4 py-3 border-t border-border/70 bg-surface/70 text-sm">
               <div className="text-muted-foreground">
                 Showing {((page - 1) * pageSize) + 1}–{Math.min(page * pageSize, totalItemsCount)} of {totalItemsCount} items
               </div>
@@ -520,7 +520,7 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground">Rows per page:</span>
                   <Select value={pageSize.toString()} onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}>
-                    <SelectTrigger className="h-8 w-16 text-xs bg-white"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-8 w-16 text-xs bg-paper"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="10">10</SelectItem>
                       <SelectItem value="25">25</SelectItem>
@@ -530,11 +530,11 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
                   </Select>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button variant="outline" size="icon" className="h-8 w-8 bg-white" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>
+                  <Button variant="outline" size="icon" className="h-8 w-8 bg-paper" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
-                  <span className="px-3 text-gray-700 font-medium">Page {page} of {totalPages}</span>
-                  <Button variant="outline" size="icon" className="h-8 w-8 bg-white" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}>
+                  <span className="px-3 text-foreground/80 font-medium">Page {page} of {totalPages}</span>
+                  <Button variant="outline" size="icon" className="h-8 w-8 bg-paper" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}>
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>

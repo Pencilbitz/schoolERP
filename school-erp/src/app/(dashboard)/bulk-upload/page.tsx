@@ -13,7 +13,7 @@ import {
 } from '@/components/icon-set';
 
 import { PageHeader } from '@/components/shared/page-header';
-import { Button } from '@/components/ui/button';
+import { KindTabs, UploadPanel } from '@/components/shared/upload-kit';
 import { BulkUploadWorkbench } from '@/features/bulk-upload/bulk-upload-workbench';
 import { getBulkCatalog, toClientCatalog } from '@/features/bulk-upload/catalog';
 import { pageKeyFor } from '@/features/bulk-upload/health-catalog';
@@ -76,15 +76,9 @@ export default async function BulkUploadPage({
             { label: 'Bulk upload', href: '/bulk-upload' },
             { label: photo.title },
           ]}
-          actions={otherDoors(photo.key, context).map((entry) => (
-            <Button key={entry.key} asChild variant="outline" size="sm">
-              <Link href={`/bulk-upload?entity=${entry.key}`}>
-                <entry.icon className="size-4" aria-hidden />
-                {entry.label}
-              </Link>
-            </Button>
-          ))}
         />
+
+        <UploadKinds current={photo.key} context={context} />
 
         <PhotoBulkUpload
           subject={photo.subject}
@@ -110,8 +104,9 @@ export default async function BulkUploadPage({
     // Two destinations, not a wall of them: `MenuGrid` — the component every
     // settings hub uses — lays out three or four to a row, which for a
     // two-way fork leaves a third of the row empty and makes the choice look
-    // like the leftovers of a bigger menu. Same vocabulary (tone rail, filled
-    // chip, an affordance that names itself on hover), two to a row.
+    // like the leftovers of a bigger menu. Same vocabulary as the report
+    // index cards (a coloured edge, a filled chip, an arrow that fills on
+    // hover), three to a row on a wide screen and one on a phone.
     const choices = [
       {
         href: '/bulk-upload?entity=student',
@@ -181,35 +176,35 @@ export default async function BulkUploadPage({
     ];
 
     return (
-      <div className="max-w-4xl space-y-6">
+      <div className="space-y-5">
         <PageHeader
           title="Bulk upload"
           description="Load or correct many records at once from an Excel file."
           breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Bulk upload' }]}
         />
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {choices.map((choice) => (
-            <Choice key={choice.href} {...choice} />
-          ))}
-        </div>
-
         {/* The same three steps the workbench then walks through, said once
             before the choice is made. A person arriving here from a menu has no
             idea whether this screen wants a file they do not have yet; the
             answer — download first, upload later, nothing saved until you look
             at it — is what decides whether they carry on or go and find the
-            data first. */}
-        <section className="rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-5">
-          <h2 className="text-sm font-semibold text-foreground">How it works</h2>
-          <ol className="mt-4 grid gap-4 sm:grid-cols-3">
+            data first. Drawn as the same track the upload screens use, so the
+            three steps look the same here as they do once a door is opened. */}
+        <UploadPanel title="How it works">
+          <ol className="grid gap-5 p-4 sm:grid-cols-3 sm:gap-0 sm:p-5">
             {HOW_IT_WORKS.map((entry, index) => (
-              <li key={entry.title} className="flex gap-3">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-xs font-semibold text-primary-subtle-foreground">
+              <li key={entry.title} className="relative flex gap-3 sm:block">
+                {index < HOW_IT_WORKS.length - 1 && (
+                  <span
+                    aria-hidden
+                    className="absolute top-[15px] right-2 left-10 hidden h-0.5 bg-primary/25 sm:block"
+                  />
+                )}
+                <span className="relative z-10 flex size-8 shrink-0 items-center justify-center bg-primary text-xs font-semibold text-primary-foreground tabular-nums">
                   {index + 1}
                 </span>
-                <span className="min-w-0 space-y-0.5">
-                  <span className="block text-sm font-medium text-foreground">{entry.title}</span>
+                <span className="block min-w-0 space-y-0.5 sm:mt-3 sm:pr-6">
+                  <span className="block text-sm font-semibold text-foreground">{entry.title}</span>
                   <span className="block text-sm text-pretty text-muted-foreground">
                     {entry.detail}
                   </span>
@@ -217,7 +212,18 @@ export default async function BulkUploadPage({
               </li>
             ))}
           </ol>
-        </section>
+        </UploadPanel>
+
+        <UploadPanel
+          title="What are you uploading?"
+          description="Each one opens its own template, checks and history."
+        >
+          <div className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3">
+            {choices.map((choice) => (
+              <Choice key={choice.href} {...choice} />
+            ))}
+          </div>
+        </UploadPanel>
       </div>
     );
   }
@@ -233,12 +239,6 @@ export default async function BulkUploadPage({
     listRuns(form),
   ]);
 
-  // The other doors, minus the ones this account cannot open. Kept in the
-  // header rather than sending somebody back to the landing screen: a nurse
-  // who has just loaded a camp's measurements and now wants to load the
-  // vaccinations is one click away from the file, not three.
-  const siblings = otherDoors(form, context);
-
   return (
     <div className="space-y-5">
       <PageHeader
@@ -253,15 +253,9 @@ export default async function BulkUploadPage({
           { label: 'Bulk upload', href: '/bulk-upload' },
           { label: renumbering ? 'Change admission numbers' : ENTITY_LABELS[form] },
         ]}
-        actions={siblings.map((entry) => (
-          <Button key={entry.key} asChild variant="outline" size="sm">
-            <Link href={`/bulk-upload?entity=${entry.key}`}>
-              <entry.icon className="size-4" aria-hidden />
-              {entry.label}
-            </Link>
-          </Button>
-        ))}
       />
+
+      <UploadKinds current={form} context={context} />
 
       <BulkUploadWorkbench
         catalog={toClientCatalog(catalog)}
@@ -339,9 +333,41 @@ const PHOTO_DOORS = {
 
 type EntityKey = (typeof ENTITIES)[number]['key'];
 
-/** Every door but the one you are standing in, minus the ones you cannot open. */
-function otherDoors(current: EntityKey, context: Parameters<typeof can>[0]) {
-  return ENTITIES.filter((entry) => entry.key !== current && can(context, entry.page));
+/**
+ * The doors, as a row of tabs under the title.
+ *
+ * They were five outline buttons in the header's action slot, which on a
+ * laptop pushed the description onto three lines and listed every door but the
+ * one you were standing in — so nothing on the screen said which upload this
+ * was. A tab row keeps every door one click away (a nurse who has just loaded
+ * a camp's measurements and now wants the vaccinations is one click from the
+ * file, not three), names the current one, and scrolls sideways on a phone
+ * instead of wrapping into a wall of buttons.
+ *
+ * Doors this account cannot open are left out, as before; the one in use is
+ * always shown, since the page itself has already passed its own check.
+ */
+function UploadKinds({
+  current,
+  context,
+}: {
+  current: EntityKey;
+  context: Parameters<typeof can>[0];
+}) {
+  return (
+    <KindTabs
+      label="What to upload"
+      current={current}
+      items={ENTITIES.filter((entry) => entry.key === current || can(context, entry.page)).map(
+        (entry) => ({
+          key: entry.key,
+          href: `/bulk-upload?entity=${entry.key}`,
+          label: entry.label,
+          icon: entry.icon,
+        }),
+      )}
+    />
+  );
 }
 
 const ENTITY_LABELS: Record<BulkForm, string> = {
@@ -357,38 +383,13 @@ function isEntity(value: string | undefined): value is BulkForm {
 }
 
 const TONES = {
-  primary: {
-    rail: 'bg-primary',
-    chip: 'bg-primary-subtle text-primary-subtle-foreground',
-    hover: 'hover:border-primary/45',
-    action: 'text-primary-strong',
-  },
-  info: {
-    rail: 'bg-info',
-    chip: 'bg-info-subtle text-info-strong',
-    hover: 'hover:border-info/45',
-    action: 'text-info-strong',
-  },
-  success: {
-    rail: 'bg-success',
-    chip: 'bg-success-subtle text-success-strong',
-    hover: 'hover:border-success/45',
-    action: 'text-success-strong',
-  },
-  warning: {
-    rail: 'bg-warning',
-    chip: 'bg-warning-subtle text-warning-strong',
-    hover: 'hover:border-warning/50',
-    action: 'text-warning-strong',
-  },
+  primary: { edge: 'bg-primary', chip: 'bg-primary-subtle text-primary-subtle-foreground' },
+  info: { edge: 'bg-info', chip: 'bg-info-subtle text-info-strong' },
+  success: { edge: 'bg-success', chip: 'bg-success-subtle text-success-strong' },
+  warning: { edge: 'bg-warning', chip: 'bg-warning-subtle text-warning-strong' },
   // The renumbering tile. Deliberately the quiet one: it is the tile a school
   // uses once, and it sits beside four that are used every term.
-  neutral: {
-    rail: 'bg-muted-foreground/40',
-    chip: 'bg-muted text-muted-foreground',
-    hover: 'hover:border-foreground/25',
-    action: 'text-foreground',
-  },
+  neutral: { edge: 'bg-muted-foreground/40', chip: 'bg-muted text-muted-foreground' },
 } as const;
 
 /**
@@ -413,22 +414,32 @@ function Choice({
   tone: keyof typeof TONES;
   allowed: boolean;
 }) {
-  const { rail, chip, hover, action } = TONES[tone];
+  const { edge, chip } = TONES[tone];
 
+  // The report index card's shape: a coloured edge, the glyph, the title, one
+  // sentence, and a square arrow that fills on hover — so a door here and a
+  // report there read as the same kind of thing.
   const body = (
     <>
-      <span className={cn('absolute inset-y-0 left-0 w-1', allowed ? rail : 'bg-border')} aria-hidden />
+      <span className={cn('absolute inset-y-0 left-0 w-[3px]', allowed ? edge : 'bg-border')} aria-hidden />
 
-      <span className="flex items-start justify-between gap-2">
+      <span className="flex items-start justify-between gap-3">
         <span
           className={cn(
-            'flex size-10 shrink-0 items-center justify-center rounded-lg',
+            'flex size-10 shrink-0 items-center justify-center',
             allowed ? chip : 'bg-muted text-muted-foreground',
           )}
         >
           <Icon className="size-5" aria-hidden />
         </span>
-        {!allowed && (
+        {allowed ? (
+          <span
+            className="flex size-7 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
+            aria-hidden
+          >
+            <ChevronRight className="size-3.5" />
+          </span>
+        ) : (
           <span className="rounded-full bg-muted px-2 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
             No access
           </span>
@@ -436,32 +447,21 @@ function Choice({
       </span>
 
       <span className="min-w-0 flex-1 space-y-1">
-        <span className="block text-sm font-semibold tracking-tight text-foreground">{title}</span>
+        <span className="block text-[0.9375rem] font-semibold tracking-tight text-foreground">
+          {title}
+        </span>
         <span className="block text-sm text-pretty text-muted-foreground">
           {allowed ? description : 'You do not have access to this module.'}
         </span>
       </span>
-
-      {allowed && (
-        <span
-          className={cn(
-            'flex items-center gap-1 text-xs font-medium opacity-0 transition-opacity group-hover:opacity-100',
-            action,
-          )}
-        >
-          Open
-          <ChevronRight
-            className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
-            aria-hidden
-          />
-        </span>
-      )}
     </>
   );
 
   const shell = cn(
-    'group relative flex h-full flex-col gap-3 overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-5 pl-6 transition-all',
-    allowed ? cn(' hover:shadow-md', hover) : 'opacity-60',
+    'group relative flex h-full min-w-0 flex-col gap-3 py-4 pr-4 pl-5 transition-[border-color,box-shadow]',
+    allowed
+      ? 'border border-border bg-paper hover:border-primary/45 hover:shadow-[var(--paper-shadow)]'
+      : 'border border-dashed border-border bg-surface/60 opacity-70',
   );
 
   if (!allowed) {
@@ -477,7 +477,7 @@ function Choice({
       href={href}
       className={cn(
         shell,
-        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none',
+        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper focus-visible:outline-none',
       )}
     >
       {body}

@@ -519,11 +519,16 @@ function Stat({
   tone?: string;
 }) {
   return (
-    <div className="rounded-card border border-card-border bg-card px-4 py-3">
-      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Icon className={cn('size-3.5', tone)} aria-hidden /> {label}
+    // The app's figure tile (2026-12-15), kept as a <dt>/<dd> pair.
+    <div className="relative border border-paper-border bg-paper px-4 pt-3.5 pb-3 shadow-[var(--paper-shadow)]">
+      <span aria-hidden className="absolute top-0 left-4 h-[3px] w-8 bg-primary" />
+      <dt className="flex items-start justify-between gap-3 text-[0.8125rem] font-medium text-muted-foreground">
+        {label}
+        <span className="flex size-7 shrink-0 items-center justify-center bg-primary-subtle" aria-hidden>
+          <Icon className={cn('size-4', tone ?? 'text-primary-subtle-foreground')} />
+        </span>
       </dt>
-      <dd className={cn('mt-1 text-xl font-semibold tabular-nums', tone)}>
+      <dd className={cn('mt-2 text-2xl leading-none font-semibold tracking-tight tabular-nums', tone)}>
         {value}
         {share ? (
           <span className="ml-1.5 text-xs font-normal text-muted-foreground">

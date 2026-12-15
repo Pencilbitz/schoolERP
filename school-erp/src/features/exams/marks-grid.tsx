@@ -193,7 +193,7 @@ export function MarksGrid({
         onKeyDown={(event) => advanceOnEnter(event, { hold: tooHigh })}
         className={cn(
           variant === 'tile'
-            ? 'h-11 w-full min-w-0 flex-1 rounded-lg border bg-background px-3 text-center text-lg font-semibold tabular-nums shadow-xs transition-colors placeholder:text-muted-foreground/40 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none'
+            ? 'h-11 w-full min-w-0 flex-1 rounded-md border bg-background px-3 text-center text-lg font-semibold tabular-nums shadow-xs transition-colors placeholder:text-muted-foreground/40 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none'
             : 'h-8 w-24 rounded-md border bg-background px-2 text-sm tabular-nums',
           tooHigh ? 'border-destructive text-destructive' : 'border-input',
           // Stays red while focused, which is when Enter is holding it here.
@@ -320,7 +320,8 @@ export function MarksGrid({
                     >
                       <div className="flex gap-2">
                         {row.isAbsent ? (
-                          <span className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg border border-warning/40 bg-warning-subtle/80 text-sm font-semibold text-warning-strong">
+                          <span className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-dashed border-border bg-surface text-sm font-semibold text-foreground">
+                            <span className="size-1.5 shrink-0 rounded-full bg-warning" aria-hidden />
                             Absent
                           </span>
                         ) : (
@@ -337,11 +338,11 @@ export function MarksGrid({
                               : `${row.name} did not sit the paper`
                           }
                           className={cn(
-                            'h-11 shrink-0 rounded-lg border px-3 text-xs font-semibold transition-colors',
+                            'h-11 shrink-0 rounded-md border border-border px-3 text-xs font-semibold transition-colors',
                             'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                             row.isAbsent
-                              ? 'border-warning bg-warning text-warning-foreground'
-                              : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground',
+                              ? 'bg-surface text-foreground hover:bg-muted'
+                              : 'bg-paper text-muted-foreground hover:bg-muted hover:text-foreground',
                             readOnly && 'cursor-not-allowed opacity-60',
                           )}
                         >

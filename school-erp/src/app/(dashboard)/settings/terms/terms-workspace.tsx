@@ -57,6 +57,7 @@ import { useTransition } from '@/hooks/use-transition';
 import { formatDate } from '@/lib/format';
 import { handleActionResult, toastResult } from '@/lib/forms';
 import { schoolToday } from '@/lib/school-time';
+import { StatFace } from '@/components/shared/stat-card';
 import { cn } from '@/lib/utils';
 import type { TermRow } from '@/types/database';
 
@@ -458,7 +459,7 @@ function YearCard({
         </div>
 
         {/* The four numbers worth having before reading a single card. */}
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat icon={Layers} label="Terms" value={terms.length} tone="plain" />
           <Stat icon={CircleDot} label="Running now" value={counted.running} tone="running" />
           <Stat icon={Clock} label="Upcoming" value={counted.upcoming} tone="upcoming" />
@@ -561,22 +562,8 @@ function Stat({
   value: number | string;
   tone: 'plain' | Tone;
 }) {
-  const chip = tone === 'plain' ? 'bg-muted text-muted-foreground ring-border' : TONES[tone].chip;
-
-  return (
-    <div className="flex items-center gap-2.5 bg-card px-3 py-2.5">
-      <span
-        className={cn('flex size-8 shrink-0 items-center justify-center rounded-md ring-1', chip)}
-        aria-hidden
-      >
-        <Icon className="size-4" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-base font-semibold leading-none tabular-nums">{value}</p>
-        <p className="truncate text-xs text-muted-foreground">{label}</p>
-      </div>
-    </div>
-  );
+  const chip = tone === 'plain' ? 'bg-muted text-muted-foreground' : TONES[tone].chip;
+  return <StatFace compact icon={<Icon />} label={label} value={value} chip={chip} />;
 }
 
 /* -------------------------------------------------------------------------- */

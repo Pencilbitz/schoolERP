@@ -6,7 +6,6 @@ import { EmptyState } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
 import { getDirectEnrolNotice } from '@/features/students/direct-enrol';
 import { AddStudentButton } from '@/features/students/direct-enrol-dialog';
-import { StudentHubDesks } from '@/features/students/hub-desks';
 import { StudentFilters, type ClassOption } from '@/features/students/student-filters';
 import { StudentList, type StudentRow, type StudentView } from '@/features/students/student-list';
 import { getAcademicYear } from '@/lib/academic-year';
@@ -322,12 +321,6 @@ export default async function StudentsPage({
           )
         }
       />
-
-      {/* The rest of the module, named on the hub rather than only in the
-          sidebar — see `StudentHubDesks`. Above the filter bar because it is
-          navigation, and navigation that sits under a form reads as part of
-          the form. */}
-      <StudentHubDesks ctx={{ role: session.role, permissions: session.permissions }} />
 
       <StudentFilters
         classes={classes}

@@ -28,13 +28,19 @@ import { cn } from "@/lib/utils"
  * Folded into one custom class, tailwind-merge sees no conflict, both survive,
  * and whichever CSS happens to be emitted last wins — so the dozens of tinted
  * and squared-off cards in this app would silently revert to the default rim.
+ *
+ * The ground and the shadow are the exception (2026-12-15): they are set on
+ * `[data-slot=card]` in the components layer of globals.css, not here. A
+ * caller's `bg-*` or `shadow-*` utility still wins outright, and the default
+ * can be moved by one rule — a card showing records is paper, one holding a
+ * form keeps `--card`.
  */
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-[var(--card-content-gap,1rem)] rounded-card border border-card-border bg-card py-[var(--card-padding-block,1.25rem)] text-card-foreground shadow-[var(--card-shadow)]",
+        "flex flex-col gap-[var(--card-content-gap,1rem)] rounded-card border border-card-border py-[var(--card-padding-block,1.25rem)] text-card-foreground",
         className
       )}
       {...props}

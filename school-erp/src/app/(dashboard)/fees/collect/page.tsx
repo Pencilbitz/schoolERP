@@ -651,7 +651,7 @@ export default async function CollectFeePage({
                       href={counterHref(student.id, roll)}
                       className={cn('group transition-colors', tone.row)}
                     >
-                      <td className={cn('border-l-4 px-4 py-3', tone.edge)}>
+                      <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {/* Ringed by standing. The eye lands on the face
                               first in a list of faces, and a clerk scanning for
@@ -798,7 +798,7 @@ export default async function CollectFeePage({
                   <CollectCardNav
                     key={student.id}
                     href={counterHref(student.id, roll)}
-                    className={cn('space-y-3 border-l-4 p-4 transition-colors', tone.edge, tone.row)}
+                    className={cn('space-y-3 p-4 transition-colors', tone.row)}
                   >
                     <div className="flex items-start gap-3">
                       <Avatar className={cn('size-9', tone.ring)}>

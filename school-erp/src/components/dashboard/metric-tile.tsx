@@ -34,7 +34,7 @@ const TONES = {
   warning: { crown: 'var(--warning)', wash: 'bg-warning-subtle text-warning-foreground' },
   info: { crown: 'var(--info)', wash: 'bg-info-subtle text-info-strong' },
   destructive: { crown: 'var(--destructive)', wash: 'bg-destructive-subtle text-destructive' },
-  neutral: { crown: 'var(--border)', wash: 'bg-muted text-muted-foreground' },
+  neutral: { crown: 'color-mix(in oklab, var(--muted-foreground) 45%, transparent)', wash: 'bg-muted text-muted-foreground' },
 } as const;
 
 export type MetricTone = keyof typeof TONES;
@@ -111,29 +111,32 @@ export function MetricTile({
   const body = (
     <div
       className={cn(
-        'glass glass-crown dashboard-metric relative flex h-full flex-col gap-3',
+        // The same column as `StatCard` (2026-12-15): a tone tab on the top
+        // edge, the label and glyph, the figure, then the change line.
+        'relative flex h-full flex-col gap-3 border border-paper-border bg-paper shadow-[var(--paper-shadow)]',
         // Lead emphasis is DIMENSIONAL, so it only applies at the breakpoint
         // where the extra dimension exists. A lead tile spans two columns from
         // `lg`; below that it is the same half-width box as every other tile,
         // and a 2.25rem figure in it clipped "₹72,800.00" to "₹72,800.0".
         lead ? 'p-4 lg:gap-4 lg:p-5' : 'p-4',
-        washed && 'glass-wash',
-        href && 'transition-colors hover:bg-accent/25',
+        washed && 'bg-[color-mix(in_oklab,var(--crown)_7%,var(--paper))]',
+        href && 'transition-[background-color,box-shadow,border-color] hover:border-[color-mix(in_oklab,var(--primary)_32%,var(--paper-border))] hover:shadow-[var(--card-shadow-hover)]',
       )}
       style={{ '--crown': crown } as React.CSSProperties}
     >
-      <div className="flex min-w-0 items-center justify-between gap-2">
-        <p className="break-words text-sm font-semibold leading-snug text-foreground/85">{label}</p>
+      <span aria-hidden className="absolute top-0 left-4 h-[3px] w-10 bg-[var(--crown)]" />
+      <div className="flex min-w-0 items-start justify-between gap-2">
+        <p className="break-words text-[0.8125rem] font-medium leading-snug text-muted-foreground">{label}</p>
         {Icon && (
           <span
             className={cn(
-              'flex shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 ring-inset ring-current/15',
-              lead ? 'size-9 lg:size-10' : 'size-9',
+              'flex shrink-0 items-center justify-center',
+              lead ? 'size-8 lg:size-9' : 'size-8',
               wash,
             )}
           >
             <Icon
-              className={lead ? 'size-[1.125rem] lg:size-5' : 'size-[1.125rem]'}
+              className={lead ? 'size-4 lg:size-[1.125rem]' : 'size-4'}
               aria-hidden
             />
           </span>
@@ -141,7 +144,7 @@ export function MetricTile({
       </div>
       <p
         className={cn(
-          'break-words leading-none font-bold tracking-tight tabular-nums',
+          'break-words leading-none font-semibold tracking-tight text-foreground tabular-nums',
           lead ? 'text-3xl lg:text-4xl' : 'text-3xl',
         )}
       >
@@ -200,7 +203,7 @@ export function MetricTile({
         <Link
           href={href}
           {...hover}
-          className="block h-full rounded-[calc(var(--radius)+4px)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="block h-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           {body}
         </Link>

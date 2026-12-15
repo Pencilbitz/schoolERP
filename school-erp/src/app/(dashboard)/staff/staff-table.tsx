@@ -159,9 +159,6 @@ export function StaffTable({
 
           return (
             <div className="flex items-center gap-3">
-              {/* The department, as a tick down the start of the row — the
-                  colour groups a mixed page before a word of it is read. */}
-              <span className={cn('h-9 w-1 shrink-0 rounded-full', tone.rail)} aria-hidden />
 
               <Avatar className="size-9 shrink-0">
                 {row.original.photo_url && <AvatarImage src={row.original.photo_url} alt="" />}

@@ -5,12 +5,13 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * The dense table.
+ * The ledger table (2026-12-15).
  *
- * Column headings are set as small-caps eyebrows on a recessed strip rather
- * than as ordinary bold text, so a header row is distinguishable from a data
- * row at a glance and does not need a heavier rule to separate it. Rows are
- * 36px and separated by hairlines; the hover wash is the only thing that moves.
+ * The heading row is a gold-washed band closed by a gold rule, with the column
+ * names in navy, in sentence case — a band and a rule say "this row names the
+ * others" without shouting every heading in capitals. Rows are 48px with
+ * hairlines between them. Hover and selection tint the whole row; nothing
+ * marks a row's leading edge, so the first column reads as plainly as the rest.
  */
 function Table({ className, scrollLabel, ...props }: React.ComponentProps<"table"> & { scrollLabel?: string }) {
   return (
@@ -35,7 +36,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        "bg-surface [&_tr]:border-b [&_tr]:border-border [&_tr]:hover:bg-transparent",
+        "bg-gold-wash [&_tr]:border-b-2 [&_tr]:border-gold [&_tr]:hover:bg-transparent",
         className
       )}
       {...props}
@@ -58,7 +59,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "border-t bg-surface font-medium [&>tr]:last:border-b-0 [&>tr]:hover:bg-transparent",
+        "border-t-2 border-gold bg-gold-wash font-semibold [&>tr]:last:border-b-0 [&>tr]:hover:bg-transparent",
         className
       )}
       {...props}
@@ -71,11 +72,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-border transition-colors",
-        "hover:bg-accent/45 has-aria-expanded:bg-accent/45",
-        // A selected row is marked on its leading edge as well as by its wash,
-        // so selection survives being read in a monochrome print-out.
-        "data-[state=selected]:bg-primary-subtle data-[state=selected]:shadow-[inset_2px_0_0_0_var(--primary)]",
+        "border-b border-border/70 transition-colors",
+        "hover:bg-surface has-aria-expanded:bg-surface",
+        "data-[state=selected]:bg-primary-subtle/70",
         className
       )}
       {...props}
@@ -88,7 +87,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-9 px-3 text-left align-middle text-[0.6875rem] font-semibold tracking-[0.055em] whitespace-nowrap text-muted-foreground uppercase",
+        "h-11 px-4 text-left align-middle text-[0.78125rem] font-semibold whitespace-nowrap text-primary-strong",
         "[&:has([role=checkbox])]:w-0 [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
@@ -102,7 +101,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-3 py-2 align-middle whitespace-nowrap",
+        "px-4 py-3 align-middle whitespace-nowrap",
         "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}

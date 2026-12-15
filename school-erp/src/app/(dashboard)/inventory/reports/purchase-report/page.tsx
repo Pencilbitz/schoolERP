@@ -11,7 +11,7 @@ export default async function PurchaseReportPage() {
   const session = await requirePage('inventory');
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] bg-[#f8f9fa] overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-4rem)] overflow-hidden">
       <PurchaseReportClient schoolName={session.school?.name ?? undefined} />
     </div>
   );

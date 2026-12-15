@@ -1,7 +1,31 @@
-import { ArrowRight, Ban, BarChart3, ExternalLink } from '@/components/icon-set';
+import {
+  ArrowRight,
+  Ban,
+  BarChart3,
+  CalendarDays,
+  CheckCheck,
+  Database,
+  ExternalLink,
+  FileSpreadsheet,
+  Filter,
+  Gauge,
+  History,
+  LayoutGrid,
+  List,
+  ListChecks,
+  ListOrdered,
+  Lock,
+  PieChart,
+  Receipt,
+  ScrollText,
+  SlidersHorizontal,
+  Users,
+  XCircle,
+  type AppIcon,
+} from '@/components/icon-set';
 import Link from 'next/link';
 
-import { ReportThumbnail, type ReportShape, type ReportTone } from '@/components/shared/report-thumbnail';
+import { SHAPE_LABELS, type ReportShape, type ReportTone } from '@/components/shared/report-thumbnail';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -28,12 +52,11 @@ import { cn } from '@/lib/utils';
  * is what stops the eighth copy from being the one that drifts.
  *
  * ── What a card has to say ─────────────────────────────────────────────────
- * Three things, in the order they are read: what the output LOOKS like (the
- * sketch, plus the shape label under it — 'Bar chart', 'Spreadsheet', 'Ranked
- * list'), what the report answers (title and one sentence), and what it is
- * built from (the source line). A reader picking among eighteen reports whose
- * titles are all four words of the same vocabulary gets the answer from the
- * picture, not from the prose.
+ * Three things, in the order they are read: what the output comes out AS (a
+ * chip with a glyph — 'Bar chart', 'Spreadsheet', 'Ranked list'), what the
+ * report answers (title and one sentence), and what it is built from (the
+ * source line). The sketch that used to sit above them was dropped on
+ * 2026-12-15 — see `ReportIndexCard`.
  *
  * Everything here is a server component. The index is a static list behind a
  * permission filter — there is nothing to hydrate, and seven report hubs
@@ -47,36 +70,42 @@ import { cn } from '@/lib/utils';
  * generated — the chip comes out unstyled and the whole page turns grey. This
  * is the single copy; every module imports it rather than restating it.
  */
-export const REPORT_TONE_CLASSES: Record<ReportTone, { chip: string; rail: string; jump: string }> =
+export const REPORT_TONE_CLASSES: Record<ReportTone, { chip: string; rail: string; jump: string; edge: string }> =
   {
     primary: {
       chip: 'bg-primary-subtle text-primary-subtle-foreground',
       rail: 'bg-primary/60',
+      edge: 'bg-primary',
       jump: 'hover:border-primary/45 hover:text-primary-strong',
     },
     info: {
       chip: 'bg-info-subtle text-info-strong',
       rail: 'bg-info/60',
+      edge: 'bg-info',
       jump: 'hover:border-info/45 hover:text-info-strong',
     },
     success: {
       chip: 'bg-success-subtle text-success-strong',
       rail: 'bg-success/60',
+      edge: 'bg-success',
       jump: 'hover:border-success/45 hover:text-success-strong',
     },
     warning: {
       chip: 'bg-warning-subtle text-warning-strong',
       rail: 'bg-warning/60',
+      edge: 'bg-warning',
       jump: 'hover:border-warning/45 hover:text-warning-strong',
     },
     danger: {
       chip: 'bg-destructive-subtle text-destructive',
       rail: 'bg-destructive/60',
+      edge: 'bg-destructive',
       jump: 'hover:border-destructive/45 hover:text-destructive',
     },
     neutral: {
       chip: 'bg-muted text-muted-foreground',
       rail: 'bg-border',
+      edge: 'bg-muted-foreground/40',
       jump: 'hover:border-foreground/30 hover:text-foreground',
     },
   };
@@ -118,72 +147,120 @@ export interface ReportIndexEntry {
   muted?: boolean;
 }
 
+/** The glyph for what a report comes out as — beside the label that names it. */
+const SHAPE_ICONS: Record<ReportShape, AppIcon> = {
+  rows: List,
+  matrix: LayoutGrid,
+  bars: BarChart3,
+  capacity: Gauge,
+  donut: PieChart,
+  timeline: History,
+  funnel: Filter,
+  people: Users,
+  ticks: CheckCheck,
+  sheet: FileSpreadsheet,
+  picker: SlidersHorizontal,
+  checklist: ListChecks,
+  ranking: ListOrdered,
+  locked: Lock,
+  receipts: Receipt,
+  daybars: CalendarDays,
+  voided: XCircle,
+  log: ScrollText,
+};
+
 /**
- * One report.
+ * One report (redesigned 2026-12-15).
  *
- * The sketch sits above the title rather than beside it: at three columns a
- * side-by-side thumbnail is 40px wide, which is not a picture of anything.
+ * No picture. The sketch above the title was a third of every card and said
+ * one thing — what the report comes out as — which a chip with a glyph and the
+ * same word ('Bar chart', 'Spreadsheet') says in one line. The card is now the
+ * group's colour down its leading edge, that chip, the title and sentence, and
+ * the source as a footnote. A wall of eighteen is half the height it was.
  */
 export function ReportIndexCard({ report, tone }: { report: ReportIndexEntry; tone: ReportTone }) {
   const blocked = Boolean(report.unavailable);
+  const colours = REPORT_TONE_CLASSES[tone];
+  const ShapeIcon = SHAPE_ICONS[report.shape] ?? List;
 
   const body = (
     <>
-      <ReportThumbnail
-        shape={report.shape}
-        tone={tone}
-        muted={report.muted || blocked}
-        className="aspect-[16/7]"
+      <span
+        aria-hidden
+        className={cn('absolute inset-y-0 left-0 w-[3px]', blocked ? 'bg-border' : colours.edge)}
       />
 
-      <div className="mt-3 flex flex-1 flex-col">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="leading-tight font-medium">{report.title}</h3>
-          {blocked ? (
-            <Badge variant="outline" className="shrink-0 gap-1 text-muted-foreground">
-              <Ban className="size-3" aria-hidden />
-              Not ready
-            </Badge>
-          ) : report.external ? (
-            <ExternalLink
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary-strong"
-              aria-label="Opens a purpose-built screen rather than a table"
-            />
-          ) : (
-            <ArrowRight
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong"
-              aria-hidden
-            />
+      <div className="flex items-center justify-between gap-3">
+        <span
+          className={cn(
+            'inline-flex min-w-0 items-center gap-1.5 px-2 py-1 text-[0.6875rem] font-semibold',
+            blocked || report.muted ? 'bg-muted text-muted-foreground' : colours.chip,
           )}
-        </div>
-
-        <p className="mt-1 text-sm leading-snug text-muted-foreground">{report.description}</p>
+        >
+          <ShapeIcon className="size-3.5 shrink-0" aria-hidden />
+          <span className="truncate">{SHAPE_LABELS[report.shape]}</span>
+        </span>
 
         {blocked ? (
-          <p className="mt-3 border-t pt-2 text-xs text-warning-strong">{report.unavailable}</p>
+          <Badge variant="outline" className="shrink-0 gap-1 text-muted-foreground">
+            <Ban className="size-3" aria-hidden />
+            Not ready
+          </Badge>
         ) : (
-          report.source && (
-            <p className="mt-auto pt-3 text-xs text-muted-foreground/80">
-              Built from <span className="font-medium">{report.source}</span>.
-            </p>
-          )
+          <span
+            className={cn(
+              'flex size-7 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors',
+              'group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground',
+            )}
+          >
+            {report.external ? (
+              <ExternalLink
+                className="size-3.5"
+                aria-label="Opens a purpose-built screen rather than a table"
+              />
+            ) : (
+              <ArrowRight className="size-3.5" aria-hidden />
+            )}
+          </span>
         )}
       </div>
+
+      <h3 className="mt-3 text-[0.9375rem] leading-snug font-semibold text-foreground">{report.title}</h3>
+      <p className="mt-1 mb-3.5 text-sm leading-snug text-muted-foreground">{report.description}</p>
+
+      {blocked ? (
+        <p className="border-l-2 border-warning bg-warning-subtle/60 px-2.5 py-2 text-xs leading-snug text-warning-strong">
+          {report.unavailable}
+        </p>
+      ) : (
+        report.source && (
+          <p className="mt-auto flex items-start gap-1.5 border-t border-border/70 pt-2.5 text-xs leading-snug text-muted-foreground">
+            <Database className="mt-px size-3.5 shrink-0 opacity-70" aria-hidden />
+            <span>
+              Built from <span className="font-medium text-foreground/75">{report.source}</span>
+            </span>
+          </p>
+        )
+      )}
     </>
   );
 
   // A `<Link>` to a page that will not render is a link that reports a fault as
   // a broken screen. An inert card reports it as a sentence.
   if (blocked) {
-    return <div className="flex flex-col rounded-xl border bg-surface p-3">{body}</div>;
+    return (
+      <div className="relative flex min-w-0 flex-col gap-0 border border-dashed border-border bg-surface/60 py-4 pr-4 pl-5">
+        {body}
+      </div>
+    );
   }
 
   return (
     <Link
       href={report.href}
       className={cn(
-        'surface-card group flex min-w-0 flex-col p-3 transition-colors',
-        ' hover:border-primary/40 hover:shadow-sm',
+        'group relative flex min-w-0 flex-col border border-paper-border bg-paper py-4 pr-4 pl-5 shadow-[var(--paper-shadow)]',
+        'transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-[var(--card-shadow-hover)]',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
       )}
     >

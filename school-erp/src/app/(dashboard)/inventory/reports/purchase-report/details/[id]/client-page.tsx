@@ -58,22 +58,22 @@ export function PurchaseDetailsClient({ id }: { id: string }) {
 
   const getPaymentBadge = (status: string) => {
     switch (status) {
-      case 'paid': return <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 font-normal">Paid</Badge>;
-      case 'partially_paid': return <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 font-normal">Partial</Badge>;
-      case 'pending_payment': return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 font-normal">Pending</Badge>;
-      case 'cancelled': return <Badge className="bg-rose-100 text-rose-800 hover:bg-rose-100 font-normal">Cancelled</Badge>;
-      default: return <Badge className="bg-gray-100 text-gray-800 hover:bg-gray-100 font-normal capitalize">{status || 'Unknown'}</Badge>;
+      case 'paid': return <Badge className="bg-success-subtle text-success-strong hover:bg-success-subtle font-normal">Paid</Badge>;
+      case 'partially_paid': return <Badge className="bg-info-subtle text-info-strong hover:bg-info-subtle font-normal">Partial</Badge>;
+      case 'pending_payment': return <Badge className="bg-warning-subtle text-warning-foreground hover:bg-warning-subtle font-normal">Pending</Badge>;
+      case 'cancelled': return <Badge className="bg-destructive-subtle text-destructive hover:bg-destructive-subtle font-normal">Cancelled</Badge>;
+      default: return <Badge className="bg-muted text-muted-foreground hover:bg-muted font-normal capitalize">{status || 'Unknown'}</Badge>;
     }
   };
 
   const getPurchaseBadge = (status: string) => {
     switch (status) {
-      case 'completed': return <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 font-normal">Completed</Badge>;
-      case 'approved': return <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 font-normal">Approved</Badge>;
-      case 'pending_approval': return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 font-normal">Pending</Badge>;
-      case 'draft': return <Badge className="bg-gray-100 text-gray-800 hover:bg-gray-100 font-normal">Draft</Badge>;
-      case 'cancelled': return <Badge className="bg-rose-100 text-rose-800 hover:bg-rose-100 font-normal">Cancelled</Badge>;
-      default: return <Badge className="bg-gray-100 text-gray-800 hover:bg-gray-100 font-normal capitalize">{status || 'Completed'}</Badge>;
+      case 'completed': return <Badge className="bg-success-subtle text-success-strong hover:bg-success-subtle font-normal">Completed</Badge>;
+      case 'approved': return <Badge className="bg-info-subtle text-info-strong hover:bg-info-subtle font-normal">Approved</Badge>;
+      case 'pending_approval': return <Badge className="bg-warning-subtle text-warning-foreground hover:bg-warning-subtle font-normal">Pending</Badge>;
+      case 'draft': return <Badge className="bg-muted text-muted-foreground hover:bg-muted font-normal">Draft</Badge>;
+      case 'cancelled': return <Badge className="bg-destructive-subtle text-destructive hover:bg-destructive-subtle font-normal">Cancelled</Badge>;
+      default: return <Badge className="bg-muted text-muted-foreground hover:bg-muted font-normal capitalize">{status || 'Completed'}</Badge>;
     }
   };
 
@@ -84,9 +84,9 @@ export function PurchaseDetailsClient({ id }: { id: string }) {
   if (error || !data) {
     return (
       <div className="flex flex-col items-center justify-center h-full space-y-4">
-        <FileWarning className="h-12 w-12 text-rose-500" />
-        <h2 className="text-xl font-semibold text-gray-900">Purchase Not Found</h2>
-        <p className="text-gray-500">We could not load the details for this purchase record.</p>
+        <FileWarning className="h-12 w-12 text-destructive" />
+        <h2 className="text-xl font-semibold text-foreground">Purchase Not Found</h2>
+        <p className="text-muted-foreground">We could not load the details for this purchase record.</p>
         <Button variant="outline" onClick={fetchData}>Try Again</Button>
       </div>
     );
@@ -99,10 +99,10 @@ export function PurchaseDetailsClient({ id }: { id: string }) {
   return (
     <div className="flex flex-col h-full w-full">
       {/* HEADER */}
-      <div className="flex-none bg-white border-b px-6 py-3 flex items-center justify-between shadow-sm z-10">
+      <div className="flex-none bg-paper border-b px-6 py-3 flex items-center justify-between shadow-sm z-10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl font-semibold text-gray-900 tracking-tight">Purchase Details: {data.bill_number}</h1>
+            <h1 className="text-xl font-semibold text-foreground tracking-tight">Purchase Details: {data.bill_number}</h1>
           </div>
           <div className="text-xs text-muted-foreground">
             Reports / Purchase Reports / Purchase Report / Purchase Details
@@ -118,74 +118,74 @@ export function PurchaseDetailsClient({ id }: { id: string }) {
       <div className="flex-1 overflow-auto p-6 space-y-6">
         {/* INFO CARDS */}
         <div className="grid grid-cols-1 md:grid-cols-3 2xl:grid-fill-3 gap-6">
-          <Card className="shadow-sm border-gray-200">
-            <CardHeader className="pb-2 border-b bg-gray-50/50">
-              <CardTitle className="text-sm font-semibold text-gray-700">Purchase Information</CardTitle>
+          <Card>
+            <CardHeader className="pb-2 border-b bg-surface/70">
+              <CardTitle className="text-sm font-semibold text-foreground/80">Purchase Information</CardTitle>
             </CardHeader>
             <CardContent className="pt-4 space-y-3 text-sm">
-              <div className="flex justify-between"><span className="text-gray-500">Purchase Number</span><span className="font-medium">{data.bill_number}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Purchase Date</span><span className="font-medium">{data.bill_date ? format(new Date(data.bill_date), 'dd MMM yyyy') : '-'}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Invoice Number</span><span className="font-medium">{data.supplier_invoice_number || '-'}</span></div>
-              <div className="flex justify-between items-center"><span className="text-gray-500">Purchase Status</span><span>{getPurchaseBadge(data.po?.status)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Purchase Number</span><span className="font-medium">{data.bill_number}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Purchase Date</span><span className="font-medium">{data.bill_date ? format(new Date(data.bill_date), 'dd MMM yyyy') : '-'}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Invoice Number</span><span className="font-medium">{data.supplier_invoice_number || '-'}</span></div>
+              <div className="flex justify-between items-center"><span className="text-muted-foreground">Purchase Status</span><span>{getPurchaseBadge(data.po?.status)}</span></div>
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-gray-200">
-            <CardHeader className="pb-2 border-b bg-gray-50/50">
-              <CardTitle className="text-sm font-semibold text-gray-700">Supplier Information</CardTitle>
+          <Card>
+            <CardHeader className="pb-2 border-b bg-surface/70">
+              <CardTitle className="text-sm font-semibold text-foreground/80">Supplier Information</CardTitle>
             </CardHeader>
             <CardContent className="pt-4 space-y-3 text-sm">
-              <div className="flex justify-between"><span className="text-gray-500">Supplier Name</span><span className="font-medium text-right">{data.supplier?.company_name || '-'}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Contact</span><span className="font-medium">{data.supplier?.contact_no || '-'}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Address</span><span className="font-medium text-right max-w-[180px] truncate" title={data.supplier?.head_office_address}>{data.supplier?.head_office_address || '-'}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Supplier Name</span><span className="font-medium text-right">{data.supplier?.company_name || '-'}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Contact</span><span className="font-medium">{data.supplier?.contact_no || '-'}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Address</span><span className="font-medium text-right max-w-[180px] truncate" title={data.supplier?.head_office_address}>{data.supplier?.head_office_address || '-'}</span></div>
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-gray-200">
-            <CardHeader className="pb-2 border-b bg-gray-50/50">
-              <CardTitle className="text-sm font-semibold text-gray-700">Store Information</CardTitle>
+          <Card>
+            <CardHeader className="pb-2 border-b bg-surface/70">
+              <CardTitle className="text-sm font-semibold text-foreground/80">Store Information</CardTitle>
             </CardHeader>
             <CardContent className="pt-4 space-y-3 text-sm">
-              <div className="flex justify-between"><span className="text-gray-500">Store</span><span className="font-medium">{data.po?.inventory_stores?.name || '-'}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Location</span><span className="font-medium">{data.po?.inventory_stores?.location || '-'}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Store</span><span className="font-medium">{data.po?.inventory_stores?.name || '-'}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Location</span><span className="font-medium">{data.po?.inventory_stores?.location || '-'}</span></div>
             </CardContent>
           </Card>
         </div>
 
         {/* ITEMS TABLE */}
-        <Card className="shadow-sm border-gray-200 overflow-hidden">
-          <CardHeader className="pb-3 border-b bg-gray-50/50">
-            <CardTitle className="text-sm font-semibold text-gray-700">Purchase Items</CardTitle>
+        <Card className="overflow-hidden">
+          <CardHeader className="pb-3 border-b bg-surface/70">
+            <CardTitle className="text-sm font-semibold text-foreground/80">Purchase Items</CardTitle>
           </CardHeader>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="font-semibold">Item</TableHead>
-                  <TableHead className="font-semibold">Category</TableHead>
-                  <TableHead className="font-semibold text-right">Quantity</TableHead>
-                  <TableHead className="font-semibold">Unit</TableHead>
-                  <TableHead className="font-semibold text-right">Rate</TableHead>
-                  <TableHead className="font-semibold text-right">Discount</TableHead>
-                  <TableHead className="font-semibold text-right">Tax</TableHead>
-                  <TableHead className="font-semibold text-right">Amount</TableHead>
+                  <TableHead>Item</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead className="text-right">Quantity</TableHead>
+                  <TableHead>Unit</TableHead>
+                  <TableHead className="text-right">Rate</TableHead>
+                  <TableHead className="text-right">Discount</TableHead>
+                  <TableHead className="text-right">Tax</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data.items?.length > 0 ? data.items.map((i: any) => (
                   <TableRow key={i.id}>
                     <TableCell className="font-medium">{i.item?.name || '-'}</TableCell>
-                    <TableCell className="text-gray-600">{i.item?.category?.name || '-'}</TableCell>
-                    <TableCell className="text-right text-gray-900 font-medium">{i.quantity || 0}</TableCell>
-                    <TableCell className="text-gray-600">{i.item?.uom || '-'}</TableCell>
-                    <TableCell className="text-right text-gray-600">{formatCurrency(i.unit_price)}</TableCell>
-                    <TableCell className="text-right text-gray-600">{formatCurrency(i.discount_amount)}</TableCell>
-                    <TableCell className="text-right text-gray-600">{i.tax_rate ? `${i.tax_rate}%` : '-'}</TableCell>
-                    <TableCell className="text-right font-medium text-gray-900">{formatCurrency(i.total_price)}</TableCell>
+                    <TableCell className="text-muted-foreground">{i.item?.category?.name || '-'}</TableCell>
+                    <TableCell className="text-right text-foreground font-medium">{i.quantity || 0}</TableCell>
+                    <TableCell className="text-muted-foreground">{i.item?.uom || '-'}</TableCell>
+                    <TableCell className="text-right text-muted-foreground">{formatCurrency(i.unit_price)}</TableCell>
+                    <TableCell className="text-right text-muted-foreground">{formatCurrency(i.discount_amount)}</TableCell>
+                    <TableCell className="text-right text-muted-foreground">{i.tax_rate ? `${i.tax_rate}%` : '-'}</TableCell>
+                    <TableCell className="text-right font-medium text-foreground">{formatCurrency(i.total_price)}</TableCell>
                   </TableRow>
                 )) : (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-6 text-gray-500">No items found.</TableCell>
+                    <TableCell colSpan={8} className="text-center py-6 text-muted-foreground">No items found.</TableCell>
                   </TableRow>
                 )}
               </TableBody>
@@ -195,22 +195,22 @@ export function PurchaseDetailsClient({ id }: { id: string }) {
 
         {/* PAYMENT SUMMARY */}
         <div className="flex justify-end">
-          <Card className="shadow-sm border-gray-200 w-full max-w-sm">
-            <CardHeader className="pb-2 border-b bg-gray-50/50">
-              <CardTitle className="text-sm font-semibold text-gray-700">Payment Summary</CardTitle>
+          <Card className="w-full max-w-sm">
+            <CardHeader className="pb-2 border-b bg-surface/70">
+              <CardTitle className="text-sm font-semibold text-foreground/80">Payment Summary</CardTitle>
             </CardHeader>
             <CardContent className="pt-4 space-y-3 text-sm">
-              <div className="flex justify-between"><span className="text-gray-500">Subtotal</span><span className="font-medium">{formatCurrency(data.subtotal)}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Discount</span><span className="font-medium text-rose-600">-{formatCurrency(data.discount)}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Tax</span><span className="font-medium">{formatCurrency(data.tax)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-medium">{formatCurrency(data.subtotal)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Discount</span><span className="font-medium text-destructive">-{formatCurrency(data.discount)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span className="font-medium">{formatCurrency(data.tax)}</span></div>
               <div className="border-t pt-2 mt-2 flex justify-between items-center">
-                <span className="font-bold text-gray-900">Grand Total</span>
-                <span className="text-lg font-bold text-gray-900">{formatCurrency(data.total)}</span>
+                <span className="font-bold text-foreground">Grand Total</span>
+                <span className="text-lg font-bold text-foreground">{formatCurrency(data.total)}</span>
               </div>
               
-              <div className="flex justify-between pt-2"><span className="text-gray-500">Paid Amount</span><span className="font-medium text-emerald-600">{formatCurrency(paidAmount)}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Balance</span><span className="font-medium text-rose-600">{formatCurrency(balance)}</span></div>
-              <div className="flex justify-between items-center pt-2"><span className="text-gray-500">Payment Status</span><span>{getPaymentBadge(data.status)}</span></div>
+              <div className="flex justify-between pt-2"><span className="text-muted-foreground">Paid Amount</span><span className="font-medium text-success-strong">{formatCurrency(paidAmount)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Balance</span><span className="font-medium text-destructive">{formatCurrency(balance)}</span></div>
+              <div className="flex justify-between items-center pt-2"><span className="text-muted-foreground">Payment Status</span><span>{getPaymentBadge(data.status)}</span></div>
             </CardContent>
           </Card>
         </div>

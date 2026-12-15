@@ -1,6 +1,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { StatCard } from '@/components/shared/stat-card';
 import { formatNumber } from '@/lib/format';
 import { Users, Ticket, MessageSquareWarning, ShieldAlert, BarChart3, TrendingUp, Clock } from '@/components/icon-set';
 import { ENQUIRY_TYPE_LABELS } from '@/features/front-office/schema';
@@ -23,54 +24,10 @@ export function ReportsDashboard({
   return (
     <div className="space-y-6 mt-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Visitors</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold tabular-nums">{formatNumber(stats.totalVisitors)}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Registered in the system
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Gate Passes</CardTitle>
-            <Ticket className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold tabular-nums">{formatNumber(stats.totalGatePasses)}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Issued all-time
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Enquiries</CardTitle>
-            <MessageSquareWarning className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold tabular-nums">{formatNumber(stats.totalEnquiries)}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Logged in the system
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Blacklisted</CardTitle>
-            <ShieldAlert className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold tabular-nums text-destructive">{formatNumber(stats.totalBlacklisted)}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Active restrictions
-            </p>
-          </CardContent>
-        </Card>
+        <StatCard index={0} label="Total Visitors" value={formatNumber(stats.totalVisitors)} hint="Registered in the system" icon={Users} tone="primary" />
+        <StatCard index={1} label="Gate Passes" value={formatNumber(stats.totalGatePasses)} hint="Issued all-time" icon={Ticket} tone="info" />
+        <StatCard index={2} label="Enquiries" value={formatNumber(stats.totalEnquiries)} hint="Logged in the system" icon={MessageSquareWarning} tone="success" />
+        <StatCard index={3} label="Blacklisted" value={formatNumber(stats.totalBlacklisted)} hint="Active restrictions" icon={ShieldAlert} tone="destructive" />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -83,11 +40,11 @@ export function ReportsDashboard({
             <CardDescription>Current state of all logged enquiries</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
+            <div className="divide-y divide-border/70">
               {Object.entries(stats.enquiriesByStatus).map(([status, count]) => (
-                <div key={status} className="flex items-center justify-between">
+                <div key={status} className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
                   <div className="text-sm font-medium capitalize">{status.replace('_', ' ')}</div>
-                  <div className="text-sm tabular-nums text-muted-foreground">{formatNumber(count)}</div>
+                  <div className="text-sm font-semibold tabular-nums text-foreground">{formatNumber(count)}</div>
                 </div>
               ))}
               {Object.keys(stats.enquiriesByStatus).length === 0 && (
@@ -106,11 +63,11 @@ export function ReportsDashboard({
             <CardDescription>Breakdown of enquiry categories</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
+            <div className="divide-y divide-border/70">
               {Object.entries(stats.enquiriesByType).map(([type, count]) => (
-                <div key={type} className="flex items-center justify-between">
+                <div key={type} className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
                   <div className="text-sm font-medium">{ENQUIRY_TYPE_LABELS[type as keyof typeof ENQUIRY_TYPE_LABELS] ?? type}</div>
-                  <div className="text-sm tabular-nums text-muted-foreground">{formatNumber(count)}</div>
+                  <div className="text-sm font-semibold tabular-nums text-foreground">{formatNumber(count)}</div>
                 </div>
               ))}
               {Object.keys(stats.enquiriesByType).length === 0 && (
@@ -129,11 +86,11 @@ export function ReportsDashboard({
             <CardDescription>Current state of all passes</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
+            <div className="divide-y divide-border/70">
               {Object.entries(stats.gatePassesByStatus).map(([status, count]) => (
-                <div key={status} className="flex items-center justify-between">
+                <div key={status} className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
                   <div className="text-sm font-medium capitalize">{status}</div>
-                  <div className="text-sm tabular-nums text-muted-foreground">{formatNumber(count)}</div>
+                  <div className="text-sm font-semibold tabular-nums text-foreground">{formatNumber(count)}</div>
                 </div>
               ))}
               {Object.keys(stats.gatePassesByStatus).length === 0 && (

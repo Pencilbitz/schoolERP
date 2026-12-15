@@ -79,7 +79,7 @@ export default async function FeeReportsPage({
     <>
       <FeePageHeader
         title="Fee reports"
-        description="Choose a report. The picture on each card shows what it looks like."
+        description="Choose a report. The label on each card says what it comes out as."
         breadcrumbs={[{ label: 'Fee Counter', href: '/fees' }, { label: 'Reports' }]}
         badge={
           <Badge variant="secondary" className="tabular-nums">

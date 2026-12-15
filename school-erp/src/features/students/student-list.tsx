@@ -1,12 +1,13 @@
 'use client';
 
-import { CircleSlash, Download, LayoutGrid, Loader2, Rows3, SquareArrowOutUpRight, X } from '@/components/icon-set';
+import { ChevronRight, CircleSlash, Download, LayoutGrid, Loader2, Rows3, SquareArrowOutUpRight, X } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { UrlPager } from '@/components/shared/url-pager';
+import { viewSwitchFrame, viewSwitchItem } from '@/components/shared/view-switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,11 +36,11 @@ import { cn } from '@/lib/utils';
  * they were — this component never fetches.
  *
  * ── What the colour means ───────────────────────────────────────────────────
- * The cards are toned by the *stage* of the child's class — Pre-primary through
- * Senior Secondary — using the same five tones the class screens already use.
- * That is the point of colouring them: a mixed page reads as bands you can find
- * a class in at a glance. Colouring them by anything arbitrary would be
- * decoration, and decoration on two hundred cards is noise.
+ * The one colour on a row or card is the dot in its class chip: the *stage* of
+ * the child's class — Pre-primary through Senior Secondary — in the same five
+ * tones the class screens use. It is a small mark beside the class name, not a
+ * rail or a wash: on a page of one class a coloured edge on every row is a bar
+ * of colour saying nothing.
  */
 
 export interface StudentRow {
@@ -246,14 +247,14 @@ export function StudentList({ rows, view, page, size, total, canEdit }: StudentL
           </p>
         )}
 
-        <div className="flex items-center gap-1 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-0.5">
+        <div className={viewSwitchFrame}>
           <ViewButton current={view} value="table" icon={Rows3} label="Table" onSelect={setView} />
           <ViewButton current={view} value="cards" icon={LayoutGrid} label="Cards" onSelect={setView} />
         </div>
       </div>
 
       {view === 'cards' ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-fill-3 2xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-fill-3 2xl:grid-cols-4">
           {rows.map((row) => (
             <StudentCard
               key={row.id}
@@ -264,7 +265,7 @@ export function StudentList({ rows, view, page, size, total, canEdit }: StudentL
           ))}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)]">
+        <div className="overflow-hidden border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
           <MobileRows rows={rows} ticked={ticked} onToggle={toggle} />
           <TableRows
             rows={rows}
@@ -277,7 +278,7 @@ export function StudentList({ rows, view, page, size, total, canEdit }: StudentL
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-muted/30">
+      <div className="overflow-hidden border border-paper-border bg-paper">
         <UrlPager page={page} size={size} total={total} />
       </div>
 
@@ -324,13 +325,7 @@ function ViewButton({
       type="button"
       aria-pressed={active}
       onClick={() => onSelect(value)}
-      className={cn(
-        'inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors',
-        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        active
-          ? 'bg-primary text-primary-foreground'
-          : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-      )}
+      className={viewSwitchItem(active)}
     >
       <Icon className="size-3.5" aria-hidden />
       {label}
@@ -362,24 +357,14 @@ function RowMarks({ row, className }: { row: StudentRow; className?: string }) {
 }
 
 /**
- * One child, as a card.
+ * One child, as a card — laid out like the identity card the school prints.
  *
- * ── Why the photograph band is there even without a photograph ──────────────
- * A school fills photographs in over weeks, so a card view built around a
- * portrait spends its first month as a grid of holes. The band is always the
- * same height and always carries the stage wash and the child's initials, so a
- * roll with four photographs in it still reads as a roll rather than as a
- * failed page — and a photograph, when it lands, changes the picture and not
- * the layout.
- *
- * ── Why the stage is named as well as coloured ──────────────────────────────
- * The tone comes from `STAGE_TONES`, so a stage is the same colour here as on
- * the class screens. But two of the five stages are greens: the brand is
- * emerald and `--success` is grass 21° away, which is far enough apart for a
- * chip beside a label and NOT far enough for two pale washes across a page of
- * cards — Primary and Secondary were indistinguishable side by side. So the
- * colour is a supporting signal and the word is the real one. That is also the
- * accessible arrangement: nothing here is carried by hue alone.
+ * The photograph (or the initials, for the weeks before photographs arrive)
+ * sits beside the name instead of in a tinted band above it, so a card with no
+ * photograph is not mostly empty colour. The stage rides on the dot in the
+ * class chip, the same mark the table uses, and the class is always written
+ * beside it — nothing here is carried by colour alone. No coloured edge: the
+ * card is paper with a hairline, like every other surface on the page.
  */
 function StudentCard({
   row,
@@ -392,99 +377,89 @@ function StudentCard({
 }) {
   const hoverProps = useHoverPrefetchProps();
 
-  const level = matchClassLevel(row.className ?? '');
-  const tone = stageTone(level?.stage);
+  const tone = stageTone(matchClassLevel(row.className ?? '')?.stage);
 
   return (
     <article
       className={cn(
-        'group relative flex overflow-hidden rounded-none border bg-card shadow-xs transition-all',
+        'group relative flex flex-col border shadow-[var(--paper-shadow)] transition-[border-color,box-shadow,background-color]',
         'hover:border-primary/40 hover:shadow-md focus-within:border-primary/40',
-        checked ? 'border-primary ring-1 ring-primary/30' : 'border-border',
+        checked
+          ? 'border-primary bg-[color:color-mix(in_oklab,var(--primary-subtle)_45%,var(--paper))] ring-1 ring-primary/25'
+          : 'border-paper-border bg-paper',
       )}
     >
-      {/* The stage, as a full-height rail — a band the eye can group a mixed
-          page by without reading a word of it. */}
-      <span className={cn('w-1 shrink-0', tone.rail)} aria-hidden />
+      <div className="flex items-start gap-3.5 p-4">
+        <Avatar className="size-14 shrink-0 ring-1 ring-paper-border">
+          {row.photoUrl && <AvatarImage src={row.photoUrl} alt="" />}
+          <AvatarFallback className="bg-primary-subtle text-base font-semibold text-primary-strong">
+            {row.initials}
+          </AvatarFallback>
+        </Avatar>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className={cn('relative flex flex-col items-center gap-2 px-4 pt-4 pb-3', tone.wash)}>
-          {/* Above the stretched link below, or ticking a card would open it. */}
-          <span className="absolute top-2.5 left-2.5 z-10">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex items-start gap-2">
+            <h3 className="min-w-0 flex-1 truncate pt-0.5 font-semibold text-foreground" title={row.name}>
+              {row.name}
+            </h3>
+            {/* Above the stretched link below, or ticking a card would open it. */}
             <Checkbox
               checked={checked}
               onCheckedChange={onToggle}
-              className="border-foreground/20 bg-card/90 backdrop-blur-sm"
+              className="relative z-10 mt-0.5"
               aria-label={`Select ${row.name}`}
             />
-          </span>
-          <RowMarks row={row} className="absolute top-2.5 right-2.5" />
-
-          <Avatar className="size-16 border-2 border-card shadow-sm">
-            {row.photoUrl && <AvatarImage src={row.photoUrl} alt="" />}
-            <AvatarFallback className="bg-card text-base font-semibold">{row.initials}</AvatarFallback>
-          </Avatar>
-
-          <span className="text-[0.65rem] font-semibold tracking-wide text-muted-foreground uppercase">
-            {level?.stage ?? 'Unassigned stage'}
-          </span>
-        </div>
-
-        <div className="flex flex-1 flex-col gap-2 p-3.5">
-          <div className="min-w-0">
-            <h3 className="truncate font-semibold" title={row.name}>
-              {row.name}
-            </h3>
-            <p className="truncate text-xs text-muted-foreground">
-              Adm No: {row.admissionNo ?? '—'}
-              {row.rollNo !== null && <span className="tabular-nums"> · Roll {row.rollNo}</span>}
-            </p>
           </div>
-
+          <p className="truncate text-xs text-muted-foreground">
+            Adm No {row.admissionNo ?? '—'}
+            {row.rollNo !== null && <span className="tabular-nums"> · Roll {row.rollNo}</span>}
+          </p>
           <div className="flex flex-wrap items-center gap-1.5">
             {row.className ? (
-              <Badge variant="outline" className={cn('font-medium', tone.chip)}>
+              <Badge variant="outline" className="gap-1.5 bg-paper font-medium text-foreground">
+                <span className={cn('size-1.5 shrink-0 rounded-full', tone.dot)} aria-hidden />
                 {row.className}
                 {row.section && ` · ${row.section}`}
               </Badge>
             ) : (
               <Badge variant="secondary">No class</Badge>
             )}
-            {row.gender && (
-              <Badge variant="ghost" className="text-muted-foreground">
-                {row.gender}
-              </Badge>
-            )}
+            {row.gender && <span className="text-xs text-muted-foreground">{row.gender}</span>}
+            <RowMarks row={row} />
           </div>
-
-          <dl className="mt-auto space-y-0.5 border-t border-border/60 pt-2 text-xs">
-            <div className="flex items-baseline justify-between gap-2">
-              <dt className="shrink-0 text-muted-foreground">Contact</dt>
-              <dd className={cn('truncate text-right', !row.contactName && 'text-muted-foreground italic')}>
-                {row.contactName ?? 'Not on record'}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <dt className="shrink-0 text-muted-foreground">Phone</dt>
-              <dd className="truncate text-right tabular-nums">{row.contactPhone ?? '—'}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <dt className="shrink-0 text-muted-foreground">Admitted</dt>
-              <dd className="truncate text-right">{row.admittedOn ? formatDate(row.admittedOn) : '—'}</dd>
-            </div>
-          </dl>
-
-          {/* Stretched over the card so the whole thing is the target. Drawn at
-              z-0, under the checkbox above, which is the only other control. */}
-          <Link
-            href={row.href}
-            {...hoverProps(row.href)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-primary-strong before:absolute before:inset-0 before:z-0 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            <SquareArrowOutUpRight className="size-3.5" aria-hidden />
-            Open record
-          </Link>
         </div>
+      </div>
+
+      <dl className="mx-4 grid grid-cols-2 gap-x-4 border-t border-border/70 py-3 text-xs">
+        <div className="min-w-0">
+          <dt className="text-[0.6875rem] text-muted-foreground">Primary contact</dt>
+          <dd
+            className={cn('truncate font-medium', !row.contactName && 'font-normal text-muted-foreground italic')}
+            title={row.contactName ?? undefined}
+          >
+            {row.contactName ?? 'Not on record'}
+          </dd>
+        </div>
+        <div className="min-w-0 text-right">
+          <dt className="text-[0.6875rem] text-muted-foreground">Phone</dt>
+          <dd className="truncate font-medium tabular-nums">{row.contactPhone ?? '—'}</dd>
+        </div>
+      </dl>
+
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-paper-border bg-gold-wash px-4 py-2.5">
+        <span className="truncate text-xs text-muted-foreground">
+          Admitted {row.admittedOn ? formatDate(row.admittedOn) : '—'}
+        </span>
+        {/* Stretched over the card so the whole thing is the target. Drawn at
+            z-0, under the checkbox above, which is the only other control. */}
+        <Link
+          href={row.href}
+          {...hoverProps(row.href)}
+          className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary-strong before:absolute before:inset-0 before:z-0 before:content-[''] group-hover:underline focus-visible:underline focus-visible:outline-none"
+        >
+          Open record
+          <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </Link>
       </div>
     </article>
   );
@@ -509,16 +484,9 @@ function MobileRows({
           key={row.id}
           className={cn(
             'relative flex items-start gap-3 px-4 py-3.5',
-            ticked.has(row.id) && 'bg-primary-subtle/30',
+            ticked.has(row.id) && 'bg-primary-subtle/50',
           )}
         >
-          <span
-            className={cn(
-              'absolute inset-y-0 left-0 w-1',
-              stageTone(matchClassLevel(row.className ?? '')?.stage).rail,
-            )}
-            aria-hidden
-          />
           {/* Above the stretched link, or ticking a row would open it. */}
           <Checkbox
             checked={ticked.has(row.id)}
@@ -526,9 +494,9 @@ function MobileRows({
             className="relative z-10 mt-3"
             aria-label={`Select ${row.name}`}
           />
-          <Avatar className="size-10 shrink-0">
+          <Avatar className="size-10 shrink-0 ring-1 ring-paper-border">
             {row.photoUrl && <AvatarImage src={row.photoUrl} alt="" />}
-            <AvatarFallback className="text-xs">{row.initials}</AvatarFallback>
+            <AvatarFallback className="bg-primary-subtle text-xs font-semibold text-primary-strong">{row.initials}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -557,6 +525,27 @@ function MobileRows({
   );
 }
 
+/**
+ * The roll as a ledger.
+ *
+ * ── Why the first two columns stay put ──────────────────────────────────────
+ * The table is wider than a laptop's content area, so the reader scrolls it
+ * sideways to reach the contact columns — and the moment they do, they lose
+ * the name the phone number belongs to. The tick and the name are pinned
+ * instead, so every column is read against the child it is about. The pinned
+ * cells carry an opaque copy of the row's ground (`--row`), or the columns
+ * sliding under them would show through. No rule or shadow marks their edge.
+ *
+ * ── Why the table is `border-separate` ──────────────────────────────────────
+ * Collapsed borders belong to the table, not the cell, so a pinned cell loses
+ * its hairline as soon as it moves. Separate borders with no spacing draw the
+ * same rules and keep them on the cell.
+ *
+ * ── Why the row has no coloured edge ────────────────────────────────────────
+ * The stage now rides on a dot in the class chip. A rail down every row was a
+ * second colour signal for the same fact, and on a page of one class it was a
+ * solid bar of colour saying nothing.
+ */
 function TableRows({
   rows,
   ticked,
@@ -574,92 +563,96 @@ function TableRows({
 }) {
   const hoverProps = useHoverPrefetchProps();
 
-  const head = 'px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase';
+  const head =
+    'h-11 border-b-2 border-gold px-4 text-left align-middle text-[0.78125rem] font-semibold whitespace-nowrap text-primary-strong';
+  const cell = 'border-b border-border/70 px-4 py-3 align-middle whitespace-nowrap';
+  const pinTick = 'sticky left-0 w-12 min-w-12 pr-0';
+  // No rule and no shadow beside the pinned name: the columns simply slide
+  // under its opaque ground.
+  const pinName = 'sticky left-12 min-w-60';
 
   return (
-    <div className="hidden overflow-x-auto md:block">
-      <table className="w-full min-w-[66rem] text-sm">
+    <div className="hidden overflow-x-auto overscroll-x-contain md:block">
+      <table className="w-full min-w-[70rem] border-separate border-spacing-0 text-sm">
         {/* Fixed widths so the name column takes the slack rather than the four
             one-word columns in the middle. */}
         <colgroup>
           <col className="w-12" />
           <col />
           <col className="w-36" />
-          <col className="w-28" />
+          <col className="w-32" />
           <col className="w-24" />
           <col className="w-24" />
           <col className="w-48" />
           <col className="w-40" />
           <col className="w-14" />
         </colgroup>
-        <thead className="sticky top-0 z-10 bg-muted/80 backdrop-blur-sm">
-          <tr className="text-left">
-            <th scope="col" className="px-4 py-3">
+        <thead className="bg-gold-wash">
+          <tr>
+            <th scope="col" className={cn(head, pinTick, 'z-[3] bg-gold-wash')}>
               <Checkbox
                 checked={allTicked ? true : someTicked ? 'indeterminate' : false}
                 onCheckedChange={onToggleAll}
                 aria-label="Select every student on this page"
+                className="translate-y-[2px]"
               />
             </th>
-            <th scope="col" className={head}>Student name</th>
+            <th scope="col" className={cn(head, pinName, 'z-[3] bg-gold-wash')}>
+              Student name
+            </th>
             <th scope="col" className={head}>Date of admission</th>
             <th scope="col" className={head}>Class</th>
             <th scope="col" className={head}>Section</th>
             <th scope="col" className={head}>Gender</th>
             <th scope="col" className={head}>Primary contact</th>
             <th scope="col" className={head}>Contact no.</th>
-            <th scope="col" className="px-4 py-3">
+            <th scope="col" className={head}>
               <span className="sr-only">Open</span>
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
+        <tbody className="[&>tr:last-child>td]:border-b-0">
           {rows.map((row) => {
             const checked = ticked.has(row.id);
             const tone = stageTone(matchClassLevel(row.className ?? '')?.stage);
+            /*
+              The row's ground, as a variable the pinned cells repeat. Every
+              value is opaque — a translucent wash on a pinned cell lets the
+              scrolled columns show through it.
+            */
+            const ground = 'bg-[color:var(--row)] transition-colors duration-150';
             return (
               /*
-                `relative`, so the stretched link in the name cell below can
-                cover the whole row. The row is the target because that is what
-                a reader aims at: the open icon at the far end was eight columns
-                away from the name they were reading, and only appeared on
-                hover, so on a touch screen there was nothing to press at all.
+                `relative`, so the stretched link in the last cell can cover the
+                whole row. The row is the target because that is what a reader
+                aims at. The two pinned cells sit above that cover: the tick
+                keeps its own click, and the name carries the row's real link.
               */
               <tr
                 key={row.id}
                 className={cn(
-                  'group relative cursor-pointer transition-colors focus-within:bg-accent/40',
-                  checked ? 'bg-primary-subtle/30' : 'hover:bg-accent/40',
+                  'group relative cursor-pointer',
+                  ground,
+                  checked
+                    ? '[--row:color-mix(in_oklab,var(--primary-subtle)_55%,var(--paper))]'
+                    : '[--row:var(--paper)] focus-within:[--row:var(--surface)] hover:[--row:var(--surface)]',
                 )}
               >
-                {/*
-                  The stage, as a rail down the first cell. A table sorted by
-                  class is a table where the classes are already together, and
-                  the rail is what makes that grouping visible without reading
-                  the class column on every row — the same signal the cards
-                  carry, so the two views group the page the same way.
-
-                  Drawn as an inner span rather than a border on the cell: a
-                  `border-l` on a `<td>` is subject to border-collapse and lands
-                  a different width on the first and last rows.
-                */}
-                {/* Above the stretched link, or ticking a row would open it. */}
-                <td className="relative z-10 px-4 py-3">
-                  <span
-                    className={cn('absolute inset-y-0 left-0 w-1', tone.rail)}
-                    aria-hidden
-                  />
+                <td className={cn(cell, pinTick, ground, 'z-[2]')}>
                   <Checkbox
                     checked={checked}
                     onCheckedChange={() => onToggle(row.id)}
                     aria-label={`Select ${row.name}`}
+                    className="translate-y-[2px]"
                   />
                 </td>
-                <td className="px-4 py-3">
+                <td className={cn(cell, pinName, ground, 'z-[2]')}>
                   <div className="flex items-center gap-3">
-                    <Avatar className="size-9 shrink-0">
+                    <Avatar className="size-9 shrink-0 ring-1 ring-paper-border">
                       {row.photoUrl && <AvatarImage src={row.photoUrl} alt="" />}
-                      <AvatarFallback className="text-xs">{row.initials}</AvatarFallback>
+                      <AvatarFallback className="bg-primary-subtle text-xs font-semibold text-primary-strong">
+                        {row.initials}
+                      </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0">
                       {/* The badges sit beside the truncating name rather than
@@ -667,55 +660,68 @@ function TableRows({
                           off the end of the row. */}
                       <div className="flex min-w-0 items-center gap-1.5">
                         {/*
-                          The row's one link, stretched over the whole row by
-                          the pseudo-element. It stays an anchor on the name so
-                          the keyboard gets one tab stop reading the child's
-                          name, and so middle-click and "open in new tab" work
-                          — which a click handler on the row would not give.
+                          The row's one real link. It stays an anchor on the
+                          name so the keyboard gets one tab stop reading the
+                          child's name, and so middle-click and "open in new
+                          tab" work — which a click handler on the row would
+                          not give. Stretched over this (pinned) cell.
                         */}
                         <Link
                           href={row.href}
                           {...hoverProps(row.href)}
-                          className="truncate font-medium before:absolute before:inset-0 before:z-0 before:content-[''] hover:underline focus-visible:outline-none"
+                          className="max-w-[16rem] truncate font-semibold text-foreground before:absolute before:inset-0 before:z-0 before:content-[''] hover:underline focus-visible:underline focus-visible:outline-none"
                         >
                           {row.name}
                         </Link>
                         <RowMarks row={row} />
                       </div>
                       <p className="truncate text-xs text-muted-foreground">
-                        Adm No: {row.admissionNo ?? '—'}
+                        Adm No {row.admissionNo ?? '—'}
                         {row.rollNo !== null && <span className="tabular-nums"> · Roll {row.rollNo}</span>}
                       </p>
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                <td className={cn(cell, 'tabular-nums text-muted-foreground')}>
                   {row.admittedOn ? formatDate(row.admittedOn) : '—'}
                 </td>
-                <td className="px-4 py-3">
+                <td className={cell}>
                   {row.className ? (
-                    <Badge variant="outline" className={cn('font-medium', tone.chip)}>
+                    <Badge variant="outline" className="gap-1.5 bg-paper font-medium text-foreground">
+                      <span className={cn('size-1.5 shrink-0 rounded-full', tone.dot)} aria-hidden />
                       {row.className}
                     </Badge>
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-muted-foreground">{row.section ?? '—'}</td>
-                <td className="px-4 py-3 text-muted-foreground">{row.gender ?? '—'}</td>
-                <td className="px-4 py-3">
-                  <span className={cn('block truncate', !row.contactName && 'text-muted-foreground italic')}>
+                <td className={cn(cell, 'text-muted-foreground')}>{row.section ?? '—'}</td>
+                <td className={cn(cell, 'text-muted-foreground')}>{row.gender ?? '—'}</td>
+                <td className={cell}>
+                  <span
+                    className={cn(
+                      'block max-w-[12rem] truncate',
+                      !row.contactName && 'text-muted-foreground italic',
+                    )}
+                    title={row.contactName ?? undefined}
+                  >
                     {row.contactName ?? 'Not on record'}
                   </span>
                 </td>
-                <td className="px-4 py-3 tabular-nums text-muted-foreground">{row.contactPhone ?? '—'}</td>
-                <td className="relative z-10 px-4 py-3 text-right">
+                <td className={cn(cell, 'tabular-nums text-muted-foreground')}>{row.contactPhone ?? '—'}</td>
+                <td className={cn(cell, 'pr-3 text-right')}>
+                  {/*
+                    Covers the whole row (its `::before` is positioned against
+                    the `<tr>`), so a click anywhere off the pinned cells opens
+                    the record. Hidden from the keyboard and screen readers: the
+                    name above is the same link and the one they should land on.
+                  */}
                   <Link
                     href={row.href}
                     {...hoverProps(row.href)}
                     tabIndex={-1}
                     aria-hidden
-                    className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-all group-hover:opacity-100 focus-visible:opacity-100 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="inline-flex size-8 items-center justify-center text-muted-foreground opacity-0 transition-opacity before:absolute before:inset-0 before:z-0 before:content-[''] group-hover:text-primary-strong group-hover:opacity-100"
                   >
                     <SquareArrowOutUpRight className="size-4" aria-hidden />
                     <span className="sr-only">Open {row.name}</span>

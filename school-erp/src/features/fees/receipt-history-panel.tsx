@@ -370,8 +370,7 @@ function ReceiptRow({ receipt, canPrint }: { receipt: PastReceipt; canPrint: boo
   return (
     <li
       className={cn(
-        'flex flex-wrap items-center gap-x-4 gap-y-2 border-l-4 px-5 py-3 transition-colors hover:bg-accent/30',
-        tone.rail,
+        'flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 transition-colors hover:bg-accent/30',
         voided && 'bg-muted/30',
       )}
     >

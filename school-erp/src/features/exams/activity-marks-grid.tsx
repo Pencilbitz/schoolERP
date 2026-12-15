@@ -503,7 +503,7 @@ export function ActivityMarksGrid({
           {...markStop(rowIndex, colIndex)}
           className={cn(
             variant === 'tile'
-              ? 'h-11 w-full rounded-lg border border-input bg-background px-2 text-base font-semibold focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none'
+              ? 'h-11 w-full rounded-md border border-input bg-background px-2 text-base font-semibold focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none'
               : 'h-8 w-32 rounded-md border border-input bg-background px-2 text-sm',
             cell && cell.presence !== 'present' && 'font-medium text-warning-strong',
           )}
@@ -1098,14 +1098,17 @@ function MarkCell({
   */
   if (marked && tile) {
     return (
-      <span className="flex h-11 w-full items-center justify-between gap-1 rounded-lg border border-warning/40 bg-warning-subtle/80 pr-1 pl-3 text-sm font-semibold text-warning-strong">
-        <span className="truncate">{EXAM_PRESENCE_LABELS[presence]}</span>
+      <span className="flex h-11 w-full items-center justify-between gap-1 rounded-md border border-dashed border-border bg-surface pr-1 pl-3 text-sm font-semibold text-foreground">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="size-1.5 shrink-0 rounded-full bg-warning" aria-hidden />
+          <span className="truncate">{EXAM_PRESENCE_LABELS[presence]}</span>
+        </span>
         {!readOnly && (
           <button
             type="button"
             onClick={onClear}
             title={`Clear — ${label} goes back to not marked`}
-            className="flex size-8 shrink-0 items-center justify-center rounded-md text-warning-strong/70 transition-colors hover:bg-background/70 hover:text-foreground"
+            className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <X className="size-4" aria-hidden />
             <span className="sr-only">Clear</span>
@@ -1148,7 +1151,7 @@ function MarkCell({
         ref={inputRef}
         className={cn(
           tile
-            ? 'h-11 w-full rounded-lg border bg-background px-8 text-center text-lg font-semibold tabular-nums shadow-xs transition-colors placeholder:text-muted-foreground/40 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none'
+            ? 'h-11 w-full rounded-md border bg-background px-8 text-center text-lg font-semibold tabular-nums shadow-xs transition-colors placeholder:text-muted-foreground/40 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none'
             : 'h-8 w-20 rounded-md border bg-background px-2 text-right text-sm tabular-nums',
           over ? 'border-destructive text-destructive' : 'border-input',
           /* Typed but not yet meaning anything — "7." or "A". Quiet, because

@@ -2,7 +2,7 @@ import { CalendarClock } from '@/components/icons';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';
-import { EmptyState } from '@/components/shared/states';
+import { UPLOAD_FRAME, UploadEmpty } from '@/components/shared/upload-kit';
 import { keyableClassIds, loadExamEntryScope } from '@/features/exams/entry-scope';
 import { RemarksUpload } from '@/features/exams/remarks-upload';
 import { getAcademicYear, readOnlyMessage } from '@/lib/academic-year';
@@ -36,11 +36,11 @@ export default async function RemarksUploadPage({
     return (
       <>
         <PageHeader title="Bulk upload remarks" />
-        <EmptyState
-          icon={CalendarClock}
-          title="Create an academic session first"
-          description="A remark is filed against an academic year, an assessment and a child."
-        />
+        <section className={UPLOAD_FRAME}>
+          <UploadEmpty icon={CalendarClock} title="Create an academic session first" className="py-14">
+            A remark is filed against an academic year, an assessment and a child.
+          </UploadEmpty>
+        </section>
       </>
     );
   }
@@ -84,11 +84,16 @@ export default async function RemarksUploadPage({
             { label: 'Bulk upload' },
           ]}
         />
-        <EmptyState
-          icon={CalendarClock}
-          title={(exams ?? []).length === 0 ? 'No assessments yet' : 'No class you can key'}
-          description="A remarks workbook lists the students of one assessment. So there must be an assessment and a class list before one can be built."
-        />
+        <section className={UPLOAD_FRAME}>
+          <UploadEmpty
+            icon={CalendarClock}
+            title={(exams ?? []).length === 0 ? 'No assessments yet' : 'No class you can key'}
+            className="py-14"
+          >
+            A remarks workbook lists the students of one assessment. So there must be an assessment
+            and a class list before one can be built.
+          </UploadEmpty>
+        </section>
       </>
     );
   }

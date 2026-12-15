@@ -5,14 +5,17 @@ import {
   ArrowRight,
   CalendarClock,
   Check,
+  ChevronRight,
   Layers,
   LayoutGrid,
+  School,
   Table2,
   TriangleAlert,
   Wand2,
-} from '@/components/icons';
+} from '@/components/icon-set';
+import { viewSwitchFrame, viewSwitchItem } from '@/components/shared/view-switch';
 import { Button } from '@/components/ui/button';
-import { FEE_RAIL, FEE_TILE, FEE_WASH, displayFeeColour, tileInitials } from '@/features/fees/colour';
+import { FEE_RAIL, displayFeeColour, tileInitials } from '@/features/fees/colour';
 import { CompletionRing } from '@/features/fees/completion-ring';
 import type {
   CategoryColumn,
@@ -40,14 +43,13 @@ import { cn } from '@/lib/utils';
  * happens if you press it. The grid is a view you switch to, in the URL, when
  * you want to compare rather than to work.
  *
- * ── What makes a card here "attractive" ───────────────────────────────────
- * Not depth. `globals.css` reserves glass, blur and elevation for the
- * dashboards, and a register that borrows them stops the distinction meaning
- * anything. A work-screen card is rich in COLOUR and EDGE: a crown across the
- * top in its own tone, a wash behind the head band, a full-strength rail or
- * tile carrying the category's hue, a ruled foot of facts. That is the
- * vocabulary Fee types and Fee categories already wear, and these are their
- * neighbours.
+ * ── What a card here looks like ───────────────────────────────────────────
+ * The same paper card as the student list: a hairline, an identity block (a
+ * chip beside the name, a muted line under it, the state as a small badge),
+ * ruled details, and a gold-washed foot with the figure on the left and the
+ * action on the right. No coloured rail, crown or washed head band: the
+ * category's hue survives only as a dot beside its name, and every state is
+ * written in words, so nothing is carried by colour alone.
  */
 
 /* -------------------------------------------------------------------------- */
@@ -367,10 +369,7 @@ function PathStep({
  */
 export function ViewSwitch({ base, table }: { base: string; table: boolean }) {
   return (
-    <nav
-      aria-label="How the price lists are shown"
-      className="flex shrink-0 gap-1 rounded-full border border-border bg-muted/40 p-1"
-    >
+    <nav aria-label="How the price lists are shown" className={viewSwitchFrame}>
       <ViewOption href={base} on={!table} icon={<LayoutGrid className="size-3.5" />}>
         Cards
       </ViewOption>
@@ -397,17 +396,7 @@ function ViewOption({
   children: ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      aria-current={on ? 'true' : undefined}
-      className={cn(
-        'flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors',
-        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        on
-          ? 'bg-card text-foreground shadow-[var(--card-shadow)]'
-          : 'text-muted-foreground hover:text-foreground',
-      )}
-    >
+    <Link href={href} aria-current={on ? 'page' : undefined} className={viewSwitchItem(on)}>
       {icon}
       {children}
     </Link>
@@ -459,39 +448,20 @@ export function ClassCard({
   return (
     <article
       className={cn(
-        'group surface-card relative flex h-full flex-col overflow-hidden py-0 transition-all',
-        ' hover:border-primary/45 hover:shadow-md',
-        'focus-within:border-primary/45 focus-within:shadow-md',
+        'group relative flex h-full flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)]',
+        'transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md focus-within:border-primary/40',
       )}
     >
-      <div
-        className={cn(
-          'h-[3px] w-full bg-gradient-to-r',
-          blocked
-            ? 'from-warning via-warning/60 to-warning/5'
-            : done
-              ? 'from-success via-success/60 to-success/5'
-              : started
-                ? 'from-info via-info/60 to-info/5'
-                : 'from-violet-500 via-violet-400/60 to-violet-500/5',
-        )}
-        aria-hidden
-      />
+      <div className="flex items-start gap-3.5 p-4">
+        <span
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary-strong"
+          aria-hidden
+        >
+          <School className="size-5" />
+        </span>
 
-      <div
-        className={cn(
-          'flex items-start gap-3 border-b border-border px-4 py-3.5',
-          blocked
-            ? FEE_WASH.amber
-            : done
-              ? FEE_WASH.emerald
-              : started
-                ? FEE_WASH.sky
-                : FEE_WASH.violet,
-        )}
-      >
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-base font-semibold tracking-tight">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <h3 className="truncate pt-0.5 font-semibold text-foreground" title={klass.name}>
             {/* The overlay IS the card's click target — a grid where only the
                 title is clickable makes people aim at a 14px word. `z-0` keeps
                 it under the category rows, which are their own links. */}
@@ -507,30 +477,25 @@ export function ClassCard({
             {klass.categories === 1 ? 'category' : 'categories'} ·{' '}
             {formatNumber(klass.heads)} {klass.heads === 1 ? 'head' : 'heads'}
           </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StatePill tone={state.tone}>{state.label}</StatePill>
+          </div>
         </div>
-
-        <StatePill tone={state.tone}>{state.label}</StatePill>
       </div>
 
       {blocked ? (
-        /* A blocked class gets the fix, not a foot. It has no per annum to
+        /* A blocked class gets the fix, not a meter. It has no per annum to
            report and no progress to draw — printing an empty meter under it
            would claim work is outstanding here, when the work is on another
            screen entirely. */
-        <div className="relative z-10 flex flex-1 flex-col gap-3 px-4 py-3.5">
+        <div className="mx-4 border-t border-border/70 py-3">
           <p className="flex items-start gap-2.5 text-sm text-warning-strong">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>{blockerFor(klass)}</span>
           </p>
-          <Button asChild size="sm" variant="outline" className="mt-auto w-full">
-            <Link href={klass.categories === 0 ? '/fees/categories' : '/fees/types'}>
-              {klass.categories === 0 ? 'Map a category' : 'Map fee heads'}
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </Button>
         </div>
       ) : (
-        <ul className="relative z-10 flex-1 divide-y divide-border">
+        <ul className="relative z-10 mx-4 border-t border-border/70 py-1.5">
           {cells.map(({ column, cell }) => {
             const colour = displayFeeColour(column.colour, column.name);
             const silent = cell.unpriced > 0;
@@ -541,23 +506,26 @@ export function ClassCard({
                 <Link
                   href={`/fees/structures/${klass.id}/${column.id}`}
                   className={cn(
-                    'flex items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-accent/40',
+                    '-mx-2 flex items-center gap-2.5 rounded-md px-2 py-2 transition-colors hover:bg-accent/50',
                     'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none',
                     silent && 'bg-warning-subtle/35',
                   )}
                 >
                   <span
-                    className={cn(
-                      'flex size-7 shrink-0 items-center justify-center rounded text-[0.6rem] font-semibold tracking-wide',
-                      FEE_TILE[colour] ?? FEE_TILE.sky,
-                    )}
+                    className="flex size-7 shrink-0 items-center justify-center rounded-md border border-paper-border bg-surface text-[0.6rem] font-semibold tracking-wide text-muted-foreground"
                     aria-hidden
                   >
                     {tileInitials(column.code, column.name)}
                   </span>
 
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{column.name}</span>
+                    <span className="flex items-center gap-1.5">
+                      <span
+                        className={cn('size-1.5 shrink-0 rounded-full', FEE_RAIL[colour] ?? FEE_RAIL.sky)}
+                        aria-hidden
+                      />
+                      <span className="truncate text-sm font-medium text-foreground">{column.name}</span>
+                    </span>
                     <span
                       className={cn(
                         'block truncate text-[0.7rem]',
@@ -591,6 +559,8 @@ export function ClassCard({
                       {cell.perAnnum === 0 ? 'Not priced' : formatCurrency(cell.perAnnum)}
                     </span>
                   </span>
+
+                  <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                 </Link>
               </li>
             );
@@ -598,32 +568,44 @@ export function ClassCard({
         </ul>
       )}
 
-      {!blocked && (
-        <div className="mt-auto flex items-center gap-3 border-t border-border bg-surface/40 px-4 py-2.5">
-          <div className="min-w-0 flex-1">
-            <p className="eyebrow">Per annum</p>
-            <p className="truncate text-sm font-semibold tabular-nums">
-              {klass.perAnnumMax === 0
-                ? 'Not priced'
-                : klass.perAnnumMin === klass.perAnnumMax
-                  ? formatCurrency(klass.perAnnumMax)
-                  : `${formatCurrency(klass.perAnnumMin)} – ${formatCurrency(klass.perAnnumMax)}`}
-            </p>
-          </div>
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-paper-border bg-gold-wash px-4 py-2.5">
+        {blocked ? (
+          <Button asChild size="sm" variant="outline" className="relative z-10 ml-auto">
+            <Link href={klass.categories === 0 ? '/fees/categories' : '/fees/types'}>
+              {klass.categories === 0 ? 'Map a category' : 'Map fee heads'}
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </Button>
+        ) : (
+          <>
+            <div className="min-w-0 flex-1">
+              <p className="text-[0.6875rem] text-muted-foreground">Per annum</p>
+              <p className="truncate text-sm font-semibold text-foreground tabular-nums">
+                {klass.perAnnumMax === 0
+                  ? 'Not priced'
+                  : klass.perAnnumMin === klass.perAnnumMax
+                    ? formatCurrency(klass.perAnnumMax)
+                    : `${formatCurrency(klass.perAnnumMin)} – ${formatCurrency(klass.perAnnumMax)}`}
+              </p>
+            </div>
 
-          <div className="w-24 shrink-0">
-            <p className="mb-1 text-right text-xs font-semibold tabular-nums">
-              {Math.round(klass.percent)}%
-            </p>
-            <span className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
+            <div className="w-24 shrink-0">
+              <p className="mb-1 text-right text-xs font-semibold text-foreground tabular-nums">
+                {Math.round(klass.percent)}%
+              </p>
               <span
-                className={cn('h-full rounded-full', done ? 'bg-success' : 'bg-primary')}
-                style={{ width: `${Math.max(klass.percent, klass.priced > 0 ? 3 : 0)}%` }}
-              />
-            </span>
-          </div>
-        </div>
-      )}
+                className="flex h-1.5 w-full overflow-hidden rounded-full bg-paper-border/80"
+                aria-hidden
+              >
+                <span
+                  className={cn('h-full rounded-full', done ? 'bg-success' : 'bg-primary')}
+                  style={{ width: `${Math.max(klass.percent, klass.priced > 0 ? 3 : 0)}%` }}
+                />
+              </span>
+            </div>
+          </>
+        )}
+      </div>
     </article>
   );
 }
@@ -663,34 +645,28 @@ export function CategoryCard({
   return (
     <article
       className={cn(
-        'surface-card relative flex h-full flex-col overflow-hidden py-0 pl-1.5 transition-all',
-        ' hover:border-primary/45 hover:shadow-md',
-        'focus-within:border-primary/45 focus-within:shadow-md',
+        'group relative flex h-full flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)]',
+        'transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md focus-within:border-primary/40',
       )}
     >
-      <span
-        className={cn('absolute inset-y-0 left-0 w-1.5', FEE_RAIL[colour] ?? FEE_RAIL.sky)}
-        aria-hidden
-      />
-
-      <div
-        className={cn(
-          'flex items-start gap-3 border-b border-border px-4 py-3.5',
-          FEE_WASH[colour] ?? FEE_WASH.sky,
-        )}
-      >
+      <div className="flex items-start gap-3.5 p-4">
         <span
-          className={cn(
-            'flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold tracking-wide',
-            FEE_TILE[colour] ?? FEE_TILE.sky,
-          )}
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-sm font-semibold tracking-wide text-primary-strong"
           aria-hidden
         >
           {tileInitials(category.code, category.name)}
         </span>
 
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-base font-semibold tracking-tight">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <h3 className="truncate pt-0.5 font-semibold text-foreground" title={category.name}>
+            {/* The category's hue, kept only as a dot beside its name. */}
+            <span
+              className={cn(
+                'mr-2 inline-block size-2 rounded-full align-middle',
+                FEE_RAIL[colour] ?? FEE_RAIL.sky,
+              )}
+              aria-hidden
+            />
             <Link
               href={href}
               className="rounded-sm after:absolute after:inset-0 after:z-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -703,45 +679,48 @@ export function CategoryCard({
               ? 'No head applies here'
               : `${formatNumber(category.priced)} of ${formatNumber(category.heads)} heads priced`}
           </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StatePill
+              tone={
+                category.unpriced > 0
+                  ? 'warning'
+                  : done
+                    ? 'success'
+                    : category.priced > 0
+                      ? 'info'
+                      : 'muted'
+              }
+            >
+              {category.unpriced > 0
+                ? `${formatNumber(category.unpriced)} unpriced`
+                : done
+                  ? 'Complete'
+                  : category.priced > 0
+                    ? `${Math.round(category.percent)}%`
+                    : 'Not started'}
+            </StatePill>
+          </div>
         </div>
-
-        <StatePill
-          tone={
-            category.unpriced > 0
-              ? 'warning'
-              : done
-                ? 'success'
-                : category.priced > 0
-                  ? 'info'
-                  : 'muted'
-          }
-        >
-          {category.unpriced > 0
-            ? `${formatNumber(category.unpriced)} unpriced`
-            : done
-              ? 'Complete'
-              : category.priced > 0
-                ? `${Math.round(category.percent)}%`
-                : 'Not started'}
-        </StatePill>
       </div>
 
       {lines.length === 0 ? (
-        <p className="flex flex-1 items-center gap-2.5 px-4 py-4 text-sm text-warning-strong">
-          <TriangleAlert className="size-4 shrink-0" aria-hidden />
+        <p className="mx-4 flex items-start gap-2.5 border-t border-border/70 py-3 text-sm text-warning-strong">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           No fee head reaches this class in this category.
         </p>
       ) : (
-        <ul className="flex-1 divide-y divide-border">
+        <ul className="mx-4 border-t border-border/70 py-2">
           {lines.map(({ row, cell }) => (
             <li
               key={row.feeType.id}
               className={cn(
-                'flex items-baseline gap-3 px-4 py-2',
+                '-mx-2 flex items-baseline gap-3 rounded-md px-2 py-1.5',
                 cell!.on && cell!.amount === 0 && 'bg-warning-subtle/35',
               )}
             >
-              <span className="min-w-0 flex-1 truncate text-sm">{row.feeType.name}</span>
+              <span className="min-w-0 flex-1 truncate text-sm text-foreground">
+                {row.feeType.name}
+              </span>
               {!cell!.on ? (
                 <span className="shrink-0 text-xs text-muted-foreground">Off</span>
               ) : cell!.amount === 0 ? (
@@ -749,7 +728,7 @@ export function CategoryCard({
                   Not priced
                 </span>
               ) : (
-                <span className="shrink-0 text-sm font-medium tabular-nums">
+                <span className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
                   {formatCurrency(cell!.amount)}
                 </span>
               )}
@@ -758,33 +737,31 @@ export function CategoryCard({
         </ul>
       )}
 
-      <div className="mt-auto border-t border-border bg-surface/40">
-        <div className="flex items-baseline justify-between gap-3 px-4 py-2.5">
-          <span className="eyebrow">Total per annum</span>
-          <span
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-paper-border bg-gold-wash px-4 py-2.5">
+        <div className="min-w-0">
+          <p className="text-[0.6875rem] text-muted-foreground">Total per annum</p>
+          <p
             className={cn(
-              'text-base font-semibold tabular-nums',
+              'truncate text-base font-semibold text-foreground tabular-nums',
               category.perAnnum === 0 && 'text-sm font-normal text-muted-foreground',
             )}
           >
             {category.perAnnum === 0 ? 'Not priced' : formatCurrency(category.perAnnum)}
-          </span>
+          </p>
         </div>
 
         {canEdit && (
-          <div className="relative z-10 border-t border-border px-4 py-2.5">
-            <Button
-              asChild
-              size="sm"
-              variant={category.priced === 0 ? 'default' : 'outline'}
-              className="w-full"
-            >
-              <Link href={href}>
-                {category.priced === 0 ? 'Price this category' : 'Edit prices'}
-                <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            </Button>
-          </div>
+          <Button
+            asChild
+            size="sm"
+            variant={category.priced === 0 ? 'default' : 'outline'}
+            className="relative z-10 shrink-0"
+          >
+            <Link href={href}>
+              {category.priced === 0 ? 'Price this category' : 'Edit prices'}
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </Button>
         )}
       </div>
     </article>
@@ -804,14 +781,14 @@ function StatePill({
   return (
     <span
       className={cn(
-        'shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] leading-tight font-medium whitespace-nowrap',
+        'inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-[0.6875rem] leading-tight font-medium whitespace-nowrap',
         tone === 'success'
-          ? 'border-success/45 bg-success-subtle text-success-strong'
+          ? 'border-success/40 bg-success-subtle text-success-strong'
           : tone === 'warning'
             ? 'border-warning/50 bg-warning-subtle text-warning-strong'
             : tone === 'info'
               ? 'border-info/40 bg-info-subtle text-info-strong'
-              : 'border-border bg-card text-muted-foreground',
+              : 'border-border bg-paper text-muted-foreground',
       )}
     >
       {children}
@@ -862,8 +839,8 @@ export function NoPlanBanner() {
  * title is the CLASS — "LKG" — which is exactly half the answer, and somebody
  * who has scrolled twenty heads has the breadcrumb off the top of the screen.
  * Pricing General when you meant RTE is a silent, expensive mistake and the
- * cheapest possible guard against it is saying so, in the category's own
- * colour, above the table.
+ * cheapest possible guard against it is saying so, by name and with the
+ * category's colour dot, above the table.
  *
  * This replaces the three-step strip that used to sit here. That strip taught
  * the drill-down — useful on the way in, and by the third screen it was three
@@ -885,22 +862,10 @@ export function PriceListHeader({
   const colour = displayFeeColour(category.colour, category.name);
 
   return (
-    <section className="surface-card relative overflow-hidden py-0 pl-1.5">
-      <span
-        className={cn('absolute inset-y-0 left-0 w-1.5', FEE_RAIL[colour] ?? FEE_RAIL.sky)}
-        aria-hidden
-      />
-      <div
-        className={cn(
-          'flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5',
-          FEE_WASH[colour] ?? FEE_WASH.sky,
-        )}
-      >
+    <section className="border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
         <span
-          className={cn(
-            'flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold tracking-wide',
-            FEE_TILE[colour] ?? FEE_TILE.sky,
-          )}
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-sm font-semibold tracking-wide text-primary-strong"
           aria-hidden
         >
           {tileInitials(category.code, category.name)}
@@ -908,7 +873,14 @@ export function PriceListHeader({
 
         <div className="min-w-0 flex-1">
           <p className="eyebrow">Price list</p>
-          <h2 className="truncate text-lg font-semibold tracking-tight">
+          <h2 className="truncate text-lg font-semibold tracking-tight text-foreground">
+            <span
+              className={cn(
+                'mr-2 inline-block size-2 rounded-full align-middle',
+                FEE_RAIL[colour] ?? FEE_RAIL.sky,
+              )}
+              aria-hidden
+            />
             {category.name}
             <span className="font-normal text-muted-foreground"> · {klass.name}</span>
           </h2>

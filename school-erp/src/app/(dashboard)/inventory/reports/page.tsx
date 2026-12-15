@@ -223,7 +223,7 @@ export default async function InventoryReportsHub() {
     <div className="space-y-6">
       <PageHeader
         title="Inventory Reports"
-        description="Pick a report below. The picture on each card shows roughly what you will get."
+        description="Pick a report below. The label on each card says what you will get."
         breadcrumbs={[{ label: 'Inventory Store', href: '/inventory' }, { label: 'Inventory Reports' }]}
         badge={
           <Badge variant="secondary" className="tabular-nums">

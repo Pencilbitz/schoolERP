@@ -97,7 +97,7 @@ import {
   walletBlock,
   type StudentWallet,
 } from '@/features/fees/wallet';
-import { FEE_RAIL, FEE_SWATCH } from '@/features/fees/colour';
+import { FEE_SWATCH } from '@/features/fees/colour';
 import { distribute, type GeneralSettings, type GlobalSettings } from '@/features/fees/fee-policy';
 import type { CounterData, CounterLine } from '@/features/fees/counter-data';
 import { useTransition } from '@/hooks/use-transition';
@@ -2898,19 +2898,7 @@ export function CounterWorkspace({
                           overdue it is and what it comes to — so the rows below
                           are free to be nothing but instalments. */}
                       <tr className="border-t-2 border-border bg-surface/70">
-                        {/* The head's colour, full strength, down the left edge
-                            of its own block — `FEE_RAIL`'s whole argument, and
-                            the thing that makes four blocks findable from a
-                            distance at which the chip beside the name has
-                            already blurred into it. */}
-                        <td className="relative px-4 py-2.5">
-                          <span
-                            className={cn(
-                              'absolute inset-y-0 left-0 w-1',
-                              FEE_RAIL[group.colour],
-                            )}
-                            aria-hidden
-                          />
+                        <td className="px-4 py-2.5">
                           <Checkbox
                             checked={
                               ticked.length === group.lines.length

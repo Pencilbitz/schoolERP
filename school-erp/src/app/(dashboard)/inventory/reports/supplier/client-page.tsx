@@ -9,7 +9,7 @@ import { ReportExportBar } from '@/components/shared/report-export-bar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
+import { StatFace } from '@/components/shared/stat-card';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogClose, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -161,8 +161,8 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
   });
 
   const getStatusBadge = (status: boolean) => {
-    if (status) return <Badge className="bg-emerald-100 text-emerald-800 font-normal">Active</Badge>;
-    return <Badge className="bg-rose-100 text-rose-800 font-normal">Inactive</Badge>;
+    if (status) return <Badge className="bg-success-subtle text-success-strong font-normal">Active</Badge>;
+    return <Badge className="bg-destructive-subtle text-destructive font-normal">Inactive</Badge>;
   };
 
   const formatCurrency = (val: number) => {
@@ -170,19 +170,19 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
   };
 
   return (
-    <div className="flex flex-col h-full w-full bg-slate-50/50">
+    <div className="flex flex-col h-full w-full">
       {/* 1. PAGE HEADER */}
-      <div className="flex-none bg-white border-b px-6 py-4 flex items-center justify-between z-10">
+      <div className="flex-none bg-paper border-b px-6 py-4 flex items-center justify-between z-10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl font-semibold text-gray-900 tracking-tight">Supplier Report</h1>
+            <h1 className="text-xl font-semibold text-foreground tracking-tight">Supplier Report</h1>
           </div>
           <div className="text-sm text-muted-foreground ml-8 flex items-center gap-2">
-            <Link href="/inventory/reports" className="hover:text-gray-900 transition-colors">Reports</Link>
+            <Link href="/inventory/reports" className="hover:text-foreground transition-colors">Reports</Link>
             <span>/</span>
-            <Link href="/inventory/reports" className="hover:text-gray-900 transition-colors">Purchase Reports</Link>
+            <Link href="/inventory/reports" className="hover:text-foreground transition-colors">Purchase Reports</Link>
             <span>/</span>
-            <span className="text-gray-900 font-medium">Supplier Report</span>
+            <span className="text-foreground font-medium">Supplier Report</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -205,12 +205,12 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
       </div>
 
       {/* 2. REPORT TOOLBAR & ACTIVE FILTERS */}
-      <div className="flex-none bg-white border-b px-6 py-4 flex flex-col gap-4 z-10">
+      <div className="flex-none bg-paper border-b px-6 py-4 flex flex-col gap-4 z-10">
         <div className="flex items-center gap-4">
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="outline" className="relative h-10 px-4 shadow-sm">
-                <Filter className="h-4 w-4 mr-2 text-gray-500" />
+                <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
                 Filters
                 {activeFilterCount > 0 && (
                   <span className="ml-2 inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
@@ -226,10 +226,10 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
               <div className="py-4 space-y-6">
 
                 <div className="space-y-4">
-                  <h3 className="text-sm font-medium text-gray-900">Supplier Criteria</h3>
+                  <h3 className="text-sm font-medium text-foreground">Supplier Criteria</h3>
                   <div className="grid grid-cols-1 gap-4">
                     <div className="space-y-1.5">
-                      <Label className="text-xs text-gray-500">Status</Label>
+                      <Label className="text-xs text-muted-foreground">Status</Label>
                       <Select value={activeStatus} onValueChange={setActiveStatus}>
                         <SelectTrigger className="h-10"><SelectValue placeholder="All Statuses" /></SelectTrigger>
                         <SelectContent>
@@ -260,10 +260,10 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
           </Dialog>
 
           <div className="relative flex-1 max-w-lg">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input 
               placeholder="Search supplier name, code, contact..." 
-              className="pl-10 h-10 bg-gray-50/50 border-gray-200 focus-visible:ring-1 focus-visible:ring-gray-300"
+              className="pl-10 h-10 border-transparent bg-surface shadow-none focus-visible:bg-card"
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
@@ -273,9 +273,9 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
         {activeFilterCount > 0 && (
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {activeStatus !== 'all' && (
-              <Badge variant="secondary" className="flex items-center gap-1.5 font-medium bg-blue-50/80 text-blue-700 hover:bg-blue-100 border border-blue-100 py-1 px-3">
+              <Badge variant="secondary" className="flex items-center gap-1.5 font-medium bg-primary-subtle text-primary-strong hover:bg-primary-subtle/80 border border-primary/15 py-1 px-3">
                 Status: <span className="capitalize">{activeStatus}</span>
-                <X className="h-3 w-3 cursor-pointer ml-1 text-blue-400 hover:text-blue-700" onClick={() => removeFilter('status')} />
+                <X className="h-3 w-3 cursor-pointer ml-1 text-primary/60 hover:text-primary-strong" onClick={() => removeFilter('status')} />
               </Badge>
             )}
           </div>
@@ -287,49 +287,29 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
         
         {/* SUMMARY CARDS */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card className="shadow-sm border-gray-200 bg-white">
-            <CardContent className="p-5">
-              <p className="text-sm text-gray-500 mb-1 font-medium tracking-tight">Total Suppliers</p>
-              <div className="text-2xl font-bold text-gray-900">{loading ? <Skeleton className="h-8 w-16" /> : totalItems}</div>
-            </CardContent>
-          </Card>
-          <Card className="shadow-sm border-gray-200 bg-white">
-            <CardContent className="p-5">
-              <p className="text-sm text-gray-500 mb-1 font-medium tracking-tight">Active Suppliers</p>
-              <div className="text-2xl font-bold text-emerald-600">{loading ? <Skeleton className="h-8 w-16" /> : countActive}</div>
-            </CardContent>
-          </Card>
-          <Card className="shadow-sm border-emerald-200 bg-emerald-50/30">
-            <CardContent className="p-5">
-              <p className="text-sm text-emerald-700 mb-1 font-medium tracking-tight">Total Purchase Value</p>
-              <div className="text-2xl font-bold text-emerald-900">{loading ? <Skeleton className="h-8 w-32" /> : formatCurrency(sumPurchases)}</div>
-            </CardContent>
-          </Card>
-          <Card className="shadow-sm border-rose-200 bg-rose-50/30">
-            <CardContent className="p-5">
-              <p className="text-sm text-rose-700 mb-1 font-medium tracking-tight">Outstanding Amount</p>
-              <div className="text-2xl font-bold text-rose-900">{loading ? <Skeleton className="h-8 w-32" /> : formatCurrency(0)}</div>
-            </CardContent>
-          </Card>
+          <StatFace label="Total Suppliers" value={loading ? <Skeleton className="h-8 w-16" /> : totalItems} />
+          <StatFace label="Active Suppliers" value={loading ? <Skeleton className="h-8 w-16" /> : countActive} tab="bg-success" />
+          <StatFace label="Total Purchase Value" value={loading ? <Skeleton className="h-8 w-32" /> : formatCurrency(sumPurchases)} tab="bg-success" />
+          <StatFace label="Outstanding Amount" value={loading ? <Skeleton className="h-8 w-32" /> : formatCurrency(0)} tab="bg-destructive" />
         </div>
 
         {/* MAIN DATA TABLE */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+        <div className="flex flex-col overflow-hidden border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
           <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="bg-gray-50/80 border-b">
+              <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11">Supplier Code</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11 min-w-[200px]">Supplier Name</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11">Contact Person</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11">Phone</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11">Email</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11 text-right">Total Purchases</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11 text-right">Returns</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11 text-right">Outstanding</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11">Last Purchase</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11 text-center">Status</TableHead>
-                  <TableHead className="whitespace-nowrap font-semibold text-gray-700 h-11 text-right">Actions</TableHead>
+                  <TableHead>Supplier Code</TableHead>
+                  <TableHead className="min-w-[200px]">Supplier Name</TableHead>
+                  <TableHead>Contact Person</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead className="text-right">Total Purchases</TableHead>
+                  <TableHead className="text-right">Returns</TableHead>
+                  <TableHead className="text-right">Outstanding</TableHead>
+                  <TableHead>Last Purchase</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -345,12 +325,12 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
                   <TableRow>
                     <TableCell colSpan={11} className="h-64 text-center">
                       <div className="flex flex-col items-center justify-center space-y-3">
-                        <div className="h-12 w-12 rounded-full bg-rose-50 flex items-center justify-center text-rose-500">
+                        <div className="h-12 w-12 rounded-full bg-destructive-subtle flex items-center justify-center text-destructive">
                           <FileText className="h-6 w-6" />
                         </div>
                         <div>
-                          <p className="text-gray-900 font-medium">Unable to Load Report</p>
-                          <p className="text-sm text-gray-500 mt-1">We could not load the supplier data. Please try again.</p>
+                          <p className="text-foreground font-medium">Unable to Load Report</p>
+                          <p className="text-sm text-muted-foreground mt-1">We could not load the supplier data. Please try again.</p>
                         </div>
                         <div className="flex gap-2 mt-2">
                           <Button variant="outline" onClick={fetchData}>Retry</Button>
@@ -363,12 +343,12 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
                   <TableRow>
                     <TableCell colSpan={11} className="h-64 text-center">
                       <div className="flex flex-col items-center justify-center space-y-3">
-                        <div className="h-12 w-12 rounded-full bg-gray-50 flex items-center justify-center text-gray-400">
+                        <div className="h-12 w-12 rounded-full bg-surface flex items-center justify-center text-muted-foreground">
                           <Search className="h-6 w-6" />
                         </div>
                         <div>
-                          <p className="text-gray-900 font-medium">No Records Found</p>
-                          <p className="text-sm text-gray-500 mt-1">No supplier records match these filters.</p>
+                          <p className="text-foreground font-medium">No Records Found</p>
+                          <p className="text-sm text-muted-foreground mt-1">No supplier records match these filters.</p>
                         </div>
                         <div className="flex gap-2 mt-2">
                           <Button variant="outline" onClick={resetFilters}>Clear Filters</Button>
@@ -395,29 +375,29 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
                     });
                     
                     return (
-                      <TableRow key={row.id} className="hover:bg-gray-50/60 transition-colors">
-                        <TableCell className="font-medium text-blue-600">{row.supplier_reg_no || '-'}</TableCell>
-                        <TableCell className="text-gray-900 font-medium truncate max-w-[200px]">{row.company_name}</TableCell>
-                        <TableCell className="text-gray-600">{row.contact_person || '-'}</TableCell>
-                        <TableCell className="text-gray-600">{row.phone_no || '-'}</TableCell>
-                        <TableCell className="text-gray-600 truncate max-w-[150px]">{row.email_id || '-'}</TableCell>
-                        <TableCell className="text-right text-gray-900 font-medium">{formatCurrency(rowTotalPurchases)}</TableCell>
-                        <TableCell className="text-right text-gray-600">{returns.length}</TableCell>
-                        <TableCell className="text-right font-semibold text-rose-600">{formatCurrency(0)}</TableCell>
-                        <TableCell className="text-gray-600 whitespace-nowrap">{latestDate ? format(new Date(latestDate), 'dd MMM yyyy') : '-'}</TableCell>
+                      <TableRow key={row.id}>
+                        <TableCell className="font-medium text-primary-strong">{row.supplier_reg_no || '-'}</TableCell>
+                        <TableCell className="text-foreground font-medium truncate max-w-[200px]">{row.company_name}</TableCell>
+                        <TableCell className="text-muted-foreground">{row.contact_person || '-'}</TableCell>
+                        <TableCell className="text-muted-foreground">{row.phone_no || '-'}</TableCell>
+                        <TableCell className="text-muted-foreground truncate max-w-[150px]">{row.email_id || '-'}</TableCell>
+                        <TableCell className="text-right text-foreground font-medium">{formatCurrency(rowTotalPurchases)}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">{returns.length}</TableCell>
+                        <TableCell className="text-right font-semibold text-destructive">{formatCurrency(0)}</TableCell>
+                        <TableCell className="text-muted-foreground whitespace-nowrap">{latestDate ? format(new Date(latestDate), 'dd MMM yyyy') : '-'}</TableCell>
                         <TableCell className="text-center">{getStatusBadge(row.status)}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-1">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500 hover:text-blue-600" title="View Details" asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary-strong" title="View Details" asChild>
                               <Link href={`/inventory/supplier/${row.id}`}><Eye className="h-4 w-4" /></Link>
                             </Button>
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500"><MoreVertical className="h-4 w-4" /></Button>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground"><MoreVertical className="h-4 w-4" /></Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-40">
-                                <DropdownMenuItem><FileText className="h-4 w-4 mr-2 text-gray-500" />Purchase History</DropdownMenuItem>
-                                <DropdownMenuItem><Download className="h-4 w-4 mr-2 text-gray-500" />Download PDF</DropdownMenuItem>
+                                <DropdownMenuItem><FileText className="h-4 w-4 mr-2 text-muted-foreground" />Purchase History</DropdownMenuItem>
+                                <DropdownMenuItem><Download className="h-4 w-4 mr-2 text-muted-foreground" />Download PDF</DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
                           </div>
@@ -432,15 +412,15 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
           
           {/* PAGINATION */}
           {!loading && !error && totalItems > 0 && (
-            <div className="flex items-center justify-between px-6 py-4 border-t bg-gray-50/50 text-sm">
-              <div className="text-gray-500">
-                Showing <span className="font-medium text-gray-900">{((page - 1) * pageSize) + 1}–{Math.min(page * pageSize, totalItems)}</span> of <span className="font-medium text-gray-900">{totalItems}</span> records
+            <div className="flex items-center justify-between px-6 py-4 border-t border-border/70 bg-surface/70 text-sm">
+              <div className="text-muted-foreground">
+                Showing <span className="font-medium text-foreground">{((page - 1) * pageSize) + 1}–{Math.min(page * pageSize, totalItems)}</span> of <span className="font-medium text-foreground">{totalItems}</span> records
               </div>
               <div className="flex items-center gap-6">
                 <div className="flex items-center gap-2">
-                  <span className="text-gray-500">Rows per page:</span>
+                  <span className="text-muted-foreground">Rows per page:</span>
                   <Select value={pageSize.toString()} onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}>
-                    <SelectTrigger className="h-8 w-16 text-xs bg-white border-gray-200"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-8 w-16 text-xs bg-paper border-border"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="10">10</SelectItem>
                       <SelectItem value="25">25</SelectItem>
@@ -450,11 +430,11 @@ export function SupplierClient({ schoolName }: { schoolName?: string }) {
                   </Select>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button variant="outline" size="icon" className="h-8 w-8 bg-white border-gray-200" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>
+                  <Button variant="outline" size="icon" className="h-8 w-8 bg-paper border-border" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
-                  <span className="px-2 text-gray-600 font-medium min-w-[3rem] text-center">{page} / {totalPages}</span>
-                  <Button variant="outline" size="icon" className="h-8 w-8 bg-white border-gray-200" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}>
+                  <span className="px-2 text-muted-foreground font-medium min-w-[3rem] text-center">{page} / {totalPages}</span>
+                  <Button variant="outline" size="icon" className="h-8 w-8 bg-paper border-border" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}>
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>

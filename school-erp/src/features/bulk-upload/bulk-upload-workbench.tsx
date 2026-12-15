@@ -14,7 +14,6 @@ import {
   Rows3,
   SlidersHorizontal,
   TriangleAlert,
-  Upload,
   Zap,
 } from '@/components/icon-set';
 import { useRouter } from 'next/navigation';
@@ -22,7 +21,10 @@ import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { StatCard } from '@/components/shared/stat-card';
+import { UploadNotice as Notice, UploadPanel as Panel } from '@/components/shared/upload-kit';
+import { UploadDropzone, UploadSteps } from '@/components/shared/upload-kit-client';
 import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FieldPicker, type PickerResult } from '@/features/bulk-upload/field-picker';
 import {
@@ -331,7 +333,12 @@ export function BulkUploadWorkbench({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] px-4 py-3">
+      {/* The run's header: what kind of run this is, then where it has got to.
+          One frame rather than two, because they answer one question — "what
+          am I in the middle of?" — and two boxes stacked made the strip read
+          as a second, separate thing to fill in. */}
+      <section className="border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border/70 px-4 py-3 sm:px-5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
           {/* Renumbering edits records that already exist, so there is no add
               half of it. Offering the tab would let one click put the screen in
@@ -358,17 +365,23 @@ export function BulkUploadWorkbench({
 
         {catalog.form !== 'staff' && catalog.session && (
           <span
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs"
+            className="inline-flex items-center gap-1.5 border border-gold/50 bg-gold-wash px-2.5 py-1 text-xs"
             title="The year selected in the sidebar. The file itself has no year column."
           >
-            <CalendarDays className="size-3.5 text-muted-foreground" aria-hidden />
+            <CalendarDays className="size-3.5 text-primary-strong" aria-hidden />
             <span className="text-muted-foreground">Filed under</span>
-            <span className="font-medium text-foreground">{catalog.session.name}</span>
+            <span className="font-semibold text-foreground">{catalog.session.name}</span>
           </span>
         )}
       </div>
 
-      <Stepper step={step} captions={captions} onGo={goTo} firstStep={task ? 2 : 1} />
+      <UploadSteps
+        steps={STEPS.map((label, index) => ({ label, caption: captions[index] }))}
+        current={step}
+        onGo={goTo}
+        firstStep={task ? 2 : 1}
+      />
+      </section>
 
       {blocked && (
         <Notice tone="warning" icon={AlertTriangle}>
@@ -445,102 +458,7 @@ export function BulkUploadWorkbench({
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* The strip                                                                   */
-/* -------------------------------------------------------------------------- */
-
 const STEPS = ['Choose template', 'Upload data', 'Confirm'];
-
-function Stepper({
-  step,
-  captions,
-  onGo,
-  firstStep = 1,
-}: {
-  step: number;
-  captions: string[];
-  onGo: (target: number) => void;
-  /** The earliest step this run can return to — 2 when the columns are the task. */
-  firstStep?: number;
-}) {
-  return (
-    <ol className="grid gap-3 sm:grid-cols-3" aria-label="Progress">
-      {STEPS.map((label, index) => {
-        const number = index + 1;
-        const done = number < step;
-        const current = number === step;
-        const reachable = done && number >= firstStep;
-
-        const body = (
-          <>
-            <span
-              className={cn(
-                'absolute inset-y-0 left-0 w-1',
-                done && 'bg-success',
-                current && 'bg-primary',
-                !done && !current && 'bg-transparent',
-              )}
-              aria-hidden
-            />
-            <span
-              className={cn(
-                'flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold',
-                done && 'border-transparent bg-success-subtle text-success-strong',
-                current && 'border-transparent bg-primary text-primary-foreground',
-                !done && !current && 'border-dashed border-border text-muted-foreground',
-              )}
-            >
-              {done ? <Check className="size-4" aria-hidden /> : number}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span
-                className={cn(
-                  'block truncate text-sm font-semibold',
-                  current || done ? 'text-foreground' : 'text-muted-foreground',
-                )}
-              >
-                {label}
-              </span>
-              <span className="block truncate text-xs text-muted-foreground">
-                {captions[index]}
-              </span>
-            </span>
-          </>
-        );
-
-        const shell = cn(
-          'relative flex w-full items-center gap-3 overflow-hidden rounded-xl border py-3 pr-4 pl-4 text-left transition-colors',
-          current && 'border-primary/45 bg-primary/5',
-          done && 'border-border bg-card',
-          !done && !current && 'border-dashed border-border bg-surface/40',
-        );
-
-        return (
-          <li key={label}>
-            {reachable ? (
-              <button
-                type="button"
-                onClick={() => onGo(number)}
-                className={cn(
-                  shell,
-                  'hover:border-primary/45 hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                )}
-              >
-                {body}
-                <ArrowLeft className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span className="sr-only">Go back to this step</span>
-              </button>
-            ) : (
-              <div className={shell} aria-current={current ? 'step' : undefined}>
-                {body}
-              </div>
-            )}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 /* -------------------------------------------------------------------------- */
 /* Step 1 — the template                                                       */
@@ -609,75 +527,130 @@ function TemplateChoice({
       title="Choose a template"
       description={`Which columns the spreadsheet carries. Every ${noun} in the file is one row.`}
     >
-      <div className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5">
+      {/* Three cards, not two and a link. "Choose the columns yourself" used
+          to be a ghost button in the footer, beside Next — the third way to get
+          a file, dressed as an afterthought. It sits with the other two now,
+          and it is still a button rather than a radio: it opens the column
+          list straight away, exactly as it did. */}
+      <div className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
         {options.map((option) => {
           const chosen = preset === option.key;
           const Icon = option.icon;
+          const share = fields > 0 ? Math.round((option.columns / fields) * 100) : 0;
 
           return (
             <label
               key={option.key}
               className={cn(
-                'flex cursor-pointer flex-col gap-3 rounded-lg border p-4 transition-colors',
+                'relative flex cursor-pointer flex-col gap-3 border bg-paper p-4 transition-[border-color,box-shadow,background-color] has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-paper',
                 chosen
-                  ? 'border-primary/60 bg-primary/5 ring-1 ring-primary/25'
-                  : 'border-border bg-card hover:border-primary/40 hover:bg-accent/25',
+                  ? 'border-primary bg-primary-subtle/35 shadow-[inset_0_3px_0_0_var(--primary)]'
+                  : 'border-border hover:border-primary/45 hover:shadow-[var(--paper-shadow)]',
               )}
             >
+              <input
+                type="radio"
+                name="bulk-template"
+                className="sr-only"
+                checked={chosen}
+                onChange={() => onChoose(option.key)}
+              />
+
               <span className="flex items-start justify-between gap-3">
-                <span className="flex items-center gap-2.5">
-                  <input
-                    type="radio"
-                    name="bulk-template"
-                    className="size-4 accent-[var(--color-primary)]"
-                    checked={chosen}
-                    onChange={() => onChoose(option.key)}
-                  />
-                  <span className="text-sm font-semibold text-foreground">{option.title}</span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={cn(
+                      'flex size-9 shrink-0 items-center justify-center transition-colors',
+                      chosen
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-primary-subtle text-primary-subtle-foreground',
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                  </span>
+                  <span className="truncate text-[0.9375rem] font-semibold text-foreground">
+                    {option.title}
+                  </span>
                 </span>
+                {/* The radio, drawn. The native one is still there — screen
+                    readers and the arrow keys use it — just not painted. */}
                 <span
+                  aria-hidden
                   className={cn(
-                    'flex size-8 shrink-0 items-center justify-center rounded-md',
-                    chosen
-                      ? 'bg-primary-subtle text-primary-subtle-foreground'
-                      : 'bg-muted text-muted-foreground',
+                    'flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+                    chosen ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-paper',
                   )}
                 >
-                  <Icon className="size-4" aria-hidden />
+                  {chosen && <Check className="size-3" />}
                 </span>
               </span>
 
-              <span className="flex items-baseline gap-1.5">
-                <span className="text-2xl leading-none font-semibold tabular-nums text-foreground">
-                  {option.columns}
+              <span>
+                <span className="flex items-baseline gap-1.5">
+                  <span className="text-3xl leading-none font-semibold tracking-tight tabular-nums text-foreground">
+                    {option.columns}
+                  </span>
+                  <span className="text-xs text-muted-foreground">of {fields} columns</span>
                 </span>
-                <span className="text-xs text-muted-foreground">of {fields} columns</span>
+                <Progress
+                  value={share}
+                  className="mt-2.5 h-1.5"
+                  aria-label={`${option.columns} of ${fields} columns`}
+                />
               </span>
 
               <span className="text-sm text-pretty text-muted-foreground">{option.description}</span>
 
               <span className="mt-auto flex items-start gap-1.5 border-t border-border/70 pt-3 text-xs text-muted-foreground">
-                <span className="eyebrow shrink-0">Best for</span>
+                <span className="shrink-0 font-semibold text-foreground">Best for</span>
                 <span className="min-w-0 text-pretty">{option.recommended}</span>
               </span>
             </label>
           );
         })}
+
+        <button
+          type="button"
+          disabled={!canExport}
+          onClick={onCustomise}
+          className="group flex flex-col gap-3 border border-dashed border-primary/35 bg-surface/50 p-4 text-left transition-[border-color,background-color] hover:border-primary/70 hover:bg-primary-subtle/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55 sm:col-span-2 lg:col-span-1"
+        >
+          <span className="flex items-center gap-2.5">
+            <span className="flex size-9 shrink-0 items-center justify-center border border-primary/30 bg-paper text-primary-strong">
+              <SlidersHorizontal className="size-4" aria-hidden />
+            </span>
+            <span className="text-[0.9375rem] font-semibold text-foreground">Your own</span>
+          </span>
+
+          <span className="text-sm text-pretty text-muted-foreground">
+            Pick exactly which of the {fields} columns the file carries, then download it.
+          </span>
+
+          <span className="mt-auto flex items-center gap-1.5 border-t border-border/70 pt-3 text-sm font-medium text-primary-strong">
+            {canExport ? 'Choose the columns yourself' : 'You may not download templates'}
+            {canExport && (
+              <ArrowRight
+                className="size-4 transition-transform group-hover:translate-x-0.5"
+                aria-hidden
+              />
+            )}
+          </span>
+        </button>
       </div>
 
-      {year && (
-        <p className="border-t border-border/70 px-4 pt-3 pb-1 text-xs text-muted-foreground sm:px-5">
-          Rows are filed under <span className="font-medium text-foreground">{year}</span> — the year
-          selected in the sidebar. The file has no year column.
-        </p>
-      )}
-
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/50 px-4 py-3 sm:px-5">
-        <Button variant="ghost" size="sm" disabled={!canExport} onClick={onCustomise}>
-          <SlidersHorizontal className="size-4" aria-hidden />
-          Choose the columns yourself
-        </Button>
-        <Button disabled={!preset} onClick={onNext}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-surface/60 px-4 py-3 sm:px-5">
+        {year ? (
+          <p className="flex min-w-0 flex-[1_1_18rem] items-start gap-2 text-xs text-muted-foreground">
+            <CalendarDays className="mt-px size-3.5 shrink-0 text-primary-strong" aria-hidden />
+            <span className="text-pretty">
+              Rows are filed under <span className="font-semibold text-foreground">{year}</span>,
+              the year selected in the sidebar. The file has no year column.
+            </span>
+          </p>
+        ) : (
+          <span />
+        )}
+        <Button disabled={!preset} onClick={onNext} className="max-sm:w-full">
           Next
           <ArrowRight className="size-4" aria-hidden />
         </Button>
@@ -716,23 +689,36 @@ function UploadStep({
   onFile,
   onBack,
 }: UploadStepProps) {
-  const [dragging, setDragging] = useState(false);
-
   return (
     <div className="space-y-4">
       {/* Download on the left, upload on the right: the two halves of the step
           read left to right in the order they happen, and neither is buried
           under the other on a wide screen. */}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-        <section className="flex flex-col gap-4 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4 sm:p-5">
-          <div className="space-y-1">
-            <p className="eyebrow">Your template</p>
+        <section className="flex flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+          <header className="flex items-center gap-3 border-b border-border/70 px-4 py-3.5 sm:px-5">
+            <span className="flex size-9 shrink-0 items-center justify-center bg-success-subtle text-success-strong">
+              <FileSpreadsheet className="size-4.5" aria-hidden />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[0.9375rem] font-semibold text-foreground">Your template</span>
+              <span className="block text-xs text-muted-foreground">Excel workbook (.xlsx)</span>
+            </span>
+          </header>
+
+          <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
+          <div>
             <p className="flex items-baseline gap-1.5">
-              <span className="text-2xl leading-none font-semibold tabular-nums text-foreground">
+              <span className="text-3xl leading-none font-semibold tracking-tight tabular-nums text-foreground">
                 {columns}
               </span>
               <span className="text-xs text-muted-foreground">of {total} columns</span>
             </p>
+            <Progress
+              value={total > 0 ? Math.round((columns / total) * 100) : 0}
+              className="mt-2.5 h-1.5"
+              aria-label={`${columns} of ${total} columns`}
+            />
           </div>
 
           <p className="text-sm text-pretty text-muted-foreground">
@@ -766,62 +752,29 @@ function UploadStep({
               Change the columns
             </Button>
           </div>
+          </div>
         </section>
 
-        <section className="rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4 sm:p-5">
-          <div className="mb-3 space-y-0.5">
-            <p className="text-sm font-semibold text-foreground">Upload the filled-in file</p>
-            <p className="text-sm text-muted-foreground">
-              Every row is checked and reported before anything is written.
-            </p>
-          </div>
+        <section className="flex flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+          <header className="flex gap-2.5 border-b border-border/70 px-4 py-3.5 sm:px-5">
+            <span aria-hidden className="mt-[0.2rem] h-4 w-[3px] shrink-0 bg-gold" />
+            <span className="min-w-0 space-y-0.5">
+              <span className="block text-[0.9375rem] leading-snug font-semibold text-foreground">
+                Upload the filled-in file
+              </span>
+              <span className="block text-sm text-muted-foreground">
+                Every row is checked and reported before anything is written.
+              </span>
+            </span>
+          </header>
 
-          <label
-            onDragOver={(event) => {
-              event.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(event) => {
-              event.preventDefault();
-              setDragging(false);
-              const dropped = event.dataTransfer.files?.[0];
-              if (dropped) onFile(dropped);
-            }}
-            className={cn(
-              'flex min-h-52 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-primary/40 bg-primary/5 px-6 py-10 text-center transition-colors hover:border-primary/70 hover:bg-primary/10',
-              dragging && 'border-primary bg-primary/10',
-            )}
-          >
-            <input
-              ref={inputRef}
-              type="file"
-              accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              className="sr-only"
-              onChange={(event) => {
-                const chosen = event.target.files?.[0];
-                if (chosen) onFile(chosen);
-              }}
-            />
-            {busy === 'validate' ? (
-              <>
-                <Loader2 className="size-6 animate-spin text-primary-strong" aria-hidden />
-                <span className="text-sm font-medium text-primary-strong">Checking every row…</span>
-              </>
-            ) : (
-              <>
-                <span className="flex size-11 items-center justify-center rounded-full bg-primary-subtle text-primary-subtle-foreground">
-                  <Upload className="size-5" aria-hidden />
-                </span>
-                <span className="text-sm font-medium text-primary-strong">
-                  Drop the filled-in file here, or choose one
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  Excel .xlsx — nothing is saved yet
-                </span>
-              </>
-            )}
-          </label>
+          <div className="flex flex-1 flex-col p-4 sm:p-5">
+          <UploadDropzone
+            inputRef={inputRef}
+            busy={busy === 'validate'}
+            onFiles={(files) => onFile(files[0])}
+          />
+          </div>
         </section>
       </div>
 
@@ -980,7 +933,7 @@ function ConfirmStep({
           rows the import button is otherwise a screen and a half below the
           numbers it follows from. `bottom` comes from `--app-dock-inset` so the
           bar clears the dock navigation rather than hiding under it. */}
-      <div className="sticky bottom-[var(--app-dock-inset,0px)] z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 py-3 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-[var(--app-dock-inset,0px)] z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t-2 border-gold bg-paper px-4 py-3 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6">
         <Button variant="ghost" onClick={onRestart}>
           <ArrowLeft className="size-4" aria-hidden />
           Choose another file
@@ -1044,10 +997,10 @@ function RowTable({
   return (
     <Panel title={title} description={description} badge={badge} tone={tone}>
       <div className="max-h-[28rem] overflow-y-auto scrollbar-thin">
-        <div className="sticky top-0 z-10 grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 border-b border-border bg-surface px-4 py-2 sm:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,2fr)]">
-          <span className="eyebrow">Row</span>
-          <span className="eyebrow">Record</span>
-          <span className="eyebrow hidden sm:block">
+        <div className="sticky top-0 z-10 grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 border-b-2 border-gold bg-gold-wash px-4 py-2.5 text-[0.78125rem] font-semibold text-primary-strong sm:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,2fr)]">
+          <span>Row</span>
+          <span>Record</span>
+          <span className="hidden sm:block">
             {tone === 'danger' ? 'What is wrong' : 'What was noticed'}
           </span>
         </div>
@@ -1058,13 +1011,13 @@ function RowTable({
           return (
             <div
               key={row.row}
-              className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-b border-border/60 px-4 py-2.5 text-sm transition-colors last:border-b-0 hover:bg-surface/60 sm:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,2fr)]"
+              className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-b border-border/70 px-4 py-3 text-sm transition-colors last:border-b-0 hover:bg-surface sm:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,2fr)]"
             >
               <span
                 className={cn(
-                  'flex h-5 items-center justify-center rounded text-xs font-medium tabular-nums',
+                  'flex h-6 items-center justify-center text-xs font-semibold tabular-nums',
                   tone === 'danger'
-                    ? 'bg-muted text-muted-foreground'
+                    ? 'bg-destructive-subtle text-destructive'
                     : 'bg-warning-subtle text-warning-strong',
                 )}
               >
@@ -1098,77 +1051,10 @@ function RowTable({
       </div>
 
       {footer && (
-        <p className="border-t border-border bg-surface px-4 py-2 text-xs text-muted-foreground">
+        <p className="border-t border-border/70 bg-surface/70 px-4 py-2.5 text-xs text-muted-foreground">
           {footer}
         </p>
       )}
     </Panel>
-  );
-}
-
-/**
- * A titled box. Every step is one of these, so the three screens share a shape
- * even though what they hold — radio cards, a dropzone, a scrolling table —
- * has nothing else in common.
- */
-function Panel({
-  title,
-  description,
-  badge,
-  tone,
-  children,
-}: {
-  title: string;
-  description?: string;
-  badge?: string;
-  tone?: 'danger' | 'warning';
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)]">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5">
-        <div className="min-w-0 space-y-0.5">
-          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-          {description && <p className="text-sm text-muted-foreground">{description}</p>}
-        </div>
-        {badge && (
-          <span
-            className={cn(
-              'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium',
-              tone === 'danger' && 'bg-destructive-subtle text-destructive',
-              tone === 'warning' && 'bg-warning-subtle text-warning-strong',
-              !tone && 'bg-muted text-muted-foreground',
-            )}
-          >
-            {badge}
-          </span>
-        )}
-      </header>
-      {children}
-    </section>
-  );
-}
-
-function Notice({
-  tone,
-  icon: Icon,
-  children,
-}: {
-  tone: 'warning' | 'danger' | 'success';
-  icon: typeof AlertTriangle;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        'flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm',
-        tone === 'warning' && 'border-warning/40 bg-warning-subtle',
-        tone === 'danger' && 'border-destructive/40 bg-destructive/10',
-        tone === 'success' && 'border-success/40 bg-success-subtle',
-      )}
-    >
-      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <p className="min-w-0">{children}</p>
-    </div>
   );
 }

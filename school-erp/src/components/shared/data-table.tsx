@@ -211,9 +211,20 @@ export function DataTable<TData>({
   }, [filteredRows, onFilteredRowsChange]);
 
   return (
-    <div className={cn('min-w-0 space-y-3', className)}>
+    // One frame (2026-12-15): the search and filters are the frame's top band,
+    // the pager its foot. They used to be a toolbar box, a gap and then the
+    // table's own box — three objects for what is one instrument.
+    <div
+      // Its search box and filters are a toolbar, not a form: this marker keeps
+      // the card around a table from being handed the form ground (globals.css).
+      data-record-frame=""
+      className={cn(
+        'min-w-0 overflow-hidden border border-paper-border bg-paper shadow-[var(--paper-shadow)]',
+        className,
+      )}
+    >
       {showToolbar && (
-        <div className="workspace-table-toolbar flex min-w-0 flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+        <div className="flex min-w-0 flex-col gap-2.5 border-b border-border/70 px-3 py-3 sm:px-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             {searchPlaceholder && (
               <div className="relative w-full sm:max-w-sm">
@@ -226,7 +237,10 @@ export function DataTable<TData>({
                   value={globalFilter}
                   onChange={(event) => setGlobalFilter(event.target.value)}
                   placeholder={searchPlaceholder}
-                  className={cn('h-11 pl-8.5 sm:h-9', globalFilter && 'pr-12')}
+                  className={cn(
+                    'h-11 border-transparent bg-surface pl-8.5 shadow-none focus-visible:bg-card sm:h-9',
+                    globalFilter && 'pr-12',
+                  )}
                   aria-label={searchPlaceholder}
                 />
                 {globalFilter && (
@@ -274,12 +288,9 @@ export function DataTable<TData>({
       )}
 
       {isLoading ? (
-        <TableSkeleton columns={Math.min(columns.length, 6)} />
+        <TableSkeleton columns={Math.min(columns.length, 6)} className="border-0 shadow-none" />
       ) : (
-        // Table and pager are one object: the count and the page controls
-        // belong to the rows above them, and a hairline foot says so more
-        // plainly than a gap does.
-        <div className="surface-card overflow-hidden">
+        <div>
           {/* Wide tables scroll inside their own container, never the page. */}
           <div className="min-w-0">
             <Table scrollLabel="Results table">
@@ -396,7 +407,7 @@ function DataTablePagination<TData>({
   const selectedCount = Object.keys(table.getState().rowSelection).length;
 
   return (
-    <div className="flex flex-col gap-3 border-t border-card-border bg-surface px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-t border-border/70 bg-surface/70 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-4">
       <p className="text-xs text-muted-foreground">
         {selectedCount > 0 ? (
           <span className="font-semibold text-primary-strong">{selectedCount} selected</span>
@@ -447,8 +458,8 @@ function DataTablePagination<TData>({
           >
             <ChevronLeft className="size-4" />
           </Button>
-          <span className="px-2 text-xs font-medium tabular-nums text-muted-foreground">
-            {pageIndex + 1} / {Math.max(table.getPageCount(), 1)}
+          <span className="mx-1 border border-border bg-paper px-2.5 py-1 text-xs font-semibold tabular-nums text-primary-strong">
+            Page {pageIndex + 1} of {Math.max(table.getPageCount(), 1)}
           </span>
           <Button
             variant="outline"

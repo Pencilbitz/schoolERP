@@ -40,6 +40,7 @@ import {
 } from '@/lib/documents/checklist-schema';
 import { handleActionResult, toastResult } from '@/lib/forms';
 import { cn } from '@/lib/utils';
+import { StatFace } from '@/components/shared/stat-card';
 
 /**
  * One line of a document checklist, whichever of the two masters it lives in.
@@ -234,7 +235,7 @@ export function DocumentChecklistManager({
   return (
     <div className="space-y-5">
       {documents.length > 0 && (
-        <div className="grid grid-cols-3 2xl:grid-fill-3 gap-px overflow-hidden rounded-lg border border-border bg-border">
+        <div className="grid grid-cols-3 gap-3 2xl:grid-fill-3">
           <Stat icon={ListChecks} label="On the checklist" value={documents.length} tone="plain" />
           <Stat icon={AlertTriangle} label="Required" value={required} tone="warning" />
           <Stat icon={Layers} label="Class-specific" value={scoped} tone="info" />
@@ -295,25 +296,12 @@ function Stat({
   tone: 'plain' | 'warning' | 'info';
 }) {
   const chip = {
-    plain: 'bg-muted text-muted-foreground ring-border',
-    warning: 'bg-warning-subtle text-warning-strong ring-warning/30',
-    info: 'bg-info-subtle text-info-strong ring-info/25',
+    plain: 'bg-muted text-muted-foreground',
+    warning: 'bg-warning-subtle text-warning-strong',
+    info: 'bg-info-subtle text-info-strong',
   }[tone];
 
-  return (
-    <div className="flex items-center gap-2.5 bg-card px-3 py-2.5">
-      <span
-        className={cn('flex size-8 shrink-0 items-center justify-center rounded-md ring-1', chip)}
-        aria-hidden
-      >
-        <Icon className="size-4" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-base font-semibold leading-none tabular-nums">{value}</p>
-        <p className="truncate text-xs text-muted-foreground">{label}</p>
-      </div>
-    </div>
-  );
+  return <StatFace compact icon={<Icon />} label={label} value={value} chip={chip} />;
 }
 
 /* -------------------------------------------------------------------------- */

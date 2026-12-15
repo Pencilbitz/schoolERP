@@ -65,7 +65,8 @@ export function Meter({ label, ratio, caption, invert = false, className }: Mete
       </div>
 
       <div
-        className={cn('h-2 w-full overflow-hidden rounded-full', TRACK[severity])}
+        data-keep-line=""
+        className={cn('meter-track h-2 w-full overflow-hidden', TRACK[severity])}
         role="meter"
         aria-valuenow={Math.round(percent)}
         aria-valuemin={0}
@@ -73,7 +74,7 @@ export function Meter({ label, ratio, caption, invert = false, className }: Mete
         aria-label={`${label}${caption ? `: ${caption}` : ''}`}
       >
         <div
-          className={cn('h-full rounded-r-[4px] transition-[width]', FILL[severity])}
+          className={cn('h-full transition-[width]', FILL[severity])}
           style={{ width: `${Math.min(100, percent)}%` }}
         />
       </div>

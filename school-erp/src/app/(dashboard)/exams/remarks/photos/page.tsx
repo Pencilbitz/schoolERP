@@ -1,9 +1,9 @@
-import { CalendarClock, Image as ImageIcon } from '@/components/icons';
+import { ArrowRight, CalendarClock, Image as ImageIcon } from '@/components/icons';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { PageHeader } from '@/components/shared/page-header';
-import { EmptyState } from '@/components/shared/states';
+import { UPLOAD_FRAME, UploadEmpty } from '@/components/shared/upload-kit';
 import { keyableClassIds, loadExamEntryScope } from '@/features/exams/entry-scope';
 import { PhotoUpload } from '@/features/exams/photo-upload';
 import { getAcademicYear, readOnlyMessage } from '@/lib/academic-year';
@@ -40,14 +40,14 @@ export default async function RemarkPhotosPage({
   const active = year.selected;
   if (!active) {
     return (
-      <>
+      <div className="space-y-5">
         <PageHeader title="Bulk upload pictures" />
-        <EmptyState
-          icon={CalendarClock}
-          title="Create an academic session first"
-          description="A picture is filed against an academic year, an assessment and a child."
-        />
-      </>
+        <section className={UPLOAD_FRAME}>
+          <UploadEmpty icon={CalendarClock} title="Create an academic session first">
+            A picture is filed against an academic year, an assessment and a child.
+          </UploadEmpty>
+        </section>
+      </div>
     );
   }
 
@@ -90,7 +90,7 @@ export default async function RemarkPhotosPage({
 
   if (imageKinds.length === 0) {
     return (
-      <>
+      <div className="space-y-5">
         <PageHeader
           title="Bulk upload pictures"
           breadcrumbs={[
@@ -99,22 +99,27 @@ export default async function RemarkPhotosPage({
             { label: 'Pictures' },
           ]}
         />
-        <EmptyState
-          icon={ImageIcon}
-          title="No picture remark exists yet"
-          description="A picture on a report card is a comment field of type “image”. Make one and this page fills it, a folder at a time."
-          action={
-            <Link href="/settings/report-card-comments" className="text-sm underline">
+        <section className={UPLOAD_FRAME}>
+          <UploadEmpty icon={ImageIcon} title="No picture remark exists yet" className="pb-4">
+            A picture on a report card is a comment field of type “image”. Make one and this page
+            fills it, a folder at a time.
+          </UploadEmpty>
+          <div className="flex justify-center px-4 pb-10">
+            <Link
+              href="/settings/report-card-comments"
+              className="inline-flex min-h-9 items-center gap-1.5 border border-border bg-paper px-3 text-sm font-medium text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
               Create one
+              <ArrowRight className="size-4" aria-hidden />
             </Link>
-          }
-        />
-      </>
+          </div>
+        </section>
+      </div>
     );
   }
 
   return (
-    <>
+    <div className="space-y-5">
       <PageHeader
         title="Bulk upload pictures"
         description="Name each picture after the child's admission number, for example ADM1041.jpg. The match is shown before anything is uploaded."
@@ -143,6 +148,6 @@ export default async function RemarkPhotosPage({
           at: row.created_at,
         }))}
       />
-    </>
+    </div>
   );
 }

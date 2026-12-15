@@ -2,7 +2,6 @@ import { Ban, IndianRupee, Receipt, TriangleAlert, Undo2 } from '@/components/ic
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { FEE_WASH } from '@/features/fees/colour';
 import { Figure } from '@/components/shared/board-atoms';
 import { canExport, canPrint } from '@/lib/auth/permissions';
 import { canEditNow, requirePage } from '@/lib/auth/session';
@@ -174,14 +173,12 @@ export default async function FeeCollectionPage() {
           thing anybody reconciling this screen needs to know. */}
       <section aria-label="Receipt summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Figure
-          className={FEE_WASH.emerald}
           icon={IndianRupee}
           tone="success"
           value={formatCurrency(collected)}
           label="Gross collected"
         />
         <Figure
-          className={FEE_WASH.sky}
           icon={Receipt}
           tone="primary"
           value={live.length}
@@ -191,7 +188,6 @@ export default async function FeeCollectionPage() {
             screen: "collected" on its own is not what the school kept, and a
             bursar reconciling a month needs both figures in the same glance. */}
         <Figure
-          className={FEE_WASH.amber}
           icon={Undo2}
           tone="warning"
           value={formatCurrency(refundedOut)}
@@ -203,7 +199,6 @@ export default async function FeeCollectionPage() {
           }
         />
         <Figure
-          className={FEE_WASH.rose}
           icon={Ban}
           tone="destructive"
           value={cancelled.length}

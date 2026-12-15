@@ -244,16 +244,7 @@ export function CancelFeeTable({
                       receipt.cancelled && 'bg-destructive-subtle/25',
                     )}
                   >
-                    <td className="relative px-4 py-3">
-                      {/* A rail rather than `opacity-60` on the row: a faded row
-                          fades its cancellation reason too, which is the one
-                          thing on it worth reading. */}
-                      {receipt.cancelled && (
-                        <span
-                          className="absolute inset-y-0 left-0 w-[3px] bg-destructive"
-                          aria-hidden
-                        />
-                      )}
+                    <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <Avatar className="size-9">
                           {receipt.photoUrl && <AvatarImage src={receipt.photoUrl} alt="" />}
@@ -390,9 +381,6 @@ function MobileRows({
           key={receipt.id}
           className={cn('relative px-4 py-3.5', receipt.cancelled && 'bg-destructive-subtle/25')}
         >
-          {receipt.cancelled && (
-            <span className="absolute inset-y-0 left-0 w-[3px] bg-destructive" aria-hidden />
-          )}
           <div className="flex items-start gap-3">
             <Avatar className="size-10 shrink-0">
               {receipt.photoUrl && <AvatarImage src={receipt.photoUrl} alt="" />}

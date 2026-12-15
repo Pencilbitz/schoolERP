@@ -56,6 +56,7 @@ import { ADMISSION_STAGES, ADMISSION_STAGE_LABELS } from '@/features/admission/c
 import { useTransition } from '@/hooks/use-transition';
 import { formatCurrency } from '@/lib/format';
 import { handleActionResult, toastResult } from '@/lib/forms';
+import { StatFace } from '@/components/shared/stat-card';
 import { cn } from '@/lib/utils';
 import type { AdmissionStage, FeePaymentMode } from '@/types/database';
 
@@ -347,24 +348,20 @@ function Stat({
   tone: 'plain' | 'info' | 'warning';
 }) {
   const chip = {
-    plain: 'bg-muted text-muted-foreground ring-border',
-    info: 'bg-info-subtle text-info-strong ring-info/25',
-    warning: 'bg-warning-subtle text-warning-strong ring-warning/30',
+    plain: 'bg-muted text-muted-foreground',
+    info: 'bg-info-subtle text-info-strong',
+    warning: 'bg-warning-subtle text-warning-strong',
   }[tone];
 
   return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-none border border-card-border bg-card px-3 py-2.5">
-      <span
-        className={cn('flex size-8 shrink-0 items-center justify-center rounded-md ring-1', chip)}
-        aria-hidden
-      >
-        <Icon className="size-4" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-base font-semibold leading-tight tabular-nums [overflow-wrap:anywhere]">{value}</p>
-        <p className="text-xs text-muted-foreground">{label}</p>
-      </div>
-    </div>
+    <StatFace
+      compact
+      icon={<Icon />}
+      label={label}
+      value={value}
+      chip={chip}
+      valueClassName="whitespace-normal [overflow-wrap:anywhere]"
+    />
   );
 }
 

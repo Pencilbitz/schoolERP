@@ -2,6 +2,7 @@
 
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   FileArchive,
   FolderUp,
@@ -20,7 +21,17 @@ import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { StatCard } from '@/components/shared/stat-card';
+import {
+  UPLOAD_FRAME,
+  UPLOAD_HEAD,
+  UPLOAD_ROW,
+  UploadNotice,
+  UploadPanel,
+  UploadPanelFooter,
+} from '@/components/shared/upload-kit';
+import { UploadSteps } from '@/components/shared/upload-kit-client';
 import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 import { notifyActionFailure } from '@/components/feedback/notice';
 import { lookupPhotoTargets, savePhotos, type PhotoTargetMatch } from '@/features/photos/actions';
 import {
@@ -458,90 +469,139 @@ export function PhotoBulkUpload({
 
   const directoryProps = { webkitdirectory: '', directory: '' } as unknown as Record<string, string>;
 
+  // Where the run has got to, read off the state already on screen — nothing
+  // chosen, a list to check, an upload under way, the run's result. The track
+  // only reports: the way back is still the Start again button, as it was.
+  const step = summary ? 4 : progress ? 3 : items.length > 0 ? 2 : 1;
+  const steps = [
+    {
+      label: 'Choose the photographs',
+      caption: reading
+        ? 'Reading the names…'
+        : items.length > 0
+          ? `${items.length.toLocaleString()} file${items.length === 1 ? '' : 's'}`
+          : 'A folder, some files or a .zip',
+    },
+    {
+      label: 'Check the matches',
+      caption:
+        items.length === 0
+          ? `Matched by ${copy.keyLabel}`
+          : problems > 0
+            ? `${counts.ready.toLocaleString()} ready, ${problems.toLocaleString()} skipped`
+            : `All ${counts.ready.toLocaleString()} matched`,
+    },
+    {
+      label: 'Upload',
+      caption: summary
+        ? `${summary.saved.toLocaleString()} filed${
+            summary.failed > 0 ? `, ${summary.failed.toLocaleString()} refused` : ''
+          }`
+        : progress
+          ? `${progress.done} of ${progress.total} uploaded`
+          : 'Nothing is written until you press it',
+    },
+  ];
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <section className={UPLOAD_FRAME}>
+        <UploadSteps steps={steps} current={step} />
+      </section>
+
       {readOnlyReason && (
-        <Notice tone="warning">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>{readOnlyReason}</span>
-        </Notice>
+        <UploadNotice tone="warning" icon={AlertTriangle}>
+          {readOnlyReason}
+        </UploadNotice>
       )}
 
       {!canEdit && !readOnlyReason && (
-        <Notice tone="warning">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            You can see what would happen, but filing photographs needs edit access to{' '}
-            {subject === 'student' ? 'students' : 'staff'}.
-          </span>
-        </Notice>
+        <UploadNotice tone="warning" icon={AlertTriangle}>
+          You can see what would happen, but filing photographs needs edit access to{' '}
+          {subject === 'student' ? 'students' : 'staff'}.
+        </UploadNotice>
       )}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
-        <section className="rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4 sm:p-5">
-          <div className="mb-3 space-y-0.5">
-            <p className="text-sm font-semibold text-foreground">Choose the photographs</p>
-            <p className="text-sm text-muted-foreground">
+        <UploadPanel
+          title="Choose the photographs"
+          description={
+            <>
               Named after the {copy.keyLabel}. Nothing is written until you have seen the matches.
-            </p>
+            </>
+          }
+          className="flex flex-col"
+        >
+          <div className="flex flex-1 flex-col p-4 sm:p-5">
+            {/* The kit's dropzone, drawn here rather than used: its drop hands
+                over `dataTransfer.files` only, and a dropped FOLDER has to be
+                read from `dataTransfer.items` before the handler yields. */}
+            <label
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragging(false);
+                // Read synchronously: a `DataTransferItemList` is emptied the
+                // moment the handler yields, so a dropped FOLDER has to be
+                // claimed here and walked afterwards.
+                const entries = [...event.dataTransfer.items].map(
+                  (item) => item.webkitGetAsEntry?.() ?? null,
+                );
+                const files = [...event.dataTransfer.files];
+                void analyseDrop(entries, files);
+              }}
+              className={cn(
+                'flex min-h-56 flex-1 flex-col items-center justify-center gap-2 border-2 border-dashed border-primary/30 bg-surface/50 px-6 py-10 text-center transition-colors has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-paper',
+                busy
+                  ? 'pointer-events-none cursor-not-allowed opacity-70'
+                  : 'cursor-pointer hover:border-primary/60 hover:bg-primary-subtle/35',
+                dragging && 'border-primary bg-primary-subtle/50',
+              )}
+            >
+              <input
+                ref={filesRef}
+                type="file"
+                multiple
+                accept={`${ACCEPTED_EXTENSIONS.map((entry) => `.${entry}`).join(',')},.zip`}
+                className="sr-only"
+                onChange={(event) => {
+                  const chosen = [...(event.target.files ?? [])];
+                  if (chosen.length > 0) void analyse(chosen);
+                }}
+              />
+              {reading ? (
+                <>
+                  <Loader2 className="size-6 animate-spin text-primary-strong" aria-hidden />
+                  <span className="text-sm font-medium text-primary-strong">Reading the names…</span>
+                </>
+              ) : (
+                <>
+                  <span className="mb-1 flex size-12 items-center justify-center bg-primary text-primary-foreground shadow-[0_6px_16px_-8px_var(--primary)]">
+                    <Images className="size-5" aria-hidden />
+                  </span>
+                  <span className="text-[0.9375rem] font-semibold text-foreground">
+                    Drop the photographs here
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    or{' '}
+                    <span className="font-medium text-primary-strong underline underline-offset-4">
+                      choose them
+                    </span>
+                  </span>
+                  <span className="mt-2 inline-flex items-center gap-1.5 border border-border bg-paper px-2.5 py-1 text-xs text-muted-foreground">
+                    <FileArchive className="size-3.5 shrink-0" aria-hidden />
+                    A folder, a selection of files, or the studio&rsquo;s .zip file
+                  </span>
+                </>
+              )}
+            </label>
           </div>
 
-          <label
-            onDragOver={(event) => {
-              event.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(event) => {
-              event.preventDefault();
-              setDragging(false);
-              // Read synchronously: a `DataTransferItemList` is emptied the
-              // moment the handler yields, so a dropped FOLDER has to be
-              // claimed here and walked afterwards.
-              const entries = [...event.dataTransfer.items].map(
-                (item) => item.webkitGetAsEntry?.() ?? null,
-              );
-              const files = [...event.dataTransfer.files];
-              void analyseDrop(entries, files);
-            }}
-            className={cn(
-              'flex min-h-48 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-primary/40 bg-primary/5 px-6 py-8 text-center transition-colors hover:border-primary/70 hover:bg-primary/10',
-              dragging && 'border-primary bg-primary/10',
-              busy && 'pointer-events-none opacity-70',
-            )}
-          >
-            <input
-              ref={filesRef}
-              type="file"
-              multiple
-              accept={`${ACCEPTED_EXTENSIONS.map((entry) => `.${entry}`).join(',')},.zip`}
-              className="sr-only"
-              onChange={(event) => {
-                const chosen = [...(event.target.files ?? [])];
-                if (chosen.length > 0) void analyse(chosen);
-              }}
-            />
-            {reading ? (
-              <>
-                <Loader2 className="size-6 animate-spin text-primary-strong" aria-hidden />
-                <span className="text-sm font-medium text-primary-strong">Reading the names…</span>
-              </>
-            ) : (
-              <>
-                <span className="flex size-11 items-center justify-center rounded-full bg-primary-subtle text-primary-subtle-foreground">
-                  <Images className="size-5" aria-hidden />
-                </span>
-                <span className="text-sm font-medium text-primary-strong">
-                  Drop the photographs here, or choose them
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  A folder, a selection of files, or the studio&rsquo;s .zip file
-                </span>
-              </>
-            )}
-          </label>
-
-          <div className="mt-3 flex flex-wrap gap-2">
+          <UploadPanelFooter>
             {/* A separate control because a folder picker and a file picker
                 are the same element with one attribute between them, and a
                 browser will not let one input be both. */}
@@ -572,51 +632,60 @@ export function PhotoBulkUpload({
                 Start again
               </Button>
             )}
-          </div>
-        </section>
+          </UploadPanelFooter>
+        </UploadPanel>
 
-        <section className="flex flex-col gap-3 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4 sm:p-5">
-          <div className="space-y-0.5">
-            <p className="eyebrow">Before uploading</p>
-            <p className="text-sm font-semibold text-foreground">Compress automatically</p>
-          </div>
-
-          <div className="space-y-2">
-            {PRESETS.map((entry) => (
-              <button
-                key={entry.key}
-                type="button"
-                disabled={busy}
-                onClick={() => setPreset(entry.key)}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-60',
-                  preset === entry.key
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border hover:border-primary/40 hover:bg-surface',
-                )}
-              >
-                <span
+        <UploadPanel
+          title="Compress automatically"
+          description="Applied to every photograph before it is uploaded."
+          className="flex flex-col"
+        >
+          <div role="group" aria-label="Compression" className="flex-1 space-y-2 p-4 sm:p-5">
+            {PRESETS.map((entry) => {
+              const chosen = preset === entry.key;
+              return (
+                <button
+                  key={entry.key}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setPreset(entry.key)}
+                  aria-pressed={chosen}
                   className={cn(
-                    'flex size-4 shrink-0 items-center justify-center rounded-full border',
-                    preset === entry.key ? 'border-primary' : 'border-muted-foreground/50',
+                    'flex w-full items-center gap-3 border px-3 py-2.5 text-left transition-[border-color,box-shadow,background-color] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60',
+                    chosen
+                      ? 'border-primary bg-primary-subtle/35 shadow-[inset_3px_0_0_0_var(--primary)]'
+                      : 'border-border bg-paper hover:border-primary/45 hover:bg-surface',
                   )}
                 >
-                  {preset === entry.key && <span className="size-2 rounded-full bg-primary" />}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium text-foreground">{entry.label}</span>
-                  <span className="block text-xs text-muted-foreground">{entry.detail}</span>
-                </span>
-              </button>
-            ))}
+                  {/* The radio, drawn: one of three, the chosen one filled. */}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+                      chosen
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-paper',
+                    )}
+                  >
+                    {chosen && <Check className="size-3" />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-foreground">{entry.label}</span>
+                    <span className="block text-xs text-muted-foreground">{entry.detail}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          <p className="mt-auto flex items-start gap-2 text-xs text-muted-foreground">
-            <Gauge className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-            An ID card prints a face at about 300 pixels. Anything larger is carried by the
-            school&rsquo;s connection and never seen.
+          <p className="flex items-start gap-2 border-t border-border/70 bg-surface/60 px-4 py-3 text-xs text-pretty text-muted-foreground sm:px-5">
+            <Gauge className="mt-0.5 size-3.5 shrink-0 text-primary-strong" aria-hidden />
+            <span>
+              An ID card prints a face at about 300 pixels. Anything larger is carried by the
+              school&rsquo;s connection and never seen.
+            </span>
           </p>
-        </section>
+        </UploadPanel>
       </div>
 
       <NamingGuide copy={copy} />
@@ -654,58 +723,59 @@ export function PhotoBulkUpload({
           <ReviewTable items={items} subject={subject} copy={copy} />
 
           {summary && (
-            <Notice tone={summary.failed > 0 ? 'warning' : 'success'}>
-              {summary.failed > 0 ? (
-                <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-              ) : (
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <UploadNotice
+              tone={summary.failed > 0 ? 'warning' : 'success'}
+              icon={summary.failed > 0 ? TriangleAlert : CheckCircle2}
+            >
+              {summary.saved} photograph{summary.saved === 1 ? '' : 's'} filed
+              {summary.failed > 0 ? `, ${summary.failed} refused` : ''}.
+              {preset !== 'off' && summary.sourceBytes > 0 && (
+                <>
+                  {' '}
+                  {formatBytes(summary.sourceBytes)} of originals uploaded as{' '}
+                  {formatBytes(summary.uploadedBytes)}.
+                </>
               )}
-              <span>
-                {summary.saved} photograph{summary.saved === 1 ? '' : 's'} filed
-                {summary.failed > 0 ? `, ${summary.failed} refused` : ''}.
-                {preset !== 'off' && summary.sourceBytes > 0 && (
-                  <>
-                    {' '}
-                    {formatBytes(summary.sourceBytes)} of originals uploaded as{' '}
-                    {formatBytes(summary.uploadedBytes)}.
-                  </>
-                )}
-              </span>
-            </Notice>
+            </UploadNotice>
           )}
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              type="button"
-              disabled={blocked || busy || counts.ready === 0}
-              onClick={() => void run()}
-            >
-              {progress ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-              ) : (
-                <Upload className="size-4" aria-hidden />
+          {/* The decision travels with the scroll, as on the workbook importer:
+              on a roll of three hundred the button is otherwise a long way
+              below the numbers it follows from. `bottom` clears the dock. */}
+          <div className="sticky bottom-[var(--app-dock-inset,0px)] z-20 -mx-4 space-y-3 border-t-2 border-gold bg-paper px-4 py-3 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {problems > 0 && !progress && (
+                <p className="min-w-0 flex-[1_1_18rem] text-sm text-pretty text-muted-foreground">
+                  {problems} file{problems === 1 ? '' : 's'} will be skipped. Rename and drop them in
+                  again — the ones already filed are not touched twice.
+                </p>
               )}
-              {progress
-                ? `Uploading ${progress.done} of ${progress.total}…`
-                : `Upload ${counts.ready} photograph${counts.ready === 1 ? '' : 's'}`}
-            </Button>
 
-            {problems > 0 && !progress && (
-              <p className="text-sm text-muted-foreground">
-                {problems} file{problems === 1 ? '' : 's'} will be skipped. Rename and drop them in
-                again — the ones already filed are not touched twice.
-              </p>
+              <Button
+                type="button"
+                className="ml-auto max-sm:w-full"
+                disabled={blocked || busy || counts.ready === 0}
+                onClick={() => void run()}
+              >
+                {progress ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                ) : (
+                  <Upload className="size-4" aria-hidden />
+                )}
+                {progress
+                  ? `Uploading ${progress.done} of ${progress.total}…`
+                  : `Upload ${counts.ready} photograph${counts.ready === 1 ? '' : 's'}`}
+              </Button>
+            </div>
+
+            {progress && (
+              <Progress
+                value={Math.round((progress.done / progress.total) * 100)}
+                className="h-1.5"
+                aria-label={`${progress.done} of ${progress.total} photographs uploaded`}
+              />
             )}
           </div>
-
-          {progress && (
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-[width] duration-300"
-                style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }}
-              />
-            </div>
-          )}
         </>
       )}
     </div>
@@ -753,41 +823,27 @@ function ReviewTable({
     : 'grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)]';
 
   return (
-    <section className="overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)]">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5">
-        <div className="min-w-0 space-y-0.5">
-          <h2 className="text-sm font-semibold text-foreground">What each file will do</h2>
-          <p className="text-sm text-muted-foreground">
-            {showFace
-              ? 'The child the filename names, and whose face it is.'
-              : 'The employee the filename names.'}
-          </p>
-        </div>
-        <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-          {items.length} file{items.length === 1 ? '' : 's'}
-        </span>
-      </header>
-
+    <UploadPanel
+      title="What each file will do"
+      description={
+        showFace
+          ? 'The child the filename names, and whose face it is.'
+          : 'The employee the filename names.'
+      }
+      badge={`${items.length} file${items.length === 1 ? '' : 's'}`}
+    >
       <div className="max-h-[30rem] overflow-y-auto scrollbar-thin">
-        <div
-          className={cn(
-            'sticky top-0 z-10 grid gap-3 border-b border-border bg-surface px-4 py-2',
-            grid,
-          )}
-        >
-          <span className="eyebrow">File</span>
-          <span className="eyebrow">{copy.column}</span>
-          {showFace && <span className="eyebrow hidden sm:block">Whose face</span>}
-          <span className="eyebrow hidden sm:block">What happens</span>
+        <div className={cn('sticky top-0 z-10 grid gap-3 px-4 py-2.5 sm:px-5', UPLOAD_HEAD, grid)}>
+          <span>File</span>
+          <span>{copy.column}</span>
+          {showFace && <span className="hidden sm:block">Whose face</span>}
+          <span className="hidden sm:block">What happens</span>
         </div>
 
         {shown.map((item) => (
           <div
             key={item.key}
-            className={cn(
-              'grid gap-x-3 gap-y-1 border-b border-border/60 px-4 py-2.5 text-sm last:border-b-0 hover:bg-surface/60',
-              grid,
-            )}
+            className={cn('grid gap-x-3 gap-y-1 px-4 py-2.5 text-sm sm:px-5', UPLOAD_ROW, grid)}
           >
             <span className="min-w-0 truncate font-medium text-foreground" title={item.fileName}>
               {item.fileName}
@@ -830,19 +886,19 @@ function ReviewTable({
       </div>
 
       {sorted.length > shown.length && (
-        <p className="border-t border-border bg-surface px-4 py-2 text-xs text-muted-foreground">
+        <p className="border-t border-border/70 bg-surface/70 px-4 py-2.5 text-xs text-muted-foreground sm:px-5">
           Showing the first {TABLE_LIMIT} of {sorted.length}. All of them are uploaded — only the
           list is trimmed.
         </p>
       )}
-    </section>
+    </UploadPanel>
   );
 }
 
 function Outcome({ item }: { item: PhotoItem }) {
   if (item.outcome === 'saved') {
     return (
-      <span className="flex items-start gap-1.5 text-success-strong">
+      <span className="flex items-start gap-1.5 font-medium text-success-strong">
         <CheckCircle2 className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         Filed
       </span>
@@ -853,20 +909,38 @@ function Outcome({ item }: { item: PhotoItem }) {
     return (
       <span className="flex items-start gap-1.5 text-destructive">
         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-        {item.error ?? 'Refused'}
+        <span className="min-w-0">{item.error ?? 'Refused'}</span>
       </span>
     );
   }
 
   if (item.status === 'ready') {
     return item.replaces ? (
-      <span className="text-warning-strong">Replaces the photograph on file</span>
+      <span className="flex items-start gap-1.5 text-warning-strong">
+        <RefreshCw className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        Replaces the photograph on file
+      </span>
     ) : (
-      <span className="text-muted-foreground">Will be filed</span>
+      <span className="flex items-start gap-1.5 text-muted-foreground">
+        <Upload className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        Will be filed
+      </span>
     );
   }
 
-  return <span className="text-muted-foreground">{item.detail}</span>;
+  // A skipped file: the glyph carries the tone of the figure it is counted
+  // under above — amber where a rename settles it, red where nobody matched.
+  const decision = item.status === 'ambiguous' || item.status === 'duplicate';
+  return (
+    <span className="flex items-start gap-1.5 text-muted-foreground">
+      {decision ? (
+        <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-warning-strong" aria-hidden />
+      ) : (
+        <ImageOff className="mt-0.5 size-3.5 shrink-0 text-destructive" aria-hidden />
+      )}
+      <span className="min-w-0">{item.detail}</span>
+    </span>
+  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -875,39 +949,34 @@ function Outcome({ item }: { item: PhotoItem }) {
 
 function NamingGuide({ copy }: { copy: Copy }) {
   return (
-    <section className="rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4 sm:p-5">
-      <div className="flex items-start gap-2">
-        <FileArchive className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <div className="min-w-0 space-y-2">
-          <p className="text-sm font-semibold text-foreground">How to name the files</p>
-          <ul className="space-y-1">
-            {copy.examples.map((row) => (
-              <li key={row.name} className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
-                  {row.name}
-                </code>
-                <span className="text-muted-foreground">{row.means}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-pretty text-muted-foreground">{copy.footnote}</p>
-        </div>
+    <UploadPanel title="How to name the files">
+      <div
+        className={cn(
+          'grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-3 px-4 py-2.5 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:px-5',
+          UPLOAD_HEAD,
+        )}
+      >
+        <span>File name</span>
+        <span>Whose photograph</span>
       </div>
-    </section>
-  );
-}
-
-function Notice({ tone, children }: { tone: 'warning' | 'success'; children: React.ReactNode }) {
-  return (
-    <div
-      className={cn(
-        'flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm',
-        tone === 'warning' && 'border-warning/40 bg-warning-subtle',
-        tone === 'success' && 'border-success/40 bg-success-subtle',
-      )}
-    >
-      {children}
-    </div>
+      <ul>
+        {copy.examples.map((row) => (
+          <li
+            key={row.name}
+            className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-baseline gap-3 border-b border-border/70 px-4 py-2.5 text-sm last:border-b-0 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:px-5"
+          >
+            <code className="max-w-full justify-self-start truncate border border-border bg-surface px-1.5 py-0.5 font-mono text-xs text-foreground">
+              {row.name}
+            </code>
+            <span className="min-w-0 text-muted-foreground">{row.means}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="flex items-start gap-2 border-t border-border/70 bg-surface/60 px-4 py-3 text-xs text-pretty text-muted-foreground sm:px-5">
+        <FileArchive className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        <span>{copy.footnote}</span>
+      </p>
+    </UploadPanel>
   );
 }
 

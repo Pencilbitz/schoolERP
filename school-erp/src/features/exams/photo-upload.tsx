@@ -4,16 +4,31 @@
 import {
   AlertTriangle,
   Check,
-  FolderOpen,
+  CheckCircle2,
+  Copy,
+  FileImage,
   History,
+  ImageUp,
   Info,
   Loader2,
   RefreshCw,
+  UserX,
+  Users,
+  XCircle,
 } from '@/components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { notifyActionFailure } from '@/components/feedback/notice';
+import { StatCard } from '@/components/shared/stat-card';
+import {
+  UPLOAD_FRAME,
+  UploadEmpty,
+  UploadNotice,
+  UploadPanel,
+  UploadPanelFooter,
+} from '@/components/shared/upload-kit';
+import { UploadDropzone, UploadSteps } from '@/components/shared/upload-kit-client';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -38,6 +53,13 @@ import { cn } from '@/lib/utils';
  * wrong child is silent — nobody re-checks forty report cards — so this says
  * which file, which child, and whether it replaces one already there, as a
  * table, and the upload is a second deliberate press.
+ *
+ * ── The shape (2026-12-15) ─────────────────────────────────────────────────
+ * Drawn from the upload kit, like every other upload screen: the step track
+ * on top, then the roll and the pictures side by side — chosen in that order,
+ * read left to right — then the match with its figures, and the decision in a
+ * bar that stays in reach however long the table runs. All three steps stay
+ * on screen at once, so the track is a summary of them rather than a wizard.
  */
 
 interface Candidate {
@@ -133,7 +155,9 @@ export function PhotoUpload({
       ? 'That assessment is still a draft. Open it for mark entry and the upload runs.'
       : 'Entry is closed for that assessment — re-open it to change its remarks.';
 
-  function read(list: FileList | null) {
+  /* A picked list or a dropped one: the dropzone hands both over as an array,
+     and everything below only counts the list and walks it. */
+  function read(list: FileList | File[] | null) {
     if (!list || list.length === 0 || !loaded) return;
 
     /* Matched case-insensitively: a filename is typed by whoever held the
@@ -257,137 +281,317 @@ export function PhotoUpload({
       ),
     );
 
+  /* What the track and the action bar say. Read off the state above, never
+     kept: the run's progress is the only clock this screen has. */
+  const filing = progress !== null && progress.done < progress.total;
+  const finished = progress !== null && progress.done >= progress.total;
+  const step = !loaded ? 1 : items.length === 0 ? 2 : finished ? 4 : 3;
+  const status = progress
+    ? filing
+      ? `Filing ${progress.done} of ${progress.total}…`
+      : failed > 0
+        ? `${progress.total - failed} filed, ${failed} did not`
+        : `${progress.total} filed`
+    : `${ready} of ${items.length} ready to file`;
+
+  const steps = [
+    {
+      label: 'Pick the roll',
+      caption: loaded
+        ? `${loaded.rows.length} child${loaded.rows.length === 1 ? '' : 'ren'} · ${loaded.filed} with a picture`
+        : reading
+          ? 'Reading the roll…'
+          : 'Assessment, class and picture',
+    },
+    {
+      label: 'Choose the pictures',
+      caption:
+        items.length > 0
+          ? `${items.length} picture${items.length === 1 ? '' : 's'} read`
+          : 'Named by admission number',
+    },
+    {
+      label: 'Check and file',
+      caption: items.length > 0 ? status : 'Nothing uploads until you press File',
+    },
+  ];
+
   return (
-    <div className="space-y-4">
-      {/* ------------------------------------------------- 1 — which roll */}
-      <section className="surface-card overflow-hidden">
-        <StepHead
-          index={1}
-          title="Which roll"
-          hint="One class of one assessment, and the picture the card prints."
-        />
-
-        <div className="grid gap-3 px-4 py-3 sm:grid-cols-4 2xl:grid-fill-4 sm:px-5">
-          <label className="block">
-            <Caption>Assessment</Caption>
-            <select value={examId} onChange={(e) => setExamId(e.target.value)} className={CONTROL}>
-              <option value="">Pick an assessment…</option>
-              {exams.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.name}
-                  {row.status === 'open' ? '' : ` · ${row.status}`}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="block">
-            <Caption>Class</Caption>
-            <select value={classId} onChange={(e) => setClassId(e.target.value)} className={CONTROL}>
-              <option value="">Pick a class…</option>
-              {classes.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="block">
-            <Caption>Section</Caption>
-            <select
-              value={sectionId}
-              disabled={!loaded || loaded.sections.length === 0}
-              onChange={(e) => setSectionId(e.target.value)}
-              className={CONTROL}
-            >
-              <option value="">Every section together</option>
-              {(loaded?.sections ?? []).map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="block">
-            <Caption>Picture</Caption>
-            <select value={kind} onChange={(e) => setKind(e.target.value)} className={CONTROL}>
-              {imageKinds.map((row) => (
-                <option key={row.key} value={row.key}>
-                  {row.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        {loaded && (
-          <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground sm:px-5">
-            {`${loaded.rows.length} child${loaded.rows.length === 1 ? '' : 'ren'} on this roll · ${loaded.filed} already have a picture. A new one is a new version — the one before it is kept, and the card prints the latest.`}
-          </p>
-        )}
-        {reading && (
-          <p className="flex items-center gap-1.5 border-t border-border px-4 py-2 text-xs text-muted-foreground sm:px-5">
-            <Loader2 className="size-3 animate-spin" aria-hidden />
-            reading this roll…
-          </p>
-        )}
+    <div className="space-y-5">
+      {/* ------------------------------------------------ where the run is */}
+      <section className={UPLOAD_FRAME}>
+        <UploadSteps steps={steps} current={step} />
       </section>
 
-      {/* ------------------------------------------------- 2 — the folder */}
-      <section className="surface-card overflow-hidden">
-        <StepHead
-          index={2}
-          title="Choose the pictures"
-          hint="Name each one after the child's admission number, for example ADM1041.jpg. Nothing is uploaded yet."
-        />
+      {/* The roll on the left, the pictures on the right: they are chosen in
+          that order, and the folder means nothing until the roll is read. */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        {/* ----------------------------------------------- 1 — which roll */}
+        <UploadPanel
+          title="Pick the roll"
+          description="One class of one assessment, and the picture the card prints."
+          className="flex flex-col"
+        >
+          <div className="grid flex-1 content-start gap-3 p-4 sm:grid-cols-2 sm:p-5">
+            <label className="block">
+              <Caption>Assessment</Caption>
+              <select value={examId} onChange={(e) => setExamId(e.target.value)} className={CONTROL}>
+                <option value="">Pick an assessment…</option>
+                {exams.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.name}
+                    {row.status === 'open' ? '' : ` · ${row.status}`}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-        <div className="flex flex-wrap items-center gap-2 px-4 py-3 sm:px-5">
-          <input
-            ref={folder}
-            type="file"
-            accept="image/*"
-            multiple
-            className="hidden"
-            onChange={(event) => read(event.target.files)}
-          />
-          <Button
-            variant="outline"
-            disabled={!loaded || progress !== null}
-            onClick={() => folder.current?.click()}
-          >
-            <FolderOpen className="mr-1.5 size-4" aria-hidden />
-            {items.length > 0 ? 'Choose a different folder' : 'Choose a folder'}
-          </Button>
+            <label className="block">
+              <Caption>Class</Caption>
+              <select value={classId} onChange={(e) => setClassId(e.target.value)} className={CONTROL}>
+                <option value="">Pick a class…</option>
+                {classes.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.name}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-          {items.length > 0 && (
-            <span className="text-xs text-muted-foreground">
-              {`${items.length} picture${items.length === 1 ? '' : 's'} read`}
-            </span>
+            <label className="block">
+              <Caption>Section</Caption>
+              <select
+                value={sectionId}
+                disabled={!loaded || loaded.sections.length === 0}
+                onChange={(e) => setSectionId(e.target.value)}
+                className={CONTROL}
+              >
+                <option value="">Every section together</option>
+                {(loaded?.sections ?? []).map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <Caption>Picture</Caption>
+              <select value={kind} onChange={(e) => setKind(e.target.value)} className={CONTROL}>
+                {imageKinds.map((row) => (
+                  <option key={row.key} value={row.key}>
+                    {row.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {loaded && (
+            <UploadPanelFooter className="justify-start">
+              <p className="flex min-w-0 items-start gap-2 text-xs text-muted-foreground">
+                <Users className="mt-px size-3.5 shrink-0 text-primary-strong" aria-hidden />
+                <span className="text-pretty">
+                  {`${loaded.rows.length} child${loaded.rows.length === 1 ? '' : 'ren'} on this roll · ${loaded.filed} already have a picture. A new one is a new version — the one before it is kept, and the card prints the latest.`}
+                </span>
+              </p>
+            </UploadPanelFooter>
           )}
-        </div>
-      </section>
+          {reading && (
+            <UploadPanelFooter className="justify-start">
+              <p role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                reading this roll…
+              </p>
+            </UploadPanelFooter>
+          )}
+          {!loaded && !reading && (
+            <UploadPanelFooter className="justify-start">
+              <p className="text-xs text-pretty text-muted-foreground">
+                The roll is read as soon as an assessment and a class are chosen.
+              </p>
+            </UploadPanelFooter>
+          )}
+        </UploadPanel>
+
+        {/* ------------------------------------------------- 2 — the folder */}
+        <UploadPanel
+          title="Choose the pictures"
+          description="Name each one after the child's admission number, for example ADM1041.jpg. Nothing is uploaded yet."
+          badge={items.length > 0 ? `${items.length} read` : undefined}
+          className="flex flex-col"
+        >
+          <div className="flex flex-1 flex-col p-4 sm:p-5">
+            <UploadDropzone
+              compact
+              inputRef={folder}
+              accept="image/*"
+              multiple
+              disabled={!loaded || progress !== null}
+              busy={reading || filing}
+              busyLabel={
+                reading
+                  ? 'Reading this roll…'
+                  : `Filing ${progress?.done ?? 0} of ${progress?.total ?? 0}…`
+              }
+              onFiles={read}
+              icon={ImageUp}
+              title={
+                !loaded
+                  ? 'Pick the roll first'
+                  : progress !== null
+                    ? 'These pictures have been sent'
+                    : items.length > 0
+                      ? 'Drop a different set of pictures here'
+                      : 'Drop the pictures here'
+              }
+              browseLabel={
+                !loaded || progress !== null
+                  ? null
+                  : items.length > 0
+                    ? 'choose a different folder'
+                    : 'choose a folder'
+              }
+              meta="Images named by admission number · nothing is uploaded yet"
+              metaIcon={FileImage}
+            />
+          </div>
+        </UploadPanel>
+      </div>
 
       {/* -------------------------------------------- 3 — what it matched */}
       {items.length > 0 && (
-        <section className="surface-card overflow-hidden">
-          <StepHead
-            index={3}
+        <div className="space-y-4">
+          <div
+            className={cn(
+              'grid grid-cols-2 gap-3',
+              failed > 0 ? 'lg:grid-cols-4' : 'sm:grid-cols-3',
+            )}
+          >
+            <StatCard
+              label="Ready to file"
+              value={ready}
+              hint={progress ? undefined : 'Nothing is uploaded yet'}
+              icon={CheckCircle2}
+              tone={ready > 0 ? 'success' : 'neutral'}
+              index={0}
+            />
+            <StatCard
+              label="Match nobody"
+              value={unmatched}
+              hint={unmatched > 0 ? 'Left out of the upload' : undefined}
+              icon={UserX}
+              tone={unmatched > 0 ? 'warning' : 'neutral'}
+              index={1}
+            />
+            <StatCard
+              label="Name one child twice"
+              value={duplicate}
+              hint={duplicate > 0 ? 'Both copies held back' : undefined}
+              icon={Copy}
+              tone={duplicate > 0 ? 'warning' : 'neutral'}
+              index={2}
+            />
+            {failed > 0 && (
+              <StatCard
+                label="Failed"
+                value={failed}
+                hint="The reason is on each row"
+                icon={XCircle}
+                tone="destructive"
+                index={3}
+              />
+            )}
+          </div>
+
+          {held && (
+            <UploadNotice tone="warning" icon={Info}>
+              {heldReason}
+            </UploadNotice>
+          )}
+
+          {(unmatched > 0 || duplicate > 0) && (
+            <UploadNotice tone="warning" icon={AlertTriangle}>
+              {unmatched > 0 &&
+                `${unmatched} file${unmatched === 1 ? ' names a number' : 's name numbers'} nobody on this roll has. `}
+              {duplicate > 0 &&
+                `${duplicate} name a child another file already names — both are held back, because picking either silently is how a class gets the wrong drawings. `}
+              They are left out; the rest file normally.
+            </UploadNotice>
+          )}
+
+          {/* The match itself — the thing a dialog had to cramp. */}
+          <UploadPanel
             title="What it matched"
-            hint="Each file against the child its name points at. Nothing is uploaded until you press below."
-          />
+            description="Each file against the child its name points at. Nothing is uploaded until you press File."
+            badge={`${items.length} file${items.length === 1 ? '' : 's'}`}
+          >
+            <Table scrollLabel="Each picture and the child it matched">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-72 pl-4 sm:pl-5">File</TableHead>
+                  <TableHead className="w-32">Number</TableHead>
+                  <TableHead>Child</TableHead>
+                  <TableHead className="w-44 pr-4 text-right sm:pr-5">Outcome</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((item) => (
+                  <TableRow key={item.key}>
+                    <TableCell className="pl-4 sm:pl-5">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <FileImage className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                        <span className="block max-w-72 truncate text-foreground" title={item.file.name}>
+                          {item.file.name}
+                        </span>
+                      </span>
+                    </TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground">{item.number}</TableCell>
+                    <TableCell>
+                      {item.row ? (
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="text-foreground">{item.row.name}</span>
+                          {item.row.url && (
+                            <span className="rounded-full bg-info-subtle px-2 py-0.5 text-xs font-medium text-info-strong">
+                              replaces one on file
+                            </span>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="text-warning-strong">nobody on this roll</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="pr-4 text-right sm:pr-5">
+                      <Outcome item={item} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </UploadPanel>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-surface/40 px-4 py-3 sm:px-5">
-            <Figure n={ready} label="ready to file" tone="good" />
-            <Figure n={unmatched} label="match nobody" tone={unmatched > 0 ? 'warn' : 'plain'} />
-            <Figure n={duplicate} label="name one child twice" tone={duplicate > 0 ? 'warn' : 'plain'} />
-            {failed > 0 && <Figure n={failed} label="failed" tone="warn" />}
+          {/* The decision travels with the scroll: on a folder of forty the
+              button is otherwise a screen below the figures it follows from.
+              `bottom` comes from `--app-dock-inset` so the bar clears the dock
+              navigation rather than hiding under it. */}
+          <div className="sticky bottom-[var(--app-dock-inset,0px)] z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t-2 border-gold bg-paper px-4 py-3 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6">
+            <p
+              className="min-w-0 flex-[1_1_14rem] text-sm text-muted-foreground"
+              aria-live="polite"
+            >
+              <span className="font-semibold text-foreground">{status}</span>
+              {!progress && ' · nothing is uploaded until you press File.'}
+            </p>
 
-            <div className="ml-auto flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap gap-2 max-sm:w-full">
               {failed > 0 && (
-                <Button variant="outline" size="sm" disabled={progress !== null} onClick={retry}>
-                  <RefreshCw className="mr-1.5 size-4" aria-hidden />
+                <Button
+                  variant="outline"
+                  disabled={progress !== null}
+                  onClick={retry}
+                  className="max-sm:flex-1"
+                >
+                  <RefreshCw className="size-4" aria-hidden />
                   Try the {failed} again
                 </Button>
               )}
@@ -395,100 +599,38 @@ export function PhotoUpload({
                 disabled={held || ready === 0 || progress !== null}
                 title={held ? heldReason : undefined}
                 onClick={run}
+                className="max-sm:flex-1"
               >
                 {progress ? (
-                  <Loader2 className="mr-1.5 size-4 animate-spin" aria-hidden />
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
                 ) : (
-                  <Check className="mr-1.5 size-4" aria-hidden />
+                  <Check className="size-4" aria-hidden />
                 )}
                 {progress ? `${progress.done} of ${progress.total}…` : `File ${ready} picture${ready === 1 ? '' : 's'}`}
               </Button>
             </div>
           </div>
-
-          {held && (
-            <p className="flex items-start gap-2 border-b border-warning/40 bg-warning/5 px-4 py-2.5 text-sm text-warning-foreground sm:px-5">
-              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>{heldReason}</span>
-            </p>
-          )}
-
-          {(unmatched > 0 || duplicate > 0) && (
-            <p className="flex items-start gap-2 border-b border-border bg-surface/40 px-4 py-2.5 text-xs text-muted-foreground sm:px-5">
-              <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning-foreground" aria-hidden />
-              <span>
-                {unmatched > 0 &&
-                  `${unmatched} file${unmatched === 1 ? ' names a number' : 's name numbers'} nobody on this roll has. `}
-                {duplicate > 0 &&
-                  `${duplicate} name a child another file already names — both are held back, because picking either silently is how a class gets the wrong drawings. `}
-                They are left out; the rest file normally.
-              </span>
-            </p>
-          )}
-
-          {/* The match itself — the thing a dialog had to cramp. */}
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-72 pl-4 sm:pl-5">File</TableHead>
-                <TableHead className="w-32">Number</TableHead>
-                <TableHead>Child</TableHead>
-                <TableHead className="w-44 text-right">Outcome</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.key}>
-                  <TableCell className="pl-4 sm:pl-5">
-                    <span className="block max-w-72 truncate" title={item.file.name}>
-                      {item.file.name}
-                    </span>
-                  </TableCell>
-                  <TableCell className="tabular-nums text-muted-foreground">{item.number}</TableCell>
-                  <TableCell>
-                    {item.row ? (
-                      <span className="flex flex-wrap items-baseline gap-x-2">
-                        <span>{item.row.name}</span>
-                        {item.row.url && (
-                          <span className="text-xs text-muted-foreground">replaces one on file</span>
-                        )}
-                      </span>
-                    ) : (
-                      <span className="text-warning-foreground">nobody on this roll</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Outcome item={item} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </section>
+        </div>
       )}
 
       {/* ---------------------------------------------------- The history */}
-      <section className="surface-card overflow-hidden">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface/40 px-4 py-2.5 sm:px-5">
-          <History className="size-4 text-muted-foreground" aria-hidden />
-          <p className="text-sm font-semibold">Uploads so far</p>
-          <p className="text-xs text-muted-foreground">
-            One line per folder, newest first. Kept on the audit trail, which nothing can edit.
-          </p>
-        </div>
-
+      <UploadPanel
+        title="Uploads so far"
+        description="One line per folder, newest first. Kept on the audit trail, which nothing can edit."
+        badge={history.length > 0 ? `${history.length} shown` : undefined}
+      >
         {history.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-muted-foreground sm:px-5">
+          <UploadEmpty icon={History} title="No uploads yet">
             No pictures have been filed from a folder yet.
-          </p>
+          </UploadEmpty>
         ) : (
-          <Table>
+          <Table scrollLabel="Uploads so far">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-48 pl-4 sm:pl-5">When</TableHead>
                 <TableHead className="w-40">Who</TableHead>
                 <TableHead className="w-40">Roll</TableHead>
-                <TableHead>What was filed</TableHead>
+                <TableHead className="pr-4 sm:pr-5">What was filed</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -497,15 +639,17 @@ export function PhotoUpload({
                   <TableCell className="pl-4 whitespace-nowrap tabular-nums text-muted-foreground sm:pl-5">
                     {formatDateTime(row.at)}
                   </TableCell>
-                  <TableCell>{row.who ?? '—'}</TableCell>
+                  <TableCell className="text-foreground">{row.who ?? '—'}</TableCell>
                   <TableCell className="text-muted-foreground">{row.roll ?? '—'}</TableCell>
-                  <TableCell className="whitespace-normal">{row.summary ?? '—'}</TableCell>
+                  <TableCell className="pr-4 whitespace-normal text-foreground sm:pr-5">
+                    {row.summary ?? '—'}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
-      </section>
+      </UploadPanel>
     </div>
   );
 }
@@ -514,7 +658,7 @@ export function PhotoUpload({
 function Outcome({ item }: { item: Candidate }) {
   if (item.status === 'saved') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-success-strong">
+      <span className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2 py-0.5 text-xs font-medium text-success-strong">
         <Check className="size-3.5" aria-hidden />
         Filed
       </span>
@@ -522,32 +666,33 @@ function Outcome({ item }: { item: Candidate }) {
   }
   if (item.status === 'failed') {
     return (
-      <span className="text-xs text-destructive" title={item.error}>
-        {item.error ?? 'Did not file'}
+      <span
+        className="inline-flex max-w-64 items-start gap-1 text-left text-xs font-medium whitespace-normal text-destructive"
+        title={item.error}
+      >
+        <XCircle className="mt-px size-3.5 shrink-0" aria-hidden />
+        <span className="min-w-0">{item.error ?? 'Did not file'}</span>
       </span>
     );
   }
   if (item.status === 'unmatched') {
-    return <span className="text-xs text-warning-foreground">No match</span>;
+    return (
+      <span className="rounded-full bg-warning-subtle px-2 py-0.5 text-xs font-medium text-warning-strong">
+        No match
+      </span>
+    );
   }
   if (item.status === 'duplicate') {
-    return <span className="text-xs text-warning-foreground">Named twice</span>;
-  }
-  return <span className="text-xs text-muted-foreground">Ready</span>;
-}
-
-function StepHead({ index, title, hint }: { index: number; title: string; hint: string }) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface/40 px-4 py-2.5 sm:px-5">
-      <span
-        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary-strong tabular-nums"
-        aria-hidden
-      >
-        {index}
+    return (
+      <span className="rounded-full bg-warning-subtle px-2 py-0.5 text-xs font-medium text-warning-strong">
+        Named twice
       </span>
-      <p className="text-sm font-semibold">{title}</p>
-      <p className="min-w-0 text-xs text-muted-foreground">{hint}</p>
-    </div>
+    );
+  }
+  return (
+    <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+      Ready
+    </span>
   );
 }
 
@@ -555,23 +700,6 @@ function Caption({ children }: { children: React.ReactNode }) {
   return (
     <span className="mb-1 block text-[0.6875rem] font-semibold tracking-[0.055em] text-muted-foreground uppercase">
       {children}
-    </span>
-  );
-}
-
-function Figure({ n, label, tone }: { n: number; label: string; tone: 'good' | 'warn' | 'plain' }) {
-  return (
-    <span className="inline-flex items-baseline gap-1.5">
-      <span
-        className={cn(
-          'text-lg font-semibold tabular-nums',
-          tone === 'good' && n > 0 && 'text-success-strong',
-          tone === 'warn' && 'text-warning-foreground',
-        )}
-      >
-        {n}
-      </span>
-      <span className="text-xs text-muted-foreground">{label}</span>
     </span>
   );
 }

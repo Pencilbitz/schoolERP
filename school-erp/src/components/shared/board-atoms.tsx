@@ -63,36 +63,41 @@ export function Figure({
   hint?: string;
   className?: string;
 }) {
-  const chip = {
-    neutral: 'bg-muted text-muted-foreground',
-    primary: 'bg-primary-subtle text-primary-subtle-foreground',
-    info: 'bg-info-subtle text-info-strong',
-    warning: 'bg-warning-subtle text-warning-foreground',
-    success: 'bg-success-subtle text-success-strong',
-    destructive: 'bg-destructive-subtle text-destructive',
+  const { chip, tab } = {
+    neutral: { chip: 'bg-muted text-muted-foreground', tab: 'bg-muted-foreground/40' },
+    primary: { chip: 'bg-primary-subtle text-primary-subtle-foreground', tab: 'bg-primary' },
+    info: { chip: 'bg-info-subtle text-info-strong', tab: 'bg-info' },
+    warning: { chip: 'bg-warning-subtle text-warning-foreground', tab: 'bg-warning' },
+    success: { chip: 'bg-success-subtle text-success-strong', tab: 'bg-success' },
+    destructive: { chip: 'bg-destructive-subtle text-destructive', tab: 'bg-destructive' },
   }[tone];
 
+  // The same column as `StatCard` — label and glyph, then the figure, then the
+  // footnote — so a board's tiles and a list's tiles are one family.
   return (
-    <div className={cn("surface-card flex min-w-0 items-center gap-3.5 px-4 py-3.5", className)}>
-      <span
-        className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', chip)}
-        aria-hidden
-      >
-        <Icon className="size-5" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-2xl leading-none font-semibold tabular-nums tracking-tight">{value}</p>
-        <p className="truncate text-sm text-muted-foreground">{label}</p>
-        {/* A hint is very often a relative time ("most recent 2 minutes ago"),
-            which the server and the hydrating browser compute seconds apart —
-            and a mismatched string here fails hydration and regenerates the
-            tree rather than patching the word. See `WhenCell`. */}
-        {hint && (
-          <p className="truncate text-xs text-muted-foreground/80" suppressHydrationWarning>
-            {hint}
-          </p>
-        )}
+    <div
+      className={cn(
+        'relative flex min-w-0 flex-col border border-paper-border bg-paper px-4 pt-3.5 pb-3 shadow-[var(--paper-shadow)]',
+        className,
+      )}
+    >
+      <span aria-hidden className={cn('absolute top-0 left-4 h-[3px] w-8', tab)} />
+      <div className="flex items-start justify-between gap-3">
+        <p className="min-w-0 truncate text-[0.8125rem] leading-snug font-medium text-muted-foreground">{label}</p>
+        <span className={cn('flex size-7 shrink-0 items-center justify-center', chip)} aria-hidden>
+          <Icon className="size-4" />
+        </span>
       </div>
+      <p className="mt-2.5 text-2xl leading-none font-semibold tracking-tight tabular-nums">{value}</p>
+      {/* A hint is very often a relative time ("most recent 2 minutes ago"),
+          which the server and the hydrating browser compute seconds apart —
+          and a mismatched string here fails hydration and regenerates the
+          tree rather than patching the word. See `WhenCell`. */}
+      {hint && (
+        <p className="mt-1.5 truncate text-xs text-muted-foreground" suppressHydrationWarning>
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

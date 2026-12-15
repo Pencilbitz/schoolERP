@@ -12,7 +12,7 @@ export default async function PurchaseDetailsPage({ params }: { params: Promise<
   const { id } = await params;
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] bg-[#f8f9fa] overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-4rem)] overflow-hidden">
       <PurchaseDetailsClient id={id} />
     </div>
   );

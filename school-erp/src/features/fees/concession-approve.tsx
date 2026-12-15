@@ -254,20 +254,10 @@ export function ConcessionApprove({
           <tbody className="divide-y divide-border">
             {rows.map((row) => {
               const old = row.stale;
-              const colour = CONCESSION_COLOUR[row.kind] ?? 'sky';
 
               return (
                 <tr key={row.id} className="transition-colors hover:bg-accent/40">
-                  {/* The kind's colour, as the rule down the row's leading
-                      edge. A queue of thirty is read by kind first — staff
-                      claims and sibling claims are checked against different
-                      records — and the hue is what groups them without a
-                      sort. */}
-                  <td className="relative py-3 pr-4 pl-5 align-top">
-                    <span
-                      className={cn('absolute inset-y-0 left-0 w-1', FEE_RAIL[colour] ?? FEE_RAIL.sky)}
-                      aria-hidden
-                    />
+                  <td className="py-3 pr-4 pl-4 align-top">
                     <p className="font-medium">{row.studentName}</p>
                     <p className="text-xs text-muted-foreground">
                       {[row.admissionNo, row.className].filter(Boolean).join(' · ') || '—'}

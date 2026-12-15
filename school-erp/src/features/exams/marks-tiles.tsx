@@ -11,7 +11,9 @@ import {
 } from '@/components/icons';
 import { useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
 
+import { viewSwitchFrame, viewSwitchItem } from '@/components/shared/view-switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { initials } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -120,11 +122,7 @@ export function MarksViewToggle({
   ];
 
   return (
-    <div
-      className="inline-flex h-9 items-center rounded-md border border-border bg-surface p-1"
-      role="radiogroup"
-      aria-label="How to show the roll"
-    >
+    <div className={viewSwitchFrame} role="radiogroup" aria-label="How to show the roll">
       {modes.map((mode) => (
         <button
           key={mode.value}
@@ -133,13 +131,7 @@ export function MarksViewToggle({
           aria-checked={view === mode.value}
           title={mode.hint}
           onClick={() => onChange(mode.value)}
-          className={cn(
-            'flex items-center justify-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors',
-            'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-            view === mode.value
-              ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
-              : 'text-muted-foreground hover:text-foreground',
-          )}
+          className={viewSwitchItem(view === mode.value)}
         >
           <mode.icon className="size-3.5" aria-hidden />
           {mode.label}
@@ -236,14 +228,6 @@ function moveFrom(from: HTMLElement, step: 1 | -1) {
  * rest — which is finished, but is not the same news as a card of marks.
  */
 export type TileState = 'empty' | 'partial' | 'done' | 'away' | 'over';
-
-const TILE_TONE: Record<TileState, string> = {
-  empty: 'border-dashed border-border bg-card',
-  partial: 'border-warning/50 bg-card',
-  done: 'border-success/35 bg-success-subtle/45',
-  away: 'border-border bg-muted/50',
-  over: 'border-destructive/60 bg-destructive-subtle/50',
-};
 
 export type TileFilter = 'all' | 'todo' | 'done' | 'over';
 
@@ -453,60 +437,78 @@ export function TileField({
   );
 }
 
+/**
+ * Where a card stands, as a small outline chip: a mark and its word, in the
+ * same place on every card so a glance down the grid finds the gaps. The word
+ * is shown; the longer reading is the title and what a screen reader hears.
+ */
 function TileBadge({ state, progress }: { state: TileState; progress?: string }) {
   if (state === 'done' || state === 'away') {
     return (
-      <span
-        className={cn(
-          'flex size-6 shrink-0 items-center justify-center rounded-full shadow-sm',
-          state === 'done'
-            ? 'bg-success text-success-foreground'
-            : 'bg-muted-foreground/70 text-background',
-        )}
+      <Badge
+        variant="outline"
+        className="gap-1 px-1.5 text-[11px]"
         title={state === 'done' ? 'Keyed' : 'Keyed — did not sit it'}
       >
-        <Check className="size-3.5" aria-hidden />
+        <Check
+          className={state === 'done' ? 'text-success-strong' : 'text-muted-foreground'}
+          aria-hidden
+        />
+        <span aria-hidden>Keyed</span>
         <span className="sr-only">{state === 'done' ? 'Keyed' : 'Keyed, did not sit it'}</span>
-      </span>
+      </Badge>
     );
   }
   if (state === 'over') {
     return (
-      <span
-        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm"
+      <Badge
+        variant="outline"
+        className="gap-1 px-1.5 text-[11px] text-destructive ring-destructive/40"
         title="A mark is over its maximum"
       >
-        <TriangleAlert className="size-3.5" aria-hidden />
+        <TriangleAlert aria-hidden />
+        <span aria-hidden>Over max</span>
         <span className="sr-only">A mark is over its maximum</span>
-      </span>
+      </Badge>
     );
   }
   if (state === 'partial' && progress) {
     return (
-      <span
-        className="shrink-0 rounded-full bg-warning-subtle px-2 py-0.5 text-[11px] font-semibold tabular-nums text-warning-foreground"
+      <Badge
+        variant="outline"
+        className="gap-1.5 px-1.5 text-[11px] tabular-nums"
         title="Some components keyed"
       >
-        {progress}
-      </span>
+        <span className="size-1.5 shrink-0 rounded-full bg-warning" aria-hidden />
+        {progress} keyed
+      </Badge>
     );
   }
   return (
-    <CircleDashed className="size-5 shrink-0 text-muted-foreground/50" aria-label="Not keyed yet" />
+    <Badge
+      variant="outline"
+      className="gap-1 px-1.5 text-[11px] text-muted-foreground"
+      title="Not keyed yet"
+    >
+      <CircleDashed aria-hidden />
+      <span aria-hidden>To key</span>
+      <span className="sr-only">Not keyed yet</span>
+    </Badge>
   );
 }
 
 /**
- * One child as a card.
+ * One child as a card — drawn like the student card: paper with a hairline,
+ * no coloured edge and no tinted band.
  *
  * The face first, as on the attendance tiles: a pile of scripts is matched to
  * a roll by name and roll number, but a supply teacher who has never met 6B
- * checks the face. The card's own colour carries its state — dashed while
- * untouched, amber while half done, green when done, red when a box is over
- * its maximum — so a glance down the grid says where the gaps are.
+ * checks the face. The card's state rides on a chip under the name — to key,
+ * part keyed, keyed, over the maximum — and "Unsaved" sits beside it, so a
+ * glance down the grid says where the gaps are without colouring the card.
  *
- * The card being keyed lifts and takes the brand ring, with an "Enter ↵ next"
- * tab on its edge: the only place on screen anybody needs to look.
+ * The card being keyed takes the brand outline, with an "Enter ↵ next" tab on
+ * the rule above its boxes: the only place on screen anybody needs to look.
  */
 export function MarkTile({
   name,
@@ -533,39 +535,25 @@ export function MarkTile({
   return (
     <li
       className={cn(
-        'group/tile relative flex flex-col gap-3 rounded-xl border p-3',
-        'transition-[border-color,background-color,box-shadow,transform] duration-150 ease-out',
-        TILE_TONE[state],
-        'focus-within:border-solid focus-within:border-primary focus-within:shadow-[var(--card-shadow-hover)] focus-within:ring-2 focus-within:ring-primary/25',
-        'motion-safe:focus-within:-translate-y-0.5',
+        'group/tile relative flex flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)]',
+        'transition-[border-color,box-shadow] duration-150 ease-out',
+        'hover:border-primary/40 hover:shadow-md',
+        /* Stronger than hover on purpose: with the mouse resting on one card
+           and the caret in another, this is the one that must stand out. */
+        'focus-within:border-primary focus-within:shadow-md focus-within:ring-1 focus-within:ring-primary/25',
       )}
     >
-      <span
-        className="pointer-events-none absolute -top-2.5 right-3 hidden items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground shadow-sm group-focus-within/tile:flex"
-        aria-hidden
-      >
-        Enter ↵ next
-      </span>
-
-      <div className="flex items-center gap-2.5">
-        <Avatar className="size-10 shadow-sm ring-2 ring-background">
+      <div className="flex items-start gap-3 p-3">
+        <Avatar className="size-12 shrink-0 ring-1 ring-paper-border">
           {photoUrl && <AvatarImage src={photoUrl} alt="" />}
-          <AvatarFallback className="bg-primary-subtle text-xs font-semibold text-primary-subtle-foreground">
+          <AvatarFallback className="bg-primary-subtle text-sm font-semibold text-primary-strong">
             {initials(name)}
           </AvatarFallback>
         </Avatar>
 
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5">
-            <span className="truncate text-sm leading-tight font-semibold">{name}</span>
-            {unsaved && (
-              <span
-                className="size-1.5 shrink-0 rounded-full bg-warning"
-                title="Changed here — not saved yet"
-              >
-                <span className="sr-only">Not saved yet</span>
-              </span>
-            )}
+          <p className="truncate text-sm leading-tight font-semibold text-foreground" title={name}>
+            {name}
           </p>
           <p className="mt-0.5 truncate text-xs text-muted-foreground tabular-nums">
             {rollNo !== null ? (
@@ -575,13 +563,38 @@ export function MarkTile({
             )}
             {admissionNo && <span className="font-mono"> · {admissionNo}</span>}
           </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1">
+            <TileBadge state={state} progress={progress} />
+            {unsaved && (
+              <Badge
+                variant="outline"
+                className="gap-1.5 px-1.5 text-[11px]"
+                title="Changed here — not saved yet"
+              >
+                <span className="size-1.5 shrink-0 rounded-full bg-warning" aria-hidden />
+                <span aria-hidden>Unsaved</span>
+                <span className="sr-only">Not saved yet</span>
+              </Badge>
+            )}
+          </div>
         </div>
-
-        <TileBadge state={state} progress={progress} />
       </div>
 
-      {children}
-      {footer}
+      <div className="relative mx-3 border-t border-border/70 py-3">
+        {/* On the rule, not over the card's edge; drawn only on the card
+            being keyed, and absolutely, so showing it moves nothing. */}
+        <span
+          className="pointer-events-none absolute -top-2 right-0 hidden h-4 items-center rounded-sm border border-primary/30 bg-paper px-1.5 text-[10px] leading-none font-semibold text-primary-strong group-focus-within/tile:inline-flex"
+          aria-hidden
+        >
+          Enter ↵ next
+        </span>
+        {children}
+      </div>
+
+      {footer && (
+        <div className="mt-auto border-t border-paper-border bg-gold-wash px-3 py-2">{footer}</div>
+      )}
     </li>
   );
 }
@@ -611,7 +624,8 @@ export function TileScore({
 
   return (
     <div className="flex items-center gap-2.5">
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+      {/* The track is the paper's rule, so it still reads on the gold band. */}
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper-border/70">
         <div
           className={cn(
             'h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none',

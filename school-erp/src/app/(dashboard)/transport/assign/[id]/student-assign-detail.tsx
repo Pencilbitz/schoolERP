@@ -57,6 +57,7 @@ import { StatTile } from '@/features/transport/assign-ui';
 import { toast } from 'sonner';
 import { useTransition } from '@/hooks/use-transition';
 import { cn } from '@/lib/utils';
+import { StatFace } from '@/components/shared/stat-card';
 
 /** Rupees, the way every other money screen in the product prints them. */
 const rupees = (value: number) =>
@@ -1497,20 +1498,17 @@ function Tile({
   tone?: 'up' | 'down';
 }) {
   return (
-    <div className="p-3 border border-border/80 bg-card rounded-none shadow-xs">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {label}
-      </p>
-      <p
-        className={cn(
-          'text-sm font-extrabold tabular-nums tracking-tight',
-          strong ? 'text-foreground' : 'text-foreground/90',
-          tone === 'up' && 'text-rose-600',
-          tone === 'down' && 'text-emerald-600',
-        )}
-      >
-        {value}
-      </p>
-    </div>
+    <StatFace
+      compact
+      label={label}
+      value={value}
+      chip={tone === 'up' ? 'bg-destructive-subtle' : tone === 'down' ? 'bg-success-subtle' : 'bg-primary-subtle'}
+      valueClassName={cn(
+        'text-base',
+        strong ? 'text-foreground' : 'text-foreground/90',
+        tone === 'up' && 'text-destructive',
+        tone === 'down' && 'text-success-strong',
+      )}
+    />
   );
 }

@@ -6,22 +6,34 @@ import { toast } from 'sonner';
 
 import {
   CheckCircle2,
+  CircleSlash,
   Download,
   FileSpreadsheet,
   Info,
   Loader2,
   TriangleAlert,
   Upload,
+  Users,
   X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { StatCard } from '@/components/shared/stat-card';
+import {
+  UPLOAD_FRAME,
+  UPLOAD_HEAD,
+  UPLOAD_ROW,
+  UploadNotice,
+  UploadPanel,
+  UploadPanelFooter,
+} from '@/components/shared/upload-kit';
+import { UploadDropzone, UploadSteps } from '@/components/shared/upload-kit-client';
 import {
   MARK_CODES,
   MARK_MEANING,
   type UploadAnalysis,
   type UploadCommitSummary,
 } from '@/features/attendance/bulk-upload-types';
+import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /**
@@ -186,168 +198,202 @@ export function BulkUploadAttendance({
 
   const sectionOptions = className ? (sectionsByClass[className] ?? []) : [];
 
+  // Where the run has got to, for the track at the top. Read off the state
+  // above, never stored: the three panels below stay on the screen throughout,
+  // and the track only says which of them the run is in and what each came to.
+  const step = result ? 4 : analysis ? 3 : file ? 2 : 1;
+  const steps = [
+    {
+      label: 'Download the month',
+      caption: className
+        ? `${className}${section ? ` ${section}` : ''}, ${formatDate(`${month}-01`, 'MMMM yyyy')}`
+        : 'Pick a class and a month',
+    },
+    {
+      label: 'Upload the filled-in file',
+      caption: file ? (busy === 'validate' ? 'Checking…' : file.name) : 'Excel .xlsx, filled in',
+    },
+    {
+      label: 'Check and import',
+      caption: analysis
+        ? analysis.fatal
+          ? 'The file could not be read'
+          : result
+            ? `${result.saved} mark${result.saved === 1 ? '' : 's'} saved`
+            : `${analysis.writes} mark${analysis.writes === 1 ? '' : 's'} ready to import`
+        : 'Nothing is saved until you say so',
+    },
+  ];
+
   return (
     <div className="space-y-5">
+      <div className={UPLOAD_FRAME}>
+        <UploadSteps steps={steps} current={step} />
+      </div>
+
       {blocked ? (
-        <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-subtle px-4 py-3 text-sm text-warning-foreground">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-          <span>{blocked} You can still download a month to read.</span>
-        </p>
+        <UploadNotice tone="warning" icon={TriangleAlert}>
+          {blocked} You can still download a month to read.
+        </UploadNotice>
       ) : null}
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Step one — the sheet to fill in                                    */}
-      {/* ------------------------------------------------------------------ */}
-      <section className="rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4">
-        <header className="mb-4 flex items-start gap-3">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-xs font-semibold text-primary-subtle-foreground">
-            1
-          </span>
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">Download the month</h2>
-            <p className="text-xs text-muted-foreground">
+      {/* Download on the left, upload on the right on a wide screen: the two
+          halves read in the order they happen. Stacked below that. */}
+      <div className="grid gap-4 xl:grid-cols-2">
+        {/* ---------------------------------------------------------------- */}
+        {/* Step one — the sheet to fill in                                  */}
+        {/* ---------------------------------------------------------------- */}
+        <UploadPanel
+          title="Download the month"
+          description={
+            <>
               One row per child, one column per day, for {sessionName}. Anything already marked is
               in the grid so you only type what is missing.
-            </p>
+            </>
+          }
+          className="flex flex-col"
+        >
+          <div className="@container flex-1 space-y-4 p-4 sm:p-5">
+            <div className="grid gap-3 @sm:grid-cols-2 @xl:grid-cols-3">
+              <label className="min-w-0 text-sm">
+                <span className="mb-1 block text-xs font-medium text-muted-foreground">Class</span>
+                <select
+                  value={className}
+                  onChange={(event) => {
+                    setClassName(event.target.value);
+                    setSection('');
+                  }}
+                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  <option value="">Pick a class…</option>
+                  {classes.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="min-w-0 text-sm">
+                <span className="mb-1 block text-xs font-medium text-muted-foreground">Section</span>
+                <select
+                  value={section}
+                  onChange={(event) => setSection(event.target.value)}
+                  disabled={!className}
+                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-50"
+                >
+                  <option value="">All sections</option>
+                  {sectionOptions.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="min-w-0 text-sm">
+                <span className="mb-1 block text-xs font-medium text-muted-foreground">Month</span>
+                <input
+                  type="month"
+                  value={month}
+                  onChange={(event) => setMonth(event.target.value)}
+                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                />
+              </label>
+            </div>
+
+            {/* The key to the grid: the register's own letters, each in the
+                cell shape it will be typed into. */}
+            <div className="border border-border/70 bg-surface/50 px-3.5 py-3">
+              <p className="text-xs font-semibold text-foreground">Codes</p>
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+                {MARK_CODES.map((code) => (
+                  <li key={code} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="flex size-6 shrink-0 items-center justify-center border border-border bg-paper text-xs font-semibold text-foreground">
+                      {code}
+                    </span>
+                    {MARK_MEANING[code]}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2.5 text-xs text-muted-foreground">Blank leaves the day untouched.</p>
+            </div>
           </div>
-        </header>
 
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="text-sm">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground">Class</span>
-            <select
-              value={className}
-              onChange={(event) => {
-                setClassName(event.target.value);
-                setSection('');
-              }}
-              className="h-9 w-40 rounded-md border border-input bg-background px-3 text-sm"
+          <UploadPanelFooter>
+            <label className="flex min-h-9 min-w-0 flex-[1_1_14rem] cursor-pointer items-center gap-2 text-sm text-foreground">
+              <input
+                type="checkbox"
+                checked={prefill}
+                onChange={(event) => setPrefill(event.target.checked)}
+                className="size-3.5 rounded border-input"
+              />
+              Fill in the marks already on the register
+            </label>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={downloadTemplate}
+              disabled={!canDownload || busy !== null || !className}
+              className="max-sm:w-full"
             >
-              <option value="">Pick a class…</option>
-              {classes.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="text-sm">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground">Section</span>
-            <select
-              value={section}
-              onChange={(event) => setSection(event.target.value)}
-              disabled={!className}
-              className="h-9 w-36 rounded-md border border-input bg-background px-3 text-sm disabled:opacity-50"
-            >
-              <option value="">All sections</option>
-              {sectionOptions.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="text-sm">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground">Month</span>
-            <input
-              type="month"
-              value={month}
-              onChange={(event) => setMonth(event.target.value)}
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-            />
-          </label>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={downloadTemplate}
-            disabled={!canDownload || busy !== null || !className}
-          >
-            {busy === 'template' ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Download className="size-4" />
-            )}
-            Download template
-          </Button>
-        </div>
-
-        <label className="mt-3 flex w-fit items-center gap-2 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={prefill}
-            onChange={(event) => setPrefill(event.target.checked)}
-            className="size-3.5 rounded border-input"
-          />
-          Fill in the marks already on the register
-        </label>
-
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">Codes</span>
-          {MARK_CODES.map((code) => (
-            <span key={code}>
-              <span className="font-semibold text-foreground">{code}</span> {MARK_MEANING[code]}
-            </span>
-          ))}
-          <span className="text-muted-foreground/80">Blank leaves the day untouched.</span>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------------ */}
-      {/* Step two — the file back                                           */}
-      {/* ------------------------------------------------------------------ */}
-      <section className="rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4">
-        <header className="mb-4 flex items-start gap-3">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-xs font-semibold text-primary-subtle-foreground">
-            2
-          </span>
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">Upload the filled-in file</h2>
-            <p className="text-xs text-muted-foreground">
-              It is checked row by row and nothing is saved until you say so.
-            </p>
-          </div>
-        </header>
-
-        <input
-          ref={picker}
-          type="file"
-          accept=".xlsx"
-          className="hidden"
-          onChange={(event) => {
-            const chosen = event.target.files?.[0];
-            if (chosen) void upload(chosen);
-          }}
-        />
-
-        {file ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-surface/60 px-3 py-2.5 text-sm">
-            <FileSpreadsheet className="size-4 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 flex-1 truncate">{file.name}</span>
-            {busy === 'validate' ? (
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Loader2 className="size-3.5 animate-spin" /> Checking…
-              </span>
-            ) : null}
-            <Button type="button" variant="ghost" size="icon-sm" onClick={clearFile}>
-              <X className="size-4" />
-              <span className="sr-only">Remove this file</span>
+              {busy === 'template' ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <Download className="size-4" aria-hidden />
+              )}
+              Download template
             </Button>
+          </UploadPanelFooter>
+        </UploadPanel>
+
+        {/* ---------------------------------------------------------------- */}
+        {/* Step two — the file back                                         */}
+        {/* ---------------------------------------------------------------- */}
+        <UploadPanel
+          title="Upload the filled-in file"
+          description="It is checked row by row and nothing is saved until you say so."
+          className="flex flex-col"
+        >
+          <div className="flex flex-1 flex-col p-4 sm:p-5">
+            {file ? (
+              <div className="flex min-h-40 flex-1 flex-col items-center justify-center gap-2 border border-border bg-surface/50 px-6 py-7 text-center">
+                {busy === 'validate' ? (
+                  <Loader2 className="size-6 animate-spin text-primary-strong" aria-hidden />
+                ) : (
+                  <span className="mb-1 flex size-10 items-center justify-center bg-success-subtle text-success-strong">
+                    <FileSpreadsheet className="size-5" aria-hidden />
+                  </span>
+                )}
+                <span className="block max-w-full truncate text-[0.9375rem] font-semibold text-foreground">
+                  {file.name}
+                </span>
+                {busy === 'validate' ? (
+                  <span role="status" className="text-sm font-medium text-primary-strong">
+                    Checking…
+                  </span>
+                ) : null}
+                <Button type="button" variant="ghost" size="sm" onClick={clearFile} className="mt-1">
+                  <X className="size-4" aria-hidden />
+                  Remove this file
+                </Button>
+              </div>
+            ) : (
+              <UploadDropzone
+                compact
+                inputRef={picker}
+                accept=".xlsx"
+                disabled={busy !== null || Boolean(blocked)}
+                onFiles={(files) => {
+                  const chosen = files[0];
+                  if (chosen) void upload(chosen);
+                }}
+              />
+            )}
           </div>
-        ) : (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => picker.current?.click()}
-            disabled={busy !== null || Boolean(blocked)}
-          >
-            <Upload className="size-4" />
-            Choose an .xlsx file
-          </Button>
-        )}
-      </section>
+        </UploadPanel>
+      </div>
 
       {/* ------------------------------------------------------------------ */}
       {/* Step three — what it says, and the press that writes it            */}
@@ -380,153 +426,196 @@ function Verdict({
 }) {
   if (analysis.fatal) {
     return (
-      <section className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive-subtle px-4 py-3 text-sm text-destructive">
-        <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-        <p>{analysis.fatal}</p>
-      </section>
+      <UploadNotice tone="danger" icon={TriangleAlert}>
+        {analysis.fatal}
+      </UploadNotice>
     );
   }
 
+  // Rows with something to say, listed or counted — the badge on the list.
+  const flaggedRows = analysis.reports.length + analysis.more;
+
   return (
-    <section className="space-y-4 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-xs font-semibold text-primary-subtle-foreground">
-            3
-          </span>
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">
-              {result ? 'Imported' : 'What the file says'}
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {analysis.dates.length} day{analysis.dates.length === 1 ? '' : 's'} of{' '}
-              {analysis.monthLabel}, {analysis.from.slice(8)}–{analysis.to.slice(8)}.
-            </p>
+    <div className="space-y-4">
+      <UploadPanel
+        title={result ? 'Imported' : 'What the file says'}
+        description={
+          <>
+            {analysis.dates.length} day{analysis.dates.length === 1 ? '' : 's'} of{' '}
+            {analysis.monthLabel}, {analysis.from.slice(8)}–{analysis.to.slice(8)}.
+          </>
+        }
+        actions={
+          result ? null : (
+            <Button
+              type="button"
+              onClick={onImport}
+              disabled={busy !== null || blocked || analysis.writes === 0}
+            >
+              {busy === 'commit' ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <Upload className="size-4" aria-hidden />
+              )}
+              Import {analysis.writes} mark{analysis.writes === 1 ? '' : 's'}
+            </Button>
+          )
+        }
+      >
+        <div className="space-y-4 bg-surface/40 p-4 sm:p-5">
+          {result ? (
+            <UploadNotice tone="success" icon={CheckCircle2}>
+              <span className="font-medium">
+                {result.saved} marks saved for {result.students} student
+                {result.students === 1 ? '' : 's'} across {result.days} day
+                {result.days === 1 ? '' : 's'}.
+              </span>
+            </UploadNotice>
+          ) : null}
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              label="Students matched"
+              value={analysis.students}
+              hint={`of ${analysis.rows} rows`}
+              icon={Users}
+              index={0}
+            />
+            <StatCard
+              label="Marks to save"
+              value={analysis.writes}
+              tone="success"
+              hint="Blank cells are left alone"
+              icon={CheckCircle2}
+              index={1}
+            />
+            <StatCard
+              label="Problems"
+              value={analysis.errors}
+              tone={analysis.errors ? 'destructive' : 'neutral'}
+              hint="Not saved"
+              icon={TriangleAlert}
+              index={2}
+            />
+            <StatCard
+              label="Skipped"
+              value={analysis.warnings}
+              tone={analysis.warnings ? 'warning' : 'neutral'}
+              hint="Written off, with a reason"
+              icon={CircleSlash}
+              index={3}
+            />
           </div>
+
+          {analysis.ignored.length ? (
+            <UploadNotice tone="info" icon={Info}>
+              These columns were not recognised and were left out:{' '}
+              <span className="font-medium">{analysis.ignored.join(', ')}</span>. A day column has
+              to be headed with its date.
+            </UploadNotice>
+          ) : null}
+
+          {analysis.reports.length ? null : (
+            <UploadNotice tone="success" icon={CheckCircle2}>
+              Every row read cleanly.
+            </UploadNotice>
+          )}
         </div>
-
-        {result ? (
-          <p className="flex items-center gap-2 text-sm font-medium text-success-strong">
-            <CheckCircle2 className="size-4" />
-            {result.saved} marks saved for {result.students} student
-            {result.students === 1 ? '' : 's'} across {result.days} day
-            {result.days === 1 ? '' : 's'}.
-          </p>
-        ) : (
-          <Button
-            type="button"
-            onClick={onImport}
-            disabled={busy !== null || blocked || analysis.writes === 0}
-          >
-            {busy === 'commit' ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Upload className="size-4" />
-            )}
-            Import {analysis.writes} mark{analysis.writes === 1 ? '' : 's'}
-          </Button>
-        )}
-      </header>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Students matched" value={analysis.students} hint={`of ${analysis.rows} rows`} index={0} />
-        <StatCard
-          label="Marks to save"
-          value={analysis.writes}
-          tone="success"
-          hint="Blank cells are left alone"
-          index={1}
-        />
-        <StatCard
-          label="Problems"
-          value={analysis.errors}
-          tone={analysis.errors ? 'destructive' : 'neutral'}
-          hint="Not saved"
-          index={2}
-        />
-        <StatCard
-          label="Skipped"
-          value={analysis.warnings}
-          tone={analysis.warnings ? 'warning' : 'neutral'}
-          hint="Written off, with a reason"
-          index={3}
-        />
-      </div>
-
-      {analysis.ignored.length ? (
-        <p className="flex items-start gap-2 rounded-md border border-border bg-surface/60 px-3 py-2 text-xs text-muted-foreground">
-          <Info className="mt-0.5 size-3.5 shrink-0" />
-          <span>
-            These columns were not recognised and were left out:{' '}
-            <span className="font-medium text-foreground">{analysis.ignored.join(', ')}</span>. A
-            day column has to be headed with its date.
-          </span>
-        </p>
-      ) : null}
+      </UploadPanel>
 
       {analysis.reports.length ? (
-        <div className="overflow-x-auto rounded-md border border-border">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-surface/60 text-xs uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2 font-medium">Row</th>
-                <th className="px-3 py-2 font-medium">Student</th>
-                <th className="px-3 py-2 font-medium">What to fix</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {analysis.reports.map((report) => (
-                <tr key={report.row} className="align-top">
-                  <td className="px-3 py-2 tabular-nums text-muted-foreground">{report.row}</td>
-                  <td className="px-3 py-2">
-                    <span className="block font-medium text-foreground">
-                      {report.student ?? '—'}
+        <UploadPanel
+          title="Rows to fix"
+          badge={`${flaggedRows} row${flaggedRows === 1 ? '' : 's'}`}
+          tone={analysis.errors ? 'danger' : 'warning'}
+        >
+          {/* Rows with a date chip and a line per day, so a list, not a table:
+              on a phone what is wrong drops under the child instead of pushing
+              a third column off the screen. */}
+          <div
+            role="region"
+            aria-label="Rows to fix"
+            tabIndex={0}
+            className="max-h-[28rem] overflow-y-auto scrollbar-thin focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          >
+            <div
+              aria-hidden
+              className={cn(
+                'sticky top-0 z-10 grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 px-4 py-2.5 sm:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,2fr)] sm:px-5',
+                UPLOAD_HEAD,
+              )}
+            >
+              <span>Row</span>
+              <span>Student</span>
+              <span className="hidden sm:block">What to fix</span>
+            </div>
+
+            <ul>
+              {analysis.reports.map((report) => {
+                const failed = report.issues.some((issue) => issue.severity === 'error');
+
+                return (
+                  <li
+                    key={report.row}
+                    className={cn(
+                      'grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 px-4 py-3 text-sm sm:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,2fr)] sm:px-5',
+                      UPLOAD_ROW,
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'flex h-6 items-center justify-center text-xs font-semibold tabular-nums',
+                        failed
+                          ? 'bg-destructive-subtle text-destructive'
+                          : 'bg-warning-subtle text-warning-strong',
+                      )}
+                    >
+                      <span className="sr-only">Row </span>
+                      {report.row}
                     </span>
-                    <span className="text-xs text-muted-foreground">
-                      {report.admissionNo || 'no admission number'}
-                      {report.className ? ` · ${report.className}` : ''}
+
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium text-foreground">
+                        {report.student ?? '—'}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {report.admissionNo || 'no admission number'}
+                        {report.className ? ` · ${report.className}` : ''}
+                      </span>
                     </span>
-                  </td>
-                  <td className="px-3 py-2">
-                    <ul className="space-y-1">
+
+                    <ul className="col-span-2 min-w-0 space-y-1 sm:col-span-1">
                       {report.issues.map((issue, index) => (
                         <li
                           key={`${report.row}-${index}`}
                           className={cn(
-                            'flex items-start gap-1.5 text-xs',
-                            issue.severity === 'error'
-                              ? 'text-destructive'
-                              : 'text-warning-foreground',
+                            'flex items-start gap-2',
+                            issue.severity === 'error' ? 'text-destructive' : 'text-warning-strong',
                           )}
                         >
                           {issue.date ? (
-                            <span className="rounded bg-muted px-1 font-medium tabular-nums text-muted-foreground">
+                            <span className="mt-px shrink-0 border border-border bg-surface px-1.5 text-xs font-medium tabular-nums text-muted-foreground">
                               {issue.date.slice(5)}
                             </span>
                           ) : null}
-                          <span>{issue.message}</span>
+                          <span className="min-w-0">{issue.message}</span>
                         </li>
                       ))}
                     </ul>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <p className="flex items-center gap-2 rounded-md border border-success/30 bg-success-subtle px-3 py-2 text-xs text-success-strong">
-          <CheckCircle2 className="size-3.5" />
-          Every row read cleanly.
-        </p>
-      )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
-      {analysis.more > 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {analysis.more} more row{analysis.more === 1 ? '' : 's'} had something to say and are not
-          listed. Fix these, upload again, and the rest will be shown.
-        </p>
+          {analysis.more > 0 ? (
+            <p className="border-t border-border/70 bg-surface/60 px-4 py-2.5 text-xs text-muted-foreground sm:px-5">
+              {analysis.more} more row{analysis.more === 1 ? '' : 's'} had something to say and are
+              not listed. Fix these, upload again, and the rest will be shown.
+            </p>
+          ) : null}
+        </UploadPanel>
       ) : null}
-    </section>
+    </div>
   );
 }

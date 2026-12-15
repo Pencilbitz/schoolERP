@@ -1088,7 +1088,7 @@ function ExamTableRow({
     chip's `title` and in the Window column's hover.
   */
   return (
-    <TableRow className={cn('border-l-[3px]', status.rail)}>
+    <TableRow>
       <TableCell className="py-1.5 pl-4 sm:pl-5">
         {/*
           `Tickable` rather than `<label><Checkbox/></label>`: Radix renders a
@@ -1268,7 +1268,7 @@ function ExamCard({
   const gaps = gapsOf(exam);
 
   return (
-    <li className={cn('border-l-[3px] px-4 py-3 sm:px-5', status.rail)}>
+    <li className="px-4 py-3 sm:px-5">
       <div className="flex items-start gap-3">
         {exam.sortOrder > 0 && (
           <span

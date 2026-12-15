@@ -1,12 +1,20 @@
 /*
- * From the icons barrel, not '@/components/icon-set' directly: this is a server
- * component and `EmptyState` is a client one, so a raw icon function cannot
- * cross that boundary (G2.3).
+ * From '@/components/icon-set' directly, as the student upload history does:
+ * everything this server component renders is server-rendered too (the upload
+ * kit holds no state), so no icon crosses a client boundary (G2.3).
  */
-import { ArrowRight, Clock, Download, FileSpreadsheet } from '@/components/icons';
+import type { ReactNode } from 'react';
 
-import { Badge } from '@/components/ui/badge';
-import { EmptyState } from '@/components/shared/states';
+import { ArrowRight, ChevronDown, Clock, Download, FileSpreadsheet, Info } from '@/components/icon-set';
+
+import {
+  UPLOAD_HEAD,
+  UPLOAD_ROW,
+  UploadEmpty,
+  UploadNotice,
+  UploadPanel,
+} from '@/components/shared/upload-kit';
+import { cn } from '@/lib/utils';
 
 import type { AssignRun } from './assign-bulk-history';
 import { formatRupees } from './assign-sheet';
@@ -32,181 +40,226 @@ import { formatRupees } from './assign-sheet';
  * rest. Beside it, "9 refused, 180 unchanged" says what happened to the other
  * rows and whether anything is outstanding — the actual question somebody
  * opens this tab with.
+ *
+ * ── The look (2026-12-15) ──────────────────────────────────────────────────
+ * One paper panel, like the student upload history: a ledger heading over the
+ * runs, one disclosure row per run, and each run's children in a ledger table
+ * that opens beneath it.
  */
+
+/* One template for the heading band and every run under it, so they align. */
+const RUN_COLUMNS =
+  'lg:grid-cols-[minmax(9rem,1fr)_minmax(0,1.3fr)_7rem_minmax(0,1fr)_1rem]';
+
 export function AssignBulkHistory({ runs }: { runs: AssignRun[] }) {
   if (runs.length === 0) {
     return (
-      <EmptyState
-        icon={Clock}
-        title="No bulk assignment has been run yet"
-        description="The first upload appears here: who ran it, when, from which file, which children were seated or moved, and what happened to their fare. The file itself is kept, so a bus seat can always be traced back to the sheet it came from."
-      />
+      <UploadPanel title="Bulk assignment uploads">
+        <UploadEmpty icon={Clock} title="No bulk assignment has been run yet">
+          The first upload appears here: who ran it, when, from which file, which children were
+          seated or moved, and what happened to their fare. The file itself is kept, so a bus seat
+          can always be traced back to the sheet it came from.
+        </UploadEmpty>
+      </UploadPanel>
     );
   }
 
   return (
-    <div className="space-y-3">
-      <header className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-4 py-2.5">
-        <p className="flex items-center gap-2 text-sm font-medium">
-          <Clock className="size-4 text-muted-foreground" aria-hidden />
-          Bulk assignment uploads
-        </p>
-        <Badge variant="ghost">{runs.length === 1 ? '1 upload' : `${runs.length} uploads`}</Badge>
-      </header>
+    <UploadPanel
+      title="Bulk assignment uploads"
+      description="Who ran each upload, from which file, and what it did. Open one to see every child in it."
+      badge={runs.length === 1 ? '1 upload' : `${runs.length} uploads`}
+    >
+      <div className={cn(UPLOAD_HEAD, 'hidden gap-3 px-4 py-2.5 sm:px-5 lg:grid', RUN_COLUMNS)}>
+        <span>When</span>
+        <span>What happened</span>
+        <span className="text-right">Fare a year</span>
+        <span>File</span>
+        <span aria-hidden />
+      </div>
 
-      {runs.map((run) => (
-        <details
-          key={run.id}
-          className="group overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)]"
-        >
-          <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-surface">
-            <div className="min-w-0 space-y-1">
-              <p className="text-sm font-medium text-foreground">
-                {when(run.at)}
+      <div>
+        {runs.map((run) => (
+          <details key={run.id} className="group border-b border-border/70 last:border-b-0">
+            <summary
+              className={cn(
+                'relative flex cursor-pointer list-none flex-col gap-2 px-4 py-3 transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset group-open:bg-surface/60 sm:px-5 lg:grid lg:items-center lg:gap-3 [&::-webkit-details-marker]:hidden',
+                RUN_COLUMNS,
+              )}
+            >
+              <div className="min-w-0 pr-8 lg:pr-0">
+                <p className="text-sm font-medium text-foreground">{when(run.at)}</p>
                 {run.uploadedBy && (
-                  <span className="font-normal text-muted-foreground"> · {run.uploadedBy}</span>
+                  <p className="truncate text-xs text-muted-foreground">{run.uploadedBy}</p>
                 )}
-              </p>
-              <p className="flex flex-wrap items-center gap-1.5">
-                {run.created > 0 && <Badge variant="success">{run.created} seated</Badge>}
-                {run.changed > 0 && <Badge variant="warning">{run.changed} moved</Badge>}
-                {run.refused > 0 && <Badge variant="destructive">{run.refused} refused</Badge>}
-                {run.invalid > 0 && <Badge variant="ghost">{run.invalid} were invalid</Badge>}
-                {run.unchanged > 0 && <Badge variant="ghost">{run.unchanged} unchanged</Badge>}
-              </p>
-            </div>
+              </div>
 
-            <div className="flex items-center gap-4">
-              <span className="text-right text-sm">
-                <span className="block font-semibold tabular-nums">{formatRupees(run.fare)}</span>
+              <p className="flex flex-wrap items-center gap-1.5">
+                {run.created > 0 && <Tag tone="success">{run.created} seated</Tag>}
+                {run.changed > 0 && <Tag tone="warning">{run.changed} moved</Tag>}
+                {run.refused > 0 && <Tag tone="danger">{run.refused} refused</Tag>}
+                {run.invalid > 0 && <Tag tone="muted">{run.invalid} were invalid</Tag>}
+                {run.unchanged > 0 && <Tag tone="muted">{run.unchanged} unchanged</Tag>}
+              </p>
+
+              <span className="text-sm lg:text-right">
+                <span className="block font-semibold tabular-nums text-foreground">
+                  {formatRupees(run.fare)}
+                </span>
                 <span className="block text-xs text-muted-foreground">
                   a year
                   {run.wasFare !== run.fare && ` · was ${formatRupees(run.wasFare)}`}
                 </span>
               </span>
 
-              {run.hasFile ? (
-                <a
-                  className="flex max-w-[14rem] items-center gap-1.5 text-sm text-primary-strong underline-offset-4 hover:underline"
-                  href={`/api/transport/assign-bulk/file?run=${encodeURIComponent(run.id)}`}
-                  title={`Download ${run.fileName}`}
-                >
-                  <Download className="size-3.5 shrink-0" aria-hidden />
-                  <span className="truncate">{run.fileName}</span>
-                </a>
+              <div className="min-w-0">
+                {run.hasFile ? (
+                  <a
+                    className="inline-flex min-h-8 max-w-full items-center gap-1.5 border border-border bg-paper px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    href={`/api/transport/assign-bulk/file?run=${encodeURIComponent(run.id)}`}
+                    title={`Download ${run.fileName}`}
+                  >
+                    <Download className="size-3.5 shrink-0" aria-hidden />
+                    <span className="truncate">{run.fileName}</span>
+                  </a>
+                ) : (
+                  <span
+                    className="inline-flex max-w-full items-center gap-1.5 text-xs text-muted-foreground"
+                    title="The upload ran, but the copy of the file was not kept."
+                  >
+                    <FileSpreadsheet className="size-3.5 shrink-0" aria-hidden />
+                    <span className="truncate">{run.fileName}</span>
+                  </span>
+                )}
+              </div>
+
+              <ChevronDown
+                className="absolute top-3.5 right-4 size-4 text-muted-foreground transition-transform group-open:rotate-180 sm:right-5 lg:static"
+                aria-hidden
+              />
+            </summary>
+
+            <div className="border-t border-border/70 bg-surface/50 p-3 sm:p-4">
+              {run.detail.length === 0 ? (
+                <UploadNotice tone="info" icon={Info}>
+                  This upload was recorded before the per-child log existed. The file above is the
+                  record of what it carried.
+                </UploadNotice>
               ) : (
-                <span
-                  className="flex max-w-[14rem] items-center gap-1.5 text-sm text-muted-foreground"
-                  title="The upload ran, but the copy of the file was not kept."
-                >
-                  <FileSpreadsheet className="size-3.5 shrink-0" aria-hidden />
-                  <span className="truncate">{run.fileName}</span>
-                </span>
+                <div className="border border-border bg-paper">
+                  <div className="max-h-[24rem] overflow-auto scrollbar-thin">
+                    <table className="w-full min-w-[50rem] text-sm">
+                      <thead className="sticky top-0 z-10 bg-gold-wash">
+                        <tr className="text-left text-[0.78125rem]">
+                          <th className="h-10 px-4 font-semibold">Row</th>
+                          <th className="h-10 px-4 font-semibold">Child</th>
+                          <th className="h-10 px-4 font-semibold">From</th>
+                          <th className="h-10 px-4 font-semibold">To</th>
+                          <th className="h-10 px-4 font-semibold">Charged from</th>
+                          <th className="h-10 px-4 text-right font-semibold">Fare a year</th>
+                          <th className="h-10 px-4 font-semibold">Outcome</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {run.detail.map((row) => (
+                          <tr key={`${run.id}-${row.line}`} className={cn(UPLOAD_ROW, 'align-top')}>
+                            <td className="px-4 py-2.5 text-xs tabular-nums text-muted-foreground">
+                              {row.line}
+                            </td>
+                            <td className="px-4 py-2.5 text-xs">
+                              <span className="block text-sm font-medium text-foreground">
+                                {row.name || '—'}
+                              </span>
+                              <span className="block text-muted-foreground">
+                                {[row.admissionNo, row.className, row.section]
+                                  .filter(Boolean)
+                                  .join(' · ') || '—'}
+                              </span>
+                            </td>
+                            <td className="px-4 py-2.5 text-xs text-muted-foreground">
+                              {row.wasService || '—'}
+                            </td>
+                            <td className="px-4 py-2.5 text-xs">
+                              <span className="block">{row.service || '—'}</span>
+                              {row.effectiveFrom && (
+                                <span className="block text-muted-foreground">
+                                  from {row.effectiveFrom}
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-4 py-2.5 text-xs">
+                              {row.instalmentName || row.scheduleName || '—'}
+                            </td>
+                            <td className="px-4 py-2.5 text-right text-xs tabular-nums">
+                              {row.outcome === 'refused' ? '—' : formatRupees(row.fare)}
+                            </td>
+                            <td className="px-4 py-2.5">
+                              <span className="flex flex-col gap-1">
+                                <Tag
+                                  tone={
+                                    row.outcome === 'new'
+                                      ? 'success'
+                                      : row.outcome === 'change'
+                                        ? 'warning'
+                                        : 'danger'
+                                  }
+                                >
+                                  {row.outcome === 'change' && (
+                                    <ArrowRight className="size-3" aria-hidden />
+                                  )}
+                                  {row.outcome === 'new'
+                                    ? 'Seated'
+                                    : row.outcome === 'change'
+                                      ? 'Moved'
+                                      : 'Refused'}
+                                </Tag>
+                                {row.message && (
+                                  <span className="text-xs text-destructive">{row.message}</span>
+                                )}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {run.detailTruncated > 0 && (
+                    <p className="border-t border-border/70 bg-surface/70 px-4 py-2.5 text-xs text-muted-foreground">
+                      {run.detailTruncated.toLocaleString('en-IN')} further rows are not listed
+                      here. The file above carries every one of them.
+                    </p>
+                  )}
+                </div>
               )}
             </div>
-          </summary>
+          </details>
+        ))}
+      </div>
+    </UploadPanel>
+  );
+}
 
-          <div className="border-t border-border">
-            {run.detail.length === 0 ? (
-              <p className="px-4 py-3 text-xs text-muted-foreground">
-                This upload was recorded before the per-child log existed. The file above is the
-                record of what it carried.
-              </p>
-            ) : (
-              <>
-                <div className="max-h-[24rem] overflow-auto">
-                  <table className="w-full border-collapse text-sm">
-                    <thead className="sticky top-0 z-10">
-                      <tr className="border-b border-border bg-surface">
-                        <th className="px-3 py-2 text-left"><span className="eyebrow">Row</span></th>
-                        <th className="px-3 py-2 text-left"><span className="eyebrow">Child</span></th>
-                        <th className="px-3 py-2 text-left"><span className="eyebrow">From</span></th>
-                        <th className="px-3 py-2 text-left"><span className="eyebrow">To</span></th>
-                        <th className="px-3 py-2 text-left"><span className="eyebrow">Charged from</span></th>
-                        <th className="px-3 py-2 text-right"><span className="eyebrow">Fare a year</span></th>
-                        <th className="px-3 py-2 text-left"><span className="eyebrow">Outcome</span></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {run.detail.map((row) => (
-                        <tr
-                          key={`${run.id}-${row.line}`}
-                          className="border-b border-border align-top last:border-0"
-                        >
-                          <td className="px-3 py-2 text-xs tabular-nums text-muted-foreground">
-                            {row.line}
-                          </td>
-                          <td className="px-3 py-2 text-xs">
-                            <span className="block font-medium text-foreground">
-                              {row.name || '—'}
-                            </span>
-                            <span className="block text-muted-foreground">
-                              {[row.admissionNo, row.className, row.section]
-                                .filter(Boolean)
-                                .join(' · ') || '—'}
-                            </span>
-                          </td>
-                          <td className="px-3 py-2 text-xs text-muted-foreground">
-                            {row.wasService || '—'}
-                          </td>
-                          <td className="px-3 py-2 text-xs">
-                            <span className="block">{row.service || '—'}</span>
-                            {row.effectiveFrom && (
-                              <span className="block text-muted-foreground">
-                                from {row.effectiveFrom}
-                              </span>
-                            )}
-                          </td>
-                          <td className="px-3 py-2 text-xs">
-                            {row.instalmentName || row.scheduleName || '—'}
-                          </td>
-                          <td className="px-3 py-2 text-right text-xs tabular-nums">
-                            {row.outcome === 'refused' ? '—' : formatRupees(row.fare)}
-                          </td>
-                          <td className="px-3 py-2">
-                            <span className="flex flex-col gap-1">
-                              <Badge
-                                variant={
-                                  row.outcome === 'new'
-                                    ? 'success'
-                                    : row.outcome === 'change'
-                                      ? 'warning'
-                                      : 'destructive'
-                                }
-                                className="w-fit"
-                              >
-                                {row.outcome === 'change' && (
-                                  <ArrowRight className="size-3" aria-hidden />
-                                )}
-                                {row.outcome === 'new'
-                                  ? 'Seated'
-                                  : row.outcome === 'change'
-                                    ? 'Moved'
-                                    : 'Refused'}
-                              </Badge>
-                              {row.message && (
-                                <span className="text-xs text-destructive">{row.message}</span>
-                              )}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {run.detailTruncated > 0 && (
-                  <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
-                    {run.detailTruncated.toLocaleString('en-IN')} further rows are not listed here.
-                    The file above carries every one of them.
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-        </details>
-      ))}
-    </div>
+/** A verdict pill. Spelled out per tone: Tailwind only generates what it can read. */
+function Tag({
+  tone,
+  children,
+}: {
+  tone: 'success' | 'warning' | 'danger' | 'muted';
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        'inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+        tone === 'success' && 'bg-success-subtle text-success-strong',
+        tone === 'warning' && 'bg-warning-subtle text-warning-strong',
+        tone === 'danger' && 'bg-destructive-subtle text-destructive',
+        tone === 'muted' && 'bg-muted text-muted-foreground',
+      )}
+    >
+      {children}
+    </span>
   );
 }
 

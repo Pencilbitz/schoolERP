@@ -23,16 +23,18 @@ export function UploadHistory({ form, runs }: { form: BulkForm; runs: BulkRun[] 
   const noun = FORM_NOUNS[form];
 
   return (
-    <section className="overflow-hidden rounded-card border border-card-border bg-card shadow-[var(--card-shadow)]">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5">
-        <div className="min-w-0 space-y-0.5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Clock className="size-4 text-muted-foreground" aria-hidden />
-            Previous uploads
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Every import that wrote something, with the file exactly as it was uploaded.
-          </p>
+    <section className="overflow-hidden border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+      <header className="flex flex-wrap items-start justify-between gap-2 border-b border-border/70 px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 gap-2.5">
+          <span aria-hidden className="mt-[0.2rem] h-4 w-[3px] shrink-0 bg-gold" />
+          <div className="min-w-0 space-y-0.5">
+            <h2 className="text-[0.9375rem] leading-snug font-semibold text-foreground">
+              Previous uploads
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Every import that wrote something, with the file exactly as it was uploaded.
+            </p>
+          </div>
         </div>
         {runs.length > 0 && (
           <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -42,28 +44,34 @@ export function UploadHistory({ form, runs }: { form: BulkForm; runs: BulkRun[] 
       </header>
 
       {runs.length === 0 ? (
-        <p className="px-4 py-8 text-center text-sm text-muted-foreground sm:px-5">
-          No {noun} has been loaded from a file yet. The first import will appear here.
-        </p>
+        <div className="flex flex-col items-center gap-2 px-4 py-10 text-center sm:px-5">
+          <span className="flex size-11 items-center justify-center border border-border bg-surface text-muted-foreground">
+            <Clock className="size-5" aria-hidden />
+          </span>
+          <p className="text-sm font-semibold text-foreground">No uploads yet</p>
+          <p className="max-w-sm text-sm text-pretty text-muted-foreground">
+            No {noun} has been loaded from a file yet. The first import will appear here.
+          </p>
+        </div>
       ) : (
         <div className="overflow-x-auto scrollbar-thin">
           <table className="w-full min-w-[46rem] text-sm">
             <thead>
-              <tr className="border-b border-border bg-surface text-left">
-                <th className="eyebrow px-4 py-2 font-semibold">When</th>
-                <th className="eyebrow px-4 py-2 font-semibold">Who</th>
-                <th className="eyebrow px-4 py-2 font-semibold">File</th>
-                <th className="eyebrow px-4 py-2 font-semibold">What happened</th>
-                <th className="eyebrow px-4 py-2 text-right font-semibold">Copy</th>
+              <tr className="text-left text-[0.78125rem]">
+                <th className="h-11 px-4 font-semibold">When</th>
+                <th className="h-11 px-4 font-semibold">Who</th>
+                <th className="h-11 px-4 font-semibold">File</th>
+                <th className="h-11 px-4 font-semibold">What happened</th>
+                <th className="h-11 px-4 text-right font-semibold">Copy</th>
               </tr>
             </thead>
             <tbody>
               {runs.map((run) => (
                 <tr
                   key={run.id}
-                  className="border-b border-border/60 transition-colors last:border-b-0 hover:bg-surface/60"
+                  className="border-b border-border/70 transition-colors last:border-b-0 hover:bg-surface"
                 >
-                  <td className="px-4 py-2.5 align-top whitespace-nowrap">
+                  <td className="px-4 py-3 align-top whitespace-nowrap">
                     <span className="block text-foreground">{when(run.at)}</span>
                     {run.sessionName && (
                       <span className="block text-xs text-muted-foreground">
@@ -71,7 +79,7 @@ export function UploadHistory({ form, runs }: { form: BulkForm; runs: BulkRun[] 
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-2.5 align-top">
+                  <td className="px-4 py-3 align-top">
                     <span className="block truncate text-foreground">
                       {run.uploadedBy || 'Somebody who has since left'}
                     </span>
@@ -79,7 +87,7 @@ export function UploadHistory({ form, runs }: { form: BulkForm; runs: BulkRun[] 
                       {run.mode === 'add' ? 'Added new records' : 'Updated existing records'}
                     </span>
                   </td>
-                  <td className="max-w-[16rem] px-4 py-2.5 align-top">
+                  <td className="max-w-[16rem] px-4 py-3 align-top">
                     <span className="flex items-start gap-1.5">
                       <FileSpreadsheet
                         className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
@@ -94,7 +102,7 @@ export function UploadHistory({ form, runs }: { form: BulkForm; runs: BulkRun[] 
                       </span>
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 align-top">
+                  <td className="px-4 py-3 align-top">
                     <span className="flex flex-wrap gap-1.5">
                       {run.created > 0 && <Tag tone="success">{run.created} created</Tag>}
                       {run.updated > 0 && <Tag tone="info">{run.updated} updated</Tag>}
@@ -108,7 +116,7 @@ export function UploadHistory({ form, runs }: { form: BulkForm; runs: BulkRun[] 
                     {run.hasFile ? (
                       <a
                         href={`/api/bulk-upload/archive?form=${run.form}&run=${run.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/45 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="inline-flex min-h-8 items-center gap-1.5 border border-border bg-paper px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       >
                         <Download className="size-3.5" aria-hidden />
                         Download

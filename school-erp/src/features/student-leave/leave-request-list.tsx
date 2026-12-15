@@ -168,7 +168,6 @@ export function LeaveRequestList({
       ) : (
         <ul className="divide-y overflow-hidden rounded-lg border">
           {visible.map((request) => {
-            const { rail } = LEAVE_STATUS[request.status];
             const canWithdraw = Boolean(onWithdraw) && request.status === 'pending';
             const canCancel =
               Boolean(onCancelApproved) &&
@@ -181,9 +180,7 @@ export function LeaveRequestList({
                 key={request.id}
                 className="relative transition-colors hover:bg-accent/30"
               >
-                <span className={cn('absolute inset-y-0 left-0 w-1', rail)} aria-hidden />
-
-                <div className="space-y-2.5 py-3 pr-4 pl-5">
+                <div className="space-y-2.5 py-3 pr-4 pl-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold tracking-tight">{request.leave_type}</p>

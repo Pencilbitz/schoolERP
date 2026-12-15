@@ -1,27 +1,23 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import type { AppIcon } from '@/components/icon-set';
 
 import { cn } from '@/lib/utils';
 
 /**
- * Each tone owns one wash — the ground of the icon square and the ink of the
- * glyph in it. The row is scannable by that square: you find "fees" by its
- * colour before you have read a single word.
- *
- * There used to be a second carrier, a 4px rail down the left edge, and it is
- * gone. Colour was being stated twice on a tile the size of a business card,
- * and the rail was the weaker of the two: a 4px stripe reads as a hue, while a
- * 44px square reads as a hue AND holds the glyph that says which module the hue
- * belongs to. One landmark per tile, and it is the one carrying the icon.
+ * Each tone owns two marks: the tab on the tile's top edge and the chip that
+ * holds the glyph. The tab is what a row of tiles is scanned by from across the
+ * room; the chip is where the eye lands to confirm which module it is.
  */
 const TONES = {
-  primary: 'bg-primary-subtle text-primary-subtle-foreground',
-  success: 'bg-success-subtle text-success-strong',
-  warning: 'bg-warning-subtle text-warning-foreground',
-  info: 'bg-info-subtle text-info-strong',
-  destructive: 'bg-destructive-subtle text-destructive',
-  neutral: 'bg-muted text-muted-foreground',
+  primary: { chip: 'bg-primary-subtle text-primary-subtle-foreground', tab: 'bg-primary' },
+  success: { chip: 'bg-success-subtle text-success-strong', tab: 'bg-success' },
+  warning: { chip: 'bg-warning-subtle text-warning-foreground', tab: 'bg-warning' },
+  info: { chip: 'bg-info-subtle text-info-strong', tab: 'bg-info' },
+  destructive: { chip: 'bg-destructive-subtle text-destructive', tab: 'bg-destructive' },
+  neutral: { chip: 'bg-muted text-muted-foreground', tab: 'bg-muted-foreground/40' },
 } as const;
 
 export type StatTone = keyof typeof TONES;
@@ -38,19 +34,17 @@ interface StatCardProps {
 }
 
 /**
- * The figure tile above a table.
+ * The figure tile above a table (redesigned 2026-12-15).
  *
- * Read as a sentence, top to bottom: the number, then what it counts. That is
- * the reverse of the label-over-value order this used to carry, and the reason
- * is what the tile is for. A row of four of these is scanned, not read — the
- * eye lands on the figure, and the label is the caption it consults only for
- * the one figure that surprised it. Putting the caption first makes every tile
- * cost two fixations instead of one.
+ * A column, not a row: what is counted and its glyph across the top, the
+ * figure under them, the hint as a footnote. The figure sits at the foot of a
+ * tile of fixed minimum height, so a row of four share one baseline whatever
+ * their labels wrap to — they are compared by their numbers, and numbers that
+ * do not line up cannot be compared at a glance.
  *
- * The figure keeps `tabular-nums` — unlike `MetricTile`'s, which drops them.
- * The difference is size: these sit at 1.75rem in a row of four that share a
- * baseline and are frequently the same order of magnitude, so lining figures
- * are what let "1,204" and "1,180" be compared by their shape.
+ * The figure keeps `tabular-nums`: a row of these is frequently the same order
+ * of magnitude, and lining figures are what let "1,204" and "1,180" be compared
+ * by their shape.
  */
 export function StatCard({
   label,
@@ -61,7 +55,7 @@ export function StatCard({
   index = 0,
   className,
 }: StatCardProps) {
-  const wash = TONES[tone];
+  const { chip, tab } = TONES[tone];
 
   return (
     <div
@@ -75,26 +69,139 @@ export function StatCard({
       className={cn('tile-rise h-full min-w-0', className)}
       style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
     >
-      <div className="surface-card surface-lift flex h-full items-center gap-4 px-4 py-4">
-        {Icon && (
+      <div className="surface-lift relative flex h-full min-h-[7.25rem] flex-col border border-paper-border bg-paper px-4 pt-4 pb-3.5 shadow-[var(--paper-shadow)]">
+        <span aria-hidden className={cn('absolute top-0 left-4 h-[3px] w-10', tab)} />
+
+        <div className="flex items-start justify-between gap-3">
+          <p className="line-clamp-2 min-w-0 text-[0.8125rem] leading-snug font-medium text-muted-foreground">
+            {label}
+          </p>
+          {Icon && (
+            <span className={cn('flex size-8 shrink-0 items-center justify-center', chip)}>
+              <Icon className="size-4" aria-hidden />
+            </span>
+          )}
+        </div>
+
+        <p className="mt-auto truncate pt-3 text-[1.75rem] leading-none font-semibold tracking-tight text-foreground tabular-nums">
+          {value}
+        </p>
+        {hint && <p className="mt-1.5 truncate text-xs text-muted-foreground">{hint}</p>}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The tab colour for a chip wash, for tiles that are handed a class string
+ * ("bg-info-subtle text-info-strong") rather than a tone name. A subtle wash
+ * names its strong colour; anything else falls back to the brand.
+ */
+export function tabFromWash(wash: string): string {
+  const tone = /\bbg-(primary|success|warning|info|destructive)-subtle\b/.exec(wash)?.[1];
+  if (tone) return TONE_TAB[tone] ?? 'bg-primary';
+  const palette = /\bbg-([a-z]+)-(?:50|100)\b/.exec(wash)?.[1];
+  if (palette) return PALETTE_TAB[palette] ?? 'bg-primary';
+  if (/\bbg-muted\b/.test(wash)) return 'bg-muted-foreground/40';
+  return 'bg-primary';
+}
+
+// Spelled out in full: Tailwind generates only the class names it can read in
+// the source, so a tab built as a template string would have no CSS behind it.
+const TONE_TAB: Record<string, string> = {
+  primary: 'bg-primary',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  info: 'bg-info',
+  destructive: 'bg-destructive',
+};
+const PALETTE_TAB: Record<string, string> = {
+  sky: 'bg-sky-500',
+  blue: 'bg-blue-500',
+  indigo: 'bg-indigo-500',
+  violet: 'bg-violet-500',
+  purple: 'bg-purple-500',
+  fuchsia: 'bg-fuchsia-500',
+  pink: 'bg-pink-500',
+  rose: 'bg-rose-500',
+  red: 'bg-red-500',
+  orange: 'bg-orange-500',
+  amber: 'bg-amber-500',
+  yellow: 'bg-yellow-500',
+  lime: 'bg-lime-500',
+  green: 'bg-green-500',
+  emerald: 'bg-emerald-500',
+  teal: 'bg-teal-500',
+  cyan: 'bg-cyan-500',
+  slate: 'bg-slate-400',
+  gray: 'bg-gray-400',
+  zinc: 'bg-zinc-400',
+  stone: 'bg-stone-400',
+};
+
+/**
+ * The tile's face without its entrance or its tone table — for the screens
+ * that keep their own tile component (their own tone names, a link, a mono
+ * figure) but should look like every other figure tile in the app.
+ */
+export function StatFace({
+  label,
+  value,
+  hint,
+  icon,
+  chip = 'bg-primary-subtle text-primary-subtle-foreground',
+  tab,
+  compact = false,
+  className,
+  valueClassName,
+}: {
+  label: ReactNode;
+  value: ReactNode;
+  hint?: ReactNode;
+  /** A glyph element, already sized or not — the chip sizes bare SVGs. */
+  icon?: ReactNode;
+  chip?: string;
+  /** Defaults to the strong colour of `chip`. */
+  tab?: string;
+  /** A shorter tile for a summary strip of six or more. */
+  compact?: boolean;
+  className?: string;
+  valueClassName?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        'relative flex h-full min-w-0 flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)]',
+        compact ? 'px-3.5 pt-3 pb-2.5' : 'px-4 pt-3.5 pb-3',
+        className,
+      )}
+    >
+      <span aria-hidden className={cn('absolute top-0 left-4 h-[3px] w-8', tab ?? tabFromWash(chip))} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 truncate text-[0.8125rem] leading-snug font-medium text-muted-foreground">{label}</div>
+        {icon && (
           <span
             className={cn(
-              'flex size-11 shrink-0 items-center justify-center rounded-[0.75rem]',
-              wash,
+              'flex shrink-0 items-center justify-center [&_svg:not([class*=size-])]:size-4',
+              compact ? 'size-6' : 'size-7',
+              chip,
             )}
+            aria-hidden
           >
-            <Icon className="size-5" aria-hidden />
+            {icon}
           </span>
         )}
-
-        <div className="min-w-0 space-y-0.5">
-          <p className="truncate text-[1.75rem] leading-none font-semibold tabular-nums tracking-tight">
-            {value}
-          </p>
-          <p className="truncate text-sm text-muted-foreground">{label}</p>
-          {hint && <p className="truncate text-xs text-muted-foreground/80">{hint}</p>}
-        </div>
       </div>
+      <div
+        className={cn(
+          'mt-auto truncate pt-2 leading-none font-semibold tracking-tight text-foreground tabular-nums',
+          compact ? 'text-xl' : 'text-2xl',
+          valueClassName,
+        )}
+      >
+        {value}
+      </div>
+      {hint && <div className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">{hint}</div>}
     </div>
   );
 }

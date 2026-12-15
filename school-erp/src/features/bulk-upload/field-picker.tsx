@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 
+import { Search } from '@/components/icon-set';
+import { UPLOAD_HEAD, UPLOAD_ROW, UploadEmpty } from '@/components/shared/upload-kit';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -15,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Progress } from '@/components/ui/progress';
 import {
   Select,
   SelectContent,
@@ -203,26 +206,49 @@ export function FieldPicker({
           </div>
         )}
 
-        <Input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search fields"
-          aria-label="Search fields"
-        />
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search fields"
+            aria-label="Search fields"
+            className="pl-9"
+          />
+        </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-border">
-          <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-surface px-3 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        {/* The ledger list: the gold-ruled heading every table has, and the
+            fields under the same section headings the form uses — one heading
+            per section rather than the section's name repeated down a narrow
+            right-hand column, which on a phone squeezed the field names to
+            three letters. */}
+        <div className="min-h-0 flex-1 overflow-y-auto border border-border bg-paper scrollbar-thin">
+          <div className={cn('sticky top-0 z-10 flex items-center gap-3 px-3 py-2.5', UPLOAD_HEAD)}>
             <Checkbox
               checked={allShownChosen}
               onCheckedChange={(value) => toggleAllShown(value === true)}
               aria-label="Select every field shown"
             />
             <span className="flex-1">Field name</span>
-            <span className="w-40 shrink-0">Section name</span>
+            <span className="shrink-0 tabular-nums">
+              {shown.filter((field) => chosen.has(field.id)).length} of {shown.length}
+            </span>
           </div>
 
           {visible.map((group) => (
             <div key={group.key}>
+              <div className="flex items-center gap-2 border-b border-border/70 bg-surface/80 px-3 py-1.5 text-xs">
+                <span className="min-w-0 flex-1 truncate font-semibold text-foreground">
+                  {group.title}
+                </span>
+                <span className="shrink-0 text-muted-foreground tabular-nums">
+                  {group.fields.filter((field) => chosen.has(field.id)).length} of{' '}
+                  {group.fields.length}
+                </span>
+              </div>
               {group.fields.map((field) => {
                 const fixed = mandatory.has(field.id);
                 return (
@@ -236,7 +262,8 @@ export function FieldPicker({
                   <div
                     key={field.id}
                     className={cn(
-                      'flex items-center gap-3 border-b border-border/60 px-3 py-2 text-sm last:border-b-0 hover:bg-surface/70',
+                      'flex min-h-10 items-center gap-3 px-3 py-2 text-sm',
+                      UPLOAD_ROW,
                       fixed && 'cursor-default bg-surface/40',
                     )}
                   >
@@ -261,9 +288,6 @@ export function FieldPicker({
                         </Badge>
                       )}
                     </label>
-                    <span className="w-40 shrink-0 truncate text-muted-foreground">
-                      {group.title}
-                    </span>
                   </div>
                 );
               })}
@@ -271,16 +295,24 @@ export function FieldPicker({
           ))}
 
           {visible.length === 0 && (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
-              No field matches “{query}”.
-            </p>
+            <UploadEmpty icon={Search} title="No field matches">
+              Nothing is called “{query}”. Try part of the name, or the section it is in.
+            </UploadEmpty>
           )}
         </div>
 
         <DialogFooter className="sm:justify-between">
-          <p className="text-sm text-muted-foreground">
-            {chosen.size} of {fields.length} columns
-          </p>
+          <div className="min-w-0 flex-1 sm:max-w-56">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground tabular-nums">{chosen.size}</span> of{' '}
+              {fields.length} columns
+            </p>
+            <Progress
+              value={fields.length > 0 ? Math.round((chosen.size / fields.length) * 100) : 0}
+              className="mt-1.5 h-1.5"
+              aria-label={`${chosen.size} of ${fields.length} columns`}
+            />
+          </div>
           <div className="flex gap-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
               Cancel

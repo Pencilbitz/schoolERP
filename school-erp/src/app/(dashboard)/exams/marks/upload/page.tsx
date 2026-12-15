@@ -2,7 +2,7 @@ import { CalendarClock } from '@/components/icons';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';
-import { EmptyState } from '@/components/shared/states';
+import { UPLOAD_FRAME, UploadEmpty } from '@/components/shared/upload-kit';
 import { loadExamEntryScope, keyableClassIds } from '@/features/exams/entry-scope';
 import { MarksUpload } from '@/features/exams/marks-upload';
 import { getAcademicYear, readOnlyMessage } from '@/lib/academic-year';
@@ -45,11 +45,11 @@ export default async function MarksUploadPage({
     return (
       <>
         <PageHeader title="Bulk upload marks" />
-        <EmptyState
-          icon={CalendarClock}
-          title="Create an academic session first"
-          description="Marks are filed against an academic year, an assessment and a class."
-        />
+        <section className={UPLOAD_FRAME}>
+          <UploadEmpty icon={CalendarClock} title="Create an academic session first" className="py-14">
+            Marks are filed against an academic year, an assessment and a class.
+          </UploadEmpty>
+        </section>
       </>
     );
   }
@@ -100,15 +100,17 @@ export default async function MarksUploadPage({
             { label: 'Bulk upload' },
           ]}
         />
-        <EmptyState
-          icon={CalendarClock}
-          title={(exams ?? []).length === 0 ? 'No assessments yet' : 'No class you can key'}
-          description={
-            (exams ?? []).length === 0
+        <section className={UPLOAD_FRAME}>
+          <UploadEmpty
+            icon={CalendarClock}
+            title={(exams ?? []).length === 0 ? 'No assessments yet' : 'No class you can key'}
+            className="py-14"
+          >
+            {(exams ?? []).length === 0
               ? 'A workbook is a roll of one assessment, so there has to be one to download.'
-              : 'A workbook is built for a class, and none in this session is yours to key.'
-          }
-        />
+              : 'A workbook is built for a class, and none in this session is yours to key.'}
+          </UploadEmpty>
+        </section>
       </>
     );
   }

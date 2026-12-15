@@ -2,7 +2,7 @@ import { CalendarDays } from '@/components/icons';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';
-import { EmptyState } from '@/components/shared/states';
+import { UPLOAD_FRAME, UploadEmpty } from '@/components/shared/upload-kit';
 import { currentMonth } from '@/features/attendance/register-data';
 import { getAcademicYear, readOnlyMessage } from '@/lib/academic-year';
 import { canExport } from '@/lib/auth/permissions';
@@ -32,14 +32,14 @@ export default async function AttendanceBulkUploadPage() {
   const active = year.selected;
   if (!active) {
     return (
-      <>
+      <div className="space-y-5">
         <PageHeader title="Bulk upload attendance" />
-        <EmptyState
-          icon={CalendarDays}
-          title="Create an academic session first"
-          description="Attendance is filed against an academic year, a class and a date."
-        />
-      </>
+        <section className={UPLOAD_FRAME}>
+          <UploadEmpty icon={CalendarDays} title="Create an academic session first">
+            Attendance is filed against an academic year, a class and a date.
+          </UploadEmpty>
+        </section>
+      </div>
     );
   }
 
@@ -64,24 +64,22 @@ export default async function AttendanceBulkUploadPage() {
   const access = { role: session.role, permissions: session.permissions };
 
   return (
-    <>
+    <div className="space-y-5">
       <PageHeader
         title="Bulk upload attendance"
         description={`Download a month of ${active.name} as a grid, fill it in, and bring it back. Blank cells are left exactly as they are.`}
         breadcrumbs={[{ label: 'Attendance Register', href: '/attendance' }, { label: 'Bulk upload' }]}
       />
 
-      <div className="mt-6">
-        <BulkUploadAttendance
-          classes={(classes ?? []).map((row) => row.name)}
-          sectionsByClass={sectionsByClass}
-          month={currentMonth()}
-          sessionName={active.name}
-          canDownload={canExport(access, 'attendance')}
-          canImport={await canEditNow(session, 'attendance')}
-          readOnlyReason={year.isHistorical ? readOnlyMessage(year) : null}
-        />
-      </div>
-    </>
+      <BulkUploadAttendance
+        classes={(classes ?? []).map((row) => row.name)}
+        sectionsByClass={sectionsByClass}
+        month={currentMonth()}
+        sessionName={active.name}
+        canDownload={canExport(access, 'attendance')}
+        canImport={await canEditNow(session, 'attendance')}
+        readOnlyReason={year.isHistorical ? readOnlyMessage(year) : null}
+      />
+    </div>
   );
 }

@@ -148,6 +148,9 @@ export function CalendarWeekdays({
 export function CalendarGrid({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
+      // A marker, not a style: the record-surface rule in globals.css leaves a
+      // card holding a month grid on its own ground.
+      data-month-grid=""
       className={cn('mt-2 grid grid-cols-7 border-t border-l border-border/80', className)}
       {...props}
     />

@@ -14,9 +14,8 @@ import {
   Route as RouteIcon,
   LayoutGrid,
   List,
-  Users,
   Bus,
-  ArrowRight,
+  ChevronRight,
   AlertCircle,
   MoreVertical,
 } from '@/components/icon-set';
@@ -62,6 +61,7 @@ import { toast } from 'sonner';
 import { useTransition } from '@/hooks/use-transition';
 import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { viewSwitchFrame, viewSwitchItem } from '@/components/shared/view-switch';
 import { CopyRoutesDialog } from './copy-routes-dialog';
 import { notifyActionFailure } from '@/components/feedback/notice';
 import {
@@ -89,7 +89,7 @@ const StopMapPicker = dynamic(
     ssr: false,
     loading: () => (
       <div className="h-[340px] rounded-xl border border-border/80 bg-muted/10 flex items-center justify-center gap-2">
-        <Loader2 className="size-4 animate-spin text-emerald-600" />
+        <Loader2 className="size-4 animate-spin text-primary" />
         <span className="text-xs text-muted-foreground font-semibold">Loading the map…</span>
       </div>
     ),
@@ -400,37 +400,29 @@ export function RoutesManager({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search routes by name or route code..."
-            className="h-10 pl-10 text-xs rounded-xl border-border/70 focus-visible:ring-1 focus-visible:border-emerald-500"
+            className="h-10 pl-10 text-xs border-border/70 focus-visible:ring-1 focus-visible:border-primary"
           />
         </div>
 
         <div className="flex items-center gap-2">
           {/* View Mode Toggle */}
-          <div className="flex items-center p-1 border border-border/80 rounded-xl bg-muted/30">
+          <div className={viewSwitchFrame}>
             <button
               type="button"
+              aria-pressed={viewMode === 'grid'}
               onClick={() => setViewMode('grid')}
-              className={cn(
-                'p-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 px-2.5',
-                viewMode === 'grid'
-                  ? 'bg-card text-foreground shadow-xs border border-border/60'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
+              className={viewSwitchItem(viewMode === 'grid')}
             >
-              <LayoutGrid className="size-3.5" />
+              <LayoutGrid className="size-3.5" aria-hidden />
               Cards
             </button>
             <button
               type="button"
+              aria-pressed={viewMode === 'table'}
               onClick={() => setViewMode('table')}
-              className={cn(
-                'p-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 px-2.5',
-                viewMode === 'table'
-                  ? 'bg-card text-foreground shadow-xs border border-border/60'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
+              className={viewSwitchItem(viewMode === 'table')}
             >
-              <List className="size-3.5" />
+              <List className="size-3.5" aria-hidden />
               Table
             </button>
           </div>
@@ -453,7 +445,7 @@ export function RoutesManager({
             <Button
               onClick={handleOpenAdd}
               size="sm"
-              className="h-10 px-4 font-semibold text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm gap-2"
+              className="h-10 px-4 font-semibold text-xs gap-2"
             >
               <Plus className="size-4" />
               Add New Route
@@ -464,7 +456,7 @@ export function RoutesManager({
 
       {/* GRID CARDS VIEW */}
       {viewMode === 'grid' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredRoutes.length === 0 ? (
             <div className="col-span-full py-12 text-center border border-dashed border-border rounded-none bg-card">
               <RouteIcon className="size-10 text-muted-foreground/40 mx-auto mb-2" />
@@ -487,65 +479,73 @@ export function RoutesManager({
               )}
             </div>
           ) : (
+            /*
+             * One route, laid out like the student card: paper with a hairline,
+             * no coloured edge or tinted band. Whether it is running rides on a
+             * dot inside a badge that also says so in words.
+             */
             filteredRoutes.map((route) => (
-              <div
+              <article
                 key={route.route_id}
-                className="group relative border border-border/80 bg-card rounded-none p-5 hover:border-emerald-500/50 hover:shadow-md transition-all space-y-4 flex flex-col justify-between"
+                className="group relative flex flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)] transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md focus-within:border-primary/40"
               >
-                <div className="space-y-3">
-                  {/* Top Badges */}
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant="outline" className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800">
-                      {route.code || 'Route'}
-                    </Badge>
-                    <div className="flex items-center gap-1.5">
-                      <span className={cn(
-                        "inline-block size-2 rounded-full",
-                        route.is_active ? "bg-emerald-500" : "bg-muted-foreground/40"
-                      )} />
-                      <span className="text-[11px] font-semibold capitalize text-muted-foreground">
-                        {route.direction === 'both' ? 'Both ways' : `${route.direction} only`}
-                      </span>
+                <div className="flex items-start gap-3.5 p-4">
+                  <span
+                    className="flex size-11 shrink-0 items-center justify-center bg-primary-subtle text-primary-strong ring-1 ring-paper-border"
+                    aria-hidden
+                  >
+                    <RouteIcon className="size-5" />
+                  </span>
+
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-start gap-2">
+                      <h3
+                        className="min-w-0 flex-1 truncate pt-0.5 font-semibold text-foreground"
+                        title={route.route_name}
+                      >
+                        {route.route_name}
+                      </h3>
                       {canEdit && (
-                        <RouteActionsMenu
-                          routeName={route.route_name}
-                          onEdit={() => handleOpenEdit(route)}
-                          onDelete={() => handleOpenDelete(route)}
-                        />
+                        <div className="-mt-1 -mr-2 shrink-0">
+                          <RouteActionsMenu
+                            routeName={route.route_name}
+                            onEdit={() => handleOpenEdit(route)}
+                            onDelete={() => handleOpenDelete(route)}
+                          />
+                        </div>
                       )}
                     </div>
-                  </div>
-
-                  {/* Route Title */}
-                  <div>
-                    <h3 className="text-base font-bold text-foreground group-hover:text-emerald-600 transition-colors">
-                      {route.route_name}
-                    </h3>
+                    <p className="truncate text-xs text-muted-foreground">
+                      Route No <span className="font-mono">{route.code || '—'}</span>
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant="outline" className="gap-1.5 bg-paper font-medium text-foreground">
+                        <span
+                          className={cn(
+                            'size-1.5 shrink-0 rounded-full',
+                            route.is_active ? 'bg-success' : 'bg-muted-foreground/40'
+                          )}
+                          aria-hidden
+                        />
+                        {route.is_active ? 'Running' : 'Not running'}
+                      </Badge>
+                    </div>
                   </div>
                 </div>
 
-                {/* Bottom Stats & Quick Action */}
-                <div className="pt-4 border-t border-border/60 space-y-3">
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="flex items-center gap-2 p-2 rounded-xl bg-muted/30 border border-border/40">
-                      <MapPin className="size-4 text-emerald-600 shrink-0" />
-                      <div>
-                        <div className="text-[10px] text-muted-foreground font-medium">Stops</div>
-                        <div className="font-bold text-foreground">{route.stops} Stops</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 p-2 rounded-xl bg-muted/30 border border-border/40">
-                      <Users className="size-4 text-orange-600 shrink-0" />
-                      <div>
-                        <div className="text-[10px] text-muted-foreground font-medium">Riders</div>
-                        <div className="font-bold text-foreground">
-                          {route.riders}
-                          {route.capacity ? (
-                            <span className="font-medium text-muted-foreground"> / {route.capacity} seats</span>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
+                <dl className="mx-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border/70 py-3 text-xs">
+                  <div className="min-w-0">
+                    <dt className="text-[0.6875rem] text-muted-foreground">Stops</dt>
+                    <dd className="font-medium tabular-nums">{route.stops}</dd>
+                  </div>
+                  <div className="min-w-0 text-right">
+                    <dt className="text-[0.6875rem] text-muted-foreground">Riders</dt>
+                    <dd className="truncate font-medium tabular-nums">
+                      {route.riders}
+                      {route.capacity ? (
+                        <span className="font-normal text-muted-foreground"> / {route.capacity} seats</span>
+                      ) : null}
+                    </dd>
                   </div>
 
                   {/* Bus & crew — assignable right here when both trips share it */}
@@ -555,20 +555,21 @@ export function RoutesManager({
                     canEdit={canEdit}
                     onAssign={() => handleOpenCrew(route)}
                   />
+                </dl>
 
-                  {/* Action Link */}
-                  <Link href={`/transport/routes/${route.route_id}`} className="block">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full h-9 text-xs font-semibold rounded-xl border-border hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 justify-between px-3.5 group-hover:shadow-xs"
-                    >
-                      <span>Edit Route & Stops</span>
-                      <ArrowRight className="size-3.5" />
-                    </Button>
+                <div className="mt-auto flex items-center justify-between gap-3 border-t border-paper-border bg-gold-wash px-4 py-2.5">
+                  <span className="truncate text-xs capitalize text-muted-foreground">
+                    {route.direction === 'both' ? 'Both ways' : `${route.direction} only`}
+                  </span>
+                  <Link
+                    href={`/transport/routes/${route.route_id}`}
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary-strong hover:underline focus-visible:underline focus-visible:outline-none"
+                  >
+                    Edit Route &amp; Stops
+                    <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
                   </Link>
                 </div>
-              </div>
+              </article>
             ))
           )}
         </div>
@@ -605,7 +606,7 @@ export function RoutesManager({
                       <td className="px-5 py-3.5 font-semibold text-foreground">
                         <Link
                           href={`/transport/routes/${route.route_id}`}
-                          className="hover:text-emerald-600 hover:underline transition-colors block"
+                          className="hover:text-primary-strong hover:underline transition-colors block"
                         >
                           {route.route_name}
                         </Link>
@@ -638,7 +639,7 @@ export function RoutesManager({
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 text-xs font-semibold px-3 gap-1.5 rounded-lg hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300"
+                            className="h-8 text-xs font-semibold px-3 gap-1.5"
                           >
                             <Edit2 className="size-3.5" />
                             Edit
@@ -1032,44 +1033,48 @@ function CrewStrip({
           : `Bus & driver · ${TRIP_LABEL[state.runs[0]].toLowerCase()} trip`
         : 'Bus & driver';
 
+  /*
+   * A full-width cell of the card's details list. The button sits inside the
+   * `dd`, since a `dl` group may hold only `dt` and `dd`. A crew that differs by
+   * trip is flagged with a warning dot beside the caption that says so.
+   */
   return (
-    <div
-      className={cn(
-        'flex items-center gap-2.5 p-2 rounded-xl border text-xs',
-        reading.kind === 'split'
-          ? 'border-amber-300/70 bg-amber-50/70 dark:bg-amber-950/30 dark:border-amber-800/60'
-          : 'border-border/40 bg-muted/30',
-      )}
-    >
-      <Bus className="size-4 text-blue-600 shrink-0" />
-      <div className="min-w-0 flex-1">
-        <div className="text-[10px] text-muted-foreground font-medium">{caption}</div>
-        {reading.kind === 'split' ? (
-          reading.byTrip.map((trip) => (
-            <div key={trip.kind} className="text-[11px] font-semibold text-foreground truncate">
-              <span className="font-medium text-muted-foreground">{TRIP_LABEL[trip.kind]}:</span>{' '}
-              {describeCrew(trip.crew, names)}
-            </div>
-          ))
-        ) : reading.kind === 'common' ? (
-          <div className="font-bold text-foreground truncate">
-            {describeCrew(reading.crew, names)}
-          </div>
-        ) : (
-          <div className="font-semibold text-muted-foreground">Not assigned</div>
+    <div className="col-span-2 min-w-0">
+      <dt className="flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
+        {reading.kind === 'split' && (
+          <span className="size-1.5 shrink-0 rounded-full bg-warning" aria-hidden />
         )}
-      </div>
-      {canEdit && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onAssign}
-          className="h-7 px-2.5 text-[11px] font-semibold rounded-lg shrink-0 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-950/40"
-        >
-          {reading.kind === 'none' ? 'Assign' : 'Change'}
-        </Button>
-      )}
+        {caption}
+      </dt>
+      <dd className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          {reading.kind === 'split' ? (
+            reading.byTrip.map((trip) => (
+              <div key={trip.kind} className="truncate font-medium text-foreground">
+                <span className="font-normal text-muted-foreground">{TRIP_LABEL[trip.kind]}:</span>{' '}
+                {describeCrew(trip.crew, names)}
+              </div>
+            ))
+          ) : reading.kind === 'common' ? (
+            <div className="truncate font-medium text-foreground">
+              {describeCrew(reading.crew, names)}
+            </div>
+          ) : (
+            <div className="font-normal text-muted-foreground italic">Not assigned</div>
+          )}
+        </div>
+        {canEdit && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onAssign}
+            className="h-7 shrink-0 px-2.5 text-[11px] font-semibold"
+          >
+            {reading.kind === 'none' ? 'Assign' : 'Change'}
+          </Button>
+        )}
+      </dd>
     </div>
   );
 }

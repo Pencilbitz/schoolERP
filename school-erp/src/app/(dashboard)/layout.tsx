@@ -5,6 +5,7 @@ import { AppHeader } from '@/components/layout/app-header';
 import { NavTrailRecorder } from '@/components/layout/nav-trail';
 import { PageTrailProvider } from '@/components/layout/page-trail-context';
 import { LinkTally } from '@/components/dashboard/link-tally';
+import { TablePins } from '@/components/layout/table-pins';
 import { AppRail } from '@/components/layout/app-rail';
 import { getAcademicYear } from '@/lib/academic-year';
 import { canView } from '@/lib/auth/permissions';
@@ -262,6 +263,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
                   the same way. */}
               <LinkTally />
             </Suspense>
+            {/* Keeps a wide table's name column on screen while the rest
+                scrolls sideways. Renders nothing; see its own note. */}
+            <TablePins />
             <PushBanner />
             <StaffAccessBanner schoolName={session.school.name} />
             {children}

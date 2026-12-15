@@ -3,17 +3,30 @@
 import {
   AlertTriangle,
   Check,
+  CheckCircle2,
   Download,
   FileSpreadsheet,
   History,
-  Info,
   Loader2,
   Upload,
+  UserX,
 } from '@/components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { notifyActionFailure } from '@/components/feedback/notice';
+import { StatCard } from '@/components/shared/stat-card';
+import {
+  UPLOAD_FRAME,
+  UPLOAD_HEAD,
+  UPLOAD_ROW,
+  UploadEmpty,
+  UploadFigure,
+  UploadNotice,
+  UploadPanel,
+  UploadPanelFooter,
+} from '@/components/shared/upload-kit';
+import { UploadDropzone, UploadSteps } from '@/components/shared/upload-kit-client';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -219,13 +232,50 @@ export function MarksUpload({
 
   const mapped = (loaded?.options ?? []).filter((option) => option.kind === 'mapped');
 
-  return (
-    <div className="space-y-4">
-      {/* ------------------------------------------------- 1 — which roll */}
-      <section className="surface-card overflow-hidden">
-        <StepHead index={1} title="Which roll" hint="The workbook is built for one class of one assessment, one sheet per subject." />
+  /*
+    Where the run has got to, for the track at the top. Read off the state
+    above rather than kept as state of its own, so it cannot disagree with the
+    panels under it: a preview means the file has been checked, a file means it
+    is waiting to be, a ready roll means the workbook can be downloaded.
+  */
+  const examName = exams.find((row) => row.id === examId)?.name;
+  const classLabel = classes.find((row) => row.id === classId)?.name;
+  const step = preview ? 4 : file ? 3 : ready ? 2 : 1;
+  const steps = [
+    {
+      label: 'Choose the roll',
+      caption:
+        examName && classLabel ? `${examName} · ${classLabel}` : 'An assessment and a class',
+    },
+    {
+      label: 'Fill the workbook',
+      caption: loaded
+        ? `${maps.length} of ${mapped.length} subject${mapped.length === 1 ? '' : 's'}`
+        : 'A sheet per subject',
+    },
+    { label: 'Check the file', caption: file ? file.name : 'The filled-in .xlsx' },
+    {
+      label: 'Import',
+      caption: preview
+        ? preview.issues > 0
+          ? `${preview.ready} ready, ${preview.issues} to fix`
+          : `${preview.ready} ready`
+        : 'Nothing is written until you say so',
+    },
+  ];
 
-        <div className="grid gap-3 px-4 py-3 sm:grid-cols-3 2xl:grid-fill-3 sm:px-5">
+  return (
+    <div className="space-y-5">
+      <div className={UPLOAD_FRAME}>
+        <UploadSteps steps={steps} current={step} />
+      </div>
+
+      {/* ------------------------------------------------- 1 — which roll */}
+      <UploadPanel
+        title="Which roll"
+        description="The workbook is built for one class of one assessment, one sheet per subject."
+      >
+        <div className="grid gap-3 px-4 py-4 sm:grid-cols-3 sm:px-5 2xl:grid-fill-3">
           <label className="block">
             <Caption>Assessment</Caption>
             <select value={examId} onChange={(e) => setExamId(e.target.value)} className={CONTROL}>
@@ -270,8 +320,8 @@ export function MarksUpload({
         </div>
 
         {/* The subjects, narrowed by the three above — a sheet each. */}
-        <div className="border-t border-border px-4 py-3 sm:px-5">
-          <span className="mb-1.5 flex flex-wrap items-baseline gap-x-2">
+        <div className="border-t border-border/70 px-4 py-4 sm:px-5">
+          <span className="mb-2 flex flex-wrap items-baseline gap-x-2">
             <Caption>Subjects</Caption>
             {reading ? (
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -333,134 +383,217 @@ export function MarksUpload({
             })}
           </div>
         </div>
-      </section>
+      </UploadPanel>
 
-      {/* ------------------------------------------------ 2 — the workbook */}
-      <section className="surface-card overflow-hidden">
-        <StepHead
-          index={2}
-          title="Download it, fill it in, bring it back"
-          hint="Type a mark, or AB, or EX. A blank cell is left exactly as it is, and re-uploading a corrected file updates the marks rather than duplicating them."
-        />
-
-        <div className="flex flex-wrap items-center gap-2 px-4 py-3 sm:px-5">
-          <Button variant="outline" disabled={!ready || busy !== null} onClick={() => download('template')}>
-            {busy === 'template' ? (
-              <Loader2 className="mr-1.5 size-4 animate-spin" aria-hidden />
-            ) : (
-              <Download className="mr-1.5 size-4" aria-hidden />
-            )}
-            Download the workbook
-          </Button>
-
-          <input
-            ref={input}
-            type="file"
-            accept=".xlsx"
-            className="hidden"
-            onChange={(event) => {
-              setFile(event.target.files?.[0] ?? null);
-              setPreview(null);
-            }}
-          />
-          <Button variant="outline" disabled={busy !== null} onClick={() => input.current?.click()}>
-            <Upload className="mr-1.5 size-4" aria-hidden />
-            {file ? 'Choose a different file' : 'Choose the filled file'}
-          </Button>
-
-          <Button disabled={!file || busy !== null} onClick={() => post('validate')}>
-            {busy === 'validate' && <Loader2 className="mr-1.5 size-4 animate-spin" aria-hidden />}
-            Check it
-          </Button>
-
-          {file && (
-            <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-              <FileSpreadsheet className="size-3.5 shrink-0" aria-hidden />
-              <span className="truncate">{file.name}</span>
+      {/* ------------------------------------------------ 2 — the workbook
+          Download on the left, the filled file on the right: the two halves
+          of the step read in the order they happen, and on a phone they stack
+          in that order. */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+        <section className={cn('flex flex-col', UPLOAD_FRAME)}>
+          <header className="flex items-center gap-3 border-b border-border/70 px-4 py-3.5 sm:px-5">
+            <span className="flex size-9 shrink-0 items-center justify-center bg-success-subtle text-success-strong">
+              <FileSpreadsheet className="size-4.5" aria-hidden />
             </span>
-          )}
-        </div>
-      </section>
+            <div className="min-w-0">
+              <h2 className="text-[0.9375rem] leading-snug font-semibold text-foreground">
+                Download it, fill it in
+              </h2>
+              <p className="text-xs text-muted-foreground">Excel workbook (.xlsx), a sheet per subject</p>
+            </div>
+          </header>
+
+          <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
+            {loaded && mapped.length > 0 && (
+              <UploadFigure
+                value={maps.length}
+                total={mapped.length}
+                unit={mapped.length === 1 ? 'subject' : 'subjects'}
+              />
+            )}
+
+            <p className="text-sm text-pretty text-muted-foreground">
+              Type a mark, or AB, or EX. A blank cell is left exactly as it is, and re-uploading a
+              corrected file updates the marks rather than duplicating them.
+            </p>
+
+            <Button
+              variant="outline"
+              className="mt-auto w-full"
+              disabled={!ready || busy !== null}
+              onClick={() => download('template')}
+            >
+              {busy === 'template' ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <Download className="size-4" aria-hidden />
+              )}
+              Download the workbook
+            </Button>
+          </div>
+        </section>
+
+        <UploadPanel
+          title="Bring it back"
+          description="Checked row by row against the enrolled students before anything is written."
+          className="flex flex-col"
+        >
+          <div className="flex flex-1 flex-col p-4 sm:p-5">
+            <UploadDropzone
+              inputRef={input}
+              accept=".xlsx"
+              compact
+              busy={busy === 'validate'}
+              disabled={busy !== null && busy !== 'validate'}
+              icon={file ? FileSpreadsheet : Upload}
+              title={
+                file ? <span className="break-all">{file.name}</span> : 'Drop the filled-in workbook here'
+              }
+              browseLabel={file ? 'choose a different file' : 'choose the filled file'}
+              meta="Excel .xlsx · nothing is saved yet"
+              onFiles={(files) => {
+                setFile(files[0] ?? null);
+                setPreview(null);
+              }}
+              /* A pick that comes back empty clears the file, as the bare
+                 input always did; the dropzone itself only reports a pick
+                 that holds something. */
+              inputProps={{
+                onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+                  if (!event.target.files?.length) {
+                    setFile(null);
+                    setPreview(null);
+                  }
+                },
+              }}
+            />
+          </div>
+
+          <UploadPanelFooter>
+            {file ? (
+              <span className="inline-flex min-w-0 flex-[1_1_12rem] items-center gap-1.5 text-xs text-muted-foreground">
+                <FileSpreadsheet className="size-3.5 shrink-0" aria-hidden />
+                <span className="truncate">{file.name}</span>
+              </span>
+            ) : (
+              <span className="text-xs text-muted-foreground">No file chosen yet</span>
+            )}
+            <Button
+              className="max-sm:w-full"
+              disabled={!file || busy !== null}
+              onClick={() => post('validate')}
+            >
+              {busy === 'validate' && <Loader2 className="size-4 animate-spin" aria-hidden />}
+              Check it
+            </Button>
+          </UploadPanelFooter>
+        </UploadPanel>
+      </div>
 
       {/* ---------------------------------------------- 3 — what it found */}
       {preview && (
-        <section className="surface-card overflow-hidden">
-          <StepHead
-            index={3}
-            title="What the file says"
-            hint="Checked row by row against the enrolled students. Nothing has been saved yet."
-          />
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-surface/40 px-4 py-3 sm:px-5">
-            <Figure n={preview.ready} label="ready to write" tone="good" />
-            <Figure n={preview.issues} label="rows with a problem" tone={preview.issues > 0 ? 'warn' : 'plain'} />
-            <Figure n={preview.unknown} label="rows nobody on this roll" tone={preview.unknown > 0 ? 'warn' : 'plain'} />
-
-            <div className="ml-auto flex flex-wrap items-center gap-2">
-              {preview.issues > 0 && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={busy !== null}
-                  onClick={() => download('errors')}
-                >
-                  {busy === 'errors' ? (
-                    <Loader2 className="mr-1.5 size-4 animate-spin" aria-hidden />
-                  ) : (
-                    <Download className="mr-1.5 size-4" aria-hidden />
-                  )}
-                  Error report
-                </Button>
-              )}
-              <Button
-                disabled={held || busy !== null || preview.ready === 0}
-                title={held ? heldReason : undefined}
-                onClick={() => post('commit')}
-              >
-                {busy === 'commit' ? (
-                  <Loader2 className="mr-1.5 size-4 animate-spin" aria-hidden />
-                ) : (
-                  <Check className="mr-1.5 size-4" aria-hidden />
-                )}
-                Import {preview.ready} row{preview.ready === 1 ? '' : 's'}
-              </Button>
-            </div>
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <StatCard
+              label="Ready to write"
+              value={preview.ready.toLocaleString()}
+              hint="Nothing has been saved yet"
+              icon={CheckCircle2}
+              tone={preview.ready > 0 ? 'success' : 'neutral'}
+              index={0}
+            />
+            <StatCard
+              label="Rows with a problem"
+              value={preview.issues.toLocaleString()}
+              hint={preview.messages.length > 0 ? 'Listed below, and in the error report' : undefined}
+              icon={AlertTriangle}
+              tone={preview.issues > 0 ? 'destructive' : 'neutral'}
+              index={1}
+            />
+            <StatCard
+              label="Rows for nobody on this roll"
+              value={preview.unknown.toLocaleString()}
+              icon={UserX}
+              tone={preview.unknown > 0 ? 'warning' : 'neutral'}
+              index={2}
+            />
           </div>
 
           {held && (
-            <p className="flex items-start gap-2 border-b border-warning/40 bg-warning/5 px-4 py-2.5 text-sm text-warning-foreground sm:px-5">
-              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>{heldReason}</span>
-            </p>
+            <UploadNotice tone="warning" icon={AlertTriangle}>
+              {heldReason}
+            </UploadNotice>
           )}
 
           {/* One row per sheet — which were found, and what each holds. */}
-          <ul className="divide-y divide-border/60">
-            {preview.subjects.map((subject) => (
-              <li
-                key={subject.label}
-                className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-2 text-sm sm:px-5"
-              >
-                <span className="font-medium">{subject.label}</span>
-                {subject.sheet && (
-                  <span className="text-xs text-muted-foreground">sheet “{subject.sheet}”</span>
-                )}
-                <span className="ml-auto text-xs tabular-nums">
-                  {subject.missing ? (
-                    <span className="text-muted-foreground">not in the file — left alone</span>
-                  ) : (
-                    <>
-                      <span className="font-medium">{subject.ready}</span>
-                      <span className="text-muted-foreground"> ready</span>
-                      {subject.issues > 0 && (
-                        <span className="text-warning-foreground">{` · ${subject.issues} to fix`}</span>
-                      )}
-                    </>
+          <UploadPanel
+            title="What the file says"
+            description="Checked row by row against the enrolled students. Nothing has been saved yet."
+            badge={`${preview.subjects.length} subject${preview.subjects.length === 1 ? '' : 's'}`}
+          >
+            <div
+              className={cn(
+                'grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-2.5 sm:px-5',
+                UPLOAD_HEAD,
+              )}
+            >
+              <span>Subject</span>
+              <span className="text-right">In the file</span>
+            </div>
+            <ul>
+              {preview.subjects.map((subject) => (
+                <li
+                  key={subject.label}
+                  className={cn(
+                    'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 text-sm sm:px-5',
+                    UPLOAD_ROW,
                   )}
-                </span>
-              </li>
-            ))}
-          </ul>
+                >
+                  <span className="min-w-0 break-words">
+                    <span className="block font-medium text-foreground">{subject.label}</span>
+                    {subject.sheet && (
+                      <span className="block text-xs text-muted-foreground">
+                        sheet “{subject.sheet}”
+                      </span>
+                    )}
+                  </span>
+                  {subject.missing ? (
+                    <span className="max-w-[12rem] text-right text-xs text-muted-foreground">
+                      not in the file — left alone
+                    </span>
+                  ) : (
+                    <span className="flex flex-wrap justify-end gap-1.5 text-xs font-medium tabular-nums">
+                      <span
+                        className={cn(
+                          'rounded-full px-2 py-0.5 whitespace-nowrap',
+                          subject.ready > 0
+                            ? 'bg-success-subtle text-success-strong'
+                            : 'bg-muted text-muted-foreground',
+                        )}
+                      >
+                        {subject.ready} ready
+                      </span>
+                      {subject.issues > 0 && (
+                        <span className="rounded-full bg-destructive-subtle px-2 py-0.5 whitespace-nowrap text-destructive">
+                          {subject.issues} to fix
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            {preview.skipped.length > 0 && (
+              <ul className="space-y-0.5 border-t border-border/70 bg-surface/60 px-4 py-2.5 text-xs text-muted-foreground sm:px-5">
+                {preview.skipped.map((entry) => (
+                  <li key={entry.label}>
+                    <span className="font-medium text-foreground">{entry.label}</span> — {entry.why}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </UploadPanel>
 
           {/*
             ── The part a dialog had no room for ─────────────────────────────
@@ -469,13 +602,12 @@ export function MarksUpload({
             up and guesses, which is exactly when they most need to read it.
           */}
           {preview.messages.length > 0 && (
-            <div className="border-t border-border">
-              <p className="flex items-center gap-2 bg-warning/5 px-4 py-2 text-sm font-medium text-warning-foreground sm:px-5">
-                <AlertTriangle className="size-4" aria-hidden />
-                {preview.messages.length} row
-                {preview.messages.length === 1 ? '' : 's'} will not be written
-              </p>
-              <Table>
+            <UploadPanel
+              title="Rows that will not be written"
+              badge={`${preview.messages.length} row${preview.messages.length === 1 ? '' : 's'}`}
+              tone="danger"
+            >
+              <Table className="min-w-[36rem]" scrollLabel="Rows that will not be written">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-24 pl-4 sm:pl-5">Row</TableHead>
@@ -493,37 +625,63 @@ export function MarksUpload({
                   ))}
                 </TableBody>
               </Table>
-            </div>
+            </UploadPanel>
           )}
 
-          {preview.skipped.length > 0 && (
-            <ul className="border-t border-border px-4 py-2 text-xs text-muted-foreground sm:px-5">
-              {preview.skipped.map((entry) => (
-                <li key={entry.label}>
-                  <span className="font-medium">{entry.label}</span> — {entry.why}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          {/* The decision travels with the scroll, so on a file with forty bad
+              rows the import button is not a screen and a half below the
+              figures it follows from. `bottom` clears the dock navigation. */}
+          <div className="sticky bottom-[var(--app-dock-inset,0px)] z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t-2 border-gold bg-paper px-4 py-3 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6">
+            {file && (
+              <span className="inline-flex min-w-0 flex-[1_1_12rem] items-center gap-1.5 text-sm text-muted-foreground">
+                <FileSpreadsheet className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">{file.name}</span>
+              </span>
+            )}
+
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {preview.issues > 0 && (
+                <Button
+                  variant="outline"
+                  disabled={busy !== null}
+                  onClick={() => download('errors')}
+                >
+                  {busy === 'errors' ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                  ) : (
+                    <Download className="size-4" aria-hidden />
+                  )}
+                  Error report
+                </Button>
+              )}
+              <Button
+                disabled={held || busy !== null || preview.ready === 0}
+                title={held ? heldReason : undefined}
+                onClick={() => post('commit')}
+              >
+                {busy === 'commit' ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                ) : (
+                  <Check className="size-4" aria-hidden />
+                )}
+                Import {preview.ready} row{preview.ready === 1 ? '' : 's'}
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* ---------------------------------------------------- The history */}
-      <section className="surface-card overflow-hidden">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface/40 px-4 py-2.5 sm:px-5">
-          <History className="size-4 text-muted-foreground" aria-hidden />
-          <p className="text-sm font-semibold">Imports so far</p>
-          <p className="text-xs text-muted-foreground">
-            One line per workbook, newest first. Kept on the audit trail, which nothing can edit.
-          </p>
-        </div>
-
+      <UploadPanel
+        title="Imports so far"
+        description="One line per workbook, newest first. Kept on the audit trail, which nothing can edit."
+      >
         {history.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-muted-foreground sm:px-5">
+          <UploadEmpty icon={History} title="No imports yet">
             No marks have been imported from a workbook yet.
-          </p>
+          </UploadEmpty>
         ) : (
-          <Table>
+          <Table className="min-w-[44rem]" scrollLabel="Imports so far">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-48 pl-4 sm:pl-5">When</TableHead>
@@ -546,22 +704,7 @@ export function MarksUpload({
             </TableBody>
           </Table>
         )}
-      </section>
-    </div>
-  );
-}
-
-function StepHead({ index, title, hint }: { index: number; title: string; hint: string }) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface/40 px-4 py-2.5 sm:px-5">
-      <span
-        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary-strong tabular-nums"
-        aria-hidden
-      >
-        {index}
-      </span>
-      <p className="text-sm font-semibold">{title}</p>
-      <p className="min-w-0 text-xs text-muted-foreground">{hint}</p>
+      </UploadPanel>
     </div>
   );
 }
@@ -570,23 +713,6 @@ function Caption({ children }: { children: React.ReactNode }) {
   return (
     <span className="mb-1 block text-[0.6875rem] font-semibold tracking-[0.055em] text-muted-foreground uppercase">
       {children}
-    </span>
-  );
-}
-
-function Figure({ n, label, tone }: { n: number; label: string; tone: 'good' | 'warn' | 'plain' }) {
-  return (
-    <span className="inline-flex items-baseline gap-1.5">
-      <span
-        className={cn(
-          'text-lg font-semibold tabular-nums',
-          tone === 'good' && n > 0 && 'text-success-strong',
-          tone === 'warn' && 'text-warning-foreground',
-        )}
-      >
-        {n}
-      </span>
-      <span className="text-xs text-muted-foreground">{label}</span>
     </span>
   );
 }

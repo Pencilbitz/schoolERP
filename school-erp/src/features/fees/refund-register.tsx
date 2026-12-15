@@ -184,7 +184,7 @@ function RefundRow({
     <LedgerRow
       full
       className={cn(
-        waiting && 'border-l-2 border-l-warning bg-warning-subtle/20',
+        waiting && 'bg-warning-subtle/20',
         refund.status === 'rejected' && 'bg-muted/25',
       )}
     >

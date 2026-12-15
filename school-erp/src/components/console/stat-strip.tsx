@@ -126,24 +126,26 @@ function StatTile({
 
   const body = (
     <>
-      <div className="h-[3px] w-full" style={crown(hue)} aria-hidden />
+      <span className="absolute top-0 left-4 h-[3px] w-10" style={crown(hue)} aria-hidden />
 
       <div className="flex flex-1 flex-col gap-2 p-4">
         {/* `min-h-8` on the caption, not just on the chip: a label that wraps
             to two lines ("Schools on a plan") would otherwise push its own
             figure down, and a row of tiles whose numbers sit at four different
             heights reads as four unrelated cards. */}
-        <div className="flex min-h-8 items-center gap-2.5">
+        <div className="flex min-h-8 items-start gap-2.5">
+          <p className="line-clamp-2 min-w-0 flex-1 text-[0.8125rem] leading-snug font-medium break-words text-muted-foreground">
+            {item.label}
+          </p>
           {Icon && (
             <span
-              className="nav-chip flex size-8 shrink-0 items-center justify-center rounded-md"
+              className="nav-chip flex size-7 shrink-0 items-center justify-center"
               style={chip(hue)}
               aria-hidden
             >
               <Icon className="size-4" />
             </span>
           )}
-          <p className="eyebrow line-clamp-2 min-w-0 flex-1 break-words">{item.label}</p>
           {item.href && (
             <ArrowRight
               className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
@@ -187,12 +189,12 @@ function StatTile({
   const shell = item.href ? (
     <Link
       href={item.href}
-      className="surface-card surface-lift group flex h-full flex-col overflow-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="surface-card surface-lift group relative flex h-full flex-col overflow-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       {body}
     </Link>
   ) : (
-    <div className="surface-card flex h-full flex-col overflow-hidden">{body}</div>
+    <div className="surface-card relative flex h-full flex-col overflow-hidden">{body}</div>
   );
 
   if (!animate) return shell;
