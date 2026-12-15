@@ -17,7 +17,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AutoNumberField, type NumberingMode } from '@/components/shared/auto-number-field';
 import { Form } from '@/components/ui/form';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import {
   FieldGroup,
@@ -28,8 +27,8 @@ import {
 } from '@/components/shared/form-fields';
 import { checkCustomFields } from '@/features/custom-fields/check-on-submit';
 import { checkRequiredFields } from '@/features/custom-fields/check-required';
-import { FormPanel, FormSectionNav } from '@/components/shared/form-shell';
-import { LayoutFieldGroup, type FieldSubgroup } from '@/features/custom-fields/layout-fields';
+import { LayoutSteps, stepsBarClass, useSteps } from '@/features/custom-fields/layout-steps';
+import type { FieldSubgroup } from '@/features/custom-fields/layout-fields';
 import type { ResolvedField, ResolvedGroup } from '@/features/custom-fields/layout';
 import {
   BLOOD_GROUP_OPTIONS,
@@ -157,24 +156,11 @@ export function StudentForm({
 }: StudentFormProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [tab, setTab] = useState(layout[0]?.key ?? 'core');
+  const steps = useSteps(layout.map((group) => group.key), 'one');
   const formRef = useRef<HTMLFormElement>(null);
 
   // A promoted row is last year's history: visible, never editable.
   const readOnly = !canEdit || Boolean(student?.promoted);
-
-  /**
-   * Switch sections and go back to the top of the new one.
-   *
-   * Only for the footer buttons. Somebody pressing Next has just read to the
-   * bottom of a tall section, and leaving them at that scroll position drops
-   * them into the middle of the next one — or, when the next section is
-   * shorter, onto blank space below its end.
-   */
-  function moveToSection(key: string) {
-    setTab(key);
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 
   const form = useForm<StudentInput>({
     resolver: zodResolver(studentSchema),
@@ -420,8 +406,6 @@ export function StudentForm({
 
   // A layout that lost the open tab — a section renamed or removed under a stale
   // page — falls back to the first rather than rendering an empty panel.
-  const activeTab = layout.some((group) => group.key === tab) ? tab : (layout[0]?.key ?? '');
-
   /** The section a field lives in, so a validation failure can open its tab. */
   function tabHolding(source: string, key: string) {
     return layout.find((group) =>
@@ -472,7 +456,7 @@ export function StudentForm({
   function onInvalid(failures: FieldErrors<StudentInput>) {
     const invalid = groupsWithErrors(layout, failures);
     const first = layout.find((group) => invalid.has(group.key));
-    if (first) setTab(first.key);
+    if (first) steps.pick(first.key);
   }
 
   function onSubmit(values: StudentInput) {
@@ -482,7 +466,7 @@ export function StudentForm({
     if (!checkCustomFields(form, customFields)) {
       const failed = Object.keys(form.formState.errors.custom_fields ?? {})[0];
       const target = failed ? tabHolding('custom', failed) : undefined;
-      if (target) setTab(target);
+      if (target) steps.pick(target);
       return;
     }
 
@@ -494,7 +478,7 @@ export function StudentForm({
         missing.firstSource && missing.firstKey
           ? tabHolding(missing.firstSource, missing.firstKey)
           : undefined;
-      if (target) setTab(target);
+      if (target) steps.pick(target);
       return;
     }
 
@@ -541,103 +525,17 @@ export function StudentForm({
           </div>
         )}
 
-        <Tabs value={activeTab} onValueChange={setTab}>
-          {/*
-            Two columns from `xl`, one below it. The student record is the same
-            object the admission form captures — a school's own list of sections,
-            each holding a school's own list of fields — and it navigates the
-            same way: a rail beside the fields rather than a strip above them,
-            which at eight sections is a scrolling row where the section you
-            want is off the side and the one you are on may be too.
-
-            The rail is `sticky` because a section can be seventeen hundred
-            pixels tall, and a map that scrolls off the top of the screen is a
-            map you have to go back for. `items-start` is what lets it stick — a
-            stretched grid item is as tall as the row and has nothing to slide
-            within. It sticks BELOW the app header, which is `sticky top-0 z-40`
-            and 3.5rem tall; the rail carries no z-index of its own, so pinning
-            it at `top-4` would slide it underneath. The height cap and its own
-            scrollbar are for a school with more sections than fit the screen:
-            without them the last one is unreachable while the rail is pinned.
-          */}
-          <div className="grid gap-5 xl:grid-cols-[15rem_minmax(0,1fr)] xl:items-start">
-            <div className="min-w-0 xl:sticky xl:top-[4.5rem] xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:overscroll-contain">
-              <FormSectionNav sections={sections} />
-            </div>
-
-            <div className="min-w-0">
-              {layout.map((group, index) => {
-                const previous = layout[index - 1];
-                const next = layout[index + 1];
-
-                return (
-                  <TabsContent key={group.key} value={group.key}>
-                    <FormPanel
-                      index={index}
-                      total={layout.length}
-                      title={group.title}
-                      description={group.description}
-                      footer={
-                        (previous || next) && (
-                          <div className="flex items-center justify-between gap-2">
-                            {/*
-                              Both slots are always occupied — an empty span
-                              holds the first section's missing Back button — so
-                              Next does not slide to the left edge on section one
-                              and back to the right on section two. A control
-                              that moves is a control you have to look for.
-                            */}
-                            {previous ? (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="max-w-[45%] gap-1 text-muted-foreground hover:text-foreground"
-                                onClick={() => moveToSection(previous.key)}
-                              >
-                                <ChevronLeft className="size-4 shrink-0" aria-hidden />
-                                <span className="truncate">{previous.title}</span>
-                              </Button>
-                            ) : (
-                              <span aria-hidden />
-                            )}
-
-                            {next ? (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="max-w-[55%] gap-1 font-medium"
-                                onClick={() => moveToSection(next.key)}
-                              >
-                                <span className="truncate">Next: {next.title}</span>
-                                <ChevronRight className="size-4 shrink-0" aria-hidden />
-                              </Button>
-                            ) : (
-                              <span aria-hidden />
-                            )}
-                          </div>
-                        )
-                      }
-                    >
-                      <LayoutFieldGroup
-                        control={form.control}
-                        group={group}
-                        slots={slots}
-                        disabled={readOnly}
-                        // The panel header has already printed the section
-                        // title. The same words twice, four lines apart, read as
-                        // a rendering fault rather than as emphasis.
-                        heading={false}
-                        subgroupOf={subgroupOf}
-                      />
-                    </FormPanel>
-                  </TabsContent>
-                );
-              })}
-            </div>
-          </div>
-        </Tabs>
+        <LayoutSteps
+          control={form.control}
+          layout={layout}
+          isRequired={isRequired}
+          invalid={groupsWithErrors(layout, errors)}
+          slots={slots}
+          disabled={readOnly}
+          subgroupOf={subgroupOf}
+          columns={3}
+          steps={steps}
+        />
 
         {/*
          * Stuck to the bottom of the viewport, because the Parents section is
@@ -652,7 +550,7 @@ export function StudentForm({
          * into view. The layout publishes the height; this reads it, and falls
          * back to zero for the modes that have no dock.
          */}
-        <div className="sticky bottom-[var(--app-dock-inset,0px)] z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background px-4 py-3 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6">
+        <div className={`sticky bottom-[calc(var(--app-dock-inset,0px)+0.75rem)] z-20 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-border bg-card px-5 py-3 shadow-lg sm:px-6 ${stepsBarClass(3)}`}>
           {/* Hidden on a phone, where the bar has room for the buttons and
               nothing else, and where wrapping this onto its own line pushes Save
               down twice as far. The asterisks on the rail say the same thing and

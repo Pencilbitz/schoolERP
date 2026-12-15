@@ -23,14 +23,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { AutoNumberField, type NumberingMode } from '@/components/shared/auto-number-field';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { SelectField, TextField, type Option } from '@/components/shared/form-fields';
 import { checkCustomFields } from '@/features/custom-fields/check-on-submit';
 import { checkRequiredFields } from '@/features/custom-fields/check-required';
-import { FormPanel, FormSectionNav, type FormSection } from '@/components/shared/form-shell';
-import { LayoutFieldGroup } from '@/features/custom-fields/layout-fields';
+import type { FormSection } from '@/components/shared/form-shell';
+import { LayoutSteps, stepsBarClass, useSteps } from '@/features/custom-fields/layout-steps';
 import type { ResolvedField, ResolvedGroup } from '@/features/custom-fields/layout';
 import { GENDER_OPTIONS } from '@/features/students/fields';
 import {
@@ -112,20 +111,11 @@ export function StaffForm({
 }: StaffFormProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [tab, setTab] = useState(layout[0]?.key ?? 'core');
+  const steps = useSteps(
+    [...layout.map((group) => group.key), ...(staff ? ['documents'] : [])],
+    'one',
+  );
   const formRef = useRef<HTMLFormElement>(null);
-
-  /**
-   * Switch sections and go back to the top of the new one.
-   *
-   * Only for the footer buttons. Somebody pressing Next has just read to the
-   * bottom of a tall section, and leaving them at that scroll position drops
-   * them into the middle of the next one.
-   */
-  function moveToSection(key: string) {
-    setTab(key);
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 
   const form = useForm<StaffInput>({
     resolver: zodResolver(staffSchema),
@@ -325,11 +315,6 @@ export function StaffForm({
     ),
   };
 
-  const activeTab =
-    layout.some((group) => group.key === tab) || tab === 'documents'
-      ? tab
-      : (layout[0]?.key ?? '');
-
   function tabHolding(source: string, key: string) {
     return layout.find((group) =>
       group.fields.some((field) => field.source === source && field.key === key),
@@ -386,7 +371,7 @@ export function StaffForm({
   function onInvalid(failures: FieldErrors<StaffInput>) {
     const invalid = groupsWithErrors(layout, failures);
     const first = layout.find((group) => invalid.has(group.key));
-    if (first) setTab(first.key);
+    if (first) steps.pick(first.key);
   }
 
   function onSubmit(values: StaffInput) {
@@ -396,7 +381,7 @@ export function StaffForm({
     if (!checkCustomFields(form, customFields)) {
       const failed = Object.keys(form.formState.errors.custom_fields ?? {})[0];
       const target = failed ? tabHolding('custom', failed) : undefined;
-      if (target) setTab(target);
+      if (target) steps.pick(target);
       return;
     }
 
@@ -406,7 +391,7 @@ export function StaffForm({
         missing.firstSource && missing.firstKey
           ? tabHolding(missing.firstSource, missing.firstKey)
           : undefined;
-      if (target) setTab(target);
+      if (target) steps.pick(target);
       return;
     }
 
@@ -439,96 +424,43 @@ export function StaffForm({
         className="scroll-mt-20 space-y-5"
         noValidate
       >
-        <Tabs value={activeTab} onValueChange={setTab}>
-          {/*
-            Two columns from `xl`, one below it — the arrangement the student
-            record already uses, and for the same reason: a staff record is
-            seven sections, which is past the width a tab strip can hold without
-            becoming a scrolling row where the section you want is off the side
-            and the one you are on may be too.
-
-            The rail is `sticky` below the 3.5rem app header, with its own
-            scrollbar for a school that has added sections of its own.
-          */}
-          <div className="grid gap-5 xl:grid-cols-[15rem_minmax(0,1fr)] xl:items-start">
-            <div className="min-w-0 xl:sticky xl:top-[4.5rem] xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:overscroll-contain">
-              <FormSectionNav sections={sections} />
-            </div>
-
-            <div className="min-w-0">
-              {layout.map((group, index) => (
-                <TabsContent key={group.key} value={group.key}>
-                  <FormPanel
-                    index={index}
-                    total={sections.length}
-                    title={group.title}
-                    description={group.description}
-                    // A one-section layout has nowhere to go, and `footer` is
-                    // truthy even when the component inside it renders null —
-                    // which would leave an empty bordered strip under the
-                    // fields. So the decision is made here, not in there.
-                    footer={
-                      sections.length > 1 ? (
-                        <SectionFooter
-                          previous={sections[index - 1]}
-                          next={sections[index + 1]}
-                          onMove={moveToSection}
-                        />
-                      ) : undefined
-                    }
-                  >
-                    <div className="space-y-6">
-                      <LayoutFieldGroup
-                        control={form.control}
-                        group={group}
-                        slots={slots}
-                        disabled={!canEdit}
-                        // The panel header has already printed the section
-                        // title. The same words twice, four lines apart, read
-                        // as a rendering fault rather than as emphasis.
-                        heading={false}
-                      />
-
-                      {group.key === layout[0]?.key && staff?.login_enabled && (
-                        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-success/40 bg-success/5 px-4 py-3 text-sm">
-                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-success/15 text-success-strong">
-                            <KeyRound className="size-4" aria-hidden />
-                          </span>
-                          <span className="min-w-0">
-                            Signs in with the username <strong>{staff.username}</strong>.
-                          </span>
-                          <Badge variant="outline" className="ml-auto border-success/40 text-success-strong">
-                            Login active
-                          </Badge>
-                        </div>
-                      )}
-                    </div>
-                  </FormPanel>
-                </TabsContent>
-              ))}
-
-              {staff && (
-                <TabsContent value="documents">
-                  <FormPanel
-                    index={layout.length}
-                    total={sections.length}
-                    title="Documents"
-                    description="Certificates, ID proofs and contracts held against this record."
-                    footer={
-                      <SectionFooter
-                        previous={sections[layout.length - 1]}
-                        next={undefined}
-                        onMove={moveToSection}
-                      />
-                    }
-                  >
-                    <StaffDocuments staff={staff} canEdit={canEdit} />
-                  </FormPanel>
-                </TabsContent>
-              )}
-            </div>
-          </div>
-        </Tabs>
+        <LayoutSteps
+          control={form.control}
+          layout={layout}
+          isRequired={isRequired}
+          invalid={groupsWithErrors(layout, errors)}
+          slots={slots}
+          disabled={!canEdit}
+          columns={3}
+          steps={steps}
+          extra={
+            staff
+              ? [
+                  {
+                    key: 'documents',
+                    title: 'Documents',
+                    description: 'Certificates, ID proofs and contracts held against this record.',
+                    body: <StaffDocuments staff={staff} canEdit={canEdit} />,
+                  },
+                ]
+              : []
+          }
+          after={(group) =>
+            group.key === layout[0]?.key && staff?.login_enabled ? (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-success/40 bg-success/5 px-4 py-3 text-sm">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-success/15 text-success-strong">
+                  <KeyRound className="size-4" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  Signs in with the username <strong>{staff.username}</strong>.
+                </span>
+                <Badge variant="outline" className="ml-auto border-success/40 text-success-strong">
+                  Login active
+                </Badge>
+              </div>
+            ) : null
+          }
+        />
 
         {/*
          * Stuck to the bottom of the viewport, because a staff section can be
@@ -540,7 +472,7 @@ export function StaffForm({
          * school using the dock navigation has a `fixed` bar across the foot of
          * the window, and a plain `bottom-0` would put Save underneath it.
          */}
-        <div className="sticky bottom-[var(--app-dock-inset,0px)] z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background px-4 py-3 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6">
+        <div className={`sticky bottom-[calc(var(--app-dock-inset,0px)+0.75rem)] z-20 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-border bg-card px-5 py-3 shadow-lg sm:px-6 ${stepsBarClass(3)}`}>
           {/* Hidden on a phone, where the bar has room for the buttons and
               nothing else. The asterisks on the rail say the same thing. */}
           <div className="mr-auto hidden items-center gap-3 sm:flex">
@@ -594,61 +526,6 @@ export function StaffForm({
         </div>
       </form>
     </Form>
-  );
-}
-
-/**
- * The strip under a section's fields: the way to the one before and the one
- * after.
- *
- * Both slots are always occupied — an empty span holds the first section's
- * missing Back button — so Next does not slide to the left edge on section one
- * and back to the right on section two. A control that moves is a control you
- * have to look for.
- */
-function SectionFooter({
-  previous,
-  next,
-  onMove,
-}: {
-  previous?: { key: string; title: string };
-  next?: { key: string; title: string };
-  onMove: (key: string) => void;
-}) {
-  if (!previous && !next) return null;
-
-  return (
-    <div className="flex items-center justify-between gap-2">
-      {previous ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="max-w-[45%] gap-1 text-muted-foreground hover:text-foreground"
-          onClick={() => onMove(previous.key)}
-        >
-          <ChevronLeft className="size-4 shrink-0" aria-hidden />
-          <span className="truncate">{previous.title}</span>
-        </Button>
-      ) : (
-        <span aria-hidden />
-      )}
-
-      {next ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="max-w-[55%] gap-1 font-medium"
-          onClick={() => onMove(next.key)}
-        >
-          <span className="truncate">Next: {next.title}</span>
-          <ChevronRight className="size-4 shrink-0" aria-hidden />
-        </Button>
-      ) : (
-        <span aria-hidden />
-      )}
-    </div>
   );
 }
 

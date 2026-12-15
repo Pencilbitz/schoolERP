@@ -20,7 +20,6 @@ import { useForm, type FieldErrors, type Path } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
   DateField,
   SelectField,
@@ -31,14 +30,11 @@ import {
 import { checkCustomFields } from "@/features/custom-fields/check-on-submit";
 import { checkRequiredFields } from "@/features/custom-fields/check-required";
 import {
-  FormPanel,
-  FormSectionNav,
-  sectionIcon,
-} from "@/components/shared/form-shell";
-import {
-  LayoutFieldGroup,
-  type FieldSubgroup,
-} from "@/features/custom-fields/layout-fields";
+  LayoutSteps,
+  stepsBarClass,
+  useSteps,
+} from "@/features/custom-fields/layout-steps";
+import type { FieldSubgroup } from "@/features/custom-fields/layout-fields";
 import type {
   ResolvedField,
   ResolvedGroup,
@@ -230,37 +226,17 @@ export function EnquiryForm({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [tab, setTab] = useState(layout[0]?.key ?? "core");
   const formRef = useRef<HTMLFormElement>(null);
 
   /*
-    A new record is short enough to read in one go, so every section is on the
-    page. An existing record carries far more and keeps its tabs.
+    A new record is short enough to read in one go, so every card starts open.
+    An existing record carries far more: one section at a time, as before.
   */
   const onePage = !enquiry;
-
-  /** Bring a section that has just refused the save into view. */
-  function showSection(key: string) {
-    setTab(key);
-    if (onePage) {
-      document
-        .getElementById(`section-${key}`)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-
-  /**
-   * Switch sections and go back to the top of the new one.
-   *
-   * Only for the footer buttons. Somebody pressing Next has just read to the
-   * bottom of a tall section, and leaving them at that scroll position drops
-   * them into the middle of the next one — or, when the next section is
-   * shorter, onto blank space below its end.
-   */
-  function moveToSection(key: string) {
-    setTab(key);
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  const steps = useSteps(
+    [...layout.map((group) => group.key), ...(seat ? [SEAT_SECTION] : [])],
+    onePage ? "all" : "one",
+  );
 
   const form = useForm<EnquiryInput>({
     resolver: zodResolver(enquiryFormSchema),
@@ -359,6 +335,9 @@ export function EnquiryForm({
     disabled: !canEdit,
   });
 
+  // A third column would break the two-column cards of a new enquiry.
+  const fullRow = onePage ? "sm:col-span-2" : "sm:col-span-2 lg:col-span-3";
+
   /**
    * `status` has no slot on purpose: a new record's stage is decided by the
    * button that opened this screen and an existing one's is moved by the
@@ -453,7 +432,7 @@ export function EnquiryForm({
       <TextAreaField
         {...col("address", "Address")}
         rows={2}
-        className="sm:col-span-2 lg:col-span-3"
+        className={fullRow}
       />
     ),
     follow_up_date: (
@@ -465,15 +444,10 @@ export function EnquiryForm({
       <TextAreaField
         {...col("notes", "Notes")}
         rows={2}
-        className="sm:col-span-2 lg:col-span-3"
+        className={fullRow}
       />
     ),
   };
-
-  const activeTab =
-    layout.some((group) => group.key === tab) || (seat && tab === SEAT_SECTION)
-      ? tab
-      : (layout[0]?.key ?? "");
 
   function tabHolding(source: string, key: string) {
     return layout.find((group) =>
@@ -563,7 +537,7 @@ export function EnquiryForm({
   function onInvalid(failures: FieldErrors<EnquiryInput>) {
     const invalid = groupsWithErrors(layout, failures);
     const first = layout.find((group) => invalid.has(group.key));
-    if (first) showSection(first.key);
+    if (first) steps.pick(first.key);
   }
 
   function onSubmit(values: EnquiryInput) {
@@ -573,7 +547,7 @@ export function EnquiryForm({
     if (!checkCustomFields(form, customFields)) {
       const failed = Object.keys(form.formState.errors.custom_fields ?? {})[0];
       const target = failed ? tabHolding("custom", failed) : undefined;
-      if (target) showSection(target);
+      if (target) steps.pick(target);
       return;
     }
 
@@ -583,7 +557,7 @@ export function EnquiryForm({
         missing.firstSource && missing.firstKey
           ? tabHolding(missing.firstSource, missing.firstKey)
           : undefined;
-      if (target) showSection(target);
+      if (target) steps.pick(target);
       return;
     }
 
@@ -598,7 +572,7 @@ export function EnquiryForm({
     if (ageProblemOnSubmit) {
       form.setError("dob", { type: "manual", message: ageProblemOnSubmit });
       const target = tabHolding("column", "dob");
-      if (target) showSection(target);
+      if (target) steps.pick(target);
       return;
     }
 
@@ -637,225 +611,51 @@ export function EnquiryForm({
         className="scroll-mt-20 space-y-6"
         noValidate
       >
-        {onePage ? (
-          <div className="surface-card divide-y divide-border overflow-hidden">
-            {layout.map((group) => {
-              const summary = sections.find((entry) => entry.key === group.key);
-
-              return (
-                <section
-                  key={group.key}
-                  id={`section-${group.key}`}
-                  aria-labelledby={`section-${group.key}-title`}
-                  className="grid scroll-mt-20 gap-5 p-5 sm:p-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8"
-                >
-                  <header className="flex items-start gap-3">
-                    <span
-                      className={
-                        summary?.invalid
-                          ? "flex size-10 shrink-0 items-center justify-center rounded-lg bg-destructive-subtle text-destructive"
-                          : "flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-                      }
-                      aria-hidden
-                    >
-                      {sectionIcon(group.title)}
-                    </span>
-                    <div className="min-w-0">
-                      <h3
-                        id={`section-${group.key}-title`}
-                        className="text-[0.9375rem] leading-snug font-semibold break-words"
-                      >
-                        {group.title}
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed break-words text-muted-foreground">
-                        {group.description ??
-                          (summary?.required ? "Has required fields" : "Optional")}
-                      </p>
-                    </div>
-                  </header>
-
-                  <div className="min-w-0">
-                    <LayoutFieldGroup
-                      control={form.control}
-                      group={group}
-                      slots={slots}
-                      disabled={!canEdit}
-                      heading={false}
-                      subgroupOf={subgroupOf}
-                    />
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        ) : (
-        <Tabs value={activeTab} onValueChange={setTab}>
-          {/*
-            Two columns from `xl`, one below it. The rail is `sticky` because
-            the section it navigates can be seventeen hundred pixels tall: a map
-            that scrolls off the top of the screen is a map you have to go back
-            for. `items-start` is what lets it stick — a stretched grid item is
-            as tall as the row and has nothing to slide within.
-
-            It sticks BELOW the header, not at the top of the window. The app
-            header is `sticky top-0 z-40` and 3.5rem tall, and this rail carries
-            no z-index of its own, so pinning it at `top-4` slid it underneath —
-            "About the student" disappeared behind the header the moment the
-            page moved, which is the one row somebody scrolling back up is
-            looking for. 4.5rem is the header plus the gap it deserves.
-
-            The height cap and its own scrollbar are for the case this rail was
-            built for: a school with enough sections that the column is taller
-            than the screen. Without it the last section is unreachable while
-            the rail is stuck, because a stuck element does not scroll with the
-            page it is pinned to.
-          */}
-          <div className="grid gap-5 xl:grid-cols-[15rem_minmax(0,1fr)] xl:items-start">
-            <div className="min-w-0 xl:sticky xl:top-[4.5rem] xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:overscroll-contain">
-              <FormSectionNav sections={sections} />
-            </div>
-
-            <div className="min-w-0 space-y-0">
-              {layout.map((group, index) => {
-                const previous = layout[index - 1];
-                // The seat section sits after the last arranged group, so the
-                // last group's Next has somewhere to go rather than being the
-                // one dead end on a form that otherwise walks end to end.
-                const next =
-                  layout[index + 1] ??
-                  (seat ? { key: SEAT_SECTION, title: "Fees & transport" } : undefined);
-
-                return (
-                  <TabsContent key={group.key} value={group.key}>
-                    <FormPanel
-                      index={index}
-                      total={layout.length}
-                      title={group.title}
-                      description={group.description}
-                      footer={
-                        (previous || next) && (
-                          <div className="flex items-center justify-between gap-2">
-                            {/*
-                          Both slots are always occupied — an empty span holds
-                          the first section's missing Back button — so Next does
-                          not slide to the left edge on section one and back to
-                          the right on section two. A control that moves is a
-                          control you have to look for.
-                        */}
-                            {previous ? (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="max-w-[45%] gap-1 text-muted-foreground hover:text-foreground"
-                                onClick={() => moveToSection(previous.key)}
-                              >
-                                <ChevronLeft
-                                  className="size-4 shrink-0"
-                                  aria-hidden
-                                />
-                                <span className="truncate">
-                                  {previous.title}
-                                </span>
-                              </Button>
-                            ) : (
-                              <span aria-hidden />
-                            )}
-
-                            {next ? (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="max-w-[55%] gap-1 font-medium"
-                                onClick={() => moveToSection(next.key)}
-                              >
-                                <span className="truncate">
-                                  Next: {next.title}
-                                </span>
-                                <ChevronRight
-                                  className="size-4 shrink-0"
-                                  aria-hidden
-                                />
-                              </Button>
-                            ) : (
-                              <span aria-hidden />
-                            )}
-                          </div>
-                        )
-                      }
-                    >
-                      <LayoutFieldGroup
+        <LayoutSteps
+          control={form.control}
+          layout={layout}
+          isRequired={isRequired}
+          invalid={groupsWithErrors(layout, errors)}
+          slots={slots}
+          disabled={!canEdit}
+          subgroupOf={subgroupOf}
+          columns={onePage ? 2 : 3}
+          steps={steps}
+          extra={
+            seat
+              ? [
+                  {
+                    key: SEAT_SECTION,
+                    title: "Fees & transport",
+                    description:
+                      "What this child will be billed, and whether they travel by bus.",
+                    body: (
+                      <SeatFields
                         control={form.control}
-                        group={group}
-                        slots={slots}
-                        disabled={!canEdit}
-                        heading={false}
-                        subgroupOf={subgroupOf}
-                      />
-                    </FormPanel>
-                  </TabsContent>
-                );
-              })}
-
-              {/*
-                Fees & transport — the one section built here rather than
-                arranged by the school. See `SEAT_SECTION`.
-              */}
-              {seat && (
-                <TabsContent value={SEAT_SECTION}>
-                  <FormPanel
-                    index={layout.length}
-                    total={layout.length + 1}
-                    title="Fees & transport"
-                    description="What this child will be billed, and whether they travel by bus. This is applied to the student record as soon as the admission is confirmed."
-                    footer={
-                      layout.length > 0 && (
-                        <div className="flex items-center justify-between gap-2">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="max-w-[45%] gap-1 text-muted-foreground hover:text-foreground"
-                            onClick={() => moveToSection(layout[layout.length - 1].key)}
-                          >
-                            <ChevronLeft className="size-4 shrink-0" aria-hidden />
-                            <span className="truncate">
-                              {layout[layout.length - 1].title}
-                            </span>
-                          </Button>
-                          <span aria-hidden />
-                        </div>
-                      )
-                    }
-                  >
-                    <SeatFields
-                      control={form.control}
-                      watch={form.watch}
-                      options={seat}
-                      canEdit={canEdit}
-                      onToggleHead={(headId, taken) => {
-                        const current =
-                          (form.getValues(
+                        watch={form.watch}
+                        options={seat}
+                        canEdit={canEdit}
+                        onToggleHead={(headId, taken) => {
+                          const current =
+                            (form.getValues(
+                              "optional_fee_type_ids" as Path<EnquiryInput>,
+                            ) as string[] | undefined) ?? [];
+                          const next = taken
+                            ? [...new Set([...current, headId])]
+                            : current.filter((id) => id !== headId);
+                          form.setValue(
                             "optional_fee_type_ids" as Path<EnquiryInput>,
-                          ) as string[] | undefined) ?? [];
-                        const next = taken
-                          ? [...new Set([...current, headId])]
-                          : current.filter((id) => id !== headId);
-                        form.setValue(
-                          "optional_fee_type_ids" as Path<EnquiryInput>,
-                          next as never,
-                          { shouldDirty: true },
-                        );
-                      }}
-                    />
-                  </FormPanel>
-                </TabsContent>
-              )}
-            </div>
-          </div>
-        </Tabs>
-        )}
+                            next as never,
+                            { shouldDirty: true },
+                          );
+                        }}
+                      />
+                    ),
+                  },
+                ]
+              : []
+          }
+        />
 
         {canEdit && (
           /*
@@ -872,13 +672,7 @@ export function EnquiryForm({
            * scroll it into view. The layout publishes the height; this reads
            * it, and falls back to zero for the two modes that have no dock.
            */
-          <div
-            className={
-              onePage
-                ? "sticky bottom-[calc(var(--app-dock-inset,0px)+0.75rem)] z-20 flex flex-wrap items-center justify-end gap-2 rounded-xl border border-border bg-card px-5 py-3 shadow-lg sm:px-6"
-                : "sticky bottom-[var(--app-dock-inset,0px)] z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background px-4 py-3 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6"
-            }
-          >
+          <div className={`sticky bottom-[calc(var(--app-dock-inset,0px)+0.75rem)] z-20 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-border bg-card px-5 py-3 shadow-lg sm:px-6 ${stepsBarClass(onePage ? 2 : 3)}`}>
             {requiredTotal > 0 && (
               // Hidden on a phone, where the bar has room for the buttons and
               // nothing else, and where wrapping it onto its own line pushes
