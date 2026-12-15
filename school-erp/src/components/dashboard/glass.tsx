@@ -29,7 +29,7 @@ import { cn } from '@/lib/utils';
  * it are what make the blur visible at all. One per page, around everything.
  */
 export function DashField({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('aurora space-y-5', className)}>{children}</div>;
+  return <div className={cn('aurora space-y-7', className)}>{children}</div>;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -254,12 +254,15 @@ export function DashBand(props: DashBandProps) {
   // `foldKey` and `folded` are still accepted, and ignored, so the pages that
   // pass them need no change. To bring folding back, render `FoldableBand`
   // from `./band-fold` here when there is a `foldKey`.
-  // Heading and content share one box, so the two read as one thing.
+  // No box around the section: its cards share the hero's left and right edges,
+  // and the gold mark beside the heading is what starts a new section.
   const { title, description, aside, children, className } = props;
   return (
-    <section className={cn('dash-band-box rounded-lg border', className)}>
-      <BandHead title={title} description={description} aside={aside} bare />
-      <div className="space-y-3 px-3 pb-3">{children}</div>
+    <section className={cn('space-y-3', className)}>
+      <div className="border-l-4 border-lilac pl-3">
+        <BandHead title={title} description={description} aside={aside} bare />
+      </div>
+      <div className="space-y-4">{children}</div>
     </section>
   );
 }

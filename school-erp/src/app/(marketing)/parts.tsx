@@ -170,7 +170,7 @@ export function Lit({ children }: { children: ReactNode }) {
     /*
        Deep lilac, not the pale lilac this would use on the dark ground. On a
        near-white page only the darker of the two brand colours reads as text
-       (#836489 at 5.06:1; a pale stop was about 1.3:1 — legible as shapes,
+       (#182c58 at 5.06:1; a pale stop was about 1.3:1 — legible as shapes,
        unreadable as words).
     */
     <span className="text-lilac-deep">
@@ -195,7 +195,7 @@ export function Lit({ children }: { children: ReactNode }) {
  * copies drift the first time one of them is adjusted.
  */
 export const PRIMARY_ACTION_CLASS =
-  'inline-flex items-center gap-2 rounded-full bg-lilac-deep px-6 py-3 text-sm font-semibold text-white shadow-[0_14px_32px_-12px_rgba(131,100,137,0.75)] transition hover:brightness-90';
+  'inline-flex items-center gap-2 rounded-full bg-lilac-deep px-6 py-3 text-sm font-semibold text-white shadow-[0_14px_32px_-12px_rgba(24,44,88,0.75)] transition hover:brightness-90';
 
 export function PrimaryAction({ className, ...props }: ComponentProps<'a'>) {
   return <a {...props} className={cn(PRIMARY_ACTION_CLASS, className)} />;
@@ -292,7 +292,7 @@ export function BrowserFrame({
           out of `min-width: auto`, so the track is free to be narrower than the
           image and the clip does what it looks like it does.
         */
-        'w-full min-w-0 overflow-hidden rounded-2xl border border-slate-900/10 bg-[#1f1821] shadow-[0_30px_70px_-28px_rgba(15,23,42,0.45)] ring-1 ring-slate-900/5',
+        'w-full min-w-0 overflow-hidden rounded-2xl border border-slate-900/10 bg-[#07112a] shadow-[0_30px_70px_-28px_rgba(15,23,42,0.45)] ring-1 ring-slate-900/5',
         className,
       )}
     >

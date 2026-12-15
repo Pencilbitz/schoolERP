@@ -57,8 +57,8 @@ export const metadata: Metadata = { title: 'My Dashboard' };
  * ── The bands ──────────────────────────────────────────────────────────────
  *   1. Who you are and where you are.       the hero and the tabs
  *   2. What is waiting on you.              the approvals — General only
- *   3. Your own morning.                    the personal rail — General only
- *   4. Where else you may go.               the paths and the quick actions
+ *   3. Where else you may go.               the paths and the quick actions
+ *   4. Your own day.                        the personal rail — General only
  *   5. What you asked to be shown.          the board
  *
  * Only band 5 is arrangeable. The rest are about ACCESS and about the reader
@@ -246,20 +246,47 @@ export default async function MyDashboardPage({
       {approvals && (
         <DashBand
           title="Approvals"
-          description="What is waiting on your decision, and where the requests you raised stand."
+          description="Requests waiting for you, and the ones you sent."
         >
           <MyApprovalsPanels approvals={approvals} />
         </DashBand>
       )}
 
-      {/* ── Band 3 — your own morning ────────────────────────────────────────
+      {/* ── Band 3 — where else you may go ───────────────────────────────────
+          Both halves are gated, and on different grants: the paths on `view`,
+          because opening a dashboard to read it is what view means, and the
+          actions on `edit`, because a shortcut to a screen that will refuse the
+          write is worse than no shortcut. */}
+      {(paths.length > 0 || actions.length > 0) && (
+        <DashBand
+          title="Shortcuts"
+          description="Open a dashboard or start a common task."
+          foldKey="home-paths"
+          folded={folded.has('home-paths')}
+        >
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+            <PathRail paths={paths} />
+            {actions.length > 0 && (
+              <GlassPanel
+                title="Quick actions"
+                description="One click to the screen, not to the menu."
+                className="h-full"
+              >
+                <QuickActions actions={actions} />
+              </GlassPanel>
+            )}
+          </div>
+        </DashBand>
+      )}
+
+      {/* ── Band 4 — your own morning ────────────────────────────────────────
           Three columns on a wide screen, the same shape the rail has in every
           school ERP that has one: what you open, where you were, what is next.
           General only — see the note above. */}
       {view.personal && quickLinks && (
         <DashBand
-          title="Your morning"
-          description="Your shortcuts, your own register, and what the school has coming up."
+          title="My day"
+          description="Your links, your attendance and coming events."
           foldKey="home-morning"
           folded={folded.has('home-morning')}
         >
@@ -314,37 +341,10 @@ export default async function MyDashboardPage({
         </DashBand>
       )}
 
-      {/* ── Band 4 — where else you may go ───────────────────────────────────
-          Both halves are gated, and on different grants: the paths on `view`,
-          because opening a dashboard to read it is what view means, and the
-          actions on `edit`, because a shortcut to a screen that will refuse the
-          write is worse than no shortcut. */}
-      {(paths.length > 0 || actions.length > 0) && (
-        <DashBand
-          title="Jump back in"
-          description="The dashboards your access opens, and the things you start most often."
-          foldKey="home-paths"
-          folded={folded.has('home-paths')}
-        >
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
-            <PathRail paths={paths} />
-            {actions.length > 0 && (
-              <GlassPanel
-                title="Quick actions"
-                description="One click to the screen, not to the menu."
-                className="h-full"
-              >
-                <QuickActions actions={actions} />
-              </GlassPanel>
-            )}
-          </div>
-        </DashBand>
-      )}
-
       {/* ── Band 5 — the board ─────────────────────────────────────────────── */}
       <DashBand
-        title={`${view.label} board`}
-        description="The headline panels for this view, from every module your access covers."
+        title={`${view.label} overview`}
+        description="Key figures for your school."
         // One key for the board on every view rather than one per view: the
         // reader who folds it away has decided they are here for the bands
         // above, and that is not a decision they want to take six times.

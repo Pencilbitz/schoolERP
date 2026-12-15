@@ -76,7 +76,7 @@ export function hexToOklch(hex: string | null | undefined): Oklch | null {
   // A near-grey has no meaningful hue — atan2 on numerical noise would give a
   // random one, and a school that picked charcoal would get a different tint
   // every time the value was re-parsed. Pin it to the shell's own hue instead.
-  const h = c < 0.002 ? 321 : ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360;
+  const h = c < 0.002 ? 264 : ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360;
 
   return { l, c, h };
 }
@@ -156,7 +156,7 @@ function round(value: number, places = 4): number {
  * saved (the demo seed wrote deep lilac). They mean "the app's own colour",
  * not a choice, so they follow the stylesheet rather than override it.
  */
-const PREVIOUS_DEFAULT_PRIMARIES = new Set(['#836489']);
+const PREVIOUS_DEFAULT_PRIMARIES = new Set(['#836489', '#a47dab']);
 
 function isDefaultPrimary(hex: string | null | undefined): boolean {
   const value = hex?.toLowerCase();
@@ -168,9 +168,8 @@ const ALLOWED_RADII = new Set(['0rem', '0.25rem', '0.5rem', '0.75rem', '1rem']);
 
 /** The values a fresh tenant carries, which are the stylesheet's own. */
 export const DEFAULT_THEME = {
-  // Figma's lilac (2026-12-12): the stylesheet's own `--primary`,
-  // oklch(0.643 0.081 321), as a hex. Was deep lilac #836489, emerald before that.
-  primary: '#a47dab',
+  // Button Navy, the stylesheet's own `--primary`. Was lilac, emerald before that.
+  primary: '#182c58',
   accent: '#2971c6',
   radius: '0.5rem',
   mode: 'system',

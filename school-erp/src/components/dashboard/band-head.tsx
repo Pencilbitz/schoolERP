@@ -31,12 +31,12 @@ export function BandHead({
   bare?: boolean;
 }) {
   return (
-    // Two faces. `bare` is the heading inside a band's own box (`DashBand`);
+    // Two faces. `bare` is the heading `DashBand` sets beside its gold mark;
     // without it the heading sits on the page, and the rule under it
     // (`BandRule`) is what divides one band from the next.
     <div
       className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 ${
-        bare ? 'px-3 py-2.5' : 'px-0.5 pt-1'
+        bare ? '' : 'px-0.5 pt-1'
       }`}
     >
       {/* The chevron sits OUTSIDE the title block so the control stays one
@@ -44,7 +44,7 @@ export function BandHead({
       <div className="flex min-w-0 items-start gap-2">
         {lead}
         <div className="min-w-0">
-          <h2 className="text-base leading-tight font-semibold tracking-tight">{title}</h2>
+          <h2 className="text-lg leading-tight font-semibold tracking-tight">{title}</h2>
           {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
         </div>
       </div>

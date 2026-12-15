@@ -94,7 +94,7 @@ const SECTIONS = [
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="auth-fit relative flex min-h-dvh flex-col bg-[#faf9fa] text-slate-900">
+    <div className="auth-fit relative flex min-h-dvh flex-col bg-[#fffdf7] text-slate-900">
       {/*
         How far down you are, as a hairline across the very top.
 
@@ -138,7 +138,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         <div className="absolute top-[60dvh] left-1/3 size-[34rem] max-w-full rounded-full bg-sky-100/50 blur-[140px]" />
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-lilac/25 bg-[#2c212e] shadow-[0_8px_24px_-10px_#2c212e73] [background-image:linear-gradient(105deg,#3f3042,#2c212e_60%,#372a3a)]">
+      <header className="sticky top-0 z-40 border-b border-lilac/25 bg-[#040a1b] shadow-[0_8px_24px_-10px_#040a1b73] [background-image:linear-gradient(105deg,#122854,#040a1b_60%,#0d1e42)]">
         <Container className="flex h-16 items-center justify-between gap-3 lg:grid lg:h-[4.5rem] lg:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/"
@@ -147,7 +147,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
           >
             <BrandLockup
               className="gap-2.5"
-              markClassName="size-9 drop-shadow-[0_0_10px_#a47dab49] sm:size-10"
+              markClassName="size-9 drop-shadow-[0_0_10px_#e0b86849] sm:size-10"
               wordClassName="text-base text-white [text-shadow:none] sm:text-xl"
               taglineClassName="hidden leading-tight whitespace-nowrap text-white/75 [text-shadow:none] sm:mt-0.5 sm:block sm:text-[0.6875rem]"
               tagline={
@@ -181,7 +181,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             >
               Sign in
             </Link>
-            <WalkthroughButton className="hidden min-h-10 items-center gap-2 rounded-full bg-lilac px-3.5 text-sm font-semibold whitespace-nowrap text-lilac-950 shadow-[0_4px_16px_-6px_#a47dab70] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac sm:inline-flex" />
+            <WalkthroughButton className="hidden min-h-10 items-center gap-2 rounded-full bg-lilac px-3.5 text-sm font-semibold whitespace-nowrap text-lilac-950 shadow-[0_4px_16px_-6px_#e0b86870] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac sm:inline-flex" />
           </div>
         </Container>
 

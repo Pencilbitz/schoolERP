@@ -54,7 +54,7 @@ export function PortalAccountMenu({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-1.5 rounded-full py-1 pr-2 pl-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="group flex items-center gap-1.5 rounded-full py-1 pr-2 pl-1 text-xs font-medium text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           aria-label="Account"
         >
           <Avatar className="size-6">
@@ -78,7 +78,7 @@ export function PortalAccountMenu({
               {titleCase(currentRole)}
             </span>
           </span>
-          <ChevronDown className="size-3.5" aria-hidden />
+          <ChevronDown className="size-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden />
         </button>
       </DropdownMenuTrigger>
 

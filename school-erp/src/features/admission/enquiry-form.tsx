@@ -30,7 +30,11 @@ import {
 } from "@/components/shared/form-fields";
 import { checkCustomFields } from "@/features/custom-fields/check-on-submit";
 import { checkRequiredFields } from "@/features/custom-fields/check-required";
-import { FormPanel, FormSectionNav } from "@/components/shared/form-shell";
+import {
+  FormPanel,
+  FormSectionNav,
+  sectionIcon,
+} from "@/components/shared/form-shell";
 import {
   LayoutFieldGroup,
   type FieldSubgroup,
@@ -228,6 +232,22 @@ export function EnquiryForm({
   const [pending, startTransition] = useTransition();
   const [tab, setTab] = useState(layout[0]?.key ?? "core");
   const formRef = useRef<HTMLFormElement>(null);
+
+  /*
+    A new record is short enough to read in one go, so every section is on the
+    page. An existing record carries far more and keeps its tabs.
+  */
+  const onePage = !enquiry;
+
+  /** Bring a section that has just refused the save into view. */
+  function showSection(key: string) {
+    setTab(key);
+    if (onePage) {
+      document
+        .getElementById(`section-${key}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 
   /**
    * Switch sections and go back to the top of the new one.
@@ -543,7 +563,7 @@ export function EnquiryForm({
   function onInvalid(failures: FieldErrors<EnquiryInput>) {
     const invalid = groupsWithErrors(layout, failures);
     const first = layout.find((group) => invalid.has(group.key));
-    if (first) setTab(first.key);
+    if (first) showSection(first.key);
   }
 
   function onSubmit(values: EnquiryInput) {
@@ -553,7 +573,7 @@ export function EnquiryForm({
     if (!checkCustomFields(form, customFields)) {
       const failed = Object.keys(form.formState.errors.custom_fields ?? {})[0];
       const target = failed ? tabHolding("custom", failed) : undefined;
-      if (target) setTab(target);
+      if (target) showSection(target);
       return;
     }
 
@@ -563,7 +583,7 @@ export function EnquiryForm({
         missing.firstSource && missing.firstKey
           ? tabHolding(missing.firstSource, missing.firstKey)
           : undefined;
-      if (target) setTab(target);
+      if (target) showSection(target);
       return;
     }
 
@@ -578,7 +598,7 @@ export function EnquiryForm({
     if (ageProblemOnSubmit) {
       form.setError("dob", { type: "manual", message: ageProblemOnSubmit });
       const target = tabHolding("column", "dob");
-      if (target) setTab(target);
+      if (target) showSection(target);
       return;
     }
 
@@ -617,6 +637,58 @@ export function EnquiryForm({
         className="scroll-mt-20 space-y-6"
         noValidate
       >
+        {onePage ? (
+          <div className="surface-card divide-y divide-border overflow-hidden">
+            {layout.map((group) => {
+              const summary = sections.find((entry) => entry.key === group.key);
+
+              return (
+                <section
+                  key={group.key}
+                  id={`section-${group.key}`}
+                  aria-labelledby={`section-${group.key}-title`}
+                  className="grid scroll-mt-20 gap-5 p-5 sm:p-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8"
+                >
+                  <header className="flex items-start gap-3">
+                    <span
+                      className={
+                        summary?.invalid
+                          ? "flex size-10 shrink-0 items-center justify-center rounded-lg bg-destructive-subtle text-destructive"
+                          : "flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+                      }
+                      aria-hidden
+                    >
+                      {sectionIcon(group.title)}
+                    </span>
+                    <div className="min-w-0">
+                      <h3
+                        id={`section-${group.key}-title`}
+                        className="text-[0.9375rem] leading-snug font-semibold break-words"
+                      >
+                        {group.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed break-words text-muted-foreground">
+                        {group.description ??
+                          (summary?.required ? "Has required fields" : "Optional")}
+                      </p>
+                    </div>
+                  </header>
+
+                  <div className="min-w-0">
+                    <LayoutFieldGroup
+                      control={form.control}
+                      group={group}
+                      slots={slots}
+                      disabled={!canEdit}
+                      heading={false}
+                      subgroupOf={subgroupOf}
+                    />
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        ) : (
         <Tabs value={activeTab} onValueChange={setTab}>
           {/*
             Two columns from `xl`, one below it. The rail is `sticky` because
@@ -783,6 +855,7 @@ export function EnquiryForm({
             </div>
           </div>
         </Tabs>
+        )}
 
         {canEdit && (
           /*
@@ -799,7 +872,13 @@ export function EnquiryForm({
            * scroll it into view. The layout publishes the height; this reads
            * it, and falls back to zero for the two modes that have no dock.
            */
-          <div className="sticky bottom-[var(--app-dock-inset,0px)] z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background px-4 py-3 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6">
+          <div
+            className={
+              onePage
+                ? "sticky bottom-[calc(var(--app-dock-inset,0px)+0.75rem)] z-20 flex flex-wrap items-center justify-end gap-2 rounded-xl border border-border bg-card px-5 py-3 shadow-lg sm:px-6"
+                : "sticky bottom-[var(--app-dock-inset,0px)] z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background px-4 py-3 shadow-[0_-8px_16px_-12px_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6"
+            }
+          >
             {requiredTotal > 0 && (
               // Hidden on a phone, where the bar has room for the buttons and
               // nothing else, and where wrapping it onto its own line pushes

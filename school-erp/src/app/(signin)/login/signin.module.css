@@ -6,30 +6,20 @@
 .root {
   --u: 0.9px;
   --edge: calc(96 * var(--u));
-  /* The three brand colours. Everything else here is a tint of them. */
-  --cloud: #f8f3fa;
-  --lilac: #a47dab;
-  --dark-plum: #332736;
+  /* The two brand colours. Everything else here is a tint of them. */
+  --navy: #0d1e42;
+  --gold: #e0b868;
+  --cream: color-mix(in oklab, var(--gold) 9%, white);
 
-  --ink: var(--cloud);
-  --plum: var(--lilac);
-  --lilac-light: #cba9d2;
-  --muted: #cdbdd1;
-  --line: rgb(164 125 171 / 0.4);
+  --ink: white;
+  --muted: color-mix(in oklab, white 78%, var(--navy));
+  --line: color-mix(in srgb, var(--gold) 40%, transparent);
 
-  /* Dark tokens for the shared pieces (saved accounts, notices), whatever the theme. */
+  /* Dark tokens for the navy ground, whatever the theme. The card sets its own. */
   color-scheme: dark;
-  --background: var(--dark-plum);
-  --foreground: var(--cloud);
-  --surface: #3c2e40;
-  --accent: #4a3950;
-  --border: #5a4660;
-  --muted-foreground: var(--muted);
-  --primary: var(--lilac);
-  --primary-subtle: #4a3950;
-  --primary-subtle-foreground: var(--cloud);
-  --ring: var(--lilac);
-  --destructive: #ff9b9b;
+  --background: var(--navy);
+  --foreground: white;
+  --ring: var(--gold);
 
   position: relative;
   isolation: isolate;
@@ -39,20 +29,20 @@
   overflow: hidden;
   color: var(--ink);
   background:
-    radial-gradient(60% 55% at 38% 62%, rgb(164 125 171 / 0.28), transparent 70%),
-    linear-gradient(160deg, #3d2f41 0%, var(--dark-plum) 50%, #261c29 100%);
+    radial-gradient(60% 55% at 38% 62%, rgb(224 184 104 / 0.12), transparent 70%),
+    linear-gradient(160deg, #142a59 0%, var(--navy) 50%, #081530 100%);
 }
 
 /* The scrollbar gutter is painted by the document, not by this page. */
 :global(html):has(.root) {
-  background: #332736;
+  background: #0d1e42;
   color-scheme: dark;
 }
 
 .root a:focus-visible,
 .root button:focus-visible,
 .root input[type='checkbox']:focus-visible {
-  outline: 2px solid var(--plum);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -64,7 +54,7 @@
   width: calc(170 * var(--u));
   height: calc(220 * var(--u));
   border-radius: 50%;
-  background: rgb(164 125 171 / 0.35);
+  background: rgb(224 184 104 / 0.14);
   animation: float 9s ease-in-out infinite;
 }
 
@@ -94,20 +84,15 @@
 }
 
 .logo {
-  width: calc(100 * var(--u));
-  height: calc(74 * var(--u));
+  width: calc(88 * var(--u));
+  height: calc(88 * var(--u));
   object-fit: contain;
-  box-sizing: border-box;
-  padding: calc(7 * var(--u));
-  border-radius: calc(18 * var(--u));
-  background: var(--cloud);
-  box-shadow: 0 0 24px rgb(164 125 171 / 0.55);
 }
 
 .rule {
   width: 2px;
   height: calc(62 * var(--u));
-  background: var(--plum);
+  background: var(--gold);
 }
 
 .name {
@@ -118,7 +103,7 @@
 }
 
 .name span {
-  color: var(--plum);
+  color: var(--gold);
 }
 
 /* ---- Body --------------------------------------------------------------- */
@@ -141,43 +126,65 @@
   width: 100%;
   max-width: 34rem;
   border-radius: calc(36 * var(--u));
-  border: 1px solid var(--line);
-  background: rgb(61 46 65 / 0.88);
-  backdrop-filter: blur(14px);
+  border: 1px solid var(--gold);
+  background: var(--cream);
   box-shadow:
     0 24px 60px -20px rgb(0 0 0 / 0.65),
-    0 0 70px -24px rgb(164 125 171 / 0.75);
-  padding: calc(24 * var(--u)) calc(42 * var(--u));
+    0 0 70px -24px rgb(224 184 104 / 0.6);
+
+  /* Light tokens: the form and the shared pieces in it (saved accounts, notices). */
+  color-scheme: light;
+  color: var(--navy);
+  --muted: color-mix(in oklab, var(--navy) 70%, white);
+  --line: color-mix(in srgb, var(--navy) 18%, transparent);
+  --background: var(--cream);
+  --foreground: var(--navy);
+  --surface: white;
+  --accent: color-mix(in oklab, var(--gold) 22%, white);
+  --border: color-mix(in oklab, var(--navy) 16%, white);
+  --muted-foreground: var(--muted);
+  --primary: var(--navy);
+  --primary-subtle: color-mix(in oklab, var(--gold) 22%, white);
+  --primary-subtle-foreground: var(--navy);
+  --ring: var(--navy);
+  --destructive: #b42318;
+  padding: calc(40 * var(--u)) calc(48 * var(--u)) calc(32 * var(--u));
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: calc(16 * var(--u));
+  gap: calc(18 * var(--u));
+}
+
+.form > div:first-child {
+  margin-bottom: calc(10 * var(--u));
 }
 
 .title {
-  font-size: calc(42 * var(--u));
+  font-size: calc(38 * var(--u));
   font-weight: 700;
   line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 .subtitle {
   color: var(--muted);
-  font-size: calc(20 * var(--u));
+  font-size: calc(19 * var(--u));
+  margin-top: calc(4 * var(--u));
 }
 
 .fields {
   display: flex;
   flex-direction: column;
-  gap: calc(17 * var(--u));
+  gap: calc(20 * var(--u));
 }
 
 .label {
   display: block;
-  margin-bottom: calc(10 * var(--u));
-  font-size: calc(19 * var(--u));
-  font-weight: 700;
+  margin-bottom: calc(8 * var(--u));
+  font-size: max(13px, calc(17 * var(--u)));
+  font-weight: 600;
 }
 
 .label span {
@@ -187,20 +194,20 @@
 .field {
   display: flex;
   align-items: center;
-  gap: calc(20 * var(--u));
-  height: calc(54 * var(--u));
+  gap: calc(14 * var(--u));
+  height: calc(56 * var(--u));
   padding: 0 calc(18 * var(--u));
   border: 1px solid var(--line);
-  border-radius: calc(13 * var(--u));
-  background: rgb(38 28 41 / 0.7);
+  border-radius: calc(12 * var(--u));
+  background: white;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
 }
 
 .field:focus-within {
-  border-color: var(--plum);
-  box-shadow: 0 0 0 3px rgb(164 125 171 / 0.35);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(224 184 104 / 0.45);
 }
 
 .field:has([aria-invalid='true']) {
@@ -209,9 +216,9 @@
 
 .field svg {
   flex: none;
-  width: calc(24 * var(--u));
-  height: calc(24 * var(--u));
-  color: var(--lilac-light);
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  color: var(--navy);
 }
 
 .field input {
@@ -221,11 +228,16 @@
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: max(13px, calc(18 * var(--u)));
+  font-size: max(13px, calc(17 * var(--u)));
 }
 
 .field input::placeholder {
-  color: #a994ae;
+  color: var(--muted);
+}
+
+.field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--navy);
+  box-shadow: 0 0 0 100px white inset;
 }
 
 .field button {
@@ -243,10 +255,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: calc(18 * var(--u));
+  font-size: max(12px, calc(15 * var(--u)));
+  margin-top: calc(-4 * var(--u));
 }
 
 .row label {
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: calc(12 * var(--u));
@@ -254,14 +268,14 @@
 }
 
 .row input {
-  width: calc(21 * var(--u));
-  height: calc(21 * var(--u));
-  accent-color: var(--plum);
+  width: calc(19 * var(--u));
+  height: calc(19 * var(--u));
+  accent-color: var(--navy);
 }
 
 .row a {
-  color: var(--lilac-light);
-  font-weight: 600;
+  color: var(--navy);
+  font-weight: 400;
   text-decoration: underline;
 }
 
@@ -276,21 +290,24 @@
   font-size: calc(19 * var(--u));
   font-weight: 700;
   cursor: pointer;
+  height: calc(56 * var(--u));
 }
 
 .submit {
-  height: calc(52 * var(--u));
+  height: calc(56 * var(--u));
   position: relative;
   overflow: hidden;
-  background: linear-gradient(100deg, var(--lilac), #c5a1cc);
-  color: #241a27;
-  box-shadow: 0 10px 24px -10px rgb(164 125 171 / 0.9);
+  border: 1px solid var(--gold);
+  background: linear-gradient(100deg, var(--navy), #1d3566);
+  color: white;
+  box-shadow: 0 10px 24px -10px rgb(13 30 66 / 0.7);
 }
 
 .google {
   height: calc(50 * var(--u));
-  background: var(--cloud);
-  color: var(--dark-plum);
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--navy);
 }
 
 .submit:disabled,
@@ -304,16 +321,17 @@
 }
 
 .google svg {
-  width: calc(30 * var(--u));
-  height: calc(30 * var(--u));
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
 }
 
 .or {
   display: flex;
   align-items: center;
-  gap: calc(48 * var(--u));
+  gap: calc(16 * var(--u));
   font-size: calc(17 * var(--u));
   line-height: 1;
+  color: var(--muted);
 }
 
 .or::before,
@@ -328,6 +346,7 @@
   text-align: center;
   color: var(--muted);
   font-size: max(11px, calc(13 * var(--u)));
+  margin-top: calc(6 * var(--u));
 }
 
 .legal a {
@@ -397,9 +416,9 @@
 
   .students {
     position: absolute;
-    left: calc(415 * var(--u));
+    left: calc(470 * var(--u));
     bottom: 0;
-    width: calc(730 * var(--u));
+    width: calc(620 * var(--u));
     height: auto;
   }
 
@@ -426,7 +445,7 @@
   }
 
   .big em {
-    color: var(--plum);
+    color: var(--gold);
   }
 
   .lead {
@@ -459,8 +478,8 @@
     height: calc(38 * var(--u));
     border-radius: calc(10 * var(--u));
     border: 1px solid var(--line);
-    background: rgb(164 125 171 / 0.22);
-    color: var(--cloud);
+    background: rgb(224 184 104 / 0.12);
+    color: var(--gold);
   }
 
   .features svg {
@@ -520,9 +539,10 @@
   }
 }
 
-@keyframes drift {
-  50% {
-    transform: translateX(-2.5%) scaleY(1.06);
+/* One period of the wave paths, in the SVG's own units. */
+@keyframes flow {
+  to {
+    transform: translateX(-1821px);
   }
 }
 
@@ -598,11 +618,11 @@
   }
 
   .wave path:first-child {
-    animation: drift 11s ease-in-out infinite;
+    animation: flow 22s linear infinite;
   }
 
   .wave path:last-child {
-    animation: drift 8s ease-in-out infinite reverse;
+    animation: flow 14s linear infinite reverse;
   }
 
   .submit,
@@ -623,7 +643,7 @@
     top: 0;
     bottom: 0;
     width: 35%;
-    background: linear-gradient(100deg, transparent, rgb(248 243 250 / 0.6), transparent);
+    background: linear-gradient(100deg, transparent, rgb(224 184 104 / 0.45), transparent);
     animation: sheen 4s ease-in-out infinite;
     pointer-events: none;
   }
@@ -639,7 +659,7 @@
   width: calc(620 * var(--u));
   height: calc(620 * var(--u));
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(164 125 171 / 0.6), transparent);
+  background: radial-gradient(closest-side, rgb(94 130 204 / 0.5), transparent);
 }
 
 /* ---- Saved accounts, kept to a slim row each ------------------------------ */

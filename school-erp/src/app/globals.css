@@ -4,22 +4,16 @@
 @custom-variant dark (&:is(.dark *));
 
 /* =============================================================================
- * Design tokens — "Lilac".
+ * Design tokens — "Navy & Gold".
  *
- * Re-hued 2026-12-12 from emerald (hue 163) to Figma's lilac
- * (https://www.figma.com/colors/lilac/, #A47DAB): every brand and neutral
- * value kept its lightness, took hue 321 and 0.712× its chroma — the same
- * transform `lib/brand-theme.ts` applies to a school's saved colour. The
- * neutrals kept their lightness, so their contrast figures still hold; the
- * brand itself was then narrowed to two colours (see "Brand" below), whose
- * figures are re-measured there. Where a comment still says emerald or jade,
- * read lilac.
+ *   Navy #0D1E42 · Deep Navy #040A1B · Dark Navy #07112A · Navy Blue #122854
+ *   Button Navy #182C58 · Soft Blue #345CA0 · Gold #E0B868 · Light Gold #F6DDA0
+ *   Ivory #F8F3E8 · Off White #FFFDF7
  *
- * Two lilacs carry identity — deep lilac #836489 and Figma's lilac #A47DAB —
- * over greys tinted toward the same
- * hue so the neutrals sit beside the brand rather than fighting it. Values are
- * set in OKLCH so lightness stays perceptually even when one is nudged, and
- * every contrast figure quoted below is measured, not estimated.
+ * Light theme: ivory ground and cards, navy menu and buttons, gold accents.
+ * Dark theme: navy ground, gold buttons. Gold is under 2:1 on ivory, so it is a
+ * fill, rim or wash there and never text. Older comments below that say lilac,
+ * emerald or jade mean the brand colour.
  *
  * Three rules hold this together, and every value below follows from one of
  * them:
@@ -76,34 +70,34 @@
   /* ---- Neutrals: cool grey with an emerald lean, so greys sit beside the
          brand rather than fighting it -------------------------------------- */
   /* A soft lilac-grey, so white cards and tables stand out from the page. */
-  --background: oklch(0.945 0.012 321);
-  --foreground: oklch(0.255 0.021 321);
+  --background: #efe9db;
+  --foreground: #0d1e42;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.255 0.021 321);
+  --card: #f8f3e8;
+  --card-foreground: #0d1e42;
 
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.255 0.021 321);
+  --popover: #fffdf7;
+  --popover-foreground: #0d1e42;
 
   /* A second surface for toolbars, table heads and inset panels — the thing
      that used to be done with `bg-muted/50` at six different opacities. */
-  --surface: oklch(0.963 0.005 321);
-  --surface-foreground: oklch(0.345 0.025 321);
+  --surface: #f3eee0;
+  --surface-foreground: #122854;
 
-  --secondary: oklch(0.950 0.009 321);
-  --secondary-foreground: oklch(0.315 0.023 321);
+  --secondary: #ede6d4;
+  --secondary-foreground: #0d1e42;
 
-  --muted: oklch(0.955 0.008 321);
-  --muted-foreground: oklch(0.520 0.027 321);
+  --muted: #f1ecdf;
+  --muted-foreground: #4b5675;
 
   /* `--accent` is the neutral hover wash every primitive reaches for. It is
      deliberately NOT the amber: a hover state is not an alert. */
-  --accent: oklch(0.938 0.02 321);
-  --accent-foreground: oklch(0.330 0.057 321);
+  --accent: #f4e7c6;
+  --accent-foreground: #0d1e42;
 
-  --border: oklch(0.905 0.01 321);
-  --input: oklch(0.846 0.02 321);
-  --ring: oklch(0.643 0.081 321);
+  --border: #e1d8c2;
+  --input: #cbc0a4;
+  --ring: #345ca0;
 
   /* ---- Brand: lilac -----------------------------------------------------
      The main colour is Figma's lilac #A47DAB, in both themes: the fill of
@@ -115,12 +109,12 @@
      4.8:1 on the page, for links, lilac labels and icons that sit on white.
      `text-primary-strong` is what the app writes wherever it used to write
      `text-primary` for words — #A47DAB as text on white would be 3.4:1. */
-  --primary: oklch(0.643 0.081 321);
-  --primary-foreground: oklch(0.185 0.032 321);
-  --primary-hover: oklch(0.600 0.080 321);
-  --primary-strong: oklch(0.548 0.067 321);
-  --primary-subtle: oklch(0.950 0.024 321);
-  --primary-subtle-foreground: oklch(0.425 0.08 321);
+  --primary: #182c58;
+  --primary-foreground: #fffdf7;
+  --primary-hover: #122854;
+  --primary-strong: #182c58;
+  --primary-subtle: #f6e6bd;
+  --primary-subtle-foreground: #0d1e42;
 
   /* The brand as a HUE rather than as a colour, for the surfaces that build
      their own paint out of one — `.nav-chip` below is the whole reason it
@@ -132,8 +126,8 @@
      moving them is what makes the menu's tiles change colour with the brand
      instead of staying emerald under a rose application. One pair, so a tenant
      theme cannot re-hue the buttons and leave the menu behind. */
-  --brand-h: 321;
-  --brand-c: 0.0819;
+  --brand-h: 264;
+  --brand-c: 0.1;
 
   /* ---- Attention: amber -------------------------------------------------
      Amber is a *fill* colour. At the lightness that makes a good status fill it
@@ -160,10 +154,10 @@
      Blue is free now that identity is green, so info takes the hue people
      already read as "note", and takes it at full strength rather than the
      hedged cyan it needed when the brand was blue. */
-  --info: oklch(0.550 0.150 255);
-  --info-foreground: oklch(0.995 0.002 255);
-  --info-subtle: oklch(0.955 0.032 255);
-  --info-strong: oklch(0.470 0.145 254);
+  --info: #345ca0;
+  --info-foreground: #fffdf7;
+  --info-subtle: #e3e9f5;
+  --info-strong: #2a4c87;
 
   --destructive: oklch(0.552 0.203 27);
   --destructive-foreground: oklch(0.99 0.005 20);
@@ -176,10 +170,10 @@
      somebody who has learned where things are. The panel beside it is a plain
      surface, because its contents change on every module and colour there
      would be noise. */
-  --rail: oklch(0.252 0.032 322);
-  --rail-foreground: oklch(0.870 0.017 321);
-  --rail-muted: oklch(0.700 0.027 321);
-  --rail-active: oklch(0.995 0.001 321);
+  --rail: #07112a;
+  --rail-foreground: #fffdf7;
+  --rail-muted: #aab4ce;
+  --rail-active: #fffdf7;
 
   /* The side menu's panel is white, and the green lives on what sits ON it.
      
@@ -198,25 +192,25 @@
      what is behind, so this token is the TINT of a frosted pane rather than a
      fill — which is also why it stays a pure white here: any chroma in it gets
      multiplied by the saturate() in that utility. */
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.300 0.023 321);
-  --sidebar-primary: oklch(0.643 0.081 321);
-  --sidebar-primary-foreground: oklch(0.185 0.032 321);
-  --sidebar-accent: oklch(0.938 0.02 321);
-  --sidebar-accent-foreground: oklch(0.380 0.078 321);
-  --sidebar-border: oklch(0.905 0.014 321);
-  --sidebar-ring: oklch(0.643 0.081 321);
+  --sidebar: #0d1e42;
+  --sidebar-foreground: #fffdf7;
+  --sidebar-primary: #e0b868;
+  --sidebar-primary-foreground: #07112a;
+  --sidebar-accent: #182c58;
+  --sidebar-accent-foreground: #f6dda0;
+  --sidebar-border: #24386a;
+  --sidebar-ring: #e0b868;
 
   /* Hover is the rail's forest, dark enough to be unmistakable against a white
      ground. A pale tint had the pointer say "something is here"; a dark row
      says "this one", which is the whole job of a hover in a list of seventeen
      near-identical rows. Kept off the selected row, which carries its own
      fill. */
-  --sidebar-hover: oklch(0.285 0.03 322);
-  --sidebar-hover-foreground: oklch(0.975 0.004 321);
+  --sidebar-hover: #345ca0;
+  --sidebar-hover-foreground: #fffdf7;
 
-  --header: oklch(1 0 0);
-  --header-border: oklch(0.899 0.014 321);
+  --header: #fffdf7;
+  --header-border: #e1d8c2;
 
   /* ---- Charts: lilac first, then hues far enough apart to survive being
          (Re-ordered with the lilac change: magenta 330 sat 9° from lilac and
@@ -230,7 +224,7 @@
          the warning fill scores 1.98). A status fill sits under its own dark
          text and can afford to be pale; a chart mark is the thing being read,
          and every slot here clears the 3:1 floor for graphical objects. ------ */
-  --chart-1: oklch(0.550 0.110 321);
+  --chart-1: #345ca0;
   --chart-2: oklch(0.670 0.158 66);
   --chart-3: oklch(0.550 0.150 255);
   --chart-4: oklch(0.66 0.140 32);
@@ -283,7 +277,7 @@
   --glass-edge: oklch(1 0 0 / 0.62);
   --glass-sheen: oklch(1 0 0 / 0.55);
   --glass-blur: 22px;
-  --glass-well: oklch(0.992 0.001 321);
+  --glass-well: #fbf8ef;
 
   /* The ambient field the glass has something to blur. Three washes, far
      enough apart in hue to stay separate and weak enough to never compete with
@@ -295,11 +289,11 @@
   /* The scrim behind a dialog, carrying the page's own hue for the same reason
      the shadows do — a blue-grey wash over a green-grey app reads as dirt on
      the screen rather than as depth. */
-  --overlay: oklch(0.175 0.021 321 / 0.45);
+  --overlay: oklch(0.175 0.021 264 / 0.45);
 
   /* ---- Elevation: green-tinted, because a neutral-black shadow over a
          green-grey page reads as dirt --------------------------------------- */
-  --shadow-color: 291 20% 22%;
+  --shadow-color: 222 55% 18%;
   --elevation-1: 0 1px 2px 0 hsl(var(--shadow-color) / 0.06);
   --elevation-2:
     0 1px 2px -1px hsl(var(--shadow-color) / 0.08),
@@ -335,7 +329,7 @@
      wide and shallow (a 20px blur pulled in 12px, at 18% of a hue-tinted
      black) — the ink lands under the card, not around it. */
   --card-radius: 0;
-  --card-border: oklch(0.912 0.008 321);
+  --card-border: #e1d8c2;
   --card-shadow: 0 1px 2px 0 hsl(var(--shadow-color) / 0.05);
   --card-shadow-hover:
     0 1px 2px 0 hsl(var(--shadow-color) / 0.06),
@@ -345,37 +339,37 @@
 .dark {
   color-scheme: dark;
 
-  --background: oklch(0.175 0.017 321);
-  --foreground: oklch(0.968 0.004 321);
+  --background: #0d1e42;
+  --foreground: #fffdf7;
 
-  --card: oklch(0.215 0.019 321);
-  --card-foreground: oklch(0.968 0.004 321);
+  --card: #122854;
+  --card-foreground: #fffdf7;
 
-  --popover: oklch(0.238 0.019 321);
-  --popover-foreground: oklch(0.968 0.004 321);
+  --popover: #182c58;
+  --popover-foreground: #fffdf7;
 
-  --surface: oklch(0.245 0.019 321);
-  --surface-foreground: oklch(0.905 0.011 321);
+  --surface: #152c5a;
+  --surface-foreground: #e8ebf4;
 
-  --secondary: oklch(0.268 0.02 321);
-  --secondary-foreground: oklch(0.958 0.004 321);
+  --secondary: #182c58;
+  --secondary-foreground: #fffdf7;
 
-  --muted: oklch(0.258 0.019 321);
-  --muted-foreground: oklch(0.715 0.021 321);
+  --muted: #162d5c;
+  --muted-foreground: #b4bed8;
 
-  --accent: oklch(0.298 0.028 321);
-  --accent-foreground: oklch(0.958 0.009 321);
+  --accent: #203a6e;
+  --accent-foreground: #fffdf7;
 
-  --border: oklch(0.312 0.021 321);
-  --input: oklch(0.345 0.024 321);
-  --ring: oklch(0.643 0.081 321);
+  --border: #27427a;
+  --input: #35569a;
+  --ring: #e0b868;
 
-  --primary: oklch(0.643 0.081 321);
-  --primary-foreground: oklch(0.185 0.032 321);
-  --primary-hover: oklch(0.70 0.075 321);
-  --primary-strong: oklch(0.700 0.075 321);
-  --primary-subtle: oklch(0.302 0.041 321);
-  --primary-subtle-foreground: oklch(0.805 0.078 321);
+  --primary: #e0b868;
+  --primary-foreground: #07112a;
+  --primary-hover: #f6dda0;
+  --primary-strong: #e0b868;
+  --primary-subtle: #2b3553;
+  --primary-subtle-foreground: #f6dda0;
 
   /* On a dark surface the fill colours already clear 4.5:1, so the text
      variants stay bright rather than inverting the light-theme trick. */
@@ -392,10 +386,10 @@
   --success-subtle: oklch(0.290 0.055 142);
   --success-strong: oklch(0.825 0.155 142);
 
-  --info: oklch(0.700 0.125 255);
-  --info-foreground: oklch(0.170 0.038 255);
-  --info-subtle: oklch(0.298 0.058 255);
-  --info-strong: oklch(0.755 0.115 255);
+  --info: #7fa2e0;
+  --info-foreground: #040a1b;
+  --info-subtle: #1d3566;
+  --info-strong: #a3bdec;
 
   /* Lightened past the point where white can sit on it, so the fill takes dark
      text the way `--primary` already does in this theme. At the old value red
@@ -404,31 +398,31 @@
   --destructive-foreground: oklch(0.19 0.045 25);
   --destructive-subtle: oklch(0.302 0.062 25);
 
-  --rail: oklch(0.202 0.024 322);
-  --rail-foreground: oklch(0.800 0.019 321);
-  --rail-muted: oklch(0.630 0.023 321);
-  --rail-active: oklch(0.985 0.003 321);
+  --rail: #040a1b;
+  --rail-foreground: #e8ebf4;
+  --rail-muted: #8e9ab9;
+  --rail-active: #fffdf7;
 
-  --sidebar: oklch(0.212 0.019 321);
-  --sidebar-foreground: oklch(0.930 0.009 321);
-  --sidebar-primary: oklch(0.643 0.081 321);
-  --sidebar-primary-foreground: oklch(0.185 0.032 321);
-  --sidebar-accent: oklch(0.288 0.034 321);
-  --sidebar-accent-foreground: oklch(0.905 0.05 321);
-  --sidebar-border: oklch(0.308 0.021 321);
-  --sidebar-ring: oklch(0.643 0.081 321);
+  --sidebar: #07112a;
+  --sidebar-foreground: #fffdf7;
+  --sidebar-primary: #e0b868;
+  --sidebar-primary-foreground: #07112a;
+  --sidebar-accent: #122854;
+  --sidebar-accent-foreground: #f6dda0;
+  --sidebar-border: #1b2f5c;
+  --sidebar-ring: #e0b868;
 
   /* Darker than the panel it sits in rather than lighter, so the gesture reads
      the same in both themes: the row under the pointer deepens. Lifting it
      instead would have made hover and the tinted open-module state two shades
      of the same lighter, which is the one pair nobody can tell apart. */
-  --sidebar-hover: oklch(0.168 0.019 321);
-  --sidebar-hover-foreground: oklch(0.965 0.006 321);
+  --sidebar-hover: #182c58;
+  --sidebar-hover-foreground: #fffdf7;
 
-  --header: oklch(0.200 0.018 321);
-  --header-border: oklch(0.308 0.021 321);
+  --header: #07112a;
+  --header-border: #1b2f5c;
 
-  --chart-1: oklch(0.695 0.110 321);
+  --chart-1: #8fb0ea;
   --chart-2: oklch(0.815 0.145 76);
   --chart-3: oklch(0.700 0.125 255);
   --chart-4: oklch(0.745 0.130 32);
@@ -451,7 +445,7 @@
   --glass-edge: oklch(1 0 0 / 0.10);
   --glass-sheen: oklch(1 0 0 / 0.07);
   --glass-blur: 24px;
-  --glass-well: oklch(0.168 0.016 321);
+  --glass-well: #07112a;
 
   --aurora-1: transparent;
   --aurora-2: transparent;
@@ -459,11 +453,11 @@
 
   /* Deeper here than in light: the panel that rises above it is itself dark, so
      the scrim has to do more work to separate the two. */
-  --overlay: oklch(0.085 0.014 321 / 0.68);
+  --overlay: oklch(0.085 0.014 264 / 0.68);
 
   /* Dark surfaces are separated by lightness, not by shade — a black shadow on
      a near-black page is invisible, so it is deepened rather than tinted. */
-  --shadow-color: 291 30% 3%;
+  --shadow-color: 222 70% 4%;
   --elevation-1: 0 1px 2px 0 hsl(var(--shadow-color) / 0.4);
   --elevation-2:
     0 1px 2px -1px hsl(var(--shadow-color) / 0.5),
@@ -488,31 +482,25 @@
      deepened rather than tinted — the same trade the elevation ramp makes
      above. */
   --card-radius: 0;
-  --card-border: oklch(0.312 0.021 321);
+  --card-border: #27427a;
   --card-shadow: 0 1px 2px 0 hsl(var(--shadow-color) / 0.35);
   --card-shadow-hover:
     0 1px 2px 0 hsl(var(--shadow-color) / 0.4),
     0 6px 16px -8px hsl(var(--shadow-color) / 0.6);
 }
 
-/* ---- Lilac (https://www.figma.com/colors/lilac/) ----------------------------
-   Two colours, not a ramp (2026-12-12). The surfaces that paint with palette
-   classes rather than tokens — the landing page, the sign-in shell and the
-   school chooser — use exactly these:
-
-     lilac       #A47DAB  Figma's lilac. Accents, highlights, glows, rings, and
-                          the solid buttons on dark ground (dark ink on it at
-                          4.84:1). Pale washes are this colour at low opacity
-                          (`bg-lilac/8`), never a separate tint.
-     lilac-deep  #836489  The same lilac 20% darker. Fills and text on light
-                          ground: white on it at 5.06:1.
-
-   950 is not a third lilac but the dark ink set on a lilac button. Status
-   green stays `emerald`/`--success` — a paid fee is not a brand colour. */
+/* ---- The two brand palette classes --------------------------------------------
+ * The names date from the lilac theme and are kept, so the landing page, the
+ * sign-in shell and the school chooser need no edits:
+ *
+ *   lilac       Gold. Accents, rings and solid buttons on a navy ground.
+ *   lilac-deep  Button Navy. Fills and text on a light ground.
+ *   lilac-950   The dark ink set on a gold button.
+ * -------------------------------------------------------------------------- */
 @theme {
-  --color-lilac: #a47dab;
-  --color-lilac-deep: #836489;
-  --color-lilac-950: #261a28;
+  --color-lilac: #e0b868;
+  --color-lilac-deep: #182c58;
+  --color-lilac-950: #07112a;
 }
 
 @theme inline {
@@ -747,7 +735,7 @@
    * families and getting it wrong on the yellows.
    * ======================================================================== */
   .nav-chip {
-    --_h: var(--nav-h, var(--brand-h, 321));
+    --_h: var(--nav-h, var(--brand-h, 264));
     --_c: var(--nav-c, var(--brand-c, 0.115));
     /* Flat (2026-12-12): one solid tint and a hairline, no gradient, sheen
        or glow. The hue still names the area; it just stops shouting. */
@@ -758,6 +746,30 @@
       box-shadow 160ms ease,
       background-color 160ms ease;
   }
+
+/*
+ * The menu is navy in both themes, and what sits in it is written with the
+ * page's tokens (`text-muted-foreground`, `bg-accent`). Re-point them on the
+ * panel, or the light theme draws navy words on navy.
+ */
+:is(.glass-panel, .bg-sidebar, [class*='bg-sidebar/']) {
+  color: var(--sidebar-foreground);
+  --foreground: var(--sidebar-foreground);
+  --background: #07112a;
+  --muted: #182c58;
+  --muted-foreground: #b4bed8;
+  --accent: #182c58;
+  --accent-foreground: #fffdf7;
+  --border: var(--sidebar-border);
+  --input: #35569a;
+  --ring: #e0b868;
+  --primary: #e0b868;
+  --primary-foreground: #07112a;
+  --primary-hover: #f6dda0;
+  --primary-strong: #e0b868;
+  --primary-subtle: #2b3553;
+  --primary-subtle-foreground: #f6dda0;
+}
 
   /* The shell's panels, as glass.
      
@@ -797,11 +809,11 @@
      source. */
   .glass-panel {
     @apply backdrop-blur-xl backdrop-saturate-150;
-    background-color: color-mix(in oklch, var(--sidebar) 72%, transparent);
+    background-color: color-mix(in oklch, var(--sidebar) 97%, transparent);
     box-shadow:
       inset 0 1px 0 0 oklch(1 0 0 / 0.55),
       inset 0 0 0 1px oklch(1 0 0 / 0.14),
-      0 8px 26px -14px oklch(0.3 0.036 321 / 0.45);
+      0 8px 26px -14px oklch(0.3 0.036 264 / 0.45);
   }
 
   /* Dark has no white to catch: a 55%-white rim on a dark pane is a scratch,
@@ -882,7 +894,7 @@
    * like a deletion; only `brand` follows the theme.
    * ======================================================================== */
   .dialog-band {
-    --_h: var(--band-h, var(--brand-h, 321));
+    --_h: var(--band-h, var(--brand-h, 264));
     --_c: var(--band-c, var(--brand-c, 0.115));
     /* A light header (2026-12-12): the dialog's own surface with a hairline
        under it. The tone survives in the icon tile, not in a painted band. */
@@ -1802,7 +1814,7 @@
 }
 
 .auth-mascot-glow {
-  background: radial-gradient(closest-side, rgba(164, 125, 171, 0.55), transparent 72%);
+  background: radial-gradient(closest-side, rgba(224, 184, 104, 0.55), transparent 72%);
   animation: auth-mascot-glow 7s ease-in-out infinite;
   will-change: opacity;
 }
@@ -1811,7 +1823,7 @@
   /* No hue rotation. An earlier mascot was drawn in royal blue and was turned
      onto the brand jade at runtime; this art is already jade, so rotating it
      would only take it back off-brand. */
-  filter: drop-shadow(0 0 45px rgba(164, 125, 171, 0.3));
+  filter: drop-shadow(0 0 45px rgba(224, 184, 104, 0.3));
   animation: auth-mascot-float 6s ease-in-out infinite;
   will-change: transform;
 }
@@ -2170,8 +2182,8 @@
  */
 .auth-wash {
   background:
-    radial-gradient(120% 80% at 50% -10%, rgba(131, 100, 137, 0.45), transparent 60%),
-    radial-gradient(70% 60% at 15% 100%, rgba(98, 75, 103, 0.55), transparent 65%);
+    radial-gradient(120% 80% at 50% -10%, rgba(52, 92, 160, 0.45), transparent 60%),
+    radial-gradient(70% 60% at 15% 100%, rgba(24, 44, 88, 0.55), transparent 65%);
 }
 
 /**
@@ -2280,8 +2292,8 @@
 .auth-card-glow {
   box-shadow:
     0 30px 80px -25px rgba(0, 0, 0, 0.85),
-    0 0 120px -40px rgba(164, 125, 171, 0.75),
-    0 0 45px -12px rgba(164, 125, 171, 0.35),
+    0 0 120px -40px rgba(224, 184, 104, 0.75),
+    0 0 45px -12px rgba(224, 184, 104, 0.35),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
 }
 
@@ -2874,29 +2886,6 @@
 /* A table placed straight on the page is white too, not the page colour. */
 [data-slot='table-container'] {
   background-color: var(--card);
-}
-
-/*
- * A dashboard section is three steps deep: the page, the lilac box holding the
- * section, and the solid white cards inside it.
- */
-.dash-band-box {
-  --muted-foreground: color-mix(in oklab, var(--foreground) 74%, var(--card));
-  background-color: color-mix(in oklab, var(--primary) 22%, var(--card));
-  border-color: color-mix(in oklab, var(--primary) 40%, var(--card));
-}
-
-.dash-band-box .glass {
-  background-color: var(--card);
-  border-color: color-mix(in oklab, var(--primary) 18%, var(--card));
-}
-
-/* The card's header is plain white: its usual lilac wash started at the same
-   shade as the box around it and the two ran together. */
-.dash-band-box .dashboard-panel-header {
-  background-color: var(--card);
-  background-image: none;
-  border-bottom-color: color-mix(in oklab, var(--primary) 30%, var(--card));
 }
 
 /* The dashboard's colour wash is clipped at the content's edge, which drew a

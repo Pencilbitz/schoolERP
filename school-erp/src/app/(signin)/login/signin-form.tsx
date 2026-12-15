@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, Loader2, Lock, LogIn, Mail } from '@/components/icons';
+import { Eye, EyeOff, Loader2, LogIn, Mail } from '@/components/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -143,7 +143,6 @@ export function SignInForm({
             Password <span aria-hidden>*</span>
           </label>
           <div className={styles.field}>
-            <Lock aria-hidden />
             <input
               id="signin-password"
               type={visible ? 'text' : 'password'}

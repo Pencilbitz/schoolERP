@@ -127,7 +127,7 @@ export function StackedBars({
       <div className="flex gap-2">
         {/* The axis, as its own column so the plot's flex children are only bars. */}
         <div
-          className="flex w-10 shrink-0 flex-col justify-between text-right text-[0.6875rem] text-muted-foreground tabular-nums"
+          className="flex w-10 shrink-0 flex-col justify-between text-right text-xs text-muted-foreground tabular-nums"
           style={{ height }}
           aria-hidden
         >
@@ -204,7 +204,7 @@ export function StackedBars({
           {groups.map((group) => (
             <span
               key={group.label}
-              className="min-w-0 flex-1 truncate text-center text-[0.6875rem] text-muted-foreground"
+              className="min-w-0 flex-1 truncate text-center text-xs text-muted-foreground"
             >
               {group.label}
             </span>

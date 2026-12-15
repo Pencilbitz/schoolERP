@@ -128,7 +128,7 @@ export default function FoundersPage() {
               */}
               <span
                 aria-hidden
-                className="grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-lilac to-lilac-deep text-xl font-semibold text-white ring-1 ring-lilac/30 shadow-[0_10px_24px_-12px_rgba(131,100,137,0.8)]"
+                className="grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-lilac to-lilac-deep text-xl font-semibold text-white ring-1 ring-lilac/30 shadow-[0_10px_24px_-12px_rgba(24,44,88,0.8)]"
               >
                 {person.name.slice(0, 1)}
               </span>

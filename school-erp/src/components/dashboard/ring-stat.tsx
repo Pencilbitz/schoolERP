@@ -167,7 +167,7 @@ export function RingStat({
       <span className="min-w-0 text-center">
         <span className="block truncate text-xs font-medium">{label}</span>
         {caption && (
-          <span className="block truncate text-[0.6875rem] text-muted-foreground tabular-nums">
+          <span className="block truncate text-xs text-muted-foreground tabular-nums">
             {caption}
           </span>
         )}

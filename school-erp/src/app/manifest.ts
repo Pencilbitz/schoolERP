@@ -34,8 +34,8 @@ export default function manifest(): MetadataRoute.Manifest {
     // The signed-out ground. A splash screen painted in this colour hands over
     // to a sign-in page that is already this colour, so there is no white flash
     // between the two.
-    background_color: '#110b12',
-    theme_color: '#110b12',
+    background_color: '#0d1e42',
+    theme_color: '#0d1e42',
     lang: 'en-IN',
     categories: ['education', 'productivity', 'business'],
     icons: [

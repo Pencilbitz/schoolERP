@@ -1,26 +1,21 @@
 /**
- * Draws every icon the product is recognised by, from the brand mark.
+ * Cuts every icon the product is recognised by from one piece of artwork.
  *
  *   node scripts/icons/generate-brand-icons.mjs
  *
  * ── The mark ───────────────────────────────────────────────────────────────
- * A deep-lilac tile with four modules on it: three rounded squares and a dot,
- * the two on the diagonal solid and the other two faded. The geometry lives in
- * `modules()` below and is mirrored by `src/features/auth/brand-mark.tsx`,
- * which draws the same mark inline in the app. Change both together.
- *
- * It is vector all the way down, so every output is rendered from SVG at its
- * own size rather than scaled from one bitmap.
+ * `scripts/icons/logo-source.png`: a gold crest (shield, cap, book, laurel) on
+ * a navy rounded square with a gold rim, transparent outside the square. To
+ * change the logo, replace that file and run this.
  *
  * ── Outputs ────────────────────────────────────────────────────────────────
- *   public/brand/erp-mark.svg            the mark, vector
- *   public/brand/erp-mark.png            the mark, 512, for raster consumers
+ *   public/brand/erp-logo-crest.png      the mark, 512, used inside the app
  *   src/app/icon.png                     the favicon
  *   public/favicon.ico                   16/32/48, for what cannot read a PNG
  *   src/app/apple-icon.png               180, square: iOS rounds it itself
  *   public/icon-192.png                  installed shortcut
  *   public/icon-512.png                  splash screen
- *   public/icon-maskable-512.png         full-bleed, modules inside the safe zone
+ *   public/icon-maskable-512.png         full-bleed, crest inside the safe zone
  *   public/og.png                        1200x630 link preview
  *
  * `icon.png` and `apple-icon.png` are Next file conventions: Next finds them by
@@ -39,55 +34,43 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const SOURCE = path.join(ROOT, 'scripts/icons/logo-source.png');
 
-/* ── The brand, as numbers ─────────────────────────────────────────────────
-   The two lilacs from `globals.css` (`--color-lilac`, `--color-lilac-deep`),
-   and `#110b12`, the ground every signed-out screen paints. */
-const LILAC = '#a47dab';
-const DEEP = '#836489';
-const INK = '#110b12';
+/* The brand, as in `globals.css`. */
+const GOLD = '#e0b868';
+const NAVY = '#0d1e42';
+const INK = '#07112a';
 
-/** The four modules on a 24-unit grid, in white. */
-function modules() {
-  return `<rect x="2" y="2" width="9" height="9" rx="2.5"/>
-    <rect x="13" y="2" width="9" height="9" rx="2.5" opacity="0.55"/>
-    <rect x="2" y="13" width="9" height="9" rx="2.5" opacity="0.55"/>
-    <circle cx="17.5" cy="17.5" r="4.5"/>`;
-}
-
-/**
- * The mark as an SVG document `size` pixels square.
- *
- * `radius` is the tile's corner as a share of its side (0 = square, for the
- * platforms that round the icon themselves), and `fill` is the share of the
- * side the modules take. Small icons get a larger share: at 16px the faded
- * squares are three pixels wide and need every one of them.
- */
-function markSvg(size, { radius = 0.28, fill = 0.56 } = {}) {
-  const inner = size * fill;
-  const offset = (size - inner) / 2;
-  const scale = inner / 24;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
-  <rect width="${size}" height="${size}" rx="${size * radius}" fill="${DEEP}"/>
-  <g fill="#ffffff" transform="translate(${offset} ${offset}) scale(${scale})">
-    ${modules()}
-  </g>
-</svg>
-`;
-}
-
-/** One icon, rendered from SVG at exactly `size` pixels. */
-async function icon(size, { radius, fill, opaque = false } = {}) {
-  const small = size <= 64;
-  const svg = markSvg(size, {
-    radius: radius ?? (small ? 0.22 : 0.28),
-    fill: fill ?? (small ? 0.64 : 0.56),
-  });
-  const out = sharp(Buffer.from(svg), { density: 72 }).resize(size, size);
+/** The mark at `size` pixels. `opaque` fills the corners, for iOS. */
+async function icon(size, { opaque = false } = {}) {
+  const out = sharp(SOURCE).resize(size, size);
   /* App Store Connect rejects an app icon that carries an alpha channel, even
      a fully opaque one, and `flatten()` alone still writes RGBA for PNG:
      `removeAlpha()` is the half that drops the channel. */
-  return (opaque ? out.flatten({ background: DEEP }).removeAlpha() : out)
+  return (opaque ? out.flatten({ background: NAVY }).removeAlpha() : out)
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
+/**
+ * Android cuts its own shape out of a maskable icon, so the gold rim is left
+ * off and the inside of the tile sits on plain navy, the laurel within the
+ * safe zone.
+ */
+async function maskable(size) {
+  const { width } = await sharp(SOURCE).metadata();
+  const edge = Math.round(width * 0.05);
+  const side = width - edge * 2;
+  const rounded = `<svg width="${side}" height="${side}"><rect width="${side}" height="${side}" rx="${side * 0.19}"/></svg>`;
+  const inner = await sharp(SOURCE)
+    .extract({ left: edge, top: edge, width: side, height: side })
+    .composite([{ input: Buffer.from(rounded), blend: 'dest-in' }])
+    .png()
+    .toBuffer();
+  const scaled = await sharp(inner).resize(Math.round(size * 0.9)).toBuffer();
+  return sharp({ create: { width: size, height: size, channels: 3, background: '#132c62' } })
+    .composite([{ input: scaled, gravity: 'centre' }])
+    .removeAlpha()
     .png({ compressionLevel: 9 })
     .toBuffer();
 }
@@ -171,39 +154,39 @@ function card(fonts, mark) {
   body{width:1200px;height:630px;overflow:hidden;position:relative;background:${INK};
        font-family:Outfit,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
   .wash{position:absolute;inset:0;background:
-    radial-gradient(120% 80% at 50% -10%, rgba(131,100,137,.45), transparent 60%),
-    radial-gradient(70% 60% at 15% 100%, rgba(131,100,137,.40), transparent 65%);}
+    radial-gradient(120% 80% at 50% -10%, rgba(52,92,160,.45), transparent 60%),
+    radial-gradient(70% 60% at 15% 100%, rgba(52,92,160,.40), transparent 65%);}
   .bloom-a{position:absolute;left:-180px;top:-220px;width:760px;height:760px;border-radius:50%;
-    background:rgba(164,125,171,.20);filter:blur(120px)}
+    background:rgba(224,184,104,.20);filter:blur(120px)}
   .bloom-b{position:absolute;right:-200px;bottom:-260px;width:680px;height:680px;border-radius:50%;
-    background:rgba(131,100,137,.22);filter:blur(130px)}
+    background:rgba(52,92,160,.22);filter:blur(130px)}
   .grid{position:absolute;inset:0;opacity:.05;
     background-image:linear-gradient(to right,#fff 1px,transparent 1px),linear-gradient(to bottom,#fff 1px,transparent 1px);
     background-size:72px 72px;
     -webkit-mask-image:radial-gradient(85% 75% at 50% 40%,#000,transparent)}
   .edge{position:absolute;inset:0 0 auto 0;height:2px;
-    background:linear-gradient(to right,transparent,rgba(164,125,171,.6),transparent)}
+    background:linear-gradient(to right,transparent,rgba(224,184,104,.6),transparent)}
   .body{position:relative;height:100%;padding:76px 88px;display:flex;flex-direction:column}
   .lockup{display:flex;align-items:center;gap:26px}
   .lockup img{height:96px;width:96px;display:block}
   .word{font-size:74px;font-weight:700;letter-spacing:-.02em;line-height:1}
-  .word em{font-style:normal;color:${LILAC}}
+  .word em{font-style:normal;color:${GOLD}}
   h1{margin-top:auto;font-size:66px;font-weight:600;line-height:1.1;letter-spacing:-.025em;max-width:16ch}
-  h1 em{font-style:normal;color:${LILAC}}
+  h1 em{font-style:normal;color:${GOLD}}
   .tag{margin-top:26px;font-size:31px;font-weight:400;color:rgba(255,255,255,.80)}
   .rule{margin-top:auto;padding-top:34px;border-top:1px solid rgba(255,255,255,.12);
         display:flex;align-items:center;justify-content:space-between;
         font-size:24px;color:rgba(255,255,255,.72)}
   .rule b{font-weight:600;color:#fff}
   .chips{display:flex;gap:12px}
-  .chip{border:1px solid rgba(164,125,171,.40);background:rgba(164,125,171,.14);color:#fff;
+  .chip{border:1px solid rgba(224,184,104,.40);background:rgba(224,184,104,.14);color:#fff;
         border-radius:999px;padding:9px 20px;font-size:21px;font-weight:600}
   </style></head><body>
     <div class="wash"></div><div class="bloom-a"></div><div class="bloom-b"></div>
     <div class="grid"></div><div class="edge"></div>
     <div class="body">
       <div class="lockup">
-        <img src="data:image/svg+xml;base64,${mark}" alt="">
+        <img src="data:image/png;base64,${mark}" alt="">
         <div class="word">School<em>Radar</em></div>
       </div>
       <h1>Every record a school keeps, <em>on one record</em>.</h1>
@@ -237,7 +220,7 @@ function localChrome() {
   return candidates.find((candidate) => existsSync(candidate));
 }
 
-async function og(markSvgText) {
+async function og(mark) {
   const executablePath = localChrome();
   if (!executablePath) {
     throw new Error(
@@ -255,7 +238,7 @@ async function og(markSvgText) {
     const page = await browser.newPage();
     page.on('pageerror', (error) => console.error('  page error:', error.message));
     await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
-    await page.setContent(card(await outfit(), Buffer.from(markSvgText).toString('base64')), {
+    await page.setContent(card(await outfit(), mark.toString('base64')), {
       waitUntil: 'load',
     });
     // `load` does not wait for a data: font to be parsed, nor for a data:
@@ -279,9 +262,7 @@ async function write(relative, data) {
 
 async function main() {
   console.log('Brand');
-  const vector = markSvg(48);
-  await write('public/brand/erp-mark.svg', vector);
-  await write('public/brand/erp-mark.png', await icon(512));
+  await write('public/brand/erp-logo-crest.png', await icon(512));
 
   console.log('Icons');
   await write('src/app/icon.png', await icon(64));
@@ -289,19 +270,17 @@ async function main() {
     'public/favicon.ico',
     ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await icon(size) })))),
   );
-  await write('src/app/apple-icon.png', await icon(180, { radius: 0, opaque: true }));
+  await write('src/app/apple-icon.png', await icon(180, { opaque: true }));
   await write('public/icon-192.png', await icon(192));
   await write('public/icon-512.png', await icon(512));
-  // The maskable safe zone is the inner 80% circle; at 0.5 the modules'
-  // corners sit well inside it whatever shape the launcher cuts.
-  await write('public/icon-maskable-512.png', await icon(512, { radius: 0, fill: 0.5, opaque: true }));
+  await write('public/icon-maskable-512.png', await maskable(512));
 
   console.log('Preview card');
-  await write('public/og.png', await og(vector));
+  await write('public/og.png', await og(await icon(192)));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await main();
 }
 
-export { card, icon, ico, markSvg };
+export { card, icon, ico };

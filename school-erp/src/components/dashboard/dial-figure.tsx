@@ -52,7 +52,7 @@ interface DialFigureProps {
   /** Pre-formatted. The card never guesses a currency or a unit. */
   value: ReactNode;
   /** The dial's reading and its full scale, in the same units as each other. */
-  dial: {
+  dial?: {
     value: number;
     max: number;
     format: (value: number) => string;
@@ -94,21 +94,24 @@ export function DialFigure({
           semicircle with its weight along the bottom, and top-aligning it
           leaves the figure floating above a band of empty arc. */}
       <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
-        <Gauge
-          value={dial.value}
-          max={dial.max}
-          format={dial.format}
-          invert={dial.invert}
-          ticks={dial.ticks ?? 3}
-          label={label}
-          className="w-full max-w-[14rem] shrink-0 sm:w-[14rem]"
-        />
+        {dial && (
+          <Gauge
+            value={dial.value}
+            max={dial.max}
+            format={dial.format}
+            invert={dial.invert}
+            ticks={dial.ticks ?? 3}
+            label={label}
+            className="w-full max-w-[14rem] shrink-0 sm:w-[14rem]"
+          />
+        )}
 
         <div className="min-w-0 flex-1 text-center sm:text-left">
           {/* `break-words`, not `truncate`. This is the largest type on the
               page and the value is a currency string that can reach twelve
               characters — clipping it loses the leading digits, which is the
               one part of a money figure that must never be guessed. */}
+          {!dial && <p className="mb-1 text-sm text-muted-foreground">{label}</p>}
           <p className="hero-figure leading-none font-semibold tracking-tight break-words">
             {value}
           </p>

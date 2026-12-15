@@ -940,32 +940,15 @@ export async function updateSession(request: NextRequest) {
     return notFound;
   }
 
-  /**
-   * A school's own address is a door, not a brochure.
+  /*
+   * There is no landing page: a signed-out visitor to `/` gets the sign-in
+   * screen, on every host. `(marketing)/page.tsx` is kept but not shown, so it
+   * can be brought back by removing this rule.
    *
-   * `/` renders the marketing landing page, which is right for the apex and for
-   * `www` — but a tenant subdomain is the address a school hands to its own
-   * families and staff, and the thing they came for is the sign-in card with
-   * their crest on it. Serving them "School ERP & Management Platform"
-   * over a "Book a demo" button makes a school's own address read as an
-   * advertisement aimed at the school.
-   *
-   * The master host gets the same treatment for the same reason: it is the
-   * operator door, and nobody reaches it to read about the product.
-   *
-   * Narrow on purpose — `/` exactly, and only with no session:
-   *
-   *   - `/privacy` and `/terms` returned earlier, in PUBLIC_PREFIXES, so the
-   *     footer every page carries still works at a tenant address;
-   *   - a visitor who IS signed in is placed by the routing contract below,
-   *     which already moves them off `/` to their dashboard or portal. Sending
-   *     them to `/login` instead would bounce a signed-in user to a page whose
-   *     only job is to move them straight back.
-   *
-   * `neutral` is deliberately untouched: that is every developer machine, every
-   * preview deploy and the apex itself, where the landing page is the point.
+   * `/` exactly. A visitor who IS signed in is placed by the routing below,
+   * and `/privacy` and `/terms` returned earlier, in PUBLIC_PREFIXES.
    */
-  if (!user && pathname === '/' && (scope.kind === 'tenant' || scope.kind === 'master')) {
+  if (!user && pathname === '/') {
     return redirectTo(request, '/login', response);
   }
 

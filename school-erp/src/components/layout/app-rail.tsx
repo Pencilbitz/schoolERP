@@ -246,7 +246,7 @@ export function AppRail({
       <nav
         aria-label="Main menu"
         className={cn(
-          'flex h-full shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-sidebar/75 pb-4 backdrop-blur-xl backdrop-saturate-150',
+          'flex h-full shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-sidebar pb-4',
           'transition-[width] duration-200 ease-out',
           expanded ? cn(WIDTH_EXPANDED, 'px-3') : cn(WIDTH_COLLAPSED, 'px-2'),
         )}
@@ -494,7 +494,7 @@ function RailRow({
     expanded ? 'h-10 w-full gap-3 px-3' : 'size-10 justify-center',
     lit
       ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-      : 'text-foreground/75 hover:bg-sidebar-accent/60 hover:text-foreground',
+      : 'text-foreground/90 hover:bg-sidebar-accent/60 hover:text-foreground',
   );
 
   const body = (
@@ -502,7 +502,7 @@ function RailRow({
       <Icon
         className={cn(
           'size-[18px] shrink-0',
-          lit ? 'text-sidebar-accent-foreground' : 'text-foreground/60 group-hover/row:text-foreground',
+          lit ? 'text-sidebar-accent-foreground' : 'text-foreground/85 group-hover/row:text-foreground',
         )}
       />
       {expanded ? (
@@ -664,7 +664,7 @@ function SubLink({
         FOCUS,
         active
           ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
-          : 'text-foreground/65 hover:bg-sidebar-accent/60 hover:text-foreground',
+          : 'text-foreground/85 hover:bg-sidebar-accent/60 hover:text-foreground',
       )}
     >
       <span className="min-w-0 flex-1 truncate">{label}</span>

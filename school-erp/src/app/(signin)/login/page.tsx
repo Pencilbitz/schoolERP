@@ -67,24 +67,26 @@ export default async function LoginPage({
       <div aria-hidden className={styles.blob} />
       <svg aria-hidden className={styles.wave} viewBox="0 0 1821 290" preserveAspectRatio="none">
         <path
-          fill="#a47dab"
-          fillOpacity="0.18"
-          d="M0 0C90 70 200 140 420 150S800 215 960 170S1300 20 1500 60S1760 120 1821 40V290H0Z"
+          fill="#1a3264"
+          stroke="#e0b868"
+          vectorEffect="non-scaling-stroke"
+          d="M0 90C300 10 610 10 910 90S1520 170 1821 90C2121 10 2431 10 2731 90S3341 170 3642 90V290H0Z"
         />
         <path
-          fill="#a47dab"
-          fillOpacity="0.3"
-          d="M0 40C120 160 320 215 560 200S940 250 1150 165S1520 110 1650 150S1780 140 1821 110V290H0Z"
+          fill="#12264f"
+          stroke="#e0b868"
+          vectorEffect="non-scaling-stroke"
+          d="M0 180C300 260 610 240 910 170S1520 100 1821 180C2121 260 2431 240 2731 170S3341 100 3642 180V290H0Z"
         />
       </svg>
 
       <header className={styles.header}>
         <div className={styles.brand}>
           <Image
-            src={own?.logo_url ?? '/brand/school-erp-logo.webp'}
+            src={own?.logo_url ?? '/brand/erp-logo-crest.png'}
             alt=""
-            width={108}
-            height={80}
+            width={96}
+            height={96}
             priority
             unoptimized={Boolean(own?.logo_url)}
             className={styles.logo}
@@ -105,10 +107,10 @@ export default async function LoginPage({
       <main className={styles.main}>
         <section className={styles.hero}>
           <Image
-            src="/brand/school-erp-students.webp"
+            src="/brand/school-erp-students-navy.webp"
             alt=""
-            width={1333}
-            height={1180}
+            width={1213}
+            height={1297}
             priority
             className={styles.students}
           />

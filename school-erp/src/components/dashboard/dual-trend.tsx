@@ -197,7 +197,7 @@ export function DualTrend({
                     x={pad.left - 8}
                     y={y + 3.5}
                     textAnchor="end"
-                    className="fill-muted-foreground text-[0.6875rem] tabular-nums"
+                    className="fill-muted-foreground text-xs tabular-nums"
                   >
                     {compact(max * fraction)}
                   </text>
@@ -265,7 +265,7 @@ export function DualTrend({
                   x={xOf(index)}
                   y={height - 6}
                   textAnchor={index === 0 ? 'start' : index === last ? 'end' : 'middle'}
-                  className="fill-muted-foreground text-[0.6875rem]"
+                  className="fill-muted-foreground text-xs"
                 >
                   {point.label}
                 </text>

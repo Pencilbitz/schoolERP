@@ -159,7 +159,7 @@ export function Gauge({
         <p className="-mt-1 text-center text-xs font-medium text-muted-foreground">
           {label}
           {overrun && (
-            <span className="block text-[0.6875rem]">
+            <span className="block text-xs">
               Needle pinned at {format(safeMax)}
             </span>
           )}

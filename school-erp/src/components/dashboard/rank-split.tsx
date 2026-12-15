@@ -123,7 +123,7 @@ function Half({
                 {delta !== null && Math.abs(delta) >= 0.05 && (
                   <span
                     className={cn(
-                      'flex items-center justify-end gap-0.5 text-[0.6875rem] tabular-nums',
+                      'flex items-center justify-end gap-0.5 text-xs tabular-nums',
                       good ? 'text-success-strong' : 'text-warning-foreground',
                     )}
                   >

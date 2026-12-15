@@ -8,16 +8,11 @@ import {
   Lock,
   LogOut,
   Menu,
-  Monitor,
-  Moon,
   Settings,
-  Sun,
   UserRound,
 } from "@/components/icon-set";
 import Image from "next/image";
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import { useTheme } from "next-themes";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -45,8 +40,6 @@ import {
 import { AccountSwitcherItems } from "@/components/layout/account-switcher";
 import { AppGrid } from "@/components/layout/app-grid";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { MenuSectionLabel } from "@/components/layout/menu-section-label";
-import { NavStyleItems } from "@/components/layout/nav-style-menu";
 import { YearSwitcher } from "@/components/layout/year-switcher";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { NotificationBell } from "@/components/layout/notification-bell";
@@ -63,36 +56,12 @@ import type { NavItem } from "@/lib/navigation";
 import type { NavPrefs, ResolvedNavGroup } from "@/lib/navigation-prefs";
 import { cn } from "@/lib/utils";
 
-/**
- * The menu customiser, fetched when it is opened.
- *
- * It is the only thing in the header that needs `@dnd-kit` — three packages and
- * ~44KB of client JS for the drag-to-reorder list — and it lives behind a menu
- * item most people never touch. Imported statically it was in the header's
- * chunk, which the dashboard layout puts on all 422 routes.
- *
- * `ssr: false` because the customiser only ever renders in response to a click,
- * so there is no first paint for the server to contribute to. The call site
- * below is already guarded by `customising`, so nothing is fetched until then.
- */
-const NavCustomizer = dynamic(
-  () =>
-    import("@/components/layout/nav-customizer").then((m) => m.NavCustomizer),
-  { ssr: false },
-);
-
 interface AppHeaderProps {
   schoolName: string;
   schoolCode: string;
   logoUrl: string | null;
   /** What the menu shows: this person's arrangement, already filtered by grant. */
   navItems: NavItem[];
-  /**
-   * Every module they MAY open, hidden ones included, in `PRIMARY_NAV` order.
-   * The editor needs the ones that are switched off — they are exactly what it
-   * exists to switch back on — and the mobile sheet and the grid must not.
-   */
-  allNavItems: NavItem[];
   /** `navItems` filed under headings, for the grid. */
   navGroups: ResolvedNavGroup[];
   navPrefs: NavPrefs;
@@ -124,7 +93,6 @@ export function AppHeader({
   schoolCode,
   logoUrl,
   navItems,
-  allNavItems,
   navGroups,
   navPrefs,
   userId,
@@ -148,7 +116,6 @@ export function AppHeader({
    * the state here is the standard fix, and mounting the editor only while it
    * is open gives it a fresh edit buffer every time, so Cancel is honoured.
    */
-  const [customising, setCustomising] = useState(false);
 
   const pathname = usePathname();
   const canOpenSettings = navItems.some((item) => item.href === "/settings");
@@ -320,22 +287,17 @@ export function AppHeader({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             {/*
-            A pill with an edge, not three bare elements floating in the bar.
+            No pill around the trigger.
 
-            The trigger holds an avatar, two lines of text and a chevron, and
-            without a container of its own that reads as loose debris pushed
-            against the right margin. The border is transparent until the menu
-            is open, so the chip is quiet at rest and visibly "held down" while
-            its menu is up — which is the affordance that was missing entirely
-            when the only hint that this opened anything was that it happened
-            to be an avatar.
+            The trigger holds an avatar, two lines of text and a chevron, and has
+            no hover or open background: the chevron turning over is what says
+            the menu is up.
           */}
             <Button
               variant="ghost"
               className={cn(
-                "h-10 shrink-0 gap-2 rounded-full border border-transparent py-0 pr-1.5 pl-1 text-foreground",
-                "hover:border-border hover:bg-accent",
-                "data-[state=open]:border-border data-[state=open]:bg-accent",
+                "group h-10 shrink-0 gap-2 rounded-full py-0 pr-1.5 pl-1 text-foreground",
+                "hover:bg-transparent hover:text-foreground",
               )}
               aria-label={`Account menu for ${userName}`}
             >
@@ -365,7 +327,7 @@ export function AppHeader({
                 )}
               </span>
               <ChevronDown
-                className="size-4 shrink-0 text-muted-foreground"
+                className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180"
                 aria-hidden
               />
             </Button>
@@ -477,18 +439,6 @@ export function AppHeader({
                 </a>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <NavStyleItems
-                prefs={navPrefs}
-                onCustomise={() => setCustomising(true)}
-              />
-              <DropdownMenuSeparator />
-              {/*
-              The theme lives here rather than as its own button in the bar.
-              It is a preference belonging to the person, not to the school, and
-              everything else about the person is already behind this avatar.
-            */}
-              <ThemeChoice />
-              <DropdownMenuSeparator />
               <DropdownMenuItem asChild variant="destructive">
                 <form action={guardFormAction(signOut)} className="w-full">
                   <button
@@ -505,14 +455,6 @@ export function AppHeader({
         </DropdownMenu>
       </div>
 
-      {customising && (
-        <NavCustomizer
-          items={allNavItems}
-          prefs={navPrefs}
-          open
-          onOpenChange={setCustomising}
-        />
-      )}
     </header>
   );
 }
@@ -572,72 +514,6 @@ function BrandMark({
   );
 }
 
-const THEMES = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
-] as const;
-
-/**
- * The theme, as three choices rather than one toggle.
- *
- * The toggle it replaces could only ever swing between light and dark, which
- * quietly took "System" away from anybody who had it: the first tap wrote an
- * explicit theme and there was no way back to following the OS. Three segments
- * cost one row and restore the option, and they say which one is in force
- * instead of only naming the one you are not in — "Dark mode" as a label is
- * ambiguous about whether it is a state or a destination.
- *
- * ── Why reading `theme` here is hydration-safe ─────────────────────────────
- * `next-themes` cannot know the resolved theme on the server, so a component
- * that styles itself from it will mismatch — unless it never renders on the
- * server at all. This one does not: `DropdownMenuContent` mounts through a
- * Radix portal that renders nothing while the menu is closed, so the first
- * time this exists it is already on the client, after hydration. That is what
- * lets it read `theme` directly rather than needing a `mounted` flag.
- *
- * Buttons, not `DropdownMenuItem`s — a menu item takes a full row and the arrow
- * keys would walk through three of them on the way to Sign out. `onSelect` is
- * moot for the same reason: a plain button inside the menu does not close it,
- * so you can try all three and stop where you like.
- */
-function ThemeChoice() {
-  const { theme, setTheme } = useTheme();
-
-  return (
-    <div className="px-2 py-1.5">
-      <MenuSectionLabel className="px-0">Appearance</MenuSectionLabel>
-      <div
-        role="radiogroup"
-        aria-label="Colour theme"
-        className="mt-1 flex gap-1 rounded-lg bg-muted p-1"
-      >
-        {THEMES.map(({ value, label, icon: Icon }) => {
-          const current = theme === value;
-          return (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={current}
-              onClick={() => setTheme(value)}
-              className={cn(
-                "flex flex-1 items-center justify-center gap-1.5 rounded-md px-1.5 py-1.5 text-xs font-medium transition-colors",
-                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                current
-                  ? "bg-background text-foreground shadow-sm ring-1 ring-border"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Icon className="size-3.5" aria-hidden />
-              {label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 /**
  * The app bar's answer to "why did that not save?".

@@ -218,7 +218,6 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           schoolCode={session.school.code}
           logoUrl={session.school.logo_url}
           navItems={nav.items}
-          allNavItems={navItems}
           navGroups={nav.groups}
           navPrefs={navPrefs}
           userId={session.userId}

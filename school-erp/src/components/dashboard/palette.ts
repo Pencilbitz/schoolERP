@@ -2,7 +2,7 @@
  * The one palette every dashboard chart draws from.
  *
  * ── Why the charts do not use `--chart-1..6` ──────────────────────────────────
- * The app's own chart tokens are brand-first (lilac), chosen to sit beside it.
+ * The app's own chart tokens are brand-first, chosen to sit beside it.
  * They were never built as a *categorical* set: in their emerald-first days the
  * emerald and the grass green were one colour to a protanope, and three of the
  * six dropped under the chroma floor. The design tokens follow the brand, and a
@@ -17,16 +17,16 @@
  * Contrast is only meaningful against the ground the chart actually renders on,
  * and a glass panel has no fixed ground. That is what `.glass-well` is for: a
  * chart always sits in a well, and the well composites to a known colour —
- * `#fdfcfd` light, `#120d13` dark (lilac wells; re-run 2026-12-12). Both runs of
- * `dataviz/scripts/validate_palette.js` pass against exactly those:
+ * `#fbf8ef` light, `#07112a` dark (navy and gold; re-run 2026-12-14). Both runs
+ * of `dataviz/scripts/validate_palette.js` pass against exactly those:
  *
- *   light  lightness band PASS · chroma PASS · CVD worst adjacent ΔE 9.1
- *          · normal-vision worst adjacent ΔE 19.6 · contrast WARN
- *   dark   lightness band PASS · chroma PASS · CVD worst adjacent ΔE 8.4
- *          · normal-vision worst adjacent ΔE 19.3 · contrast PASS
+ *   light  lightness band PASS · chroma PASS · CVD worst adjacent ΔE 10.2
+ *          · normal-vision worst adjacent ΔE 20.4 · contrast WARN (gold)
+ *   dark   lightness band PASS · chroma PASS · CVD worst adjacent ΔE 10.7
+ *          · normal-vision worst adjacent ΔE 17.5 · contrast PASS
  *
- * The light-mode contrast WARN is not dismissable: aqua, yellow and magenta all
- * sit under 3:1 on a near-white ground. It obligates *relief* — every chart
+ * The light-mode contrast WARN is not dismissable: gold sits under 3:1 on the
+ * ivory ground. It obligates *relief* — every chart
  * below therefore ships visible labels or a table of the same numbers, so no
  * value is reachable only by matching a colour. That obligation is the reason
  * `ShareBar` labels its legend with values rather than just names.
@@ -56,12 +56,12 @@ export function vizColor(slot: VizSlot): string {
  * indistinguishable from one of these six under simulation.
  */
 export const CATEGORICAL: readonly VizSlot[] = [
-  { light: '#2a78d6', dark: '#3987e5' }, // 1 blue
-  { light: '#eb6834', dark: '#d95926' }, // 2 orange
-  { light: '#1baf7a', dark: '#199e70' }, // 3 aqua
-  { light: '#eda100', dark: '#c98500' }, // 4 yellow
-  { light: '#e87ba4', dark: '#d55181' }, // 5 magenta
-  { light: '#008300', dark: '#008300' }, // 6 green
+  { light: '#345ca0', dark: '#4f7fd4' }, // 1 soft navy blue
+  { light: '#c78f1e', dark: '#b98a2e' }, // 2 gold
+  { light: '#12957f', dark: '#1f9e88' }, // 3 teal
+  { light: '#d4623a', dark: '#d0683f' }, // 4 orange
+  { light: '#8660c0', dark: '#9575d0' }, // 5 violet
+  { light: '#3f8a2e', dark: '#4a9438' }, // 6 green
 ] as const;
 
 /** Where the tail goes once the six slots are spent. Grey, so it reads as "rest". */
@@ -75,7 +75,7 @@ export const OTHER_SLOT: VizSlot = { light: '#8a8a86', dark: '#8a8a86' };
 export const DE_EMPHASIS: VizSlot = { light: '#9aa8a2', dark: '#6b7d75' };
 
 /**
- * Ordinal — a single blue hue, monotone light→dark, for a scale that HAS an
+ * Ordinal — one hue (navy on light, gold on dark), monotone, for a scale that HAS an
  * order: the five admission stages, class-wise bands, tiers. Validated with
  * `--ordinal` in both modes (monotone PASS, ΔL gaps PASS, light-end contrast
  * 2.07:1 light / 2.21:1 dark, single hue PASS).
@@ -85,11 +85,11 @@ export const DE_EMPHASIS: VizSlot = { light: '#9aa8a2', dark: '#6b7d75' };
  * comes after stage three.
  */
 export const ORDINAL_5: readonly VizSlot[] = [
-  { light: '#86b6ef', dark: '#cde2fb' },
-  { light: '#5598e7', dark: '#9ec5f4' },
-  { light: '#2a78d6', dark: '#6da7ec' },
-  { light: '#1c5cab', dark: '#2a78d6' },
-  { light: '#104281', dark: '#184f95' },
+  { light: '#8fa9da', dark: '#f6e3b0' },
+  { light: '#6485c4', dark: '#e0b868' },
+  { light: '#3f66a9', dark: '#c09440' },
+  { light: '#284b88', dark: '#98712a' },
+  { light: '#122854', dark: '#6f511c' },
 ] as const;
 
 /**

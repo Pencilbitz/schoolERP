@@ -438,7 +438,7 @@ export function WalkthroughButton({ className }: { className?: string }) {
                   call to somebody who asked once.
                 */
                 disabled={saving}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-lilac-deep to-lilac-deep px-6 py-3.5 text-sm font-semibold text-white shadow-[0_16px_36px_-14px_rgba(131,100,137,0.9)] transition hover:from-lilac hover:to-lilac active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:from-lilac-deep disabled:hover:to-lilac-deep"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-lilac-deep to-lilac-deep px-6 py-3.5 text-sm font-semibold text-white shadow-[0_16px_36px_-14px_rgba(24,44,88,0.9)] transition hover:from-lilac hover:to-lilac active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:from-lilac-deep disabled:hover:to-lilac-deep"
               >
                 {saving ? (
                   <Loader2 aria-hidden className="size-4 animate-spin" />

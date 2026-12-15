@@ -49,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
  *
  * ── The two panels ─────────────────────────────────────────────────────────
  * The brand panel is the product introducing itself: the lockup, one claim,
- * the modules a school gets, and the tagline. It is solid deep lilac with a
+ * the modules a school gets, and the tagline. It is solid navy with gold accents, a
  * faint dot field in one corner, and nothing on it moves. On a school's own
  * address (`brandingForHost()` reads it off the Host header) the school's crest
  * and name take the claim's place; see `SchoolHero`.
@@ -90,8 +90,8 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
           <div className="relative flex min-h-0 flex-1 flex-col px-[clamp(2rem,4vw,3.5rem)] py-[var(--auth-edge)]">
             <BrandLockup
               className="auth-rise"
-              markClassName="size-[var(--auth-mark-sm)] bg-white text-lilac-deep ring-0"
-              wordClassName="text-[length:var(--auth-word-sm)] text-white [text-shadow:none] [&>span]:text-white/70"
+              markClassName="size-[var(--auth-mark-sm)]"
+              wordClassName="text-[length:var(--auth-word-sm)] text-white [text-shadow:none] [&>span]:text-lilac"
             />
 
             <div className="flex min-h-0 flex-1 flex-col justify-center py-[var(--auth-gap)]">
@@ -133,7 +133,7 @@ function BrandStory() {
       <p className="auth-rise text-[length:var(--auth-claim)] leading-[1.1] font-semibold tracking-[-0.025em] text-white [--rise-index:2]">
         Every child,
         <br />
-        <span className="text-white/65">on one record.</span>
+        <span className="text-lilac">on one record.</span>
       </p>
       <p className="auth-rise mt-[clamp(0.6rem,1.8dvh,1.25rem)] max-w-md text-[clamp(0.85rem,1.8dvh,0.975rem)] leading-relaxed text-white/80 [--rise-index:3]">
         The school office, teachers and parents use the same student record. It starts when a
@@ -166,7 +166,7 @@ function Slogan() {
   return (
     <p className="auth-rise shrink-0 text-sm leading-snug font-medium text-white [--rise-index:5]">
       {BRAND_TAGLINE_LEAD}{' '}
-      <span className="text-white/65">{BRAND_TAGLINE_ACCENT}</span>
+      <span className="text-lilac">{BRAND_TAGLINE_ACCENT}</span>
     </p>
   );
 }

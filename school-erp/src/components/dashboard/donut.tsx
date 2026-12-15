@@ -121,7 +121,7 @@ export function Donut({
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
           <span className="text-xl leading-none font-semibold tracking-tight tabular-nums">{centre}</span>
           {caption && (
-            <span className="mt-1 max-w-[80%] text-[0.6875rem] leading-tight text-muted-foreground">
+            <span className="mt-1 max-w-[80%] text-xs leading-tight text-muted-foreground">
               {caption}
             </span>
           )}

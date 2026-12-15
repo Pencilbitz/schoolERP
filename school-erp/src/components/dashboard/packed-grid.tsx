@@ -52,9 +52,9 @@ export function PackedGrid({ widgets }: { widgets: GridWidget[] }) {
     return new Map(tileSpans(row).map((item) => [item.id, item.span]));
   }, [widgets]);
 
-  /** Closes the hole a short card leaves under itself — see `packing.ts`. */
+  /** Packing is off: cards in a row share one height, so edges line up. */
   const grid = useRef<HTMLDivElement>(null);
-  const pack = usePackedGrid(grid, ids, true);
+  const pack = usePackedGrid(grid, ids, false);
 
   return (
     <div

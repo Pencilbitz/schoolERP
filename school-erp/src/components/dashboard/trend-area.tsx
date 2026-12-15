@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { cn } from '@/lib/utils';
-import { CHROME, SINGLE_SERIES, vizColor, type VizSlot } from './palette';
+import { CATEGORICAL, SINGLE_SERIES, vizColor, type VizSlot } from './palette';
 import { formatValue, type ValueFormat } from './value-format';
 
 export interface TrendPoint {
@@ -28,21 +28,13 @@ interface TrendAreaProps {
 }
 
 /**
- * One series over time: a 2px line over a 10% wash of its own hue.
+ * One series over time, drawn so it can be read without working anything out:
  *
- * ── Why it measures itself instead of scaling a viewBox ──────────────────────
- * The obvious way to make an SVG chart responsive is a fixed viewBox and
- * `width: 100%`. It also ruins the chart: uniform scaling shrinks the axis text
- * with the plot, so the same component is unreadable in a third-width panel and
- * bloated in a full-width one, and `preserveAspectRatio="none"` instead stretches
- * the end marker into an ellipse. So the plot is measured once and drawn at real
- * pixel size — text stays 11px whatever the panel does.
+ *   1. a headline: the latest figure, and how it moved from the one before;
+ *   2. a column per period, the latest in gold, with its value written on it;
+ *   3. a sentence, not an empty plot, when there is nothing but zero.
  *
- * ── One axis, always ────────────────────────────────────────────────────────
- * There is deliberately no second series and no second scale. Two measures of
- * different magnitude on one plot (money against receipt count, say) invent a
- * correlation out of where the two axes happen to be pinned. Two of these
- * stacked, or both indexed to a common base, is the honest form.
+ * Columns start at zero, so their heights compare honestly.
  */
 export function TrendArea({
   data,
@@ -52,198 +44,109 @@ export function TrendArea({
   height = 200,
   className,
 }: TrendAreaProps) {
-  // `useId` rather than a slug of the measure: two charts on one page whose
-  // measures slug to the same string would share one gradient, and the second
-  // to mount would silently repaint the first.
-  const gradientId = useId();
   const show = (value: number) => formatValue(value, format);
-  const hostRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
   const [active, setActive] = useState<number | null>(null);
-
-  // `useLayoutEffect` for the first measurement so the chart is never painted at
-  // a guessed width and then jumped to the real one.
-  useLayoutEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    setWidth(host.clientWidth);
-  }, []);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(([entry]) => {
-      setWidth(entry.contentRect.width);
-    });
-    observer.observe(host);
-    return () => observer.disconnect();
-  }, []);
-
-  const colour = vizColor(slot);
-  const pad = { top: 14, right: 14, bottom: 22, left: 46 };
-  const plotW = Math.max(0, width - pad.left - pad.right);
-  const plotH = height - pad.top - pad.bottom;
-
-  const max = niceCeiling(Math.max(0, ...data.map((d) => d.value)));
-  const stepX = data.length > 1 ? plotW / (data.length - 1) : 0;
-
-  const xOf = (index: number) => pad.left + index * stepX;
-  const yOf = (value: number) => pad.top + plotH - (max === 0 ? 0 : (value / max) * plotH);
-
-  const onMove = useCallback(
-    (event: React.MouseEvent<HTMLDivElement>) => {
-      if (data.length < 2 || plotW <= 0) return;
-      const box = event.currentTarget.getBoundingClientRect();
-      const x = event.clientX - box.left - pad.left;
-      const index = Math.round(x / stepX);
-      setActive(Math.min(data.length - 1, Math.max(0, index)));
-    },
-    [data.length, plotW, stepX, pad.left],
-  );
-
-  const onKey = useCallback(
-    (event: React.KeyboardEvent) => {
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      event.preventDefault();
-      setActive((current) => {
-        const from = current ?? data.length - 1;
-        const next = event.key === 'ArrowRight' ? from + 1 : from - 1;
-        return Math.min(data.length - 1, Math.max(0, next));
-      });
-    },
-    [data.length],
-  );
 
   if (data.length === 0) return null;
 
-  const linePath = data.map((d, i) => `${i === 0 ? 'M' : 'L'}${xOf(i)} ${yOf(d.value)}`).join(' ');
-  const areaPath =
-    data.length > 1
-      ? `${linePath} L${xOf(data.length - 1)} ${pad.top + plotH} L${xOf(0)} ${pad.top + plotH} Z`
-      : '';
-
   const last = data.length - 1;
+
+  if (data.every((point) => point.value === 0)) {
+    return (
+      <div
+        className={cn(
+          'flex flex-col items-center justify-center rounded-lg border border-dashed border-border px-4 text-center',
+          className,
+        )}
+        style={{ minHeight: height }}
+      >
+        <p className="text-sm font-semibold">Nothing to show yet</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {measure}: {show(0)} from {data[0].label} to {data[last].label}.
+        </p>
+      </div>
+    );
+  }
+
+  const isPercent = format.startsWith('percent');
+  const max = isPercent ? 100 : niceCeiling(Math.max(...data.map((d) => d.value)));
   const shown = active ?? last;
-  // Every second label on a crowded axis, so twelve months do not overprint.
-  const labelEvery = data.length > 8 ? Math.ceil(data.length / 6) : 1;
+  const current = data[shown];
+  const previous = shown > 0 ? data[shown - 1] : null;
+  const change = previous ? current.value - previous.value : null;
+
+  // Past a dozen columns there is no room to write on each one.
+  const labelled = data.length <= 12;
+  const labelEvery = labelled ? 1 : Math.ceil(data.length / 6);
 
   return (
-    <div className={cn('space-y-2', className)}>
-      <div
-        ref={hostRef}
-        className="relative"
-        style={{ height }}
-        onMouseMove={onMove}
-        onMouseLeave={() => setActive(null)}
-        onKeyDown={onKey}
-        onFocus={() => setActive(last)}
-        onBlur={() => setActive(null)}
-        tabIndex={0}
-        role="img"
-        aria-label={`${measure} over ${data.length} periods, from ${data[0].label} to ${data[last].label}. Latest ${show(data[last].value)}. Use the arrow keys to read each point.`}
-      >
-        {width > 0 && (
-          <svg width={width} height={height} className="block overflow-visible">
-            <defs>
-              <linearGradient id={`trend-wash-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={colour} stopOpacity={0.28} />
-                <stop offset="100%" stopColor={colour} stopOpacity={0.01} />
-              </linearGradient>
-            </defs>
-
-            {/* Gridlines: solid hairlines one step off the well, never dashed. */}
-            {[0, 0.5, 1].map((fraction) => {
-              const y = pad.top + plotH - fraction * plotH;
-              return (
-                <g key={fraction}>
-                  <line
-                    x1={pad.left}
-                    y1={y}
-                    x2={pad.left + plotW}
-                    y2={y}
-                    stroke={fraction === 0 ? CHROME.axis : CHROME.grid}
-                    strokeWidth={1}
-                  />
-                  <text
-                    x={pad.left - 8}
-                    y={y + 3.5}
-                    textAnchor="end"
-                    className="fill-muted-foreground text-[0.6875rem] tabular-nums"
-                  >
-                    {compact(max * fraction)}
-                  </text>
-                </g>
-              );
-            })}
-
-            {areaPath && <path d={areaPath} fill={`url(#trend-wash-${gradientId})`} />}
-            <path
-              d={linePath}
-              fill="none"
-              stroke={colour}
-              strokeWidth={2.5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* The crosshair, drawn only while a point is being read. */}
-            {active !== null && data.length > 1 && (
-              <line
-                x1={xOf(active)}
-                y1={pad.top}
-                x2={xOf(active)}
-                y2={pad.top + plotH}
-                stroke={CHROME.axis}
-                strokeWidth={1}
-              />
+    <div className={cn('space-y-3', className)}>
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1" aria-live="polite">
+        <span className="text-2xl leading-none font-semibold tracking-tight tabular-nums">
+          {show(current.value)}
+        </span>
+        <span className="text-sm text-muted-foreground">{current.label}</span>
+        {previous && change !== null && (
+          <span
+            className={cn(
+              'ml-auto rounded-full px-2 py-0.5 text-xs font-medium',
+              change > 0 && 'bg-success-subtle text-success-strong',
+              change < 0 && 'bg-destructive-subtle text-destructive',
+              change === 0 && 'bg-muted text-muted-foreground',
             )}
-
-            {/* An 8px marker with a 2px ring in the well colour, so it stays
-                readable where it sits on top of its own line. */}
-            <circle
-              cx={xOf(shown)}
-              cy={yOf(data[shown].value)}
-              r={4}
-              fill={colour}
-              stroke={CHROME.well}
-              strokeWidth={2}
-            />
-
-            {/* Axis labels. Thinned on a crowded axis rather than rotated —
-                a rotated month is harder to read than a missing one. */}
-            {data.map((point, index) =>
-              index % labelEvery === 0 || index === last ? (
-                <text
-                  key={point.label + index}
-                  x={xOf(index)}
-                  y={height - 6}
-                  textAnchor={index === 0 ? 'start' : index === last ? 'end' : 'middle'}
-                  className="fill-muted-foreground text-[0.6875rem]"
-                >
-                  {point.label}
-                </text>
-              ) : null,
-            )}
-          </svg>
-        )}
-
-        {/* The readout. HTML rather than SVG text so it can carry the panel's own
-            type and wrap, and positioned as a percentage so it tracks the point
-            without a second measurement pass. */}
-        {width > 0 && (
-          <div
-            className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs whitespace-nowrap shadow-lg"
-            style={{
-              left: `${((xOf(shown) / width) * 100).toFixed(2)}%`,
-              // Flipped inside the plot at both ends, so the tooltip never hangs
-              // off the panel on the first or last point.
-              transform: `translateX(${shown === 0 ? '0' : shown === last ? '-100%' : '-50%'})`,
-            }}
           >
-            <span className="font-semibold tabular-nums">{show(data[shown].value)}</span>
-            <span className="ml-1.5 text-muted-foreground">{data[shown].label}</span>
-          </div>
+            {change === 0
+              ? `Same as ${previous.label}`
+              : `${change > 0 ? '▲ Up' : '▼ Down'} ${show(Math.abs(change))} from ${previous.label}`}
+          </span>
         )}
+      </div>
+
+      <div>
+        <ul
+          className="flex items-stretch gap-1 border-b border-input"
+          style={{ height }}
+          aria-label={`${measure} by period`}
+          onMouseLeave={() => setActive(null)}
+        >
+          {data.map((point, index) => (
+            <li
+              key={point.label + index}
+              tabIndex={0}
+              aria-label={`${point.label}: ${show(point.value)}`}
+              onMouseEnter={() => setActive(index)}
+              onFocus={() => setActive(index)}
+              onBlur={() => setActive(null)}
+              className="flex min-w-0 flex-1 flex-col items-center justify-end rounded-t-md outline-none hover:bg-accent/50 focus-visible:bg-accent"
+            >
+              {labelled && (
+                <span className="mb-1 max-w-full truncate text-xs font-medium tabular-nums">
+                  {compact(point.value)}
+                  {isPercent && '%'}
+                </span>
+              )}
+              <span
+                aria-hidden
+                className="w-full max-w-10 rounded-t-sm"
+                style={{
+                  // Leaves room above the tallest column for its own figure.
+                  height: `${max === 0 ? 0 : (point.value / max) * (labelled ? 85 : 100)}%`,
+                  background: vizColor(index === shown ? CATEGORICAL[1] : slot),
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+        <div className="mt-1.5 flex gap-1" aria-hidden>
+          {data.map((point, index) => (
+            <span
+              key={point.label + index}
+              className="min-w-0 flex-1 text-center text-xs whitespace-nowrap text-muted-foreground"
+            >
+              {(last - index) % labelEvery === 0 ? point.label : ''}
+            </span>
+          ))}
+        </div>
       </div>
 
       {/* The table view. Not a fallback — it is the relief the light palette's

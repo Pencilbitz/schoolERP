@@ -209,14 +209,9 @@ export default async function LandingPage() {
  * The first screenful, and the only one most visitors read.
  *
  * ── The two halves, and why each is what it is ────────────────────────────
- * LEFT is the argument in words, cut to two sentences. RIGHT is the product's
- * own face: the radar medallion with the graduate standing in it, lifted
- * wholesale from `(auth)/layout.tsx` rather than reinvented. That is the
- * deliberate part — a visitor who reads this page and then presses Sign in
- * must land on a screen they recognise, and the single strongest recognition
- * cue this brand owns is the robot inside the rings. Copying the markup keeps
- * one device in two places; drawing a second ornament here would have given
- * the marketing page a mascot the application does not have.
+ * LEFT is the argument in words, cut to two sentences. RIGHT is the people it
+ * is for: the two students from the sign-in screen, standing in the radar rings,
+ * so a visitor who then presses Sign in lands on a screen they recognise.
  *
  * BELOW both is the screenshot. A school evaluating this has been shown four
  * brochures with stock photography of children at laptops; what none of them
@@ -228,11 +223,11 @@ export default async function LandingPage() {
  * ── What is hidden, and on which axis ─────────────────────────────────────
  * The medallion is gated on width AND height, the same `(min-width:1024px) and
  * (min-height:600px)` the sign-in screen uses. A short laptop and a sideways
- * tablet are wide enough for two columns and too short for a 25rem robot, and
- * scaling him down to fit turns the brand's own character into a thumbnail.
- * The copy uses one column when the medallion is hidden.
+ * tablet are wide enough for two columns and too short for the photograph, and
+ * scaling it down to fit turns it into a thumbnail. The copy uses one column
+ * when the medallion is hidden.
  *
- * `priority` goes on the mascot and the dashboard only — between them they are
+ * `priority` goes on the photograph and the dashboard only — between them they are
  * the LCP candidate at every breakpoint, and the other eight screenshots on
  * this page are below the fold.
  */
@@ -299,11 +294,10 @@ function Hero() {
           </div>
 
           {/*
-            The medallion, as the sign-in screen draws it: four rings, a sweep
-            turning over them, two pings, and the graduate standing in the
-            middle. The radar is positioned on the robot rather than on the
-            section, so the two stay concentric at every width instead of the
-            dish being aimed at a percentage of the column.
+            The medallion: four rings, a sweep turning over them, two pings, and
+            the students standing in the middle. The radar is positioned on the
+            photograph rather than on the section, so the two stay concentric at
+            every width.
           */}
           {/*
             `auth-rise` with a delay, which is the sign-in screen's own
@@ -328,16 +322,16 @@ function Hero() {
               {/* Masked to fade before the rim: unmasked, a conic gradient
                   inside a circle stops dead on the boundary and the sweep reads
                   as a pane of glass rather than as light falling off. */}
-              <div className="auth-radar-sweep absolute inset-0 rounded-full [background:conic-gradient(from_0deg,rgba(164,125,171,0.22),rgba(164,125,171,0.04)_13%,transparent_28%)] [mask-image:radial-gradient(closest-side,black_30%,transparent_98%)]" />
+              <div className="auth-radar-sweep absolute inset-0 rounded-full [background:conic-gradient(from_0deg,rgba(224,184,104,0.22),rgba(224,184,104,0.04)_13%,transparent_28%)] [mask-image:radial-gradient(closest-side,black_30%,transparent_98%)]" />
               <div className="auth-radar-ping absolute inset-0 rounded-full border border-lilac" />
               <div className="auth-radar-ping absolute inset-0 rounded-full border border-lilac/30 [animation-delay:2.2s]" />
             </div>
 
-            <div className="relative flex w-[min(41dvh,26rem)] max-w-full flex-col items-center">
+            <div className="relative flex w-[min(58dvh,34rem)] max-w-full flex-col items-center">
               {/* The glow sits BEHIND the art rather than being applied to it —
                   a filter on the PNG lights its transparent box as well as its
-                  ink. Sized past the robot on every side so it reads as light
-                  coming off him. */}
+                  ink. Sized past the photograph on every side so it reads as
+                  light coming from behind it. */}
               <div
                 aria-hidden
                 className="auth-mascot-glow pointer-events-none absolute inset-x-[-18%] inset-y-[-8%] -z-10 blur-2xl"
@@ -345,23 +339,17 @@ function Hero() {
               {/*
                 `width`/`height` are the artwork's real trimmed pixels, not a
                 render size — the class is. They are the ratio Next reserves
-                space with, so a figure this tall must carry its own or the
+                space with, so a picture this tall must carry its own or the
                 hero reflows the moment the image lands.
               */}
               <Image
-                src="/brand/mascot-robot-graduate.png"
+                src="/brand/school-erp-students-navy.webp"
                 alt=""
-                width={1004}
-                height={1509}
+                width={1213}
+                height={1297}
                 priority
-                sizes="26rem"
-                className="auth-mascot h-auto w-full"
-              />
-              {/* The floor he hovers over — purely so the float has something
-                  to be measured against. */}
-              <div
-                aria-hidden
-                className="auth-mascot-shadow mt-1 h-4 w-40 rounded-[100%] bg-lilac/25 blur-lg"
+                sizes="34rem"
+                className="h-auto w-full [mask-image:linear-gradient(to_bottom,black_86%,transparent)]"
               />
             </div>
           </div>
@@ -1076,7 +1064,7 @@ function Founders() {
                     */}
                     <span
                       aria-hidden
-                      className="grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-lilac to-lilac-deep text-xl font-semibold text-white ring-4 ring-white/80 shadow-[0_14px_30px_-12px_rgba(131,100,137,0.85)]"
+                      className="grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-lilac to-lilac-deep text-xl font-semibold text-white ring-4 ring-white/80 shadow-[0_14px_30px_-12px_rgba(24,44,88,0.85)]"
                     >
                       {person.name.slice(0, 1)}
                     </span>

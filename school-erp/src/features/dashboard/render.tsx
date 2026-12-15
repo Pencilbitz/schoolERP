@@ -498,11 +498,11 @@ export function renderWidget(id: string, scope: RenderContext): ReactNode | null
           <DialFigure
             label="Total fees"
             value={formatCurrency(collected)}
-            dial={{
-              value: hasDemand ? settled : collected,
-              max: hasDemand ? demanded : Math.max(1, collected),
-              format: compactMoney,
-            }}
+            // No dial until something has been billed: there is no scale to
+            // read it against, and a needle at nothing says nothing.
+            dial={
+              hasDemand ? { value: settled, max: demanded, format: compactMoney } : undefined
+            }
             target={
               hasDemand
                 ? {
