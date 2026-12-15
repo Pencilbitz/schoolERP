@@ -86,7 +86,7 @@ export function ReceiptsDialog({
         ) : (
           <div className="max-h-96 space-y-4 overflow-y-auto">
             <section>
-              <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
+              <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold tracking-wide text-primary-strong uppercase">
                 <CheckCheck className="size-3" aria-hidden />
                 Read · {read.length}
               </p>
@@ -96,7 +96,7 @@ export function ReceiptsDialog({
                 <ul className="space-y-1">
                   {read.map((row) => (
                     <li key={row.profileId} className="flex items-center gap-2 rounded-lg px-1 py-1">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-extrabold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-[10px] font-extrabold text-primary-strong">
                         {row.fullName.slice(0, 1).toUpperCase()}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-xs font-semibold">{row.fullName}</span>

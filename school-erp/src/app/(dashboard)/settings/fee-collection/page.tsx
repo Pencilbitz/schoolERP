@@ -219,7 +219,7 @@ export default async function FeeCollectionSettingsPage({
               <span>
                 These are also on{' '}
                 <Link
-                  href="/settings/approvals?tab=fees"
+                  href="/settings/approvals#fees"
                   className="font-medium underline underline-offset-4"
                 >
                   Settings → Approvals

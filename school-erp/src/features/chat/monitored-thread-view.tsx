@@ -52,7 +52,7 @@ const KIND_TILE: Record<MonitoredConversationSummary['kind'], string> = {
   department: 'bg-purple-100 text-purple-600 dark:bg-purple-950/60',
   custom: 'bg-orange-100 text-orange-600 dark:bg-orange-950/60',
   broadcast: 'bg-teal-100 text-teal-600 dark:bg-teal-950/60',
-  direct: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60',
+  direct: 'bg-primary-subtle text-primary-strong',
 };
 
 function KindIcon({ kind }: { kind: MonitoredConversationSummary['kind'] }) {

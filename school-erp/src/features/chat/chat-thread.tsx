@@ -183,8 +183,7 @@ function dayLabel(iso: string): string {
 /**
  * Deterministic per-sender tint for a group thread's avatars and name labels.
  *
- * A group thread renders every incoming message the same emerald as the app's
- * accent, which makes a busy conversation read as one voice. Hashing the
+ * A group thread renders every incoming message in the same card colour, which makes a busy conversation read as one voice. Hashing the
  * sender id means the same colleague is the same colour in every thread and
  * across reloads — no state, no palette assignment to store.
  */
@@ -1312,9 +1311,9 @@ export function ChatThread({
   const canSend = !isGroup || conversation.group?.sendPolicy === 'everyone' || isCurrentUserAdmin; // admins_only still lets an admin post; RLS is the real gate either way
 
   return (
-    <div className="flex h-full w-full min-w-0 gap-3">
-    <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-none border border-border/80 bg-card shadow-xs">
-      <div className="flex shrink-0 items-center gap-3 border-b border-border/80 px-5 py-3.5">
+    <div className="flex h-full w-full min-w-0">
+    <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-card">
+      <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3">
         <Button
           variant="ghost"
           size="icon"
@@ -1327,10 +1326,10 @@ export function ChatThread({
         <div className="relative shrink-0">
           <div
             className={cn(
-              'flex size-11 items-center justify-center overflow-hidden rounded-xl text-sm font-extrabold',
+              'flex size-10 items-center justify-center overflow-hidden rounded-full text-sm font-semibold',
               isGroup
                 ? HEADER_TILE[conversation.group?.groupKind ?? 'custom']
-                : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60',
+                : 'bg-primary-subtle text-primary-strong',
             )}
           >
             {isGroup ? (
@@ -1345,12 +1344,12 @@ export function ChatThread({
             )}
           </div>
           {!isGroup && isOnline && (
-            <span className="absolute -right-0.5 -bottom-0.5 size-3.5 rounded-full border-2 border-card bg-emerald-500" />
+            <span className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-card bg-success" />
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-extrabold">{headerTitle}</p>
-          <p className="truncate text-[11px] font-semibold text-muted-foreground">
+          <p className="truncate text-[0.9375rem] leading-tight font-semibold">{headerTitle}</p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
             {otherTyping ? (
               <span className="text-primary-strong">{isGroup ? 'Someone is typing…' : 'typing…'}</span>
             ) : isGroup ? (
@@ -1415,7 +1414,7 @@ export function ChatThread({
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="flex shrink-0 items-center gap-2 border-b border-emerald-200/70 bg-emerald-50/60 px-5 py-2 text-[11px] font-bold text-emerald-800 transition-colors hover:bg-emerald-100/70 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300 dark:hover:bg-emerald-950/50"
+              className="flex shrink-0 items-center gap-2 border-b border-border bg-primary-subtle/60 px-5 py-2 text-[11px] font-bold text-primary-strong transition-colors hover:bg-primary-subtle"
             >
               <Pin className="size-3.5" aria-hidden />
               {pinnedMessages.length} pinned message{pinnedMessages.length === 1 ? '' : 's'}
@@ -1451,7 +1450,7 @@ export function ChatThread({
       )}
 
       <div className="relative flex min-h-0 flex-1 flex-col">
-      <div ref={viewportRef} onScroll={onScroll} className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-3">
+      <div ref={viewportRef} onScroll={onScroll} className="flex-1 overflow-x-hidden overflow-y-auto bg-surface px-4 py-4 sm:px-6">
         {/*
           `min-h-full justify-end` is what makes a short thread sit ON the
           composer instead of hanging from the top of a mostly-empty pane —
@@ -1467,7 +1466,7 @@ export function ChatThread({
         )}
         {!hasMore && messages.length > 0 && (
           <div className="flex justify-center pb-1">
-            <span className="rounded-full bg-muted/70 px-3 py-1 text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
+            <span className="rounded-full border border-border bg-card px-3 py-1 text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
               Start of conversation
             </span>
           </div>
@@ -1475,10 +1474,10 @@ export function ChatThread({
 
         {messages.length === 0 && (
           <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-6 py-12 text-center">
-            <div className="mb-1 flex size-14 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-100 text-emerald-600 dark:border-emerald-800 dark:bg-emerald-950/60">
+            <div className="mb-1 flex size-14 items-center justify-center rounded-full bg-primary-subtle text-primary-strong">
               <Send className="size-6" aria-hidden />
             </div>
-            <p className="text-sm font-extrabold">No messages yet</p>
+            <p className="text-base font-semibold">No messages yet</p>
             <p className="max-w-64 text-xs text-muted-foreground">
               {canSend
                 ? `Say hello to ${headerTitle} — your message will appear here.`
@@ -1575,11 +1574,13 @@ export function ChatThread({
                       monitorNote
                         ? 'rounded-bl-md border border-amber-400 bg-amber-100 text-amber-950 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-100'
                         : mine
-                          ? 'rounded-br-md bg-gradient-to-br from-emerald-600 to-teal-700 text-primary-foreground'
+                          ? 'rounded-br-md bg-primary text-primary-foreground'
                           : mentionsMe
-                            ? 'rounded-bl-md border border-amber-300 bg-amber-50 text-foreground dark:border-amber-800 dark:bg-amber-950/40'
-                            : 'rounded-bl-md border border-border/70 bg-muted text-foreground',
-                      failedSend && 'bg-rose-600 bg-none',
+                            ? 'rounded-bl-md border border-warning/50 bg-warning-subtle text-foreground'
+                            : 'rounded-bl-md border border-border bg-card text-foreground',
+                      // Refused: kept the sender's side and shape, but in the
+                      // destructive tint, so the dark ink inside stays readable.
+                      failedSend && 'border border-destructive/50 bg-destructive-subtle text-foreground',
                       sending && !failedSend && 'opacity-70',
                     )}
                   >
@@ -1600,7 +1601,7 @@ export function ChatThread({
                           'mb-1.5 overflow-hidden rounded-lg border-l-2 px-2 py-1 text-[11px] leading-snug',
                           mine
                             ? 'border-primary-foreground/50 bg-primary-foreground/12 text-primary-foreground/85'
-                            : 'border-emerald-500/70 bg-emerald-500/8 text-muted-foreground',
+                            : 'border-primary/60 bg-primary-subtle/60 text-muted-foreground',
                         )}
                       >
                         <p className="truncate font-bold">
@@ -1650,7 +1651,8 @@ export function ChatThread({
                     <div
                       className={cn(
                         'mt-1 flex items-center gap-1.5 text-[10px] tabular-nums',
-                        mine ? 'justify-end text-primary-foreground/75' : 'text-muted-foreground',
+                        mine ? 'justify-end' : '',
+                        mine && !failedSend ? 'text-primary-foreground/75' : 'text-muted-foreground',
                       )}
                     >
                       {message.pinned_at && <Pin className="size-3" aria-label="Pinned" />}
@@ -1661,7 +1663,7 @@ export function ChatThread({
                       </span>
                       {mine &&
                         (failedSend ? (
-                          <span className="flex items-center gap-1 font-bold text-rose-100">Not sent</span>
+                          <span className="flex items-center gap-1 font-bold text-destructive">Not sent</span>
                         ) : sending ? (
                           <Clock className="size-3.5 opacity-70" aria-label="Sending" />
                         ) : message.read_at ? (
@@ -1712,7 +1714,7 @@ export function ChatThread({
                           className={cn(
                             'flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] leading-none shadow-xs transition-colors',
                             reaction.mine
-                              ? 'border-emerald-400 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                              ? 'border-primary/50 bg-primary-subtle text-primary-strong hover:bg-primary-subtle/70'
                               : 'border-border/80 bg-card text-foreground',
                           )}
                         >
@@ -1839,7 +1841,7 @@ export function ChatThread({
         <button
           type="button"
           onClick={jumpToLatest}
-          className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-card px-3.5 py-2 text-[11px] font-bold text-emerald-700 shadow-lg transition-colors hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
+          className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-primary/40 bg-card px-3.5 py-2 text-[11px] font-bold text-primary-strong shadow-lg transition-colors hover:bg-primary-subtle"
         >
           <ArrowDown className="size-3.5" aria-hidden />
           {unseenCount > 0
@@ -1865,7 +1867,7 @@ export function ChatThread({
           event.preventDefault();
           handleSend();
         }}
-        className="shrink-0 border-t border-border/80 p-3"
+        className="shrink-0 border-t border-border bg-card p-3"
       >
         {editingMessage && (
           <div className="mb-2 flex items-center gap-2 rounded-xl border border-border/80 bg-muted/50 px-3 py-2 text-[11px]">
@@ -1882,7 +1884,7 @@ export function ChatThread({
           </div>
         )}
         {replyingTo && !editingMessage && (
-          <div className="mb-2 flex items-start gap-2 rounded-xl border-l-2 border-emerald-500 border-y border-r border-y-border/80 border-r-border/80 bg-muted/50 px-3 py-2 text-[11px]">
+          <div className="mb-2 flex items-start gap-2 rounded-xl border-l-2 border-primary border-y border-r border-y-border/80 border-r-border/80 bg-muted/50 px-3 py-2 text-[11px]">
             <Reply className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="font-medium">
@@ -1940,7 +1942,7 @@ export function ChatThread({
                 type="button"
                 onClick={compressPendingFile}
                 disabled={compressing}
-                className="flex shrink-0 items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:opacity-60 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                className="flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-primary-subtle px-2 py-0.5 font-bold text-primary-strong transition-colors hover:bg-primary-subtle/70 disabled:opacity-60"
               >
                 {compressing ? (
                   <Loader2 className="size-3 animate-spin" aria-hidden />
@@ -1988,7 +1990,7 @@ export function ChatThread({
           underneath it fixes that at every size at once, and stops the next
           control anyone adds from taking another bite out of it.
         */}
-        <div className="rounded-2xl border border-border/80 bg-background p-1.5 shadow-xs transition-colors focus-within:border-emerald-500/70">
+        <div className="rounded-xl border border-border bg-surface p-1.5 transition-colors focus-within:border-primary focus-within:bg-card">
           <input
             ref={fileInputRef}
             type="file"
@@ -2139,7 +2141,7 @@ export function ChatThread({
             <Button
               type="submit"
               size="icon"
-              className="shrink-0 rounded-xl"
+              className="shrink-0 rounded-lg"
               disabled={(pending && Boolean(editingMessage)) || (input.trim().length === 0 && !pendingFile)}
             >
               {pending && editingMessage ? (
@@ -2166,7 +2168,7 @@ export function ChatThread({
       so it still reads as the column it is on a desktop.
     */}
     {infoOpen && (
-      <div className="hidden w-72 shrink-0 overflow-hidden rounded-none border border-border/80 bg-card shadow-xs lg:block">
+      <div className="hidden w-72 shrink-0 overflow-hidden border-l border-border bg-card lg:block">
         {infoPanel}
       </div>
     )}

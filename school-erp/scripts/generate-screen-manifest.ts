@@ -148,6 +148,16 @@ function derivedLabel(route: string): string {
   return `${humanise(parts.at(-2) ?? '')} · ${humanise(last)}`;
 }
 
+/**
+ * Names for pages that were taken out of the menu but are still opened from
+ * buttons elsewhere. With no menu row to borrow a name from, `derivedLabel`
+ * would call `/exams/new` just "New" in the access list, a row nobody could
+ * place.
+ */
+const UNLISTED_LABELS: Record<string, string> = {
+  '/exams/new': 'New assessment',
+};
+
 /* -------------------------------------------------------------------------- */
 
 export interface ScreenScan {
@@ -252,7 +262,7 @@ export function scanScreens(): ScreenScan {
     }
     rows.push({
       href: route,
-      label: menuLabel.get(route) ?? derivedLabel(route),
+      label: menuLabel.get(route) ?? UNLISTED_LABELS[route] ?? derivedLabel(route),
       page,
       exact: hasChildren(route) || menuExact.has(route),
     });

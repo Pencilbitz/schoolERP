@@ -213,7 +213,7 @@ function MonitoringTabPanel({
         </p>
         <Link
           href="/chat/monitor"
-          className="text-[10px] font-bold text-emerald-700 hover:underline dark:text-emerald-400"
+          className="text-[10px] font-bold text-primary-strong hover:underline"
         >
           Open full page
         </Link>
@@ -317,8 +317,8 @@ function ThreadSkeleton({
   const isGroup = conversation.kind === 'group';
   const name = displayName(conversation);
   return (
-    <div className="flex h-full w-full min-w-0 flex-col overflow-hidden rounded-none border border-border/80 bg-card shadow-xs">
-      <div className="flex shrink-0 items-center gap-3 border-b border-border/80 px-5 py-3.5">
+    <div className="flex h-full w-full min-w-0 flex-col overflow-hidden bg-card">
+      <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3">
         <Button
           variant="ghost"
           size="icon"
@@ -330,10 +330,10 @@ function ThreadSkeleton({
         </Button>
         <div
           className={cn(
-            'flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl text-sm font-extrabold',
+            'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-semibold',
             isGroup
               ? GROUP_TILE[conversation.group?.groupKind ?? 'custom']
-              : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60',
+              : 'bg-primary-subtle text-primary-strong',
           )}
         >
           {isGroup ? (
@@ -343,19 +343,19 @@ function ThreadSkeleton({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-extrabold">{name}</p>
-          <p className="truncate text-[11px] font-semibold text-muted-foreground">Loading messages…</p>
+          <p className="truncate text-[0.9375rem] leading-tight font-semibold">{name}</p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">Loading messages…</p>
         </div>
       </div>
-      <div className="flex flex-1 flex-col justify-end gap-3 p-4" aria-hidden>
+      <div className="flex flex-1 flex-col justify-end gap-3 bg-surface p-4 sm:px-6" aria-hidden>
         {[62, 45, 70, 38].map((width, index) => (
           <div key={width} className={cn('flex', index % 2 === 1 ? 'justify-end' : 'justify-start')}>
-            <div className="h-10 animate-pulse rounded-2xl bg-muted/70" style={{ width: `${width}%` }} />
+            <div className="h-10 animate-pulse rounded-2xl bg-muted" style={{ width: `${width}%` }} />
           </div>
         ))}
       </div>
-      <div className="shrink-0 border-t border-border/80 p-3">
-        <div className="h-11 animate-pulse rounded-2xl bg-muted/70" />
+      <div className="shrink-0 border-t border-border p-3">
+        <div className="h-[5.25rem] animate-pulse rounded-xl bg-muted" />
       </div>
     </div>
   );
@@ -878,27 +878,22 @@ export function ChatWorkspace({
     <div
       ref={workspaceRef}
       style={workspaceHeight === null ? undefined : { height: workspaceHeight }}
-      className="flex h-[calc(100dvh-8.75rem)] min-h-[28rem] gap-3"
+      className="flex h-[calc(100dvh-8.75rem)] min-h-[28rem] overflow-hidden border border-card-border bg-card shadow-[var(--card-shadow)]"
     >
       <div
         className={cn(
-          'w-full shrink-0 flex-col overflow-hidden rounded-none border border-border/80 bg-card shadow-xs md:max-w-xs lg:max-w-sm',
+          'w-full shrink-0 flex-col overflow-hidden border-border bg-card md:w-80 md:border-r lg:w-[22rem]',
           // Below md the list and the thread take turns: showing both puts a
           // 320px sidebar next to a ~40px thread.
           selectedId ? 'hidden md:flex' : 'flex',
         )}
       >
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/80 px-4 py-3.5">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60">
-              <MessageCircle className="size-5" aria-hidden />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-extrabold">Conversations</p>
-              <p className="truncate text-[11px] font-semibold text-muted-foreground">
-                {totalUnread > 0 ? `${totalUnread} unread` : 'All caught up'}
-              </p>
-            </div>
+        <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-4 pb-3">
+          <div className="min-w-0">
+            <p className="truncate text-lg leading-tight font-semibold tracking-tight">Conversations</p>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+              {totalUnread > 0 ? `${totalUnread} unread` : 'All caught up'}
+            </p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
           {/*
@@ -931,7 +926,7 @@ export function ChatWorkspace({
                   <CalendarClock className="size-4" aria-hidden />
                   Scheduled messages
                   {scheduled.length > 0 && (
-                    <span className="ml-auto rounded-full bg-emerald-600 px-1.5 text-[9px] font-bold text-white tabular-nums">
+                    <span className="ml-auto rounded-full bg-primary px-1.5 text-[9px] font-bold text-primary-foreground tabular-nums">
                       {scheduled.length}
                     </span>
                   )}
@@ -1011,24 +1006,24 @@ export function ChatWorkspace({
           </div>
         </div>
 
-        <div className="shrink-0 space-y-2.5 border-b border-border/80 px-4 py-3">
+        <div className="shrink-0 space-y-1.5 border-b border-border px-4">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={listFilter === 'monitoring' ? 'Search monitored chats…' : 'Search conversations and messages…'}
-              className="h-10 rounded-xl border-border/80 pl-9 text-xs focus-visible:border-emerald-500 focus-visible:ring-1"
+              className="h-9 rounded-lg border-transparent bg-muted pl-9 text-[13px] shadow-none focus-visible:border-primary focus-visible:bg-card focus-visible:ring-1"
             />
           </div>
           <Tabs value={listFilter} onValueChange={(value) => setListFilter(value as typeof listFilter)}>
-            <TabsList className="w-full rounded-xl bg-muted/60 p-1">
+            <TabsList variant="line" className="w-full gap-1 border-b-0">
               {tabs.map((value) => (
                 <TabsTrigger
                   key={value}
                   value={value}
                   className={cn(
-                    'min-w-0 rounded-lg px-1.5 text-[11px] font-bold capitalize data-[state=active]:bg-card data-[state=active]:text-emerald-700 dark:data-[state=active]:text-emerald-400',
+                    'min-w-0 px-1.5 text-xs font-semibold capitalize',
                     // The eye tab sizes to its own content instead of taking an
                     // equal quarter — an even split left the three word tabs
                     // narrow enough to render "Unr…".
@@ -1045,12 +1040,12 @@ export function ChatWorkspace({
                     value
                   )}
                   {value === 'unread' && totalUnread > 0 && (
-                    <span className="ml-1 rounded-full bg-emerald-600 px-1.5 text-[9px] font-bold text-white tabular-nums">
+                    <span className="ml-1 rounded-full bg-primary px-1.5 text-[9px] font-bold text-primary-foreground tabular-nums">
                       {totalUnread}
                     </span>
                   )}
                   {value === 'monitoring' && monitoredConversations.length > 0 && (
-                    <span className="ml-1 rounded-full bg-cyan-600 px-1.5 text-[9px] font-bold text-white tabular-nums">
+                    <span className="ml-1 rounded-full bg-info-subtle px-1.5 text-[9px] font-bold text-info-strong tabular-nums">
                       {monitoredConversations.length}
                     </span>
                   )}
@@ -1060,19 +1055,23 @@ export function ChatWorkspace({
           </Tabs>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-2">
+        <div className="flex-1 overflow-y-auto">
           {listFilter === 'monitoring' ? (
-            <MonitoringTabPanel groups={visibleMonitored} total={monitoredConversations.length} />
+            <div className="p-2">
+              <MonitoringTabPanel groups={visibleMonitored} total={monitoredConversations.length} />
+            </div>
           ) : visible.length === 0 && messageHits.length > 0 ? (
             // Nothing is CALLED that, but things were said. Suppress the
             // "no conversations" empty state rather than putting an empty
             // result above a list of real answers.
-            <MessageHitList
-              hits={messageHits}
-              total={messageHitTotal}
-              searching={searchingMessages}
-              onOpen={openAtMessage}
-            />
+            <div className="p-2">
+              <MessageHitList
+                hits={messageHits}
+                total={messageHitTotal}
+                searching={searchingMessages}
+                onOpen={openAtMessage}
+              />
+            </div>
           ) : visible.length === 0 ? (
             <EmptyState
               icon={MessageCircle}
@@ -1098,7 +1097,7 @@ export function ChatWorkspace({
                     ? 'Start a chat with a colleague, a guardian or a student.'
                     : 'Start a chat with a teacher or the school office.'
               }
-              className="border-0 bg-transparent"
+              className="m-2 border-0 bg-transparent"
               action={
                 listFilter === 'all' && (
                   <Button size="sm" onClick={() => setPickerOpen(true)}>
@@ -1109,7 +1108,7 @@ export function ChatWorkspace({
               }
             />
           ) : (
-            <ul className="space-y-1">
+            <ul>
               {visible.map((conversation) => {
                 const isGroup = conversation.kind === 'group';
                 const name = displayName(conversation);
@@ -1122,19 +1121,21 @@ export function ChatWorkspace({
                       type="button"
                       onClick={() => selectConversation(conversation.id)}
                       className={cn(
-                        'flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all',
+                        'flex w-full items-center gap-3 border-b border-border/60 px-4 py-3 text-left transition-colors',
                         isSelected
-                          ? 'border-emerald-500/40 bg-emerald-50/70 shadow-xs dark:bg-emerald-950/30'
-                          : 'border-transparent hover:border-border/80 hover:bg-accent/40',
+                          ? 'bg-primary-subtle shadow-[inset_3px_0_0_0_var(--primary)]'
+                          : 'hover:bg-muted/60',
                       )}
                     >
                       <div className="relative shrink-0">
                         <div
                           className={cn(
-                            'flex size-11 items-center justify-center overflow-hidden rounded-xl text-sm font-extrabold',
+                            'flex size-10 items-center justify-center overflow-hidden rounded-full text-sm font-semibold',
                             isGroup
                               ? GROUP_TILE[conversation.group?.groupKind ?? 'custom']
-                              : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60',
+                              : isSelected
+                                ? 'bg-card text-primary-strong ring-1 ring-primary/25'
+                                : 'bg-primary-subtle text-primary-strong',
                           )}
                         >
                           {isGroup ? (
@@ -1149,7 +1150,7 @@ export function ChatWorkspace({
                           )}
                         </div>
                         {isOnline && (
-                          <span className="absolute -right-0.5 -bottom-0.5 size-3.5 rounded-full border-2 border-card bg-emerald-500" />
+                          <span className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-card bg-success" />
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -1157,7 +1158,7 @@ export function ChatWorkspace({
                           <p
                             className={cn(
                               'flex min-w-0 items-center gap-1.5 truncate text-[13px]',
-                              conversation.unreadCount > 0 ? 'font-extrabold' : 'font-bold',
+                              conversation.unreadCount > 0 ? 'font-bold' : 'font-semibold',
                             )}
                           >
                             <span className="truncate">{name}</span>
@@ -1172,9 +1173,7 @@ export function ChatWorkspace({
                             <span
                               className={cn(
                                 'shrink-0 text-[10px] font-semibold',
-                                conversation.unreadCount > 0
-                                  ? 'text-emerald-700 dark:text-emerald-400'
-                                  : 'text-muted-foreground',
+                                conversation.unreadCount > 0 ? 'text-primary-strong' : 'text-muted-foreground',
                               )}
                             >
                               {formatRelative(conversation.lastMessageAt)}
@@ -1184,13 +1183,13 @@ export function ChatWorkspace({
                         {/* Who this person is to this family. Above the
                             message preview, because "which of these three is
                             the class teacher" is the question a parent opens
-                            the list with — and in the emerald pair rather than
+                            the list with — and in the brand colour rather than
                             muted grey, since the preview directly below is
                             already muted and two grey lines of one size read
                             as a single paragraph. `pr-9` keeps it clear of the
                             row's kebab button. */}
                         {otherLabel && (
-                          <p className="mt-0.5 truncate pr-9 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                          <p className="mt-0.5 truncate pr-9 text-[11px] font-semibold text-primary-strong">
                             {otherLabel}
                           </p>
                         )}
@@ -1205,7 +1204,7 @@ export function ChatWorkspace({
                             <span className="truncate">{conversation.lastMessagePreview ?? 'No messages yet'}</span>
                           </p>
                           {conversation.unreadCount > 0 && (
-                            <span className="flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full bg-emerald-600 px-1.5 text-[10px] font-bold text-white tabular-nums">
+                            <span className="flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground tabular-nums">
                               {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
                             </span>
                           )}
@@ -1218,7 +1217,7 @@ export function ChatWorkspace({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="absolute top-2.5 right-1.5 size-6 rounded-lg opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                          className="absolute top-3 right-2 size-6 rounded-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                           aria-label={`More options for ${name}`}
                         >
                           <MoreVertical className="size-3.5" aria-hidden />
@@ -1309,25 +1308,25 @@ export function ChatWorkspace({
 
       <div className={cn('min-w-0 flex-1', selectedId ? 'flex' : 'hidden md:flex')}>
         {!selected ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-none border border-border/80 bg-card p-6 text-center shadow-xs">
-            <div className="flex size-16 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-100 text-emerald-600 dark:border-emerald-800 dark:bg-emerald-950/60">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-surface p-6 text-center">
+            <div className="flex size-16 items-center justify-center rounded-full bg-primary-subtle text-primary-strong">
               <MessageCircle className="size-7" aria-hidden />
             </div>
-            <p className="mt-1 text-sm font-extrabold">Select a conversation</p>
+            <p className="mt-1 text-base font-semibold">Select a conversation</p>
             <p className="max-w-64 text-[11px] text-muted-foreground">
               Pick someone from the list, or start a new one.
             </p>
-            <Button size="sm" className="mt-2 rounded-xl" onClick={() => setPickerOpen(true)}>
+            <Button size="sm" className="mt-2" onClick={() => setPickerOpen(true)}>
               <Plus className="size-4" aria-hidden />
               New conversation
             </Button>
           </div>
         ) : threadError ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-none border border-border/80 bg-card p-6 text-center shadow-xs">
-            <div className="flex size-16 items-center justify-center rounded-2xl border border-rose-200 bg-rose-100 text-rose-600 dark:border-rose-800 dark:bg-rose-950/60">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-surface p-6 text-center">
+            <div className="flex size-16 items-center justify-center rounded-full bg-destructive-subtle text-destructive">
               <MessageCircle className="size-7" aria-hidden />
             </div>
-            <p className="mt-1 text-sm font-extrabold">Couldn&apos;t load this conversation</p>
+            <p className="mt-1 text-base font-semibold">Couldn&apos;t load this conversation</p>
             <p className="max-w-72 text-[11px] text-muted-foreground">{threadError}</p>
           </div>
         ) : loadingThread || !thread ? (

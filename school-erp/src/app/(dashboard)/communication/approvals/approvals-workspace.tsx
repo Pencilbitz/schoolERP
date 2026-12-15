@@ -222,7 +222,7 @@ export function ApprovalsWorkspace({
         ]}
         actions={
           <Button asChild variant="outline" size="sm">
-            <Link href="/settings/approvals?tab=messages">
+            <Link href="/settings/approvals#messages">
               <ShieldCheck className="size-4" aria-hidden />
               Approval settings
             </Link>
@@ -238,7 +238,7 @@ export function ApprovalsWorkspace({
         <p className="rounded-xl border border-warning/40 bg-warning-subtle px-3.5 py-2.5 text-[11px] text-warning-foreground">
           Message approval is <strong>switched off</strong> for this school, so nothing new will
           arrive here — anyone who may compose a message may send it.{' '}
-          <Link href="/settings/approvals?tab=messages" className="font-semibold underline underline-offset-4">
+          <Link href="/settings/approvals#messages" className="font-semibold underline underline-offset-4">
             {configured ? 'Switch it on' : 'Set it up'}
           </Link>
           .

@@ -299,7 +299,7 @@ export function ContactPicker({
                 className={cn(
                   'rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors',
                   filter === option.value
-                    ? 'border-emerald-500/50 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    ? 'border-primary/50 bg-primary-subtle text-primary-strong'
                     : 'border-border/80 text-muted-foreground hover:bg-accent/50 hover:text-foreground',
                 )}
               >
@@ -473,7 +473,7 @@ export function ContactPicker({
                       <span
                         className={cn(
                           'flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors',
-                          isSelected ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-border bg-background',
+                          isSelected ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background',
                         )}
                         aria-hidden
                       >

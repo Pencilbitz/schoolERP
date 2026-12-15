@@ -251,7 +251,7 @@ export function GroupInfoPanel({
                     id="group-name"
                     value={name}
                     onChange={(event) => setName(event.target.value)}
-                    className="h-10 rounded-xl border-border/80 text-xs focus-visible:border-emerald-500 focus-visible:ring-1"
+                    className="h-10 rounded-xl border-border/80 text-xs focus-visible:border-primary focus-visible:ring-1"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -261,7 +261,7 @@ export function GroupInfoPanel({
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
                     rows={2}
-                    className="resize-none rounded-xl border-border/80 text-xs focus-visible:border-emerald-500 focus-visible:ring-1"
+                    className="resize-none rounded-xl border-border/80 text-xs focus-visible:border-primary focus-visible:ring-1"
                   />
                 </div>
                 <Button size="sm" className="rounded-xl" onClick={saveDetails} disabled={savingDetails}>
@@ -282,9 +282,9 @@ export function GroupInfoPanel({
             )}
 
             {!isCustom && (
-              <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-900 dark:bg-emerald-950/30">
-                <Users className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden />
-                <p className="text-[11px] text-emerald-900 dark:text-emerald-200">
+              <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary-subtle/60 p-4">
+                <Users className="mt-0.5 size-4 shrink-0 text-primary-strong" aria-hidden />
+                <p className="text-[11px] text-foreground">
                   {group.groupKind === 'class'
                     ? 'This is a class group: the parents of every active student, the class teacher and the subject teachers. It follows the school record by itself — mark a student inactive and their parents leave, mark them active and they return, change a teacher and the group changes with them. Teachers post; parents read.'
                     : group.groupKind === 'transport'
@@ -387,7 +387,7 @@ export function GroupInfoPanel({
                       {member.memberRole === 'admin' && (
                         <Badge
                           variant="outline"
-                          className="shrink-0 gap-1 rounded-full border-emerald-300 bg-emerald-50 text-[10px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                          className="shrink-0 gap-1 rounded-full border-primary/40 bg-primary-subtle text-[10px] font-bold text-primary-strong"
                         >
                           <Shield className="size-2.5" aria-hidden />
                           Admin

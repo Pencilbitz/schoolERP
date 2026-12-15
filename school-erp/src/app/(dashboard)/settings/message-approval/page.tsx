@@ -14,5 +14,5 @@ import { redirect } from 'next/navigation';
  * hub was built to end.
  */
 export default function MessageApprovalPage() {
-  redirect('/settings/approvals?tab=messages');
+  redirect('/settings/approvals#messages');
 }

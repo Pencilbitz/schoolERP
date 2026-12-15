@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { Suspense } from 'react';
 
 import { approvalCandidates, approvalRoutes } from '@/features/access/approval-actions';
 import { APPROVAL_ACTIONS } from '@/features/access/approvals';
@@ -18,10 +20,14 @@ import { loadDiscountLimits } from '@/features/fees/discount-limits';
 import { canEdit, canView } from '@/lib/auth/permissions';
 import { canEditNow, requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
-import type {
-} from '@/types/database';
 import { ApprovalCard } from './approval-card';
-import { ApprovalPanel, ApprovalsHeader, type ApprovalSummary } from './approvals-chrome';
+import {
+  ApprovalPanel,
+  ApprovalSection,
+  ApprovalSectionLoading,
+  ApprovalsHeader,
+  type ApprovalSummary,
+} from './approvals-chrome';
 import { getApprovalLevels, type ApprovalLevelView } from '@/features/leave/config/queries';
 import { LeaveChainsPanel } from './leave-chains-panel';
 
@@ -50,28 +56,29 @@ function one(value: string | string[] | undefined): string | null {
  * mattered. `/settings/approvals` is now where that question is answered,
  * whichever module it is about.
  *
- * ── Every tab renders the module's OWN editor ─────────────────────────────
- * `ApprovalSettingsForm`, `MessageApprovalForm` and `ApprovalChainEditor` are
- * the components their own screens use, unchanged. Nothing here is a second
- * copy: a hub that re-implemented four editors would be one more place for the
- * same rule to be saved differently, which is precisely the failure it was
- * built to prevent. Where a module still has its own door — Fees and Leave both
- * do, because approval is one part of a longer setup a bursar or an HR clerk
- * works through in order — the header says so and links to it.
+ * ── Every section renders the module's OWN editor ─────────────────────────
+ * `ApprovalSettingsForm`, `MessageApprovalForm` and the leave chains are the
+ * components their own screens use, unchanged. Nothing here is a second copy:
+ * a hub that re-implemented four editors would be one more place for the same
+ * rule to be saved differently, which is precisely the failure it was built to
+ * prevent. Where a module still has its own door — Fees and Leave both do,
+ * because approval is one part of a longer setup a bursar or an HR clerk works
+ * through in order — the section's heading says so and links to it.
  *
- * ── Why the tab is the URL ─────────────────────────────────────────────────
- * Only the active tab's data is read. Fees alone costs a policy row, the grant
- * roster, the bands, the band candidates, the discount limits and a profile
- * list; loading all four tabs to draw one would make the hub slower than the
- * four screens it replaced. It also keeps every tab a link somebody can
- * bookmark, and lets `/settings/message-approval` redirect onto its tab rather
- * than 404 on a year of saved links.
+ * ── One page, not four tabs (2026-12-15) ───────────────────────────────────
+ * These were tabs, each loading only its own data. They are sections of one
+ * page now, so a school reads every approval rule it has in one place. The
+ * sections that need more than the summary already read (the acts' candidate
+ * lists, the fee rules' roster and bands, the message approvers) each stream
+ * in behind their own `Suspense`, so the page draws as soon as the summary is
+ * ready instead of waiting for the slowest module. A `?tab=` link from before
+ * is sent to its section's anchor.
  *
- * ── Why the tabs are permission-filtered, not just disabled ───────────────
+ * ── Why sections are permission-filtered, not just disabled ───────────────
  * `settings` opens this screen; the module's own grant decides whether its
  * rules are yours to see. A reader with no communication grant is not shown a
- * Messages tab that would then refuse to save — the server action behind it
- * calls `requirePage('communication')` and would be right to.
+ * Messages section that would then refuse to save — the server action behind
+ * it calls `requirePage('communication')` and would be right to.
  */
 export default async function ApprovalsPage({
   searchParams,
@@ -82,27 +89,21 @@ export default async function ApprovalsPage({
   const params = await searchParams;
   const ctx = { role: session.role, permissions: session.permissions };
 
-  const tabs = APPROVAL_TAB_DEFS.filter((tab) => canView(ctx, tab.page));
+  // A bookmark or an old link to one tab lands on that section instead.
   const requested = one(params.tab);
-  // `acts` is always present — its grant is the one that opened the screen —
-  // so the fallback can never land on a tab the rail is not drawing.
-  const active: ApprovalTab =
-    isApprovalTab(requested) && tabs.some((tab) => tab.key === requested) ? requested : 'acts';
+  if (isApprovalTab(requested)) redirect(`/settings/approvals#${requested}`);
 
+  const sections = APPROVAL_TAB_DEFS.filter((tab) => canView(ctx, tab.page));
   const supabase = await createClient();
-  const show = (key: ApprovalTab) => tabs.some((tab) => tab.key === key);
+  const show = (key: ApprovalTab) => sections.some((tab) => tab.key === key);
 
   /*
-    The four tiles.
-
-    Read for every visible tab rather than only the active one, because the row
-    of tiles IS the map of the screen: "messages go out unread" is the fact a
-    reader needs while they are looking at the fee rules, and a tile that only
-    fills in once you click it is a tile that never told anybody anything. All
-    four are single rows or head counts — together they cost less than any one
-    of the panels below.
+    The summary tiles, and the data the money, message and leave sections
+    start from. All single rows or head counts — together they cost less than
+    any one of the editors below, which load the rest of what they need on
+    their own.
   */
-  const [routes, feePolicy, messageState, leaveLevels] = await Promise.all([
+  const [routes, feePolicy, messageState, leaveLevels, feesEditable] = await Promise.all([
     approvalRoutes(),
     show('fees') ? loadFeePolicy(session.schoolId) : Promise.resolve(null),
     show('messages') ? getMessageApprovalSettings(supabase, session.schoolId) : Promise.resolve(null),
@@ -110,6 +111,7 @@ export default async function ApprovalsPage({
     // no longer consulted by the router, so listing them here described a
     // routing that had not happened for several migrations.
     show('leave') ? getApprovalLevels(supabase, session.schoolId) : Promise.resolve([]),
+    show('fees') ? canEditNow(session, 'fees') : Promise.resolve(false),
   ]);
 
   const named = routes.ok ? routes.data : {};
@@ -171,24 +173,36 @@ export default async function ApprovalsPage({
   }
 
   return (
-    <div className="space-y-4">
-      <ApprovalsHeader active={active} tabs={tabs} summary={summary} />
+    <div className="space-y-8">
+      <ApprovalsHeader sections={sections} summary={summary} />
 
-      {active === 'acts' && <ActsTab named={named} canEdit={canEdit(ctx, 'settings')} />}
+      <ApprovalSection section={APPROVAL_TAB_BY_KEY.acts}>
+        <Suspense fallback={<ApprovalSectionLoading />}>
+          <ActsTab named={named} canEdit={canEdit(ctx, 'settings')} />
+        </Suspense>
+      </ApprovalSection>
 
-      {active === 'fees' && feePolicy && (
-        <FeesTab
-          schoolId={session.schoolId}
-          approvals={feePolicy.approvals}
-          canEdit={await canEditNow(session, 'fees')}
-        />
+      {feePolicy && (
+        <ApprovalSection section={APPROVAL_TAB_BY_KEY.fees}>
+          <Suspense fallback={<ApprovalSectionLoading />}>
+            <FeesTab schoolId={session.schoolId} approvals={feePolicy.approvals} canEdit={feesEditable} />
+          </Suspense>
+        </ApprovalSection>
       )}
 
-      {active === 'messages' && messageState && (
-        <MessagesTab state={messageState} canEdit={canEdit(ctx, 'settings')} />
+      {messageState && (
+        <ApprovalSection section={APPROVAL_TAB_BY_KEY.messages}>
+          <Suspense fallback={<ApprovalSectionLoading />}>
+            <MessagesTab state={messageState} canEdit={canEdit(ctx, 'settings')} />
+          </Suspense>
+        </ApprovalSection>
       )}
 
-      {active === 'leave' && <LeaveTab levels={leaveLevels} />}
+      {show('leave') && (
+        <ApprovalSection section={APPROVAL_TAB_BY_KEY.leave}>
+          <LeaveTab levels={leaveLevels} />
+        </ApprovalSection>
+      )}
     </div>
   );
 }
@@ -325,7 +339,7 @@ async function MessagesTab({
 /* -------------------------------------------------------------------------- */
 
 /**
- * The hub's leave tab: a reader, not an editor.
+ * The leave section: a reader, not an editor.
  *
  * It was `async` and fetched roles, staff, departments and the policy
  * assignments to drive a chain dialog. Since 0521 the chains it edited are not

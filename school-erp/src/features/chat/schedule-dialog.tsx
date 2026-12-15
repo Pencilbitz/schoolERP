@@ -196,7 +196,7 @@ export function ScheduleDialog({
                   const parts = localDateParts(quick.at);
                   pick(parts.date, parts.time);
                 }}
-                className="rounded-full border border-border/80 px-2.5 py-1 text-[11px] font-semibold transition-colors hover:border-emerald-500/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                className="rounded-full border border-border/80 px-2.5 py-1 text-[11px] font-semibold transition-colors hover:border-primary/50 hover:bg-primary-subtle"
               >
                 {quick.label}
               </button>

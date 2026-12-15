@@ -150,7 +150,7 @@ export function ClassGroupsDialog({
       <DialogContent className="flex max-h-[88dvh] flex-col gap-0 p-0 sm:max-w-2xl">
         <DialogHeader className="border-b border-border/80 px-5 pt-5 pb-4">
           <DialogTitle className="flex items-center gap-2">
-            <GraduationCap className="size-4 text-emerald-600" aria-hidden />
+            <GraduationCap className="size-4 text-primary-strong" aria-hidden />
             Class groups
           </DialogTitle>
           <DialogDescription className="text-xs leading-relaxed">

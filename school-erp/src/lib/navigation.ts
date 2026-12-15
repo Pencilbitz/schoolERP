@@ -116,7 +116,6 @@ import {
   type AppIcon,
 } from '@/components/icons';
 
-import { APPROVAL_ACTIONS, type ApprovalAction } from '@/features/access/approvals';
 import { COMMUNICATION_SETTINGS } from '@/features/communication/settings-catalogue';
 import type { PageKey } from '@/lib/auth/permissions';
 
@@ -707,7 +706,6 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
           */
           exact: true,
         },
-        { href: '/exams/new', label: 'Set Up an Assessment', page: 'exams', icon: SquarePen },
         { href: '/exams/timetable', label: 'Exam Timetable', page: 'exams', icon: CalendarRange },
         { href: '/exams/marks', label: 'Enter Marks', page: 'exams', icon: PenLine },
         /*
@@ -1212,23 +1210,6 @@ export interface SettingsGroup {
    */
   slug: string;
 }
-
-/**
- * A tile's face for each act the school can route to a named approver.
- *
- * Keyed by the act rather than defaulted: adding one to the catalogue should
- * ask which icon it wears, and a fallback shield would answer that question
- * silently and wrongly for every act that is not a student's. The compiler asks
- * instead, at the one moment somebody is already thinking about the new act.
- */
-const APPROVAL_TILES: Record<
-  ApprovalAction['key'],
-  { icon: AppIcon; tone: SettingsEntry['tone'] }
-> = {
-  student_exit: { icon: Users, tone: 'warning' },
-  staff_exit: { icon: BadgeCheck, tone: 'warning' },
-  message_send: { icon: Megaphone, tone: 'warning' },
-};
 
 /**
  * The settings hub. Mirrors the module → setting card structure of the
@@ -1975,59 +1956,18 @@ const ALL_SETTINGS_GROUPS: SettingsGroup[] = [
     description: 'Who signs off what, across every part of the school',
     icon: Stamp,
     tone: 'destructive',
-    // The tiles are the acts, not one tile named after the group. Somebody
-    // arrives asking "who approves a resignation", not "where are approvals" —
-    // so the hub's search finds it under the act's own name, and the tile opens
-    // the screen at that act's card. Built from the catalogue, so an act that
-    // the database starts enforcing appears here without a second edit.
+    // One entry (2026-12-15): every approval rule is on one page, in one
+    // section per area. The description names what is on it, so the hub's
+    // search still finds it under "refund" or "resignation".
     entries: [
-      ...APPROVAL_ACTIONS.map((action): SettingsEntry => ({
-        href: `/settings/approvals#${action.key}`,
-        title: action.title,
-        description: action.summary,
-        icon: APPROVAL_TILES[action.key].icon,
-        // The grant that opens the screen, not the grant that may approve the
-        // act. A tile gated on `staff` would offer a page that then refuses.
-        page: 'settings',
-        tone: APPROVAL_TILES[action.key].tone,
-      })),
-      /*
-        The three module areas the hub gathered.
-
-        Tiles rather than one row named "Approvals", for exactly the reason the
-        acts are tiles: somebody arrives asking "who approves a refund", and the
-        hub's search matches the words in front of them. Before this, those
-        words appeared on a tile called Fee Collection Settings, which is not a
-        screen anybody opens looking for an approval rule.
-
-        Gated on `settings` like the acts above — that is the grant that opens
-        the screen. The TAB then checks the module's own grant, which is the
-        honest place for it: a reader without it is shown three tabs, not a
-        fourth that refuses to save.
-      */
       {
-        href: '/settings/approvals?tab=fees',
-        title: 'Money Approvals',
-        description: 'Who countersigns a discount, a write-off, a refund or a cancelled receipt',
-        icon: IndianRupee,
+        href: '/settings/approvals',
+        title: 'All Approvals',
+        description:
+          'Who approves a student leaving, a resignation, a campaign, a refund or a discount, and staff leave',
+        icon: Stamp,
         page: 'settings',
-        tone: 'warning',
-      },
-      {
-        href: '/settings/approvals?tab=messages',
-        title: 'Message Approval',
-        description: 'Whether a campaign is read before it leaves the building',
-        icon: Megaphone,
-        page: 'settings',
-        tone: 'warning',
-      },
-      {
-        href: '/settings/approvals?tab=leave',
-        title: 'Leave Approvals',
-        description: 'The chain a staff leave request climbs, per policy',
-        icon: CalendarRange,
-        page: 'settings',
-        tone: 'warning',
+        tone: 'destructive',
       },
     ],
   },
