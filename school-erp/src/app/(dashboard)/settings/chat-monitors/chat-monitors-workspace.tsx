@@ -281,7 +281,7 @@ function ScopeRow({
             {assigned.map((m) => (
               <div
                 key={m.id}
-                className="flex flex-col gap-1.5 rounded-none border border-border/80 bg-card px-2.5 py-2 shadow-xs"
+                className="flex flex-col gap-1.5 rounded-xl border border-border/80 bg-card px-2.5 py-2 shadow-xs"
               >
                 <div className="flex items-center gap-1.5">
                   <Switch

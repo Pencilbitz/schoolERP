@@ -310,7 +310,7 @@ export function SchoolSetupWizard({
         })}
       </ol>
 
-      <div className="bg-card space-y-6 rounded-none border p-5 shadow-xs sm:p-6">
+      <div className="bg-card space-y-6 rounded-xl border p-5 shadow-xs sm:p-6">
         {current === 'school' && (
           <>
             <StepHead

@@ -99,7 +99,7 @@ export function PurchaseDetailsClient({ id }: { id: string }) {
   return (
     <div className="flex flex-col h-full w-full">
       {/* HEADER */}
-      <div className="flex-none bg-paper border-b px-6 py-3 flex items-center justify-between shadow-sm z-10">
+      <div className="flex-none rounded-2xl border border-card-border bg-paper px-6 py-3 flex items-center justify-between z-10 shadow-[var(--card-shadow)]">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-xl font-semibold text-foreground tracking-tight">Purchase Details: {data.bill_number}</h1>

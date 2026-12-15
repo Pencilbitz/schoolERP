@@ -4,51 +4,26 @@
 @custom-variant dark (&:is(.dark *));
 
 /* =============================================================================
- * Design tokens — "Navy & Gold".
+ * Design tokens — "VisionBitz" (2026-12-15).
  *
- *   Navy #0D1E42 · Deep Navy #040A1B · Dark Navy #07112A · Navy Blue #122854
- *   Button Navy #182C58 · Soft Blue #345CA0 · Gold #E0B868 · Light Gold #F6DDA0
- *   Ivory #F8F3E8 · Off White #FFFDF7
+ * The palette and surfaces of the VisionBitz CRM, so the two products read as
+ * one family. Blue, white and near-black:
  *
- * Light theme: ivory ground and cards, navy menu and buttons, gold accents.
- * Dark theme: navy ground, gold buttons. Gold is under 2:1 on ivory, so it is a
- * fill, rim or wash there and never text. Older comments below that say lilac,
- * emerald or jade mean the brand colour.
+ *   Primary #1B76B8 (buttons, active states) · Brand sky #40A2E3 (focus ring,
+ *   accent rules) · Deep blue #0F5F9E (blue text, links) · Navy #0C3558 (the
+ *   frame round the app) · Page panel #EDF2F8 · Cards #FFFFFF
  *
- * Three rules hold this together, and every value below follows from one of
- * them:
+ * Greys are mixed from the blue's own hue (260) so they sit with it. Cards are
+ * white, 16px round, with a hairline and a soft navy-tinted fall-off
+ * (`--card-shadow`); the page they rest on is the cool panel colour; the menu
+ * and header sit on a navy gradient frame (`.app-canvas`).
  *
- *   1. Emerald carries identity, amber carries attention. The brand colour is
- *      never used to mean "look here" — that job belongs to amber alone, so a
- *      warning is never competing with a header for the same signal. A green
- *      brand puts pressure on the one other green in the set: `--success` is
- *      therefore pulled 21° toward grass and lightened, because two greens that
- *      mean different things are two greens nobody can tell apart.
- *   2. The page is a field; the content floats on it. The shell paints a soft
- *      ambient wash (`.app-canvas`) and every surface above it — card, table,
- *      panel, stat tile — is a rounded plane separated by a hairline AND a
- *      short, wide, hue-tinted shadow.
- *
- *      This reverses the rule that stood here before ("surfaces are separated
- *      by a hairline, not a shadow"), and the reversal is worth recording. The
- *      old rule was written for a flat white page, where nine drop shadows on
- *      nine white boxes on a white ground genuinely did read as grime. It stops
- *      being true once the ground is no longer white: on a tinted field a card
- *      with no shadow reads as a hole cut in the page rather than a sheet
- *      resting on it, and the hairline alone has to carry a separation it was
- *      never strong enough for.
- *
- *      What kept the old rule honest is kept here, in a different form. The
- *      card shadow is deliberately ONE step (`--card-shadow`) and it is short
- *      and very soft — it says "this is a sheet", not "this is above you".
- *      Real elevation, the kind that means a thing has left the page and is
- *      waiting for an answer, still belongs to menus, popovers and dialogs, and
- *      they take `--elevation-3`/`-4`, which are several steps louder. The
- *      distance between those two is what keeps elevation meaningful.
- *   3. Density is the default. This is an ERP: the screens are tables and forms,
- *      and a row that costs 52px costs the registrar four rows of visible data.
+ * Older comments below that mention lilac, emerald, navy-and-gold, ivory or
+ * paper describe earlier palettes; the token names were kept so nothing that
+ * reads them had to change. `--gold` is now the brand sky blue used for rules
+ * and active marks, `--gold-wash` the pale grey of a table's heading band, and
+ * `--paper` / `--ivory` are both the white card.
  * ========================================================================== */
-
 :root {
   color-scheme: light;
 
@@ -70,34 +45,34 @@
   /* ---- Neutrals: cool grey with an emerald lean, so greys sit beside the
          brand rather than fighting it -------------------------------------- */
   /* A soft lilac-grey, so white cards and tables stand out from the page. */
-  --background: #efe9db;
-  --foreground: #0d1e42;
+  --background: #edf2f8;
+  --foreground: oklch(0.13 0.012 260);
 
-  --card: #f8f3e8;
-  --card-foreground: #0d1e42;
+  --card: #ffffff;
+  --card-foreground: oklch(0.13 0.012 260);
 
-  --popover: #fffdf7;
-  --popover-foreground: #0d1e42;
+  --popover: #ffffff;
+  --popover-foreground: oklch(0.13 0.012 260);
 
   /* A second surface for toolbars, table heads and inset panels — the thing
      that used to be done with `bg-muted/50` at six different opacities. */
-  --surface: #f3eee0;
-  --surface-foreground: #122854;
+  --surface: oklch(0.968 0.007 260);
+  --surface-foreground: oklch(0.21 0.015 260);
 
-  --secondary: #ede6d4;
-  --secondary-foreground: #0d1e42;
+  --secondary: oklch(0.968 0.007 260);
+  --secondary-foreground: oklch(0.21 0.015 260);
 
-  --muted: #f1ecdf;
-  --muted-foreground: #4b5675;
+  --muted: oklch(0.968 0.007 260);
+  --muted-foreground: oklch(0.508 0.02 260);
 
   /* `--accent` is the neutral hover wash every primitive reaches for. It is
      deliberately NOT the amber: a hover state is not an alert. */
-  --accent: #f4e7c6;
-  --accent-foreground: #0d1e42;
+  --accent: oklch(0.949 0.028 258);
+  --accent-foreground: #0f5f9e;
 
-  --border: #e1d8c2;
-  --input: #cbc0a4;
-  --ring: #345ca0;
+  --border: oklch(0.919 0.008 260);
+  --input: oklch(0.885 0.01 260);
+  --ring: #40a2e3;
 
   /* ---- Brand: lilac -----------------------------------------------------
      The main colour is Figma's lilac #A47DAB, in both themes: the fill of
@@ -109,12 +84,12 @@
      4.8:1 on the page, for links, lilac labels and icons that sit on white.
      `text-primary-strong` is what the app writes wherever it used to write
      `text-primary` for words — #A47DAB as text on white would be 3.4:1. */
-  --primary: #182c58;
-  --primary-foreground: #fffdf7;
-  --primary-hover: #122854;
-  --primary-strong: #182c58;
-  --primary-subtle: #f6e6bd;
-  --primary-subtle-foreground: #0d1e42;
+  --primary: #1b76b8;
+  --primary-foreground: #ffffff;
+  --primary-hover: #166aa6;
+  --primary-strong: #0f5f9e;
+  --primary-subtle: oklch(0.949 0.028 258);
+  --primary-subtle-foreground: #0f5f9e;
 
   /* The brand as a HUE rather than as a colour, for the surfaces that build
      their own paint out of one — `.nav-chip` below is the whole reason it
@@ -126,8 +101,8 @@
      moving them is what makes the menu's tiles change colour with the brand
      instead of staying emerald under a rose application. One pair, so a tenant
      theme cannot re-hue the buttons and leave the menu behind. */
-  --brand-h: 264;
-  --brand-c: 0.1;
+  --brand-h: 247;
+  --brand-c: 0.12;
 
   /* ---- Attention: amber -------------------------------------------------
      Amber is a *fill* colour. At the lightness that makes a good status fill it
@@ -145,23 +120,23 @@
      #4ca23f — a jade and a grass, not two greens. It carries dark text rather
      than white for the same reason amber does: at a lightness that works as a
      fill, white on it scores 3.17:1. */
-  --success: oklch(0.640 0.150 142);
-  --success-foreground: oklch(0.245 0.058 145);
-  --success-subtle: oklch(0.955 0.042 142);
-  --success-strong: oklch(0.478 0.125 143);
+  --success: oklch(0.696 0.17 162.48);
+  --success-foreground: oklch(0.262 0.051 172.552);
+  --success-subtle: oklch(0.95 0.052 163.051);
+  --success-strong: oklch(0.508 0.118 165.612);
 
   /* ---- Info: blue -------------------------------------------------------
      Blue is free now that identity is green, so info takes the hue people
      already read as "note", and takes it at full strength rather than the
      hedged cyan it needed when the brand was blue. */
-  --info: #345ca0;
-  --info-foreground: #fffdf7;
-  --info-subtle: #e3e9f5;
-  --info-strong: #2a4c87;
+  --info: #0284c7;
+  --info-foreground: #ffffff;
+  --info-subtle: #e0f2fe;
+  --info-strong: #075985;
 
-  --destructive: oklch(0.552 0.203 27);
-  --destructive-foreground: oklch(0.99 0.005 20);
-  --destructive-subtle: oklch(0.958 0.028 25);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: #ffffff;
+  --destructive-subtle: oklch(0.958 0.03 25);
 
   /* ---- Navigation -------------------------------------------------------
      The shell is light, and the rail carries the brand. The rail is a deep
@@ -170,10 +145,10 @@
      somebody who has learned where things are. The panel beside it is a plain
      surface, because its contents change on every module and colour there
      would be noise. */
-  --rail: #07112a;
-  --rail-foreground: #fffdf7;
-  --rail-muted: #aab4ce;
-  --rail-active: #fffdf7;
+  --rail: #0c3558;
+  --rail-foreground: #ffffff;
+  --rail-muted: rgb(255 255 255 / 0.72);
+  --rail-active: #ffffff;
 
   /* The side menu's panel is white, and the green lives on what sits ON it.
      
@@ -192,25 +167,25 @@
      what is behind, so this token is the TINT of a frosted pane rather than a
      fill — which is also why it stays a pure white here: any chroma in it gets
      multiplied by the saturate() in that utility. */
-  --sidebar: #0d1e42;
-  --sidebar-foreground: #fffdf7;
-  --sidebar-primary: #e0b868;
-  --sidebar-primary-foreground: #07112a;
-  --sidebar-accent: #182c58;
-  --sidebar-accent-foreground: #f6dda0;
-  --sidebar-border: #24386a;
-  --sidebar-ring: #e0b868;
+  --sidebar: #0c3558;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #40a2e3;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(255 255 255 / 0.14);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #40a2e3;
 
   /* Hover is the rail's forest, dark enough to be unmistakable against a white
      ground. A pale tint had the pointer say "something is here"; a dark row
      says "this one", which is the whole job of a hover in a list of seventeen
      near-identical rows. Kept off the selected row, which carries its own
      fill. */
-  --sidebar-hover: #345ca0;
-  --sidebar-hover-foreground: #fffdf7;
+  --sidebar-hover: rgb(255 255 255 / 0.08);
+  --sidebar-hover-foreground: #ffffff;
 
-  --header: #fffdf7;
-  --header-border: #e1d8c2;
+  --header: #ffffff;
+  --header-border: oklch(0.919 0.008 260);
 
   /* ---- Charts: lilac first, then hues far enough apart to survive being
          (Re-ordered with the lilac change: magenta 330 sat 9° from lilac and
@@ -224,12 +199,12 @@
          the warning fill scores 1.98). A status fill sits under its own dark
          text and can afford to be pale; a chart mark is the thing being read,
          and every slot here clears the 3:1 floor for graphical objects. ------ */
-  --chart-1: #345ca0;
-  --chart-2: oklch(0.670 0.158 66);
-  --chart-3: oklch(0.550 0.150 255);
-  --chart-4: oklch(0.66 0.140 32);
-  --chart-5: oklch(0.62 0.106 195);
-  --chart-6: oklch(0.56 0.180 295);
+  --chart-1: #2563eb;
+  --chart-2: #d97706;
+  --chart-3: #e11d48;
+  --chart-4: #0d9488;
+  --chart-5: #a21caf;
+  --chart-6: #64748b;
 
   /* ---- Severity: an ordered ramp, not six unrelated hues ------------------
      Discipline severity is minor → moderate → major, and a reader must be able
@@ -277,7 +252,7 @@
   --glass-edge: oklch(1 0 0 / 0.62);
   --glass-sheen: oklch(1 0 0 / 0.55);
   --glass-blur: 22px;
-  --glass-well: #fbf8ef;
+  --glass-well: #ffffff;
 
   /* The ambient field the glass has something to blur. Three washes, far
      enough apart in hue to stay separate and weak enough to never compete with
@@ -289,11 +264,11 @@
   /* The scrim behind a dialog, carrying the page's own hue for the same reason
      the shadows do — a blue-grey wash over a green-grey app reads as dirt on
      the screen rather than as depth. */
-  --overlay: oklch(0.175 0.021 264 / 0.45);
+  --overlay: oklch(0.2 0.03 250 / 0.45);
 
   /* ---- Elevation: green-tinted, because a neutral-black shadow over a
          green-grey page reads as dirt --------------------------------------- */
-  --shadow-color: 222 55% 18%;
+  --shadow-color: 210 62% 20%;
   --elevation-1: 0 1px 2px 0 hsl(var(--shadow-color) / 0.06);
   --elevation-2:
     0 1px 2px -1px hsl(var(--shadow-color) / 0.08),
@@ -328,12 +303,12 @@
      it, the full-strength hairline reads as a drawn outline. The shadow is
      wide and shallow (a 20px blur pulled in 12px, at 18% of a hue-tinted
      black) — the ink lands under the card, not around it. */
-  --card-radius: 0;
-  --card-border: #e1d8c2;
-  --card-shadow: 0 1px 2px 0 hsl(var(--shadow-color) / 0.05);
-  --card-shadow-hover:
-    0 1px 2px 0 hsl(var(--shadow-color) / 0.06),
-    0 6px 16px -8px hsl(var(--shadow-color) / 0.16);
+  --card-radius: 1rem;
+  --card-border: rgb(20 52 84 / 0.08);
+  --card-shadow: 0 1px 2px rgb(20 52 84 / 0.04),
+    0 12px 28px -20px rgb(20 52 84 / 0.28);
+  --card-shadow-hover: 0 2px 4px rgb(20 52 84 / 0.05),
+    0 20px 36px -20px rgb(20 52 84 / 0.42);
 
   /* ---- Record surfaces (2026-12-15) ------------------------------------
      `--paper` is the brand's Off White, one step brighter than `--card`: the
@@ -342,17 +317,17 @@
      it. Cards holding form fields keep `--card` (see "Record surfaces" below).
      `--gold` is the brand gold: a rule, a tab or a wash, never text — it is
      under 2:1 on ivory. */
-  --paper: #fffdf7;
-  --paper-border: #e3d9c1;
-  --paper-shadow:
-    0 1px 0 0 hsl(var(--shadow-color) / 0.04),
-    0 14px 30px -24px hsl(var(--shadow-color) / 0.38);
-  --gold: #e0b868;
-  --gold-wash: color-mix(in oklab, #e0b868 16%, #fffdf7);
+  --paper: #ffffff;
+  --paper-border: rgb(20 52 84 / 0.08);
+  --paper-shadow: 0 1px 2px rgb(20 52 84 / 0.04),
+    0 12px 28px -20px rgb(20 52 84 / 0.28);
+  --gold: #40a2e3;
+  --gold-wash: oklch(0.981 0.004 260);
   /* The card values as forms keep them — see "Record surfaces". */
-  --ivory: #f8f3e8;
-  --ivory-border: #e1d8c2;
-  --ivory-shadow: 0 1px 2px 0 hsl(var(--shadow-color) / 0.05);
+  --ivory: #ffffff;
+  --ivory-border: rgb(20 52 84 / 0.08);
+  --ivory-shadow: 0 1px 2px rgb(20 52 84 / 0.04),
+    0 12px 28px -20px rgb(20 52 84 / 0.28);
 }
 
 .dark {
@@ -381,14 +356,14 @@
 
   --border: #27427a;
   --input: #35569a;
-  --ring: #e0b868;
+  --ring: #5bb4ee;
 
-  --primary: #e0b868;
-  --primary-foreground: #07112a;
-  --primary-hover: #f6dda0;
-  --primary-strong: #e0b868;
-  --primary-subtle: #2b3553;
-  --primary-subtle-foreground: #f6dda0;
+  --primary: #5bb4ee;
+  --primary-foreground: #061a2e;
+  --primary-hover: #a9d8f7;
+  --primary-strong: #5bb4ee;
+  --primary-subtle: #173a5e;
+  --primary-subtle-foreground: #a9d8f7;
 
   /* On a dark surface the fill colours already clear 4.5:1, so the text
      variants stay bright rather than inverting the light-theme trick. */
@@ -424,12 +399,12 @@
 
   --sidebar: #07112a;
   --sidebar-foreground: #fffdf7;
-  --sidebar-primary: #e0b868;
-  --sidebar-primary-foreground: #07112a;
+  --sidebar-primary: #5bb4ee;
+  --sidebar-primary-foreground: #061a2e;
   --sidebar-accent: #122854;
-  --sidebar-accent-foreground: #f6dda0;
+  --sidebar-accent-foreground: #a9d8f7;
   --sidebar-border: #1b2f5c;
-  --sidebar-ring: #e0b868;
+  --sidebar-ring: #5bb4ee;
 
   /* Darker than the panel it sits in rather than lighter, so the gesture reads
      the same in both themes: the row under the pointer deepens. Lifting it
@@ -500,7 +475,7 @@
      shadow does anything, so the rim stays near `--border` and the shadow gets
      deepened rather than tinted — the same trade the elevation ramp makes
      above. */
-  --card-radius: 0;
+  --card-radius: 1rem;
   --card-border: #27427a;
   --card-shadow: 0 1px 2px 0 hsl(var(--shadow-color) / 0.35);
   --card-shadow-hover:
@@ -512,8 +487,8 @@
   --paper-shadow:
     0 1px 0 0 hsl(var(--shadow-color) / 0.3),
     0 14px 30px -20px hsl(var(--shadow-color) / 0.75);
-  --gold: #e0b868;
-  --gold-wash: color-mix(in oklab, #e0b868 12%, #142d5d);
+  --gold: #5bb4ee;
+  --gold-wash: color-mix(in oklab, #5bb4ee 12%, #142d5d);
   --ivory: #122854;
   --ivory-border: #27427a;
   --ivory-shadow: 0 1px 2px 0 hsl(var(--shadow-color) / 0.35);
@@ -521,16 +496,16 @@
 
 /* ---- The two brand palette classes --------------------------------------------
  * The names date from the lilac theme and are kept, so the landing page, the
- * sign-in shell and the school chooser need no edits:
+ * sign-in shell and the school chooser need no edits. VisionBitz (2026-12-15):
  *
- *   lilac       Gold. Accents, rings and solid buttons on a navy ground.
- *   lilac-deep  Button Navy. Fills and text on a light ground.
- *   lilac-950   The dark ink set on a gold button.
+ *   lilac       Sky blue #40A2E3. Accents, rings and solid buttons on navy.
+ *   lilac-deep  VisionBitz navy #0C3558. Fills and text on a light ground.
+ *   lilac-950   The dark ink set on a sky-blue button (5.7:1).
  * -------------------------------------------------------------------------- */
 @theme {
-  --color-lilac: #e0b868;
-  --color-lilac-deep: #182c58;
-  --color-lilac-950: #07112a;
+  --color-lilac: #40a2e3;
+  --color-lilac-deep: #0c3558;
+  --color-lilac-950: #06233d;
 }
 
 @theme inline {
@@ -771,14 +746,22 @@
   .nav-chip {
     --_h: var(--nav-h, var(--brand-h, 264));
     --_c: var(--nav-c, var(--brand-c, 0.115));
-    /* Flat (2026-12-12): one solid tint and a hairline, no gradient, sheen
-       or glow. The hue still names the area; it just stops shouting. */
-    background-color: oklch(0.956 calc(var(--_c) * 0.32) var(--_h));
-    color: oklch(0.45 calc(var(--_c) * 0.95) var(--_h));
-    box-shadow: inset 0 0 0 1px oklch(0.6 var(--_c) var(--_h) / 0.14);
+    /* VisionBitz (2026-12-15): a lit gradient tile, light at the top-left
+       and deep at the bottom-right, with a white glyph and a soft drop in the
+       chip's own hue — the module's colour, worn as a badge. */
+    background-color: oklch(0.6 calc(var(--_c) * 1.35) var(--_h));
+    background-image: linear-gradient(
+      135deg,
+      oklch(0.72 calc(var(--_c) * 1.25) var(--_h)),
+      oklch(0.5 calc(var(--_c) * 1.45) var(--_h))
+    );
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.22),
+      0 4px 10px -4px oklch(0.35 var(--_c) var(--_h) / 0.55);
     transition:
       box-shadow 160ms ease,
-      background-color 160ms ease;
+      filter 160ms ease;
   }
 
 /*
@@ -789,20 +772,20 @@
 :is(.glass-panel, .bg-sidebar, [class*='bg-sidebar/']) {
   color: var(--sidebar-foreground);
   --foreground: var(--sidebar-foreground);
-  --background: #07112a;
-  --muted: #182c58;
-  --muted-foreground: #b4bed8;
-  --accent: #182c58;
-  --accent-foreground: #fffdf7;
+  --background: #0a2e4d;
+  --muted: #154469;
+  --muted-foreground: rgb(255 255 255 / 0.68);
+  --accent: rgb(255 255 255 / 0.12);
+  --accent-foreground: #ffffff;
   --border: var(--sidebar-border);
-  --input: #35569a;
-  --ring: #e0b868;
-  --primary: #e0b868;
-  --primary-foreground: #07112a;
-  --primary-hover: #f6dda0;
-  --primary-strong: #e0b868;
-  --primary-subtle: #2b3553;
-  --primary-subtle-foreground: #f6dda0;
+  --input: rgb(255 255 255 / 0.2);
+  --ring: #40a2e3;
+  --primary: #40a2e3;
+  --primary-foreground: #ffffff;
+  --primary-hover: #5bb4ee;
+  --primary-strong: #8fcdf5;
+  --primary-subtle: rgb(255 255 255 / 0.14);
+  --primary-subtle-foreground: #ffffff;
 }
 
   /* The shell's panels, as glass.
@@ -868,8 +851,10 @@
      the hover instead. */
   .nav-chip:hover,
   .group:hover .nav-chip {
-    background-color: oklch(0.938 calc(var(--_c) * 0.42) var(--_h));
-    box-shadow: inset 0 0 0 1px oklch(0.6 var(--_c) var(--_h) / 0.3);
+    filter: brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.28),
+      0 6px 14px -5px oklch(0.35 var(--_c) var(--_h) / 0.6);
   }
 
   /* Dark is not the light chip dimmed. The ground inverts — a dark, saturated
@@ -998,6 +983,12 @@
   .app-canvas {
     position: relative;
     isolation: isolate;
+    /* The frame, named once: the ground below and the band over the stuck
+       header (see `.shell-panel > .app-header`) must be the same paint. */
+    --shell-frame:
+      radial-gradient(40rem 24rem at 0% 0%, rgb(64 162 227 / 0.3), transparent 70%),
+      radial-gradient(32rem 24rem at 0% 100%, rgb(27 118 184 / 0.32), transparent 72%),
+      linear-gradient(180deg, #0c3558 0%, #0d3b63 55%, #0f4677 100%);
   }
   .app-canvas::before {
     content: '';
@@ -1005,24 +996,71 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(58rem 34rem at 4% -8%, var(--canvas-1), transparent 62%),
-      radial-gradient(46rem 30rem at 99% 2%, var(--canvas-2), transparent 60%),
-      radial-gradient(54rem 34rem at 55% 106%, var(--canvas-3), transparent 62%);
+    /* The VisionBitz frame (2026-12-15): navy, lit from the top-left and the
+       bottom-left in the brand blues, so the menu sits on colour and the page
+       panel floats on it. White on the darkest stop holds 12:1, on the
+       lightest glow still over 7:1. */
+    background: var(--shell-frame);
+  }
+  /* The page panel: header and page together, one rounded sheet on the frame.
+     Opaque, because the frame behind it is dark. Below `lg` there is no
+     frame to show (the menu is a sheet there), so the panel is the window. */
+  .shell-panel {
+    background-color: var(--background);
+  }
+  @media (min-width: 64rem) {
+    .shell-panel {
+      margin: 0.75rem;
+      border-radius: 28px;
+      overflow: clip;
+      box-shadow:
+        0 0 0 1px rgb(255 255 255 / 0.1),
+        0 25px 50px -12px rgb(4 20 40 / 0.5);
+    }
+    /* The menu sits on the frame itself rather than on a panel of its own. */
+    .app-canvas nav[aria-label='Main menu'].bg-sidebar {
+      background-color: transparent;
+      border-right-color: transparent;
+    }
+    /* The header, stuck 12px down with the panel's rounded top, so a scrolled
+       page keeps the floating-panel look. The window still scrolls (an inner
+       scroller would lose the browser's scroll restoration on Back), so what
+       scrolls up behind the header is covered: `::before` is the frame over
+       the 12px above it and down its sides, painted `fixed` so it lines up
+       with the ground exactly; `::after` is the header's own white, rounded
+       at the top. At the top of the page both sit where the panel already is. */
+    .shell-panel > .app-header {
+      top: 0.75rem;
+      background-color: transparent;
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+    }
+    .shell-panel > .app-header::before,
+    .shell-panel > .app-header::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .shell-panel > .app-header::before {
+      inset: -0.75rem 0 0;
+      background: var(--shell-frame);
+      background-attachment: fixed;
+    }
+    .shell-panel > .app-header::after {
+      inset: 0;
+      border-radius: 28px 28px 0 0;
+      background-color: var(--header);
+    }
   }
 
   @media screen {
-    .workspace-content {
-      --card-radius: 0;
-    }
-
     .workspace-content .workspace-page-header,
     .workspace-page-header.fee-page-header {
-      /* An open header (2026-12-12): the title sits on the page, ruled off
-         from the content by one hairline, instead of being boxed in a card
-         with an accent bar. */
-      padding-bottom: 1.125rem;
-      border-bottom: 1px solid var(--border);
+      /* An open header (VisionBitz, 2026-12-15): the chip and the title sit
+         on the page with no rule under them; the cards below carry the edge. */
+      padding-bottom: 0.25rem;
+      border-bottom: 0;
     }
 
     .workspace-content .workspace-table-toolbar {
@@ -1033,7 +1071,7 @@
     }
 
     .workspace-content .settings-workspace .workspace-page-header {
-      padding-bottom: 0.875rem;
+      padding-bottom: 0.25rem;
     }
 
     .workspace-content .settings-workspace .workspace-page-header h1 {
@@ -1101,7 +1139,8 @@
      is paint the reader has explicitly asked not to have, and a shadow there is
      invisible anyway. */
   @media (forced-colors: active) {
-    .app-canvas::before {
+    .app-canvas::before,
+    .shell-panel > .app-header::before {
       display: none;
     }
     .surface-card,
@@ -2919,14 +2958,15 @@ html:has(.app-canvas) {
 }
 
 /* ===========================================================================
-   Every screen table, one heading row (2026-12-15).
+   Every screen table, one heading row (VisionBitz, 2026-12-15).
 
    About 140 screens build their own <table> rather than using `ui/table`, each
    with its own heading classes — `bg-muted/80`, `uppercase`, a grey eyebrow.
-   One rule gives all of them the ledger heading `ui/table` has: the gold-washed
-   band, the gold rule under it, navy labels in sentence case. It is unlayered
-   on purpose, so it outranks those per-screen utilities; the heading is the
-   part that has to read the same on every screen.
+   One rule gives all of them the heading `ui/table` has, the VisionBitz one: a
+   faint grey band, one hairline under it, small uppercase grey labels with a
+   little tracking. It is unlayered on purpose, so it outranks those
+   per-screen utilities; the heading is the part that has to read the same on
+   every screen.
 
    Only the heading. Body rows stay each table's own: status rails, sticky
    columns and dense mark grids are what make those tables work. Not in print,
@@ -2934,45 +2974,30 @@ html:has(.app-canvas) {
    =========================================================================== */
 @media screen {
   .workspace-content table:not([role='grid'], .rdp-root table, [data-document] table) > thead {
-    background-color: var(--gold-wash);
+    background-color: color-mix(in oklab, var(--muted) 60%, var(--card));
     background-image: none;
   }
   .workspace-content table:not([role='grid'], .rdp-root table, [data-document] table) > thead > tr:last-child > th {
-    border-bottom: 2px solid var(--gold);
+    border-bottom: 1px solid var(--border);
   }
   .workspace-content table:not([role='grid'], .rdp-root table, [data-document] table) > thead th {
-    color: var(--primary-strong);
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: normal;
-    text-transform: none;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 }
 
 /* ===========================================================================
-   Every screen's progress bar, one gauge (2026-12-15).
+   Every screen's progress bar, one gauge (VisionBitz, 2026-12-15).
 
    Forty-odd screens draw their own bar: a thin rounded track holding an
-   `h-full` fill whose width is set inline. That shape is a progress bar by
-   definition, so this matches the shape rather than asking each screen to opt
-   in — and gives it what `ui/progress` has: square ends and the segmented
-   cut (`.meter-track`). Colours stay each screen's own; they carry meaning.
+   `h-full` fill whose width is set inline. VisionBitz draws its bars smooth
+   with round ends, which is what those screens already ask for, so there is
+   nothing to override here any more: the segmented cut this section used to
+   add is gone, and `.meter-track` (below) no longer cuts either.
    =========================================================================== */
-@media screen {
-  .workspace-content [class~='rounded-full']:is([class~='h-1'], [class~='h-1.5'], [class~='h-2'], [class~='h-2.5'], [class~='h-3']):has(> [class~='h-full'][style*='width']) {
-    border-radius: 0;
-    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
-    mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
-  }
-  .workspace-content [class~='rounded-full']:is([class~='h-1'], [class~='h-1.5'], [class~='h-2'], [class~='h-2.5'], [class~='h-3']):has(> [class~='h-full'][style*='width']) > [class~='h-full'] {
-    border-radius: 0;
-  }
-}
-@media screen and (forced-colors: active) {
-  .workspace-content [class~='rounded-full']:is([class~='h-1'], [class~='h-1.5'], [class~='h-2'], [class~='h-2.5'], [class~='h-3']):has(> [class~='h-full'][style*='width']) {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
 
 /* ===========================================================================
    Surfaces, in the components layer (moved here 2026-12-15).
@@ -3053,50 +3078,21 @@ html:has(.app-canvas) {
       --card-border: var(--ivory-border);
       --card-shadow: var(--ivory-shadow);
     }
-
-    /* A titled record card carries the gold tab before its title — the one
-       mark that says "this is a panel" from across the room, in the brand's
-       accent rather than in another hairline. Not on a form's cards. */
-    .workspace-content
-      [data-slot='card']:not(
-        :has(
-          form,
-          input:not([type='search'], [type='checkbox'], [type='radio'], [type='hidden'], [data-record-frame] input),
-          textarea:not([data-record-frame] textarea),
-          select:not([data-record-frame] select),
-          [role='combobox']:not([data-record-frame] [role='combobox']),
-          [role='switch'],
-          [role='radiogroup'],
-          [data-month-grid]
-        )
-      ):not(form *)
-      > [data-slot='card-header']
-      [data-slot='card-title']::before {
-      content: '';
-      display: inline-block;
-      flex: none;
-      width: 3px;
-      height: 0.95em;
-      margin-right: 0.55rem;
-      vertical-align: -0.1em;
-      background: var(--gold);
-    }
   }
 
-  /* The segmented track. Masked rather than painted, so the gaps show whatever
-     ground the bar sits on — a card, a table row, a tinted tile — instead of a
-     stripe of one fixed colour. Segments are a fixed 8px (6 on, 2 off) rather
-     than a share of the width, so a 64px bar in a table cell reads as eight
-     blocks, not as a hatching. */
+  /* A card's title (VisionBitz, 2026-12-15): semibold, drawn a hair tighter,
+     with no mark before it — the card's own lift says "this is a panel". In
+     this layer so a caller's `font-*` / `tracking-*` still wins. */
+  [data-slot='card-title'] {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* The progress track (VisionBitz, 2026-12-15): smooth and round-ended.
+     It used to be cut into 8px segments; kept as a class so the callers
+     that carry it need no change. */
   .meter-track {
-    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
-    mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
-  }
-  @media (forced-colors: active) {
-    .meter-track {
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
+    border-radius: 9999px;
   }
 }
 
@@ -3142,14 +3138,17 @@ html:has(.app-canvas) {
     left: var(--pin-2, 0px);
   }
   /* Above any heading cell that is itself sticky (top-0, z-10/z-20), so the
-     headings scrolling sideways pass under the pinned ones. */
-  table[data-pin] > thead > tr > :nth-child(1),
-  table:is([data-pin='2'], [data-pin='3']) > thead > tr > :nth-child(2),
-  table[data-pin='3'] > thead > tr > :nth-child(3) {
+     headings scrolling sideways pass under the pinned ones. The row's
+     `:not(:has(…))` is repeated here for its weight, not its logic: without
+     it these lose to the body rule above, and a pinned heading paints the
+     body's colour instead of the heading band's. */
+  table[data-pin] > thead > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(1),
+  table:is([data-pin='2'], [data-pin='3']) > thead > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(2),
+  table[data-pin='3'] > thead > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(3) {
     z-index: 25;
     --pin-section: var(--pin-head, transparent);
   }
-  table[data-pin] > tfoot > tr > :nth-child(-n + 3) {
+  table[data-pin] > tfoot > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(-n + 3) {
     --pin-section: var(--pin-foot, transparent);
   }
   table[data-pin] > * > tr:not(:has(> [colspan]:not([colspan='1']))) > :nth-child(1)::before,
@@ -3172,5 +3171,52 @@ html:has(.app-canvas) {
     z-index: -1;
     pointer-events: none;
     background-color: inherit;
+  }
+}
+
+/* ===========================================================================
+   The dashboard banner (VisionBitz, 2026-12-15).
+
+   Navy into the brand blue, lit from the top-right and the foot, with a dotted
+   texture that fades in from the right. The words sit on the left, where
+   white holds 12:1 on the navy; the light glow is behind the top-right corner,
+   where the one thing is the solid white profile button. Inside it the page tokens point
+   at white inks, so whatever is drawn with them (the dashboards' tabs, a
+   `text-muted-foreground` caption) reads on the blue without a variant.
+   =========================================================================== */
+.dash-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #ffffff;
+  background:
+    radial-gradient(55% 130% at 100% 0%, rgb(112 195 247 / 0.5), transparent 62%),
+    radial-gradient(38% 100% at 74% 125%, rgb(64 162 227 / 0.4), transparent 68%),
+    linear-gradient(112deg, #0c3558 0%, #115089 50%, #1b76b8 100%);
+  box-shadow: 0 18px 32px -22px rgb(12 53 88 / 0.65);
+  --foreground: #ffffff;
+  --muted-foreground: rgb(255 255 255 / 0.78);
+  --border: rgb(255 255 255 / 0.3);
+  --primary: #ffffff;
+  --primary-strong: #ffffff;
+  --ring: #ffffff;
+}
+.dash-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(255 255 255 / 0.18) 1px, transparent 1px);
+  background-size: 18px 18px;
+  -webkit-mask-image: linear-gradient(to left, black, transparent 52%);
+  mask-image: linear-gradient(to left, black, transparent 52%);
+}
+@media (forced-colors: active) {
+  .dash-hero {
+    background: Canvas;
+    color: CanvasText;
+  }
+  .dash-hero::after {
+    display: none;
   }
 }

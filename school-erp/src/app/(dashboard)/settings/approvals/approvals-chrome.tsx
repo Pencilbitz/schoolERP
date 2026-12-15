@@ -47,7 +47,7 @@ export function ApprovalsHeader({
             <a
               key={section.key}
               href={`#${section.key}`}
-              className="flex min-w-0 items-start gap-2.5 rounded-none border border-card-border bg-card p-2.5 transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+              className="flex min-w-0 items-start gap-2.5 rounded-xl border border-card-border bg-card p-2.5 transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
             >
               <span className="nav-chip grid size-8 shrink-0 place-items-center rounded-md" style={chip(section.hue)}>
                 <Icon className="size-4" aria-hidden />

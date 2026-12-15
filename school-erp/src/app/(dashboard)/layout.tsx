@@ -214,6 +214,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           nav.mode === 'dock' && 'lg:pb-[5.5rem] lg:[--app-dock-inset:5.5rem]',
         )}
       >
+        {/* The page panel (2026-12-15): the header and the page as one rounded
+            sheet floating on the navy frame, as in VisionBitz. See `.shell-panel`. */}
+        <div className="shell-panel flex min-w-0 flex-1 flex-col">
         <AppHeader
           schoolName={session.school.name}
           schoolCode={session.school.code}
@@ -272,6 +275,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             </PageTrailProvider>
           </div>
         </main>
+        </div>
       </div>
     </div>
     </ScreenDialogIcon>

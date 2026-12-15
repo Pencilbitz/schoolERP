@@ -23,7 +23,7 @@ export function UploadHistory({ form, runs }: { form: BulkForm; runs: BulkRun[] 
   const noun = FORM_NOUNS[form];
 
   return (
-    <section className="overflow-hidden border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+    <section className="overflow-hidden border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]">
       <header className="flex flex-wrap items-start justify-between gap-2 border-b border-border/70 px-4 py-3.5 sm:px-5">
         <div className="flex min-w-0 gap-2.5">
           <span aria-hidden className="mt-[0.2rem] h-4 w-[3px] shrink-0 bg-gold" />

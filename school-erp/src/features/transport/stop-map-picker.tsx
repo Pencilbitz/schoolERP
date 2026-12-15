@@ -229,7 +229,7 @@ export function StopMapPicker({ value, onPick, onClear, onClose }: StopMapPicker
       </div>
 
       {hits !== null && (
-        <div className="rounded-none border border-border/70 bg-card divide-y divide-border/60 max-h-40 overflow-y-auto">
+        <div className="rounded-xl border border-border/70 bg-card divide-y divide-border/60 max-h-40 overflow-y-auto">
           {hits.length === 0 ? (
             <p className="px-3 py-2.5 text-[11px] text-muted-foreground">
               Nothing found. Click the map to drop the pin where the bus actually stops.

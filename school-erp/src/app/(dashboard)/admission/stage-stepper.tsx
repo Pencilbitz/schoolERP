@@ -91,7 +91,7 @@ export function StageStepper({
   canConfigure: boolean;
 }) {
   return (
-    <div className="overflow-hidden rounded-none border bg-card">
+    <div className="overflow-hidden rounded-xl border bg-card">
       {/* Column count follows the number of stages actually drawn: four tiles
           stretched across a row sized for four is right, and two tiles
           stretched across it are two tiles with two holes. */}

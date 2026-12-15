@@ -153,7 +153,7 @@ export function MonitorConsole({
 
   if (initial.rows.length === 0 && query.trim() === '') {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 rounded-none border border-dashed border-border bg-card px-6 py-14 text-center">
+      <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card px-6 py-14 text-center">
         <div className="flex size-16 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-600 dark:bg-cyan-950/60">
           <Eye className="size-7" aria-hidden />
         </div>
@@ -209,7 +209,7 @@ export function MonitorConsole({
       )}
 
       {rows.length === 0 ? (
-        <div className="rounded-none border border-dashed border-border bg-card px-6 py-12 text-center">
+        <div className="rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
           <p className="text-xs font-bold">Nothing matches</p>
           <p className="mt-1 text-[11px] text-muted-foreground">
             No conversation you can watch matches that.
@@ -221,7 +221,7 @@ export function MonitorConsole({
             <li key={row.conversationId}>
               <Link
                 href={`/chat/monitor/${row.conversationId}`}
-                className="group flex items-center gap-3 rounded-none border border-border/80 bg-card p-3.5 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm"
+                className="group flex items-center gap-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm"
               >
                 <div
                   className={cn(

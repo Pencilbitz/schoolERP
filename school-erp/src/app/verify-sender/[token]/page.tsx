@@ -35,7 +35,7 @@ export default async function VerifySenderPage({
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg items-center px-6">
-      <div className="w-full rounded-none border bg-card p-8 shadow-sm">
+      <div className="w-full rounded-xl border bg-card p-8 shadow-sm">
         {outcome.ok ? (
           <>
             <CircleCheck className="size-10 text-success" aria-hidden />

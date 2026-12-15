@@ -233,7 +233,7 @@ function Figure({
   } as const;
 
   return (
-    <div className="flex items-center gap-3 rounded-none border border-border/80 bg-card px-3.5 py-3 shadow-xs">
+    <div className="flex items-center gap-3 rounded-xl border border-border/80 bg-card px-3.5 py-3 shadow-xs">
       <span
         className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', TONES[tone])}
         aria-hidden

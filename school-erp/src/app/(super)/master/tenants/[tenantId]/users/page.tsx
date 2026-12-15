@@ -48,7 +48,7 @@ export default async function TenantUsersPage({
             description="This school has no sign-in accounts yet, not even an administrator."
           />
         ) : (
-          <div className="overflow-x-auto rounded-none border bg-card">
+          <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left">

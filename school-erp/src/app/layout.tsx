@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 
 import { Providers } from '@/components/providers';
 import { SITE_NAME, SITE_ORIGIN, SITE_PUBLISHER } from '@/lib/seo';
 import './globals.css';
 
-// Plus Jakarta Sans: the product's own typeface (2026-12-12), chosen for its
-// open, even letterforms at table sizes and figures that line up in columns.
+// Geist: the product's typeface since the VisionBitz re-theme (2026-12-15),
+// the same face the VisionBitz CRM uses, so the two products read as one
+// family. Even letterforms at table sizes and figures that line up in columns.
 // Self-hosted by `next/font`, so there is no third-party request on first
 // paint and no layout shift when it arrives.
-const sans = Plus_Jakarta_Sans({ variable: '--font-sans-family', subsets: ['latin'], display: 'swap' });
+const sans = Geist({ variable: '--font-sans-family', subsets: ['latin'], display: 'swap' });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'], display: 'swap' });
 
 export const metadata: Metadata = {
@@ -57,7 +58,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fffdf7' },
+    { media: '(prefers-color-scheme: light)', color: '#0c3558' },
     { media: '(prefers-color-scheme: dark)', color: '#07112a' },
   ],
 };

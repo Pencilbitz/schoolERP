@@ -71,7 +71,7 @@ export function StaffCustomReportView({ filterOptions, title }: StaffCustomRepor
       title={title}
       extraParams={extraParams}
       aside={
-        <div className="rounded-none border bg-card">
+        <div className="rounded-xl border bg-card">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
             <div className="min-w-0">
               <h2 className="leading-tight font-medium">Columns</h2>

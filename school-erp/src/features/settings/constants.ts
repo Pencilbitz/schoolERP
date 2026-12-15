@@ -93,12 +93,15 @@ export const MONTH_OPTIONS: Option[] = [
 /**
  * Theme presets offered alongside the free-form colour picker.
  *
- * Lilac leads because it is the shell's own `--primary` to the hex — a school
- * that never opens this screen should not be running colours the application
- * around it has stopped using. Emerald, the previous default, stays on offer.
+ * VisionBitz leads because it is the shell's own `--primary` to the hex — a
+ * school that never opens this screen should not be running colours the
+ * application around it has stopped using. The old navy default is saved as
+ * "no choice" (see PREVIOUS_DEFAULT_PRIMARIES), so the navy offered here is the
+ * VisionBitz frame navy instead.
  */
 export const THEME_PRESETS: { label: string; primary: string; accent: string }[] = [
-  { label: 'Navy & Gold', primary: '#182c58', accent: '#2971c6' },
+  { label: 'VisionBitz', primary: '#1b76b8', accent: '#2971c6' },
+  { label: 'Navy', primary: '#0c3558', accent: '#2971c6' },
   { label: 'Emerald', primary: '#007f53', accent: '#2971c6' },
   { label: 'Indigo', primary: '#4f46e5', accent: '#0ea5e9' },
   { label: 'Rose', primary: '#e11d48', accent: '#f97316' },

@@ -323,7 +323,7 @@ export function MessageReader({ message }: { message: ReaderMessage }) {
       </div>
 
       {/* ── The message ─────────────────────────────────────────────────── */}
-      <article className="overflow-hidden rounded-none border border-border bg-card shadow-xs">
+      <article className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         <header className="space-y-3 border-b border-border/70 px-5 py-4 sm:px-7 sm:py-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h1 className="min-w-0 text-lg font-semibold tracking-tight text-balance sm:text-xl">
@@ -471,7 +471,7 @@ export function MessageReader({ message }: { message: ReaderMessage }) {
                   <p className="text-xs text-muted-foreground">{failure.hint}</p>
                 )}
                 {message.error && (
-                  <p className="rounded-none border border-border/60 bg-card px-2.5 py-1.5 font-mono text-[11px] break-words text-muted-foreground">
+                  <p className="rounded-xl border border-border/60 bg-card px-2.5 py-1.5 font-mono text-[11px] break-words text-muted-foreground">
                     {describeReason(message.error)}
                   </p>
                 )}
@@ -492,7 +492,7 @@ export function MessageReader({ message }: { message: ReaderMessage }) {
 
       {/* ── Who it reached ──────────────────────────────────────────────── */}
       {message.source === 'campaign' && (
-        <section className="overflow-hidden rounded-none border border-border bg-card shadow-xs">
+        <section className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-3.5 sm:px-7">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <Users className="size-4 text-muted-foreground" aria-hidden />
@@ -511,7 +511,7 @@ export function MessageReader({ message }: { message: ReaderMessage }) {
       )}
 
       {message.source === 'log' && (
-        <section className="rounded-none border border-border bg-card px-5 py-4 shadow-xs sm:px-7">
+        <section className="rounded-xl border border-border bg-card px-5 py-4 shadow-xs sm:px-7">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <ShieldCheck className="size-4 text-muted-foreground" aria-hidden />
             One message, one address
@@ -537,7 +537,7 @@ export function MessageReader({ message }: { message: ReaderMessage }) {
       {message.source === 'notification' && (
         <section
           className={cn(
-            'rounded-none border border-border bg-card px-5 py-4 text-xs shadow-xs sm:px-7',
+            'rounded-xl border border-border bg-card px-5 py-4 text-xs shadow-xs sm:px-7',
             'text-muted-foreground',
           )}
         >

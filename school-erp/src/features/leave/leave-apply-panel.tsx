@@ -767,7 +767,7 @@ function RequestRow({
   return (
     <article
       className={cn(
-        'rounded-none border border-border bg-card px-4 py-3.5 transition-colors',
+        'rounded-xl border border-border bg-card px-4 py-3.5 transition-colors',
         request.status === 'pending' && 'border-l-[3px] border-l-warning',
       )}
     >

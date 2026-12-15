@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { PageChip } from '@/components/layout/page-chip';
 import { PageHeaderCrumbs } from '@/components/layout/page-trail-context';
 import { cn } from '@/lib/utils';
 
@@ -49,6 +50,9 @@ interface PageHeaderProps {
  * this header hands it the `breadcrumbs` and `title` so the bar can name the
  * records the address alone cannot. Outside a shell the trail is drawn here as
  * before — see `PageHeaderCrumbs`.
+ *
+ * VisionBitz (2026-12-15): the title is bold and sits beside the page's chip
+ * (`PageChip`, the menu entry's glyph in a gradient tile of its tone).
  */
 export function PageHeader({
   title,
@@ -64,17 +68,20 @@ export function PageHeader({
       <PageHeaderCrumbs crumbs={breadcrumbs} title={title} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-5">
-        <div className="min-w-0 space-y-1 sm:flex-[1_1_16rem]">
-          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-            <h1 className="min-w-0 break-words text-balance text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] text-foreground sm:text-[1.625rem]">
-              {title}
-            </h1>
-            {badge}
-            {help}
+        <div className="flex min-w-0 items-start gap-3.5 sm:flex-[1_1_16rem]">
+          <PageChip className="max-sm:hidden" />
+          <div className="min-w-0 space-y-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+              <h1 className="min-w-0 break-words text-balance text-[1.375rem] leading-tight font-bold tracking-[-0.02em] text-foreground sm:text-2xl sm:leading-8">
+                {title}
+              </h1>
+              {badge}
+              {help}
+            </div>
+            {description && (
+              <p className="max-w-3xl break-words text-sm leading-relaxed text-pretty text-muted-foreground">{description}</p>
+            )}
           </div>
-          {description && (
-            <p className="max-w-2xl break-words text-sm leading-relaxed text-muted-foreground">{description}</p>
-          )}
         </div>
         {actions && (
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 max-sm:[&_[data-slot=button]]:min-h-11">

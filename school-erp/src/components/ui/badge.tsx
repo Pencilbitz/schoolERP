@@ -5,7 +5,7 @@ import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 /**
- * A status chip, not a pill.
+ * A status chip, rounded as VisionBitz rounds them (2026-12-15).
  *
  * Badges in an ERP sit inside table rows, forty at a time, and a column of
  * saturated pills is unreadable. So the default treatment is a tinted wash with
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
  */
 const badgeVariants = cva(
   [
-    "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md",
+    "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full",
     "px-2 py-0.5 text-xs font-medium whitespace-nowrap",
     "ring-1 ring-inset transition-colors",
     "outline-none focus-visible:ring-2 focus-visible:ring-ring",

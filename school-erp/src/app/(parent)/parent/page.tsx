@@ -716,7 +716,7 @@ export default async function ParentPortalHome({
           under the banner that explains why they are settled. */}
       {!session.isReadOnlyYear &&
         (pendingLeave > 0 || pendingDocuments > 0 || overdue > 0) && (
-        <section className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-none border bg-card p-4 text-sm">
+        <section className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border bg-card p-4 text-sm">
           <span className="flex items-center gap-2 font-semibold">
             <Sparkles className="size-4 text-primary-strong" aria-hidden />
             Waiting on you

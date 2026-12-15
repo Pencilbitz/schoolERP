@@ -460,7 +460,7 @@ function Choice({
   const shell = cn(
     'group relative flex h-full min-w-0 flex-col gap-3 py-4 pr-4 pl-5 transition-[border-color,box-shadow]',
     allowed
-      ? 'border border-border bg-paper hover:border-primary/45 hover:shadow-[var(--paper-shadow)]'
+      ? 'border border-border bg-paper hover:border-primary/45 hover:rounded-xl shadow-[var(--paper-shadow)]'
       : 'border border-dashed border-border bg-surface/60 opacity-70',
   );
 

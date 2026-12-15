@@ -330,7 +330,7 @@ export function StudentFilters({
       {/* Main Filter Panel */}
       <div
         className={cn(
-          'rounded-none border border-border/80 bg-card p-4 shadow-xs transition-all',
+          'rounded-xl border border-border/80 bg-card p-4 shadow-xs transition-all',
           !mobileFilterOpen && 'hidden lg:block'
         )}
       >

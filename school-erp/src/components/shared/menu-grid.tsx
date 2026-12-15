@@ -36,7 +36,8 @@ export interface MenuItem {
  * square with a faint ring, which at 36px is a grey box on a white card — the
  * tone was technically present and invisible in practice. Filling it is what
  * makes a wall of forty tiles scannable by colour instead of by reading every
- * title.
+ * title. Since the VisionBitz re-theme (2026-12-15) the fill is the gradient
+ * chip of `stat-tones.ts`, with a white glyph.
  *
  * `rail` is the strip down the left edge. It carries the same colour at full
  * strength, so the tone survives being glanced at from a distance where a
@@ -48,42 +49,42 @@ export interface MenuItem {
  */
 export const MENU_TONES = {
   primary: {
-    chip: 'bg-primary-subtle text-primary-subtle-foreground',
+    chip: 'bg-gradient-to-br from-[color-mix(in_oklab,var(--primary),white_30%)] to-primary text-white shadow-md shadow-primary/30',
     rail: 'bg-primary',
     tint: 'var(--primary)',
     hover: 'group-hover:border-primary/45',
     action: 'text-primary-strong',
   },
   success: {
-    chip: 'bg-success-subtle text-success-strong',
+    chip: 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-md shadow-emerald-600/30',
     rail: 'bg-success',
     tint: 'var(--success)',
     hover: 'group-hover:border-success/45',
     action: 'text-success-strong',
   },
   warning: {
-    chip: 'bg-warning-subtle text-warning-strong',
+    chip: 'bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md shadow-amber-600/30',
     rail: 'bg-warning',
     tint: 'var(--warning)',
     hover: 'group-hover:border-warning/50',
     action: 'text-warning-strong',
   },
   info: {
-    chip: 'bg-info-subtle text-info-strong',
+    chip: 'bg-gradient-to-br from-sky-400 to-sky-600 text-white shadow-md shadow-sky-600/30',
     rail: 'bg-info',
     tint: 'var(--info)',
     hover: 'group-hover:border-info/45',
     action: 'text-info-strong',
   },
   destructive: {
-    chip: 'bg-destructive-subtle text-destructive',
+    chip: 'bg-gradient-to-br from-rose-400 to-rose-600 text-white shadow-md shadow-rose-600/30',
     rail: 'bg-destructive',
     tint: 'var(--destructive)',
     hover: 'group-hover:border-destructive/45',
     action: 'text-destructive',
   },
   neutral: {
-    chip: 'bg-muted text-muted-foreground',
+    chip: 'bg-gradient-to-br from-slate-400 to-slate-600 text-white shadow-md shadow-slate-600/30',
     rail: 'bg-muted-foreground/40',
     tint: 'var(--muted-foreground)',
     hover: 'group-hover:border-foreground/25',
@@ -157,7 +158,7 @@ export function MenuGrid({
             className={cn(
               'group relative flex h-full min-w-0 flex-col gap-2.5 overflow-hidden p-4 sm:gap-3',
               glass
-                ? 'glass glass-tile rounded-none'
+                ? 'glass glass-tile rounded-xl'
                 : 'surface-card transition-all',
               item.disabled
                 ? cn('cursor-not-allowed opacity-55', glass && 'glass-tile-muted')
@@ -240,7 +241,7 @@ export function MenuGrid({
 
 function CompactMenuItem({ item }: { item: MenuItem }) {
   const Icon = item.icon;
-  const className = 'flex h-full min-w-0 items-start gap-2.5 rounded-none border border-card-border bg-card px-3 py-2.5';
+  const className = 'flex h-full min-w-0 items-start gap-2.5 rounded-xl border border-card-border bg-card px-3 py-2.5';
   const content = (
     <>
       <span className={cn('grid size-8 shrink-0 place-items-center rounded-md', MENU_TONES[item.tone ?? 'primary'].chip)}>

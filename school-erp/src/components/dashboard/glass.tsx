@@ -255,13 +255,12 @@ export function DashBand(props: DashBandProps) {
   // pass them need no change. To bring folding back, render `FoldableBand`
   // from `./band-fold` here when there is a `foldKey`.
   // No box around the section: its cards share the hero's left and right edges,
-  // and the gold mark beside the heading is what starts a new section.
+  // and the bold heading is what starts a new section (VisionBitz, 2026-12-15:
+  // no coloured mark beside it).
   const { title, description, aside, children, className } = props;
   return (
     <section className={cn('space-y-3', className)}>
-      <div className="border-l-4 border-lilac pl-3">
-        <BandHead title={title} description={description} aside={aside} bare />
-      </div>
+      <BandHead title={title} description={description} aside={aside} bare />
       <div className="space-y-4">{children}</div>
     </section>
   );

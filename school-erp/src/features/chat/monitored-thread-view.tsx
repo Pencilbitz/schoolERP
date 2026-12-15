@@ -176,7 +176,7 @@ export function MonitoredThreadView({
   }
 
   return (
-    <div className="flex h-[calc(100dvh-13rem)] min-h-[26rem] flex-col overflow-hidden rounded-none border border-border/80 bg-card shadow-xs">
+    <div className="flex h-[calc(100dvh-13rem)] min-h-[26rem] flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
       <div className="flex shrink-0 items-center gap-3 border-b border-border/80 px-5 py-3.5">
         <div
           className={cn(

@@ -82,7 +82,7 @@ export function ColumnPicker({
   };
 
   return (
-    <div className={cn('rounded-none border bg-card', disabled && 'opacity-70')}>
+    <div className={cn('rounded-xl border bg-card', disabled && 'opacity-70')}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
         <div className="min-w-0">
           <h2 className="leading-tight font-medium">Columns</h2>

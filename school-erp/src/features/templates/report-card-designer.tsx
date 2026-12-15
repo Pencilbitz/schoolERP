@@ -1297,7 +1297,7 @@ export function ReportCardDesigner({
 
             <DragOverlay>
               {dragging ? (
-                <div className="rotate-1 rounded-none border border-primary/40 bg-card px-3 py-2 text-sm shadow-lg ring-2 ring-primary/20">
+                <div className="rotate-1 rounded-xl border border-primary/40 bg-card px-3 py-2 text-sm shadow-lg ring-2 ring-primary/20">
                   {BLOCK_LABELS[blocks.find((b) => b.id === dragging)?.type ?? 'text']}
                 </div>
               ) : null}
@@ -1704,7 +1704,7 @@ const CanvasBlock = memo(function CanvasBlock({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        'rounded-none border bg-card transition-shadow',
+        'rounded-xl border bg-card transition-shadow',
         selected ? 'border-primary shadow-sm ring-1 ring-primary/20' : 'border-border hover:shadow-sm',
         isDragging && 'opacity-40',
       )}

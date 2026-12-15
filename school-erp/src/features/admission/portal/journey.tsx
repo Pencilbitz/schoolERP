@@ -389,7 +389,7 @@ function JourneyPanel({
   return (
     <section
       ref={panelRef}
-      className="scroll-mt-4 overflow-clip rounded-none border border-border bg-card"
+      className="scroll-mt-4 overflow-clip rounded-xl border border-border bg-card"
     >
       {/* Inside the rounding rather than a `border-top`, which cannot follow a
           radius without squaring both corners off. */}

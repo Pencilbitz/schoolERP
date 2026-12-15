@@ -4,15 +4,18 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { ArrowRight, Building2 } from '@/components/icons';
+import { STAT_TONES, type StatTone } from '@/components/shared/stat-tones';
 import { cn } from '@/lib/utils';
 
 /**
  * The header the school dashboard opens on.
  *
- * A white card like every other surface (2026-12-12), so it reads in either
- * theme from the tokens alone: the reader's name as the page title, the school
- * and their role above it, one line of context under it, and the dashboards'
- * tabs along its foot.
+ * The VisionBitz banner (2026-12-15): navy into the brand blue, lit from the
+ * top-right, with a dotted texture fading in from the right (`.dash-hero` in
+ * globals.css). The reader's name as the page title, the school and their role
+ * above it, one line of context under it, and the dashboards' tabs along its
+ * foot. The banner re-points the page tokens to white inks, so the tabs and
+ * anything else drawn with them read on the blue without a variant of their own.
  *
  * The only artwork is the school's own crest, from Settings → School profile,
  * on a white plate so a dark logo has something to sit on in dark mode too. A
@@ -57,6 +60,9 @@ interface HomeHeroProps {
   className?: string;
 }
 
+/** The summary strip's chips take the tones in turn, as VisionBitz's do. */
+const CHIP_TONES: StatTone[] = ['primary', 'success', 'info', 'warning'];
+
 export function HomeHero({
   greeting,
   name,
@@ -72,12 +78,12 @@ export function HomeHero({
   return (
     <div className="space-y-4">
       {/*
-        A header card (2026-12-12), not a painted banner: the school's crest,
-        the greeting set as the page title, one line of context, and the way to
-        the school's profile. The dashboards' tabs run along its foot, so the
-        strip reads as this card's own navigation.
+        The banner: the school's crest, the greeting set as the page title, one
+        line of context, and the way to the school's profile. The dashboards'
+        tabs run along its foot, so the strip reads as the banner's own
+        navigation.
       */}
-      <section aria-label="Welcome" className={cn('surface-card overflow-hidden', className)}>
+      <section aria-label="Welcome" className={cn('dash-hero rounded-2xl', className)}>
         <div
           className={cn(
             'flex flex-col gap-4 px-5 pt-5 sm:flex-row sm:items-start sm:justify-between sm:px-6 sm:pt-6',
@@ -91,7 +97,7 @@ export function HomeHero({
             {logoUrl && (
               <div
                 aria-hidden
-                className="hidden size-14 shrink-0 items-center justify-center rounded-xl border border-border bg-white p-2 sm:flex"
+                className="hidden size-14 shrink-0 items-center justify-center rounded-2xl bg-white p-2 shadow-md ring-1 ring-white/30 sm:flex"
               >
                 <Image
                   src={logoUrl}
@@ -104,19 +110,19 @@ export function HomeHero({
               </div>
             )}
             <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-muted-foreground">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold tracking-wider text-white/80 uppercase">
                 <Building2 className="size-4 shrink-0" aria-hidden />
                 <span className="truncate">{schoolName}</span>
                 {role && (
-                  <span className="rounded-md bg-primary-subtle px-1.5 py-0.5 text-[0.65rem] font-semibold tracking-wide text-primary-subtle-foreground uppercase">
+                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[0.65rem] font-semibold tracking-wide text-white ring-1 ring-white/20 ring-inset">
                     {role}
                   </span>
                 )}
               </p>
-              <h1 className="mt-1.5 text-[1.5rem] leading-tight font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
+              <h1 className="mt-1.5 text-2xl leading-tight font-bold tracking-tight text-balance text-white sm:text-[1.75rem]">
                 {greeting}, {name}
               </h1>
-              <p className="mt-1 text-sm text-muted-foreground">{caption}</p>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-pretty text-white/85">{caption}</p>
             </div>
           </div>
           {profileHref && (
@@ -124,9 +130,9 @@ export function HomeHero({
               href={profileHref}
               prefetch={false}
               className={cn(
-                'inline-flex h-9 shrink-0 items-center gap-1.5 self-start rounded-md border border-input bg-card px-3.5 text-sm font-medium text-foreground',
-                'transition-colors hover:border-primary/45 hover:bg-accent hover:text-accent-foreground',
-                'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                'inline-flex h-9 shrink-0 items-center gap-1.5 self-start rounded-[0.625rem] border border-white bg-white px-3.5 text-[0.8125rem] font-semibold text-[#0f5f9e]',
+                'transition-colors hover:bg-[#e4f1fb] hover:text-[#0c3558]',
+                'focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none',
               )}
             >
               View school profile
@@ -134,24 +140,31 @@ export function HomeHero({
             </Link>
           )}
         </div>
-        {tabs && <div className="mt-4 border-t border-border px-3 sm:px-4">{tabs}</div>}
+        {tabs && <div className="mt-4 border-t border-white/15 px-3 sm:px-4">{tabs}</div>}
       </section>
       {chips.length > 0 && (
         <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
-          {chips.map(({ icon: Icon, label, value }) => (
-            <div
-              key={label}
-              className="dashboard-summary-card surface-card flex min-w-0 items-center gap-3.5 px-4 py-3.5"
-            >
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary-subtle-foreground">
-                <Icon className="size-[1.125rem]" aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-                <dd className="mt-0.5 break-words text-lg font-semibold leading-tight tracking-tight tabular-nums">{value}</dd>
+          {chips.map(({ icon: Icon, label, value }, index) => {
+            const tone = STAT_TONES[CHIP_TONES[index % CHIP_TONES.length]];
+            return (
+              <div
+                key={label}
+                className="dashboard-summary-card group relative isolate flex min-w-0 items-center gap-3.5 overflow-hidden rounded-2xl border border-card-border bg-card px-4 py-3.5 shadow-[var(--card-shadow)] transition-shadow hover:shadow-[var(--card-shadow-hover)]"
+              >
+                <span
+                  aria-hidden
+                  className={cn('pointer-events-none absolute -top-14 -right-14 -z-10 size-32 rounded-full opacity-70 blur-2xl', tone.glow)}
+                />
+                <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-md', tone.chip)}>
+                  <Icon className="size-[1.125rem]" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <dt className="text-[0.8125rem] font-medium text-muted-foreground">{label}</dt>
+                  <dd className="mt-0.5 break-words text-lg font-bold leading-tight tracking-tight tabular-nums">{value}</dd>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </dl>
       )}
     </div>

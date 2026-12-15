@@ -219,7 +219,7 @@ export function DataTable<TData>({
       // the card around a table from being handed the form ground (globals.css).
       data-record-frame=""
       className={cn(
-        'min-w-0 overflow-hidden border border-paper-border bg-paper shadow-[var(--paper-shadow)]',
+        'min-w-0 overflow-hidden border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]',
         className,
       )}
     >

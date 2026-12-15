@@ -113,7 +113,7 @@ export function MetricTile({
       className={cn(
         // The same column as `StatCard` (2026-12-15): a tone tab on the top
         // edge, the label and glyph, the figure, then the change line.
-        'relative flex h-full flex-col gap-3 border border-paper-border bg-paper shadow-[var(--paper-shadow)]',
+        'relative flex h-full flex-col gap-3 border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]',
         // Lead emphasis is DIMENSIONAL, so it only applies at the breakpoint
         // where the extra dimension exists. A lead tile spans two columns from
         // `lg`; below that it is the same half-width box as every other tile,

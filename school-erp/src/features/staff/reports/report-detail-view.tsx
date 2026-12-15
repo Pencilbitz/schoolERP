@@ -411,7 +411,7 @@ export function StaffReportDetailView({
   return (
     <div className="space-y-4">
       {/* ---- Filters ------------------------------------------------------ */}
-      <div className="flex flex-wrap items-end gap-3 rounded-none border bg-card p-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
         {shows('groupBy') && (
           <Picker
             label="Count by"
@@ -725,7 +725,7 @@ export function StaffReportDetailView({
           {view.highlights.length > 0 && (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-fill-4">
               {view.highlights.map((item) => (
-                <div key={item.label} className="rounded-none border bg-card px-4 py-3">
+                <div key={item.label} className="rounded-xl border bg-card px-4 py-3">
                   <p className="text-xs text-muted-foreground">{item.label}</p>
                   <p className="mt-0.5 text-xl font-semibold tabular-nums">{item.value}</p>
                 </div>
@@ -776,7 +776,7 @@ export function StaffReportDetailView({
 
           {/* ---- What this does not count --------------------------------- */}
           {view.caveats.length > 0 && (
-            <div className="rounded-none border bg-card p-4 text-sm">
+            <div className="rounded-xl border bg-card p-4 text-sm">
               <p className="flex items-center gap-1.5 font-medium">
                 <Info className="size-4 text-info-strong" aria-hidden />
                 How to read this

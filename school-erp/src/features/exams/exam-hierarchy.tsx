@@ -509,7 +509,7 @@ function RootNode({
   rows: ExamListRow[];
 }) {
   return (
-    <div className="w-60 shrink-0 overflow-hidden rounded-none border border-primary/30 bg-card shadow-[var(--card-shadow)]">
+    <div className="w-60 shrink-0 overflow-hidden rounded-xl border border-primary/30 bg-card shadow-[var(--card-shadow)]">
       <div
         className="h-[3px] w-full hidden"
         aria-hidden
@@ -603,7 +603,7 @@ function TermBranch({
     <div className="flex items-center">
       <div
         className={cn(
-          'w-56 shrink-0 overflow-hidden rounded-none border bg-card shadow-[var(--card-shadow)]',
+          'w-56 shrink-0 overflow-hidden rounded-xl border bg-card shadow-[var(--card-shadow)]',
           tone.rim,
         )}
       >
@@ -790,7 +790,7 @@ function AssessmentNode({
       type="button"
       onClick={onOpen}
       className={cn(
-        'w-72 shrink-0 rounded-none border-y border-r border-l-[3px] border-card-border bg-card px-3 py-2.5 text-left shadow-[var(--card-shadow)] transition-all hover:-translate-y-px hover:bg-surface/50 hover:shadow-[var(--card-shadow-hover)]',
+        'w-72 shrink-0 rounded-xl border-y border-r border-l-[3px] border-card-border bg-card px-3 py-2.5 text-left shadow-[var(--card-shadow)] transition-all hover:-translate-y-px hover:bg-surface/50 hover:shadow-[var(--card-shadow-hover)]',
         status.rail,
         active && 'ring-2 ring-primary/40',
       )}
@@ -905,7 +905,7 @@ function SubjectNode({ subject, onOpen }: { subject: SubjectLeaf; onOpen: () => 
       type="button"
       onClick={onOpen}
       title="Open the assessment's panel to change this"
-      className="w-64 shrink-0 rounded-none border border-card-border bg-card px-3 py-2.5 text-left shadow-[var(--card-shadow)] transition-all hover:-translate-y-px hover:bg-surface/50 hover:shadow-[var(--card-shadow-hover)]"
+      className="w-64 shrink-0 rounded-xl border border-card-border bg-card px-3 py-2.5 text-left shadow-[var(--card-shadow)] transition-all hover:-translate-y-px hover:bg-surface/50 hover:shadow-[var(--card-shadow-hover)]"
     >
       <div className="flex items-start gap-2">
         <span
@@ -1634,7 +1634,7 @@ function SubjectRow({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-none border bg-card shadow-[var(--card-shadow)] transition-shadow',
+        'overflow-hidden rounded-xl border bg-card shadow-[var(--card-shadow)] transition-shadow',
         open ? 'border-primary/40 shadow-[var(--card-shadow-hover)]' : 'border-card-border',
       )}
     >
@@ -1940,7 +1940,7 @@ function ColumnRow({
   const run = (work: () => Promise<unknown>) => startAction(() => void work());
 
   return (
-    <div className="rounded-none border border-border bg-card px-2.5 py-2">
+    <div className="rounded-xl border border-border bg-card px-2.5 py-2">
       <div className="flex items-center gap-2">
         <span
           className="flex size-5 shrink-0 items-center justify-center rounded bg-muted text-[10px] font-semibold text-muted-foreground tabular-nums"
@@ -2096,7 +2096,7 @@ function AddColumn({ subjectMapId, nextSerial }: { subjectMapId: string; nextSer
   }
 
   return (
-    <div className="mt-2 rounded-none border border-primary/40 bg-card px-2.5 py-2">
+    <div className="mt-2 rounded-xl border border-primary/40 bg-card px-2.5 py-2">
       <div className="flex flex-wrap items-end gap-2">
         <EditField label="Name" className="min-w-0 flex-1">
           <input

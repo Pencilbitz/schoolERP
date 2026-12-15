@@ -23,7 +23,7 @@ export default async function StartAssetVerificationPage() {
       </div>
 
       {/* Asset Selection Placeholder */}
-      <div className="p-4 border rounded-none bg-card flex items-center justify-between">
+      <div className="p-4 border rounded-xl bg-card flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="p-3 bg-primary/10 rounded-full">
             <Box className="w-6 h-6 text-primary-strong" />

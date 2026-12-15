@@ -945,7 +945,7 @@ function MessageTab({
                 character for character. Text registered in the wrong form is accepted and then
                 dropped silently.
               </p>
-              <p className="rounded-none border border-border/70 bg-card p-2.5 text-xs whitespace-pre-wrap">
+              <p className="rounded-xl border border-border/70 bg-card p-2.5 text-xs whitespace-pre-wrap">
                 {dltForm(draft.body)}
               </p>
             </div>

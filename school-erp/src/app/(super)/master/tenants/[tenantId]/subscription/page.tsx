@@ -85,7 +85,7 @@ export default async function TenantSubscriptionPage({
               : 'This school has no subscription yet. Changing the subscription creates one.'
           }
         >
-          <div className="space-y-4 rounded-none border bg-card p-4">
+          <div className="space-y-4 rounded-xl border bg-card p-4">
             <div className="flex flex-wrap items-center gap-2">
               <StatusPill status={subscription.status} />
               {subscription.planIsActive === false && (
@@ -120,7 +120,7 @@ export default async function TenantSubscriptionPage({
               : 'No plan is assigned, so this school has no limits and no paid features.'
           }
         >
-          <div className="grid gap-5 rounded-none border bg-card p-5 sm:grid-cols-2">
+          <div className="grid gap-5 rounded-xl border bg-card p-5 sm:grid-cols-2">
             <QuotaMeter
               label="Students"
               used={tenant.studentCount}
@@ -164,7 +164,7 @@ export default async function TenantSubscriptionPage({
               ) : undefined
             }
           >
-            <div className="flex flex-wrap gap-1.5 rounded-none border bg-card p-4">
+            <div className="flex flex-wrap gap-1.5 rounded-xl border bg-card p-4">
               {moduleLabels(plan.modules).map((label) => (
                 <span key={label} className="rounded bg-muted px-2 py-1 text-xs">
                   {label}
@@ -180,7 +180,7 @@ export default async function TenantSubscriptionPage({
             title="Note trail"
             description="This list shows changes to the school’s subscription. Migration P11 will move it to an audit log that cannot be edited."
           >
-            <pre className="overflow-x-auto rounded-none border bg-card p-4 font-sans text-sm whitespace-pre-wrap text-muted-foreground">
+            <pre className="overflow-x-auto rounded-xl border bg-card p-4 font-sans text-sm whitespace-pre-wrap text-muted-foreground">
               {subscription.notes}
             </pre>
           </ConsoleSection>

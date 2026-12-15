@@ -187,7 +187,7 @@ export function ApplicationFeesManager({
 
   return (
     <div className="min-w-0 space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3 rounded-none border border-card-border bg-card p-3 shadow-xs">
+      <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-card-border bg-card p-3 shadow-xs">
         <div className="w-full min-w-0 space-y-1.5 sm:w-auto">
           <Label htmlFor="fee-session" className="text-xs text-muted-foreground">
             Academic session

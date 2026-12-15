@@ -612,7 +612,7 @@ export default async function CollectFeePage({
                   row twelve turns the rest of the page into unlabelled money.
                   The fill is solid rather than the 60% it was: a translucent
                   heading with rows sliding under it is unreadable. */}
-              <thead className="sticky top-14 z-20 border-b border-border bg-surface shadow-[0_1px_0_0_var(--color-border)]">
+              <thead className="sticky top-14 z-20 border-b border-border bg-surface shadow-[0_1px_0_0_var(--color-border)] lg:top-[4.75rem]">
                 <tr className="text-left [&>th]:px-4 [&>th]:py-2.5 [&>th]:text-[0.65rem] [&>th]:font-semibold [&>th]:tracking-[0.1em] [&>th]:text-surface-foreground [&>th]:uppercase">
                   <th className="border-l-4 border-l-transparent">Student</th>
                   <th>Class</th>

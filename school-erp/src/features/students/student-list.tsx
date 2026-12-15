@@ -265,7 +265,7 @@ export function StudentList({ rows, view, page, size, total, canEdit }: StudentL
           ))}
         </div>
       ) : (
-        <div className="overflow-hidden border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+        <div className="overflow-hidden border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]">
           <MobileRows rows={rows} ticked={ticked} onToggle={toggle} />
           <TableRows
             rows={rows}

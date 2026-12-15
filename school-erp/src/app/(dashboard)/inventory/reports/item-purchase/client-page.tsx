@@ -234,7 +234,7 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
   return (
     <div className="flex flex-col h-full w-full">
       {/* 1. PAGE HEADER */}
-      <div className="flex-none bg-paper border-b px-6 py-3 flex items-center justify-between shadow-sm z-10">
+      <div className="flex-none rounded-t-2xl border border-card-border bg-paper px-6 py-3 flex items-center justify-between z-10">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-xl font-semibold text-foreground tracking-tight">Item Purchase Report</h1>
@@ -272,7 +272,7 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
       </div>
 
       {/* 2. REPORT TOOLBAR & ACTIVE FILTERS */}
-      <div className="flex-none bg-paper border-b px-6 py-3 flex flex-col gap-3 shadow-sm z-10">
+      <div className="flex-none rounded-b-2xl border-x border-b border-card-border bg-paper px-6 py-3 flex flex-col gap-3 z-10 shadow-[var(--card-shadow)]">
         <div className="flex items-center gap-4">
           <Dialog>
             <DialogTrigger asChild>
@@ -421,7 +421,7 @@ export function ItemPurchaseClient({ schoolName }: { schoolName?: string }) {
         </div>
 
         {/* MAIN DATA TABLE */}
-        <div className="flex flex-col overflow-hidden border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+        <div className="flex flex-col overflow-hidden border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>

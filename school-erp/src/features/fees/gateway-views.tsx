@@ -312,7 +312,7 @@ export function PeriodFilter({
  */
 export function GatewayEmpty({ neverUsed, what }: { neverUsed: boolean; what: string }) {
   return (
-    <div className="rounded-none border border-dashed border-border bg-card px-6 py-12 text-center">
+    <div className="rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
       <Inbox className="mx-auto size-6 text-muted-foreground/60" aria-hidden />
       <p className="mt-3 text-sm font-medium">
         {neverUsed ? 'No online payment has ever been taken' : `No ${what} in this period`}

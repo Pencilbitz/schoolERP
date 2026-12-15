@@ -562,7 +562,7 @@ function BulkTile({
   action: React.ReactNode;
 }) {
   return (
-    <div className="flex h-full flex-col gap-2 rounded-none border bg-card p-3">
+    <div className="flex h-full flex-col gap-2 rounded-xl border bg-card p-3">
       <p className="flex items-center gap-2 text-sm font-medium">
         <Icon className="size-4 text-muted-foreground" aria-hidden />
         {title}

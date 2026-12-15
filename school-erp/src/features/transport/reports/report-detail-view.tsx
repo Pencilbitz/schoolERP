@@ -666,7 +666,7 @@ export function TransportReportDetailView({
 
   if (!report) {
     return (
-      <div className="rounded-none border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         There is no report with that name. Pick one from the reports index.
       </div>
     );
@@ -676,7 +676,7 @@ export function TransportReportDetailView({
     <div className="space-y-4">
       {/* ---- Filters ------------------------------------------------------ */}
       {shown.length > 0 && (
-        <div className="flex flex-wrap items-end gap-3 rounded-none border bg-card p-4">
+        <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
           {shows('fromDate') && (
             <Field label="From date">
               <Input
@@ -814,7 +814,7 @@ export function TransportReportDetailView({
       )}
 
       {unavailable ? (
-        <div className="rounded-none border bg-card p-6 text-sm">
+        <div className="rounded-xl border bg-card p-6 text-sm">
           <p className="font-medium">This product does not record what the report needs.</p>
           <p className="mt-1 text-muted-foreground">
             {report.description} Nothing is hidden behind a filter here — the underlying data is
@@ -831,7 +831,7 @@ export function TransportReportDetailView({
           {highlights.length > 0 && (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-fill-4">
               {highlights.map((item) => (
-                <div key={item.label} className="rounded-none border bg-card px-4 py-3">
+                <div key={item.label} className="rounded-xl border bg-card px-4 py-3">
                   <p className="text-xs text-muted-foreground">{item.label}</p>
                   <p className="mt-0.5 text-xl font-semibold tabular-nums">{item.value}</p>
                 </div>
@@ -875,7 +875,7 @@ export function TransportReportDetailView({
 
           {/* ---- What this does not count --------------------------------- */}
           {caveats.length > 0 && (
-            <div className="rounded-none border bg-card p-4 text-sm">
+            <div className="rounded-xl border bg-card p-4 text-sm">
               <p className="flex items-center gap-1.5 font-medium">
                 <Info className="size-4 text-info-strong" aria-hidden />
                 How to read this

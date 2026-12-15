@@ -268,7 +268,7 @@ function ExitRow({
   return (
     <li
       className={cn(
-        'relative overflow-hidden rounded-none border bg-card pl-5 transition-colors',
+        'relative overflow-hidden rounded-xl border bg-card pl-5 transition-colors',
         exit.status === 'requested' || overdue ? 'border-warning/40' : 'border-border',
         'hover:border-border/70',
       )}

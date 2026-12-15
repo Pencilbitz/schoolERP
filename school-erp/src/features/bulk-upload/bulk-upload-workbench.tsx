@@ -337,7 +337,7 @@ export function BulkUploadWorkbench({
           One frame rather than two, because they answer one question — "what
           am I in the middle of?" — and two boxes stacked made the strip read
           as a second, separate thing to fill in. */}
-      <section className="border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+      <section className="border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border/70 px-4 py-3 sm:px-5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
           {/* Renumbering edits records that already exist, so there is no add
@@ -695,7 +695,7 @@ function UploadStep({
           read left to right in the order they happen, and neither is buried
           under the other on a wide screen. */}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-        <section className="flex flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+        <section className="flex flex-col border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]">
           <header className="flex items-center gap-3 border-b border-border/70 px-4 py-3.5 sm:px-5">
             <span className="flex size-9 shrink-0 items-center justify-center bg-success-subtle text-success-strong">
               <FileSpreadsheet className="size-4.5" aria-hidden />
@@ -755,7 +755,7 @@ function UploadStep({
           </div>
         </section>
 
-        <section className="flex flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+        <section className="flex flex-col border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]">
           <header className="flex gap-2.5 border-b border-border/70 px-4 py-3.5 sm:px-5">
             <span aria-hidden className="mt-[0.2rem] h-4 w-[3px] shrink-0 bg-gold" />
             <span className="min-w-0 space-y-0.5">

@@ -137,12 +137,16 @@ export function AppHeader({
       element with only a border looks pasted on the instant content slides
       beneath it; a full `shadow-md` looks like a toolbar from 2014. This is the
       smallest amount of depth that still separates the two planes.
+
+      VisionBitz (2026-12-15): the bar is the top of the rounded page panel
+      (`.shell-panel`), solid white, 64px, and drawn off from the page by that
+      shadow alone, with no border.
     */
     <header
       className={cn(
-        "sticky top-0 z-40 flex h-14 items-center gap-1.5 px-3 sm:gap-2 sm:px-4",
-        "border-b border-header-border bg-header/75 backdrop-blur-xl backdrop-saturate-150",
-        "shadow-[0_1px_2px_-1px_var(--header-border)]",
+        "app-header sticky top-0 z-40 flex h-14 items-center gap-1.5 px-3 sm:gap-2 sm:px-4 lg:h-16 lg:px-6",
+        "bg-header",
+        "shadow-[0_1px_0_rgb(20_52_84/0.07),0_8px_20px_-16px_rgb(20_52_84/0.3)]",
       )}
     >
       {/* Mobile: the sidebar becomes a sheet. */}

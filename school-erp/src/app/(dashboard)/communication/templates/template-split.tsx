@@ -45,7 +45,7 @@ export function TemplateSplit<T extends { id: string }>({
     return (
       <div className="space-y-3">
         {toolbar && <div className="flex justify-end">{toolbar}</div>}
-        <div className="rounded-none border border-dashed border-border bg-card px-4 py-10 text-center">
+        <div className="rounded-xl border border-dashed border-border bg-card px-4 py-10 text-center">
           {empty}
         </div>
       </div>
@@ -54,7 +54,7 @@ export function TemplateSplit<T extends { id: string }>({
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <aside className="flex min-h-0 flex-col overflow-hidden rounded-none border border-border/80 bg-card shadow-xs lg:max-h-[70dvh]">
+      <aside className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs lg:max-h-[70dvh]">
         <div className="flex items-center gap-2 border-b border-border/60 p-2">
           <div className="relative flex-1">
             <Search
@@ -100,7 +100,7 @@ export function TemplateSplit<T extends { id: string }>({
         )}
       </aside>
 
-      <section className="min-w-0 rounded-none border border-border/80 bg-card shadow-xs">
+      <section className="min-w-0 rounded-xl border border-border/80 bg-card shadow-xs">
         {selected ? (
           renderDetail(selected)
         ) : (

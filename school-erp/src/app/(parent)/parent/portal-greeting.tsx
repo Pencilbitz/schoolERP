@@ -69,7 +69,7 @@ export function PortalGreeting({
   return (
     <section
       className={cn(
-        'relative overflow-hidden rounded-none border border-card-border bg-card p-4 shadow-xs sm:p-6',
+        'relative overflow-hidden rounded-xl border border-card-border bg-card p-4 shadow-xs sm:p-6',
         // The brand's own green, via the theme tokens rather than a literal, so
         // a school that re-colours the product re-colours this band with it.
         '',
@@ -120,7 +120,7 @@ export function PortalGreeting({
           <Link
             href={aside.href}
             className={cn(
-              'group flex shrink-0 items-center gap-3 rounded-none border bg-card p-3 shadow-sm',
+              'group flex shrink-0 items-center gap-3 rounded-xl border bg-card p-3 shadow-sm',
               'transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               'lg:w-72',
             )}

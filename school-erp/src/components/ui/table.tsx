@@ -5,11 +5,11 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * The ledger table (2026-12-15).
+ * The data table (VisionBitz, 2026-12-15).
  *
- * The heading row is a gold-washed band closed by a gold rule, with the column
- * names in navy, in sentence case — a band and a rule say "this row names the
- * others" without shouting every heading in capitals. Rows are 48px with
+ * The heading row is a faint grey band closed by one hairline, with the column
+ * names small, uppercase and grey with a little tracking, so they label the
+ * columns without competing with the figures under them. Rows are 48px with
  * hairlines between them. Hover and selection tint the whole row; nothing
  * marks a row's leading edge, so the first column reads as plainly as the rest.
  */
@@ -36,7 +36,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        "bg-gold-wash [&_tr]:border-b-2 [&_tr]:border-gold [&_tr]:hover:bg-transparent",
+        "bg-muted/60 [&_tr]:border-b [&_tr]:border-border [&_tr]:hover:bg-transparent",
         className
       )}
       {...props}
@@ -59,7 +59,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "border-t-2 border-gold bg-gold-wash font-semibold [&>tr]:last:border-b-0 [&>tr]:hover:bg-transparent",
+        "border-t border-border bg-muted/50 font-semibold [&>tr]:last:border-b-0 [&>tr]:hover:bg-transparent",
         className
       )}
       {...props}
@@ -87,7 +87,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-11 px-4 text-left align-middle text-[0.78125rem] font-semibold whitespace-nowrap text-primary-strong",
+        "h-10 px-4 text-left align-middle text-[0.6875rem] font-semibold tracking-[0.04em] whitespace-nowrap text-muted-foreground uppercase",
         "[&:has([role=checkbox])]:w-0 [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}

@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils';
  */
 
 /** The paper frame, for a box that is not an `UploadPanel`. */
-export const UPLOAD_FRAME = 'border border-paper-border bg-paper shadow-[var(--paper-shadow)]';
+export const UPLOAD_FRAME = 'border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]';
 
 /** The ledger heading for a list drawn with divs rather than a `<table>`. */
 export const UPLOAD_HEAD =

@@ -6,12 +6,11 @@ import { Progress as ProgressPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 /**
- * The segmented gauge (2026-12-15).
+ * The gauge (VisionBitz, 2026-12-15).
  *
- * Square-ended and cut into 8px segments by `.meter-track` (globals.css), so
- * a bar reads as a measured quantity — "about three-quarters" — rather than as
- * a decorative stripe. The cuts are a mask, so they show the ground the bar is
- * on. `data-keep-line` exempts it from the rule that hides thin full-width bars.
+ * A smooth, round-ended bar on a faint track of its own colour, as VisionBitz
+ * draws them. `data-keep-line` exempts it from the rule that hides thin
+ * full-width bars.
  */
 function Progress({
   className,
@@ -23,7 +22,7 @@ function Progress({
       data-slot="progress"
       data-keep-line=""
       className={cn(
-        "meter-track relative h-2 w-full overflow-hidden bg-primary/12",
+        "meter-track relative h-2 w-full overflow-hidden rounded-full bg-primary/12",
         className
       )}
       {...props}

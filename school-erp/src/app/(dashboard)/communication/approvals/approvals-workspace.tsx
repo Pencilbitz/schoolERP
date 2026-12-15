@@ -347,7 +347,7 @@ export function ApprovalsWorkspace({
           {/* ── The message ────────────────────────────────────────────── */}
           {selected && (
             <div className="min-w-0 space-y-3 lg:sticky lg:top-4">
-              <article className="relative overflow-hidden rounded-none border border-border/80 bg-card shadow-xs">
+              <article className="relative overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
                 <span className={cn('absolute inset-x-0 top-0 h-1', COMMUNICATION_CROWN)} aria-hidden />
 
                 <header className="space-y-2 border-b border-border/70 p-5 pt-6">
@@ -628,7 +628,7 @@ export function ApprovalsWorkspace({
                       )}
                     </p>
                     {selected.approval_note && (
-                      <p className="rounded-none border border-border/60 bg-card/70 p-3 text-[11.5px] leading-relaxed whitespace-pre-wrap">
+                      <p className="rounded-xl border border-border/60 bg-card/70 p-3 text-[11.5px] leading-relaxed whitespace-pre-wrap">
                         {selected.approval_note}
                       </p>
                     )}
@@ -676,7 +676,7 @@ export function ApprovalsWorkspace({
                   of "what did it say when it was rejected", "who changed the
                   wording", "how many times has this been round". */}
               {trail.length > 0 && (
-                <section className="rounded-none border border-border/80 bg-card p-4 shadow-xs">
+                <section className="rounded-xl border border-border/80 bg-card p-4 shadow-xs">
                   <h3 className="mb-3 text-[10px] font-extrabold tracking-wide uppercase text-muted-foreground">
                     History
                   </h3>

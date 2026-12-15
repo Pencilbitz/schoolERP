@@ -57,7 +57,7 @@ export default async function ChatSettingsPage() {
         school's standard answers; the composer is where they notice they need
         one. Neither is the "real" place, so neither sends you to the other.
       */}
-      <section className="mt-6 rounded-none border border-border/80 bg-card shadow-xs">
+      <section className="mt-6 rounded-xl border border-border/80 bg-card shadow-xs">
         <div className="border-b border-border/80 px-4 py-3">
           <h2 className="text-sm font-extrabold">Saved replies</h2>
           <p className="mt-0.5 text-[11px] text-muted-foreground">

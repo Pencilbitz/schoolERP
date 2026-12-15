@@ -50,7 +50,7 @@ export default async function TenantOverviewPage({
           title="Usage this month"
           description="Counts come from the school's own usage records. Storage is billed on the monthly peak."
         >
-          <div className="grid gap-5 rounded-none border bg-card p-5 sm:grid-cols-2">
+          <div className="grid gap-5 rounded-xl border bg-card p-5 sm:grid-cols-2">
             <QuotaMeter
               label="Students"
               used={tenant.studentCount}
@@ -86,7 +86,7 @@ export default async function TenantOverviewPage({
         </ConsoleSection>
 
         <ConsoleSection module="tenants" title="Status">
-          <div className="space-y-3 rounded-none border bg-card p-4">
+          <div className="space-y-3 rounded-xl border bg-card p-4">
             <StatusPill status={tenant.status} />
             <p className="text-sm text-muted-foreground">
               {STATUS_EXPLANATION[tenant.status] ?? 'No additional detail.'}
@@ -113,7 +113,7 @@ const STATUS_EXPLANATION: Record<string, string> = {
 
 function FactCard({ rows }: { rows: [string, string][] }) {
   return (
-    <dl className="divide-y rounded-none border bg-card">
+    <dl className="divide-y rounded-xl border bg-card">
       {rows.map(([label, value]) => (
         <div key={label} className="flex items-baseline justify-between gap-4 px-4 py-2.5">
           <dt className="text-sm text-muted-foreground">{label}</dt>

@@ -471,7 +471,7 @@ export default async function ParentAttendancePage({
           <div className="flex flex-wrap items-center gap-2">
             {/* The month stepper, as one control rather than three loose links:
                 a back arrow, the month it is showing, a forward arrow. */}
-            <div className="flex items-center gap-0.5 rounded-none border border-border bg-card p-0.5">
+            <div className="flex items-center gap-0.5 rounded-xl border border-border bg-card p-0.5">
               <StepLink
                 href={`/parent/attendance?month=${shiftMonth(month, -1)}`}
                 label={`Show ${monthBounds(shiftMonth(month, -1)).label}`}

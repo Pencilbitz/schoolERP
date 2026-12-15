@@ -156,7 +156,7 @@ function round(value: number, places = 4): number {
  * saved (the demo seed wrote deep lilac). They mean "the app's own colour",
  * not a choice, so they follow the stylesheet rather than override it.
  */
-const PREVIOUS_DEFAULT_PRIMARIES = new Set(['#836489', '#a47dab']);
+const PREVIOUS_DEFAULT_PRIMARIES = new Set(['#836489', '#a47dab', '#182c58']);
 
 function isDefaultPrimary(hex: string | null | undefined): boolean {
   const value = hex?.toLowerCase();
@@ -168,8 +168,9 @@ const ALLOWED_RADII = new Set(['0rem', '0.25rem', '0.5rem', '0.75rem', '1rem']);
 
 /** The values a fresh tenant carries, which are the stylesheet's own. */
 export const DEFAULT_THEME = {
-  // Button Navy, the stylesheet's own `--primary`. Was lilac, emerald before that.
-  primary: '#182c58',
+  // VisionBitz blue, the stylesheet's own `--primary`. Was navy, lilac and
+  // emerald before that — see PREVIOUS_DEFAULT_PRIMARIES.
+  primary: '#1b76b8',
   accent: '#2971c6',
   radius: '0.5rem',
   mode: 'system',

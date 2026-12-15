@@ -259,7 +259,7 @@ export function ReportIndexCard({ report, tone }: { report: ReportIndexEntry; to
     <Link
       href={report.href}
       className={cn(
-        'group relative flex min-w-0 flex-col border border-paper-border bg-paper py-4 pr-4 pl-5 shadow-[var(--paper-shadow)]',
+        'group relative flex min-w-0 flex-col border border-paper-border bg-paper py-4 pr-4 pl-5 rounded-xl shadow-[var(--paper-shadow)]',
         'transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-[var(--card-shadow-hover)]',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
       )}

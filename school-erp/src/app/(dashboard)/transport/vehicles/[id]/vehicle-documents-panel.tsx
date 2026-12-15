@@ -413,7 +413,7 @@ export function VehicleDocumentsPanel({
             <article
               key={type.value}
               className={cn(
-                'flex flex-col gap-3 rounded-none border bg-card p-4 transition-colors',
+                'flex flex-col gap-3 rounded-xl border bg-card p-4 transition-colors',
                 band === 'expired'
                   ? 'border-destructive/40'
                   : band === 'expiring_soon'

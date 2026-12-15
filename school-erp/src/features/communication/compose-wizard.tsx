@@ -1598,7 +1598,7 @@ export function ComposeWizard({
           still crowned in its own colour. The colour is what keeps them
           legible as three decisions; the shared border is what stops them
           looking like three documents. */}
-      <div className="min-w-0 overflow-hidden rounded-none border border-card-border bg-card shadow-xs">
+      <div className="min-w-0 overflow-hidden rounded-xl border border-card-border bg-card shadow-xs">
 
       {/* ── The route, on the surface ─────────────────────────────────────
           How a message goes out is the one setting staff went looking for
@@ -3946,7 +3946,7 @@ function MessagePreview({
 
       {(active === 'sms' || active === 'whatsapp') && (
         <div className="mx-auto max-w-sm">
-          <div className="rounded-none rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm whitespace-pre-wrap shadow-xs">
+          <div className="rounded-xl rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm whitespace-pre-wrap shadow-xs">
             {plain}
           </div>
           <p className="mt-2 text-center text-xs text-muted-foreground tabular-nums">
@@ -3963,7 +3963,7 @@ function MessagePreview({
 
       {active === 'push' && (
         <div className="mx-auto max-w-sm">
-          <div className="flex gap-2.5 rounded-none border border-border bg-card p-3 shadow-xs">
+          <div className="flex gap-2.5 rounded-xl border border-border bg-card p-3 shadow-xs">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg nav-chip [--nav-h:336]">
               <Bell className="size-4" aria-hidden />
             </span>
@@ -4106,7 +4106,7 @@ function RegisteredNoticePicker({
                   <p className="mb-1.5 text-xs text-muted-foreground">
                     Subject: <span className="font-medium text-foreground">{shown.title}</span>
                   </p>
-                  <div className="rounded-none rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm whitespace-pre-wrap shadow-xs">
+                  <div className="rounded-xl rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm whitespace-pre-wrap shadow-xs">
                     {parts.map((part, index) =>
                       index % 2 === 1 ? (
                         <mark

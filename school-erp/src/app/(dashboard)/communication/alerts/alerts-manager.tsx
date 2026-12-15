@@ -465,7 +465,7 @@ export function AutomaticAlertsManager({
 
       {/* Sticky only while there is something to lose. */}
       {canEdit && dirty.length > 0 && (
-        <div className="sticky bottom-4 z-10 flex items-center justify-between gap-4 rounded-none border border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
+        <div className="sticky bottom-4 z-10 flex items-center justify-between gap-4 rounded-xl border border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
           <p className="text-xs font-bold">
             {dirty.length} {dirty.length === 1 ? 'alert' : 'alerts'} changed
           </p>
@@ -582,7 +582,7 @@ function EventRow({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-none border bg-card ps-4 pe-3.5 py-3 shadow-xs transition-colors',
+        'relative overflow-hidden rounded-xl border bg-card ps-4 pe-3.5 py-3 shadow-xs transition-colors',
         state.is_enabled ? 'border-border' : 'border-border/70',
         broken && 'border-warning/50',
       )}

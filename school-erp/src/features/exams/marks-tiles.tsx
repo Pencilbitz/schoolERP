@@ -535,7 +535,7 @@ export function MarkTile({
   return (
     <li
       className={cn(
-        'group/tile relative flex flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)]',
+        'group/tile relative flex flex-col border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]',
         'transition-[border-color,box-shadow] duration-150 ease-out',
         'hover:border-primary/40 hover:shadow-md',
         /* Stronger than hover on purpose: with the mouse resting on one card

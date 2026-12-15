@@ -23,7 +23,7 @@ const blanksIn = (body: string | null) =>
 export function WhatsappTemplatesPanel({ data }: { data: SchoolWhatsappTemplates }) {
   if (data.kind !== 'shared') {
     return (
-      <div className="rounded-none border border-dashed border-border bg-card px-4 py-10 text-center">
+      <div className="rounded-xl border border-dashed border-border bg-card px-4 py-10 text-center">
         <p className="text-sm font-medium">
           {data.kind === 'own' ? 'Your school has its own WhatsApp account' : 'No WhatsApp templates to show'}
         </p>

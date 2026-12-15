@@ -5,7 +5,7 @@ import { Search, X } from '@/components/icon-set';
 
 export function VerificationFilters() {
   return (
-    <div className="flex flex-col gap-4 p-4 border rounded-none bg-card md:flex-row md:items-center">
+    <div className="flex flex-col gap-4 p-4 border rounded-xl bg-card md:flex-row md:items-center">
       <div className="relative flex-1">
         <Search className="absolute w-4 h-4 text-muted-foreground left-3 top-3" />
         <Input 

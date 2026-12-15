@@ -3935,7 +3935,7 @@ function ReceiptDone({
 
   return (
     <>
-      <section className="overflow-hidden rounded-none border border-success/40 bg-card">
+      <section className="overflow-hidden rounded-xl border border-success/40 bg-card">
         <div className="flex flex-wrap items-start gap-4 bg-success-subtle/40 p-5">
           <CircleCheckBig className="mt-0.5 size-6 shrink-0 text-success-strong" aria-hidden />
           <div className="min-w-0 flex-1">

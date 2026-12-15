@@ -448,7 +448,7 @@ export function ClassCard({
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)]',
+        'group relative flex h-full flex-col border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]',
         'transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md focus-within:border-primary/40',
       )}
     >
@@ -645,7 +645,7 @@ export function CategoryCard({
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)]',
+        'group relative flex h-full flex-col border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]',
         'transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md focus-within:border-primary/40',
       )}
     >
@@ -862,7 +862,7 @@ export function PriceListHeader({
   const colour = displayFeeColour(category.colour, category.name);
 
   return (
-    <section className="border border-paper-border bg-paper shadow-[var(--paper-shadow)]">
+    <section className="border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)]">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
         <span
           className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-sm font-semibold tracking-wide text-primary-strong"

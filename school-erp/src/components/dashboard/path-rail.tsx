@@ -54,12 +54,17 @@ export function PathRail({ paths, className }: { paths: DashboardPath[]; classNa
                 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               )}
             >
+              {/* The VisionBitz chip (2026-12-15): a gradient of the module's
+                  tone, light at the top-left and deep at the bottom-right,
+                  with a white glyph. */}
               <span
                 aria-hidden
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/50"
-                style={{ backgroundColor: `color-mix(in oklab, ${path.tone} 14%, transparent)` }}
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md transition-transform duration-200 group-hover:scale-105"
+                style={{
+                  backgroundImage: `linear-gradient(135deg, color-mix(in oklab, ${path.tone} 82%, white), color-mix(in oklab, ${path.tone} 78%, black))`,
+                }}
               >
-                <Icon className="size-4.5" style={{ color: path.tone }} />
+                <Icon className="size-4.5" />
               </span>
 
               <span className="min-w-0 flex-1">

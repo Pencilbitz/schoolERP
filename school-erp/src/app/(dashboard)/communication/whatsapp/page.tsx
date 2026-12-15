@@ -520,7 +520,7 @@ function Stat({
 }) {
   return (
     // The app's figure tile (2026-12-15), kept as a <dt>/<dd> pair.
-    <div className="relative border border-paper-border bg-paper px-4 pt-3.5 pb-3 shadow-[var(--paper-shadow)]">
+    <div className="relative border border-paper-border bg-paper px-4 pt-3.5 pb-3 rounded-xl shadow-[var(--paper-shadow)]">
       <span aria-hidden className="absolute top-0 left-4 h-[3px] w-8 bg-primary" />
       <dt className="flex items-start justify-between gap-3 text-[0.8125rem] font-medium text-muted-foreground">
         {label}

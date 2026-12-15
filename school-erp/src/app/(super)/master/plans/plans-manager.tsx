@@ -272,7 +272,7 @@ function PlanCard({
   return (
     <article
       className={cn(
-        'flex h-full flex-col rounded-none border bg-card transition-colors',
+        'flex h-full flex-col rounded-xl border bg-card transition-colors',
         !plan.isActive && 'border-border bg-surface/60',
       )}
     >

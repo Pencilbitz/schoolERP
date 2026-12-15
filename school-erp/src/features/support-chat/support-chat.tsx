@@ -265,7 +265,7 @@ export function SupportChat({ greetingName }: { greetingName?: string | null }) 
       {open && typeof document !== 'undefined' && createPortal(
         <section
           aria-label="SchoolRadar support chat"
-          className="bg-card fixed top-16 right-4 z-50 flex h-[min(34rem,calc(100dvh-5rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-none border shadow-2xl lg:right-6"
+          className="bg-card fixed top-16 right-4 z-50 flex h-[min(34rem,calc(100dvh-5rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border shadow-2xl lg:right-6"
         >
           <header className="bg-primary text-primary-foreground flex items-center gap-3 px-4 py-3">
             <span className="flex size-9 items-center justify-center rounded-full bg-white/15">

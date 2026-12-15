@@ -278,7 +278,7 @@ export function StatusLookup({
           <p className="mb-2 text-sm font-medium">
             {found.length} applications are filed against this number.
           </p>
-          <ul className="divide-y rounded-none border bg-card">
+          <ul className="divide-y rounded-xl border bg-card">
             {found.map((entry) => (
               <li key={entry.reference}>
                 <button

@@ -393,7 +393,7 @@ export function PunchCard({ schoolId, status, onPunched, onRegisterAgain }: Prop
         </dl>
 
         {pending && (
-          <div className="mt-4 rounded-none border border-border bg-card p-3">
+          <div className="mt-4 rounded-xl border border-border bg-card p-3">
             <p className="mb-2 text-center text-sm font-medium">{LABEL[pending]}</p>
             <LazyFaceCapture
               actionLabel={LABEL[pending]}
@@ -435,7 +435,7 @@ export function PunchCard({ schoolId, status, onPunched, onRegisterAgain }: Prop
         <button
           type="button"
           onClick={() => setGlasses({ open: true, matchId: null })}
-          className="flex w-full items-center gap-3 rounded-none border border-border bg-card p-3 text-left transition-colors hover:bg-accent/40"
+          className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:bg-accent/40"
         >
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary-strong">
             <Eye className="size-4" aria-hidden />
@@ -454,7 +454,7 @@ export function PunchCard({ schoolId, status, onPunched, onRegisterAgain }: Prop
         <button
           type="button"
           onClick={onRegisterAgain}
-          className="flex w-full items-center gap-3 rounded-none border border-border bg-card p-3 text-left transition-colors hover:bg-accent/40"
+          className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:bg-accent/40"
         >
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <RotateCcw className="size-4" aria-hidden />

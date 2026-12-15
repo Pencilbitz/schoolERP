@@ -31,7 +31,7 @@ export function BandHead({
   bare?: boolean;
 }) {
   return (
-    // Two faces. `bare` is the heading `DashBand` sets beside its gold mark;
+    // Two faces. `bare` is the heading `DashBand` sets over its cards;
     // without it the heading sits on the page, and the rule under it
     // (`BandRule`) is what divides one band from the next.
     <div

@@ -77,7 +77,7 @@ export function Figure({
   return (
     <div
       className={cn(
-        'relative flex min-w-0 flex-col border border-paper-border bg-paper px-4 pt-3.5 pb-3 shadow-[var(--paper-shadow)]',
+        'relative flex min-w-0 flex-col border border-paper-border bg-paper px-4 pt-3.5 pb-3 rounded-xl shadow-[var(--paper-shadow)]',
         className,
       )}
     >

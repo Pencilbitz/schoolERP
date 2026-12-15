@@ -407,7 +407,7 @@ export function MessageTimeline({
     <div className="space-y-4">
       <nav
         aria-label="Channel"
-        className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto rounded-none border border-card-border bg-card p-1.5 shadow-[var(--card-shadow)]"
+        className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto rounded-xl border border-card-border bg-card p-1.5 shadow-[var(--card-shadow)]"
       >
         {CHANNELS.map((entry) => {
           const selected = tab === entry.value;

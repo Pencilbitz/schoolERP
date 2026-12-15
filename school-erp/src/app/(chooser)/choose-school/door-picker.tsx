@@ -213,7 +213,7 @@ export function DoorPicker({
                 onClick={() => enter(door)}
                 disabled={Boolean(busy)}
                 aria-current={isCurrent ? 'true' : undefined}
-                className="group flex h-full w-full items-start gap-4 rounded-none border border-[var(--card-border)] bg-card p-4 text-left shadow-[var(--card-shadow)] transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-[var(--card-shadow-hover)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 sm:p-5"
+                className="group flex h-full w-full items-start gap-4 rounded-xl border border-[var(--card-border)] bg-card p-4 text-left shadow-[var(--card-shadow)] transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-[var(--card-shadow-hover)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 sm:p-5"
               >
                 <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary-subtle">
                   {door.logoUrl ? (
@@ -300,7 +300,7 @@ export function DoorPicker({
       </ul>
 
       {shown.length === 0 && (
-        <p className="rounded-none border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">
           Nothing here matches “{query.trim()}”.
         </p>
       )}

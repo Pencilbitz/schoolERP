@@ -898,7 +898,7 @@ export function AdmissionPipeline({
         page background between two cards, which read as decoration rather than
         as the control they are.
       */}
-      <div className="space-y-3 rounded-none border bg-card p-3 sm:p-4">
+      <div className="space-y-3 rounded-xl border bg-card p-3 sm:p-4">
         {/*
           One row, two jobs. With nothing ticked it is the stage cuts; with a
           selection live it is what you can do to it.

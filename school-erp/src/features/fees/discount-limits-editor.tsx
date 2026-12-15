@@ -279,7 +279,7 @@ export function DiscountLimitsEditor({
 
           <div className="space-y-1.5">
             <Label>Who is on it</Label>
-            <ul className="max-h-52 divide-y divide-border overflow-y-auto rounded-none border border-border bg-card">
+            <ul className="max-h-52 divide-y divide-border overflow-y-auto rounded-xl border border-border bg-card">
               {candidates.map((person) => (
                 <li key={person.id}>
                   <div

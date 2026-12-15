@@ -184,7 +184,7 @@ export function VehicleDetailsManager({
   return (
     <div className="space-y-6 text-xs">
       {/* SECTION: Vehicle Details Card matching Screenshot 1 */}
-      <div className="border border-border bg-card rounded-none shadow-xs overflow-hidden">
+      <div className="border border-border bg-card rounded-xl shadow-xs overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 px-5 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary-strong">

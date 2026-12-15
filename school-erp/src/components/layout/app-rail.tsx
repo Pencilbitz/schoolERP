@@ -252,13 +252,13 @@ export function AppRail({
         )}
       >
         {/* ---- Brand ------------------------------------------------------
-            The header's height (h-14) with a bottom border, so the header's
-            own bottom border carries straight on across the menu. The
-            negative margin takes the row to the menu's edges so the line
-            does too. */}
+            VisionBitz (2026-12-15): no rule under it. From `lg` the header
+            is the top of a panel inset 12px from the window and 64px tall, so
+            the row is 76px with 12px on top: the crest centres on the
+            header's own middle. */}
         <div
           className={cn(
-            'flex h-14 shrink-0 items-center border-b border-sidebar-border',
+            'flex h-14 shrink-0 items-center lg:h-[4.75rem] lg:pt-3',
             expanded ? '-mx-3 px-3' : '-mx-2 justify-center px-2',
           )}
         >
@@ -336,13 +336,14 @@ export function AppRail({
       </nav>
 
       {/* ---- A module's panel, beside the collapsed column ----------------
-          Joined to the rail like the rail is to the header: flush against its
-          right border, square, and starting under the 56px header (z-40) so it
-          never covers it. It floats over the content only. */}
+          Joined to the rail: flush against its right edge and starting under
+          the header (z-40) so it never covers it — 56px below `lg`, and from
+          `lg` level with the foot of the 64px header in the inset panel,
+          rounded on its free side. It floats over the content only. */}
       {!expanded && openItem && (
         <div
           className={cn(
-            'absolute top-14 z-30 flex h-[calc(100%-3.5rem)] w-[17rem] flex-col overflow-hidden border-r border-sidebar-border bg-popover shadow-xl',
+            'absolute top-14 z-30 flex h-[calc(100%-3.5rem)] w-[17rem] flex-col overflow-hidden border-r border-sidebar-border bg-popover shadow-xl lg:top-[4.75rem] lg:h-[calc(100%-5.5rem)] lg:rounded-r-2xl lg:border-r-0',
             PANEL_LEFT_COLLAPSED,
           )}
         >
@@ -438,7 +439,7 @@ export function AppRail({
           access={access}
           onNavigate={follow}
           className={cn(
-            'absolute top-14 z-30 h-[calc(100%-3.5rem)] w-[20rem] rounded-none border-0 border-r',
+            'absolute top-14 z-30 h-[calc(100%-3.5rem)] w-[20rem] rounded-none border-0 border-r lg:top-[4.75rem] lg:h-[calc(100%-5.5rem)] lg:rounded-r-2xl lg:border-r-0',
             expanded ? PANEL_LEFT_EXPANDED : PANEL_LEFT_COLLAPSED,
           )}
         />

@@ -187,7 +187,7 @@ export function RunRegister({ date, today, kind, runs, selected, roster, rosterE
     <div className="space-y-5 pb-20">
       {/* ---- day and run ------------------------------------------------- */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1 rounded-none border bg-card p-1">
+        <div className="flex items-center gap-1 rounded-xl border bg-card p-1">
           <Button size="icon" variant="ghost" className="size-8" onClick={() => go({ date: shiftDay(date, -1) })} aria-label="Previous day">
             <ChevronLeft className="size-4" />
           </Button>
@@ -219,7 +219,7 @@ export function RunRegister({ date, today, kind, runs, selected, roster, rosterE
           )}
         </div>
 
-        <div className="flex rounded-none border bg-card p-1">
+        <div className="flex rounded-xl border bg-card p-1">
           {(['pickup', 'drop'] as const).map((value) => (
             <button
               key={value}
@@ -276,7 +276,7 @@ export function RunRegister({ date, today, kind, runs, selected, roster, rosterE
                 type="button"
                 onClick={() => go({ route: run.routeId })}
                 className={cn(
-                  'w-full rounded-none border bg-card p-3.5 text-left shadow-xs transition-all hover:border-primary/40 hover:shadow-sm',
+                  'w-full rounded-xl border bg-card p-3.5 text-left shadow-xs transition-all hover:border-primary/40 hover:shadow-sm',
                   run.routeId === selected?.routeId && 'border-primary ring-2 ring-primary/20',
                 )}
               >
@@ -315,7 +315,7 @@ export function RunRegister({ date, today, kind, runs, selected, roster, rosterE
         {/* ---- the selected bus ----------------------------------------- */}
         {selected && (
           <div className="space-y-4">
-            <div className="overflow-hidden rounded-none border bg-card shadow-xs">
+            <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b bg-muted/30 px-5 py-4">
                 <div>
                   <div className="flex items-center gap-2">
@@ -376,7 +376,7 @@ export function RunRegister({ date, today, kind, runs, selected, roster, rosterE
               )}
             </div>
 
-            <div className="rounded-none border bg-card shadow-xs">
+            <div className="rounded-xl border bg-card shadow-xs">
               {rosterError ? (
                 <p className="p-5 text-sm text-destructive">{rosterError}</p>
               ) : roster.length === 0 ? (

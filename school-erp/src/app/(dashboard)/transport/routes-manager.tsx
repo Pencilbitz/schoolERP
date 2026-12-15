@@ -392,7 +392,7 @@ export function RoutesManager({
   return (
     <div className="space-y-6">
       {/* Search & Actions Control Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 border border-border/80 bg-card rounded-none shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 border border-border/80 bg-card rounded-xl shadow-xs">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -458,7 +458,7 @@ export function RoutesManager({
       {viewMode === 'grid' && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredRoutes.length === 0 ? (
-            <div className="col-span-full py-12 text-center border border-dashed border-border rounded-none bg-card">
+            <div className="col-span-full py-12 text-center border border-dashed border-border rounded-xl bg-card">
               <RouteIcon className="size-10 text-muted-foreground/40 mx-auto mb-2" />
               <h4 className="text-sm font-semibold text-foreground">No routes found</h4>
               <p className="text-xs text-muted-foreground mt-1">
@@ -487,7 +487,7 @@ export function RoutesManager({
             filteredRoutes.map((route) => (
               <article
                 key={route.route_id}
-                className="group relative flex flex-col border border-paper-border bg-paper shadow-[var(--paper-shadow)] transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md focus-within:border-primary/40"
+                className="group relative flex flex-col border border-paper-border bg-paper rounded-xl shadow-[var(--paper-shadow)] transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md focus-within:border-primary/40"
               >
                 <div className="flex items-start gap-3.5 p-4">
                   <span
@@ -577,7 +577,7 @@ export function RoutesManager({
 
       {/* TABLE VIEW */}
       {viewMode === 'table' && (
-        <div className="border border-border/80 rounded-none bg-card shadow-xs overflow-hidden">
+        <div className="border border-border/80 rounded-xl bg-card shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
@@ -741,7 +741,7 @@ export function RoutesManager({
                   return (
                   <div
                     key={index}
-                    className="group relative rounded-none border border-border/80 bg-card hover:border-emerald-500/40 transition-colors shadow-xs"
+                    className="group relative rounded-xl border border-border/80 bg-card hover:border-emerald-500/40 transition-colors shadow-xs"
                   >
                     <div className="flex items-center gap-3 p-2.5">
                     {/* Sequential Badge */}

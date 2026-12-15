@@ -252,7 +252,7 @@ export function StaffAssignDetail({
   return (
     <div className="space-y-6 pb-24">
       {/* 1. Header Card */}
-      <div className="p-6 border border-border/80 bg-card rounded-none shadow-xs space-y-4">
+      <div className="p-6 border border-border/80 bg-card rounded-xl shadow-xs space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="size-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-600 text-xl font-extrabold shrink-0">
@@ -399,7 +399,7 @@ export function StaffAssignDetail({
           <StatTile icon={IndianRupee} colour="rose" label="Transport Fee" value="Not charged" />
         </div>
       ) : (
-        <div className="py-12 text-center border border-dashed border-border rounded-none bg-card">
+        <div className="py-12 text-center border border-dashed border-border rounded-xl bg-card">
           <Bus className="size-10 text-muted-foreground/40 mx-auto mb-2" />
           <h4 className="text-sm font-semibold text-foreground">Not on a bus</h4>
           <p className="text-xs text-muted-foreground mt-1">
@@ -429,7 +429,7 @@ export function StaffAssignDetail({
       </div>
 
       {/* 4. Service history */}
-      <div className="border border-border/80 bg-card rounded-none shadow-xs overflow-hidden">
+      <div className="border border-border/80 bg-card rounded-xl shadow-xs overflow-hidden">
         <div className="flex items-center gap-2 px-5 py-4 border-b border-border/60">
           <History className="size-4 text-emerald-600" />
           <div>
@@ -602,7 +602,7 @@ export function StaffAssignDetail({
                 </div>
               </div>
 
-              <div className="rounded-none border border-border/80 bg-card shadow-xs p-4 space-y-3">
+              <div className="rounded-xl border border-border/80 bg-card shadow-xs p-4 space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
@@ -696,7 +696,7 @@ export function StaffAssignDetail({
             id="staff-end-form"
             className="flex-1 overflow-y-auto px-6 py-5"
           >
-            <div className="rounded-none border border-border/80 bg-card shadow-xs p-4 space-y-1.5">
+            <div className="rounded-xl border border-border/80 bg-card shadow-xs p-4 space-y-1.5">
               <Label className="text-xs font-semibold text-foreground">Last Day on the Bus</Label>
               <Input
                 type="date"

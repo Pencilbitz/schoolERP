@@ -98,7 +98,7 @@ export function AdmissionSetupWorkspace({
           ref={tabList}
           aria-label="Admission settings"
           variant="rail"
-          className="relative w-full min-w-0 justify-start overflow-x-auto rounded-none border border-card-border bg-card p-2 shadow-xs"
+          className="relative w-full min-w-0 justify-start overflow-x-auto rounded-xl border border-card-border bg-card p-2 shadow-xs"
         >
           {TABS.map(({ key, label, icon: Icon }) => (
             <TabsTrigger
@@ -115,7 +115,7 @@ export function AdmissionSetupWorkspace({
 
         {TABS.map(({ key, label, icon: Icon }) => (
           <TabsContent key={key} value={key} className="min-w-0 space-y-4">
-            <div className="flex items-start gap-3 rounded-none border border-card-border bg-card px-3 py-3 sm:px-4">
+            <div className="flex items-start gap-3 rounded-xl border border-card-border bg-card px-3 py-3 sm:px-4">
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary-subtle-foreground">
                 <Icon className="size-4" aria-hidden />
               </span>

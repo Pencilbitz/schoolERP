@@ -181,7 +181,7 @@ export function LeaveCalendarsPanel({ calendars, suggested, canEdit }: Calendars
                 <li
                   key={row.id}
                   className={cn(
-                    'rounded-none border bg-card p-3 transition-colors hover:border-border/60',
+                    'rounded-xl border bg-card p-3 transition-colors hover:border-border/60',
                     row.isCurrent && 'border-primary/40 bg-primary-subtle/20',
                     row.isClosed && 'opacity-75',
                   )}

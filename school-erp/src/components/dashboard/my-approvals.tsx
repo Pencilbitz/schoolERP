@@ -127,7 +127,7 @@ export function MyApprovalsPanels({ approvals }: { approvals: MyApprovals }) {
                 <div
                   key={verdict.key}
                   style={{ '--tile-tone': verdict.tone } as React.CSSProperties}
-                  className="glass-tile min-w-0 rounded-none border border-border/60 px-2.5 py-2"
+                  className="glass-tile min-w-0 rounded-xl border border-border/60 px-2.5 py-2"
                 >
                   <dt className={cn('flex items-center gap-1.5 text-xs font-medium', verdict.ink)}>
                     <Icon className="size-3.5 shrink-0" aria-hidden />

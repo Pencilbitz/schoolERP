@@ -117,7 +117,7 @@ export function StaffSchoolPicker({
                   type="button"
                   onClick={() => open(school)}
                   disabled={Boolean(busy)}
-                  className="group flex h-full w-full items-start gap-4 rounded-none border border-[var(--card-border)] bg-card p-4 text-left shadow-[var(--card-shadow)] transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-[var(--card-shadow-hover)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 sm:p-5"
+                  className="group flex h-full w-full items-start gap-4 rounded-xl border border-[var(--card-border)] bg-card p-4 text-left shadow-[var(--card-shadow)] transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-[var(--card-shadow-hover)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 sm:p-5"
                 >
                   <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary-subtle">
                     <School className="size-6 text-primary-strong" aria-hidden />
