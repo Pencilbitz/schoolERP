@@ -61,7 +61,7 @@ export function Wordmark({ className }: { className?: string }) {
         className,
       )}
     >
-      School<span className="text-lilac">Radar</span>
+      School<span className="text-lilac">Demo</span>
     </span>
   );
 }
