@@ -428,7 +428,7 @@ class ModuleTile extends StatelessWidget {
   final String? badge;
 
   /// A plain icon in place of the 3D glyph, for a tile with no asset of its
-  /// own (SchoolDemo Support).
+  /// own (School ERP Support).
   final IconData? icon;
 
   @override
@@ -705,7 +705,7 @@ class _DockLook {
     final c = context.sr;
     if (Theme.of(context).brightness == Brightness.light) {
       return _DockLook(
-        bar: const [Color(0xE8F3FBF7), Color(0xF0D8F3E5)],
+        bar: const [Color(0xE8F4F9FF), Color(0xF0DBEEFF)],
         edge: c.brandSolid.withValues(alpha: 0.38),
         sheen: Colors.white.withValues(alpha: 0.55),
         rim: Colors.white,
@@ -721,21 +721,21 @@ class _DockLook {
             offset: const Offset(0, 2),
           ),
         ],
-        pane: const [Color(0xFFFFFFFF), Color(0xFFE6F9EF)],
+        pane: const [Color(0xFFFFFFFF), Color(0xFFE8F5FF)],
         paneEdge: c.brandSolid.withValues(alpha: 0.34),
         paneGlow: [
           BoxShadow(
-            color: const Color(0xFF1FBF7F).withValues(alpha: 0.45),
+            color: const Color(0xFF4AAAF3).withValues(alpha: 0.45),
             blurRadius: 20,
             spreadRadius: 1,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: const Color(0xFF6EE7B7).withValues(alpha: 0.55),
+            color: const Color(0xFF88D4FF).withValues(alpha: 0.55),
             blurRadius: 8,
           ),
         ],
-        halo: const Color(0xFF6EE7B7).withValues(alpha: 0.55),
+        halo: const Color(0xFF88D4FF).withValues(alpha: 0.55),
         ink: c.muted,
         inkActive: c.brandInk,
         ring: c.cardLine.withValues(alpha: 0.55),
@@ -743,7 +743,7 @@ class _DockLook {
       );
     }
     return _DockLook(
-      bar: const [Color(0xD61D272D), Color(0xE80D1418)],
+      bar: const [Color(0xD6182E5C), Color(0xE80A1836)],
       edge: Colors.white.withValues(alpha: 0.13),
       sheen: Colors.white.withValues(alpha: 0.10),
       rim: Colors.white.withValues(alpha: 0.38),
@@ -760,13 +760,13 @@ class _DockLook {
         ),
       ],
       pane: [
-        const Color(0xFF8DE8BF).withValues(alpha: 0.26),
-        const Color(0xFF00784E).withValues(alpha: 0.24),
+        const Color(0xFF9DD9FF).withValues(alpha: 0.26),
+        const Color(0xFF1B76B8).withValues(alpha: 0.24),
       ],
-      paneEdge: const Color(0xFF8DE8BF).withValues(alpha: 0.55),
+      paneEdge: const Color(0xFF9DD9FF).withValues(alpha: 0.55),
       paneGlow: [
         BoxShadow(
-          color: const Color(0xFF22C487).withValues(alpha: 0.55),
+          color: const Color(0xFF50AFF8).withValues(alpha: 0.55),
           blurRadius: 22,
           spreadRadius: 1,
           offset: const Offset(0, 3),
@@ -777,7 +777,7 @@ class _DockLook {
           offset: const Offset(0, 3),
         ),
       ],
-      halo: const Color(0xFF6EE7B7).withValues(alpha: 0.40),
+      halo: const Color(0xFF88D4FF).withValues(alpha: 0.40),
       ink: Colors.white.withValues(alpha: 0.64),
       inkActive: Colors.white,
       ring: Colors.white.withValues(alpha: 0.40),
@@ -1334,7 +1334,7 @@ class _SchoolMark extends StatelessWidget {
   /// would give "GS" here, which reads as a typo.
   static String crest(String name) {
     final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
-    if (words.isEmpty) return 'SR';
+    if (words.isEmpty) return 'SE';
     if (words.length == 1) {
       return words.first.substring(0, words.first.length >= 2 ? 2 : 1).toUpperCase();
     }

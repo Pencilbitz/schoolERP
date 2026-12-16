@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_state.dart';
 import 'app_update.dart';
+import 'brand.dart';
 import 'chat_screens.dart';
 import 'comms_compose.dart';
 import 'comms_mailbox.dart';
@@ -262,7 +263,7 @@ class SchoolDemoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SchoolDemo',
+      title: kBrandName,
       debugShowCheckedModeBanner: false,
       navigatorKey: AppState.I.navigatorKey,
       // The first gives every mobile report a `route` to group by. Without it

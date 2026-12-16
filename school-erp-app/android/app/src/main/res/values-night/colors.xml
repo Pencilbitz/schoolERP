@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="sr_canvas">#0D1418</color>
+    <!-- The window before Flutter's first frame, and Android 12+'s splash
+         behind the icon: the navy the app's own splash and the website's
+         sign-in page stand on, in both themes. -->
+    <color name="sr_canvas">#0C3558</color>
 </resources>

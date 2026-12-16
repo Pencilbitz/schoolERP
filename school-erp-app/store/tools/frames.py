@@ -4,18 +4,19 @@
 Raw device captures are 1080x2400 (9:20) — outside Play's accepted aspect band,
 which is why each one is placed inside a 9:16 canvas rather than uploaded as-is.
 """
-import math
 import os
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from graphics import navy_ground  # same folder
 
 STORE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # school-erp-app/store
 RAW = f"{STORE}/screenshots/raw"
 OUT = f"{STORE}/screenshots/phone"
-F = f"{__file__.rsplit('/', 1)[0]}/fonts"  # Outfit, the product's own face
+F = f"{os.path.dirname(os.path.abspath(__file__))}/fonts"  # Outfit, the product's own face
 
 W, H = 1080, 1920
-INK = (242, 255, 248)
-MINT = (138, 214, 180)
+INK = (255, 255, 255)
+MINT = (64, 162, 227)  # the web sign-in's sky, #40a2e3
 
 semi = lambda s: ImageFont.truetype(f"{F}/Outfit-3.ttf", s)
 reg = lambda s: ImageFont.truetype(f"{F}/Outfit-1.ttf", s)
@@ -34,25 +35,8 @@ SHOTS = [
 
 
 def ground():
-    """Deep emerald ground with a radar sweep — the app's own signature."""
-    bg = Image.new("RGB", (W, H), (4, 20, 14))
-    d = ImageDraw.Draw(bg)
-    for y in range(H):  # vertical gradient
-        t = y / H
-        d.line([(0, y), (W, y)], fill=(int(4 + 8 * t), int(20 + 26 * t), int(14 + 19 * t)))
-
-    glow = Image.new("RGB", (W, H), (0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    gd.ellipse([W - 560, -380, W + 320, 500], fill=(16, 92, 62))
-    gd.ellipse([-420, H - 520, 420, H + 340], fill=(10, 60, 46))
-    bg = Image.blend(bg, glow.filter(ImageFilter.GaussianBlur(200)), 0.55)
-
-    arcs = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ad = ImageDraw.Draw(arcs)
-    cx, cy = W * 0.5, 250
-    for r, a in ((520, 26), (760, 20), (1020, 15), (1300, 11)):
-        ad.arc([cx - r, cy - r, cx + r, cy + r], 200, 340, fill=(126, 226, 180, a), width=3)
-    return Image.alpha_composite(bg.convert("RGBA"), arcs).convert("RGB")
+    """The website's sign-in navy, with its two waves along the bottom."""
+    return navy_ground(W, H, 420)
 
 
 def device(shot_path, width=672):
@@ -66,7 +50,7 @@ def device(shot_path, width=672):
     fw, fh, rad = width, ih + bez * 2, 46
     mask = Image.new("L", (fw, fh), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, fw - 1, fh - 1], rad, fill=255)
-    frame = Image.new("RGB", (fw, fh), (232, 243, 238))
+    frame = Image.new("RGB", (fw, fh), (232, 240, 248))
     inner = Image.new("L", (iw, ih), 0)
     ImageDraw.Draw(inner).rounded_rectangle([0, 0, iw - 1, ih - 1], rad - bez, fill=255)
     frame.paste(shot, (bez, bez), inner)

@@ -4,8 +4,10 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import 'brand.dart';
+
 /// A fee receipt a parent can hold: school name on top, the lines that were
-/// paid, how, and the EduOrbiq footer — rendered on-device and handed to the
+/// paid, how, and the VisionBitz footer — rendered on-device and handed to the
 /// system share sheet (save, print, WhatsApp — the parent chooses).
 Future<void> shareReceiptPdf({
   required String receiptNo,
@@ -18,9 +20,10 @@ Future<void> shareReceiptPdf({
   final total = lines.fold<int>(0, (sum, line) => sum + line.$2);
   final doc = pw.Document();
 
-  const brand = PdfColor.fromInt(0xFF00784E);
-  const ink = PdfColor.fromInt(0xFF1B262B);
-  const muted = PdfColor.fromInt(0xFF59656C);
+  // The app's own tokens (`theme.dart`): the website's blue and blue-grey.
+  const brand = PdfColor.fromInt(0xFF0F5F9E);
+  const ink = PdfColor.fromInt(0xFF1F252D);
+  const muted = PdfColor.fromInt(0xFF5F6671);
 
   // `widgets.dart`'s `inr`, in the PDF's own vocabulary ("Rs", because the
   // bundled font has no ₹ glyph) — and with the same sign fix on it. Grouping
@@ -104,7 +107,7 @@ Future<void> shareReceiptPdf({
           ),
           pw.Spacer(),
           pw.Center(
-            child: pw.Text('POWERED BY EDUORBIQ',
+            child: pw.Text(kPoweredBy,
                 style: pw.TextStyle(fontSize: 7, color: muted, letterSpacing: 1.4)),
           ),
         ],

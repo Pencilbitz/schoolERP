@@ -1,24 +1,15 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'app_state.dart';
+import 'brand.dart';
 import 'doors.dart';
+import 'record_data.dart';
 import 'theme.dart';
 import 'widgets.dart';
-
-/// The brand tagline, shown on the splash and above the sign-in form.
-///
-/// ⚠️ MIRRORED BY HAND. The web keeps the only real copy in `src/lib/brand.ts`;
-/// Dart cannot import it, so this constant is the one place the app repeats it
-/// and the one place to change when the brand line changes.
-///
-/// This screen used to read "Everything the school does, in one place" while
-/// the website said "Smarter Schools. One Intelligent Ecosystem." — the same
-/// product introducing itself twice, to somebody who had just come from the
-/// site to install the app.
-const String kBrandTagline = 'Smarter Schools. One Intelligent Ecosystem.';
 
 final _app = AppState.I;
 
@@ -33,12 +24,8 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
   late final AnimationController _intro =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
-  late final AnimationController _sweep =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
   late final AnimationController _pulse =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
-  late final AnimationController _bob =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
   late final AnimationController _exit =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 260));
   bool _reduce = false;
@@ -50,9 +37,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       _reduce = MediaQuery.of(context).disableAnimations;
       _intro.forward();
       if (!_reduce) {
-        _sweep.repeat();
         _pulse.repeat();
-        _bob.repeat(reverse: true);
       } else {
         _intro.value = 1;
       }
@@ -123,8 +108,8 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     if (!_reduce) await _exit.forward();
     if (!mounted) return;
     if (target == '/login') {
-      // Fade the login in underneath; the robot flies between the two
-      // screens as a Hero.
+      // Fade the login in underneath: both screens stand on the same navy
+      // ground, so only the content changes.
       Navigator.of(context).pushReplacement(PageRouteBuilder(
         settings: const RouteSettings(name: '/login'),
         transitionDuration: const Duration(milliseconds: 420),
@@ -140,9 +125,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   @override
   void dispose() {
     _intro.dispose();
-    _sweep.dispose();
     _pulse.dispose();
-    _bob.dispose();
     _exit.dispose();
     super.dispose();
   }
@@ -152,262 +135,164 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    final c = context.sr;
-    final mark = _slice(0, 0.42, Curves.elasticOut);
+    final mark = _slice(0, 0.42, Curves.easeOutBack);
     final word = _slice(0.3, 0.58);
     final tag = _slice(0.42, 0.7);
-    final robot = _slice(0.5, 1, Curves.easeOutBack);
 
-    return Scaffold(
-      backgroundColor: c.canvas,
-      body: AnimatedBuilder(
-        animation: _exit,
-        builder: (context, child) {
-          final t = Curves.easeIn.transform(_exit.value);
-          return Opacity(
-            opacity: 1 - t,
-            child: Transform.scale(scale: 1 + 0.04 * t, child: child),
-          );
-        },
-        child: Stack(children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0, -0.4),
-                  radius: 1.3,
-                  colors: [c.washA, c.canvas],
-                  stops: const [0, 0.75],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: kSignInNavy,
+        body: SignedOutGround(
+          // Only the content fades on the way out: the ground is the same on
+          // the sign-in screen that replaces this one.
+          child: AnimatedBuilder(
+            animation: _exit,
+            builder: (context, child) {
+              final t = Curves.easeIn.transform(_exit.value);
+              return Opacity(
+                opacity: 1 - t,
+                child: Transform.scale(scale: 1 + 0.04 * t, child: child),
+              );
+            },
+            child: SafeArea(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                const Spacer(flex: 5),
+                // The mark on a white tile, as the launcher icon the phone has
+                // just shown, with a soft light breathing behind it.
+                SizedBox(
+                  width: 250,
+                  height: 250,
+                  child: Stack(alignment: Alignment.center, children: [
+                    Positioned.fill(
+                      child: AnimatedBuilder(
+                        animation: _pulse,
+                        builder: (context, _) =>
+                            CustomPaint(painter: _HaloPainter(_pulse.value)),
+                      ),
+                    ),
+                    ScaleTransition(
+                      scale: mark,
+                      child: FadeTransition(
+                        opacity: _slice(0, 0.25),
+                        child: Container(
+                          width: 136,
+                          height: 136,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(36),
+                            boxShadow: [
+                              BoxShadow(
+                                  color: kSignInSky.withValues(alpha: 0.38),
+                                  blurRadius: 44,
+                                  spreadRadius: 2),
+                              BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.28),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 9)),
+                            ],
+                          ),
+                          child: const BrandLogo(size: 108),
+                        ),
+                      ),
+                    ),
+                  ]),
                 ),
-              ),
+                const SizedBox(height: 6),
+                FadeTransition(
+                  opacity: word,
+                  child: SlideTransition(
+                    position: Tween(begin: const Offset(0, 0.5), end: Offset.zero).animate(word),
+                    child: const BrandName(
+                      size: 40,
+                      weight: FontWeight.w800,
+                      color: Colors.white,
+                      accent: kSignInSky,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FadeTransition(
+                  opacity: tag,
+                  child: SlideTransition(
+                    position: Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(tag),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(kBrandSlogan,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontSize: 13.5, color: Colors.white.withValues(alpha: 0.8))),
+                    ),
+                  ),
+                ),
+                const Spacer(flex: 6),
+                FadeTransition(
+                  opacity: tag,
+                  child: Column(children: [
+                    SizedBox(
+                      width: 34,
+                      child: LinearProgressIndicator(
+                        value: _reduce ? 1 : null,
+                        minHeight: 3,
+                        borderRadius: BorderRadius.circular(99),
+                        backgroundColor: Colors.white.withValues(alpha: 0.18),
+                        color: kSignInSky,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    // No school name here: the splash runs before sign-in, so
+                    // the app does not yet know whose school this is. It used
+                    // to print "Greenwood High School" to everyone.
+                    Text(kPoweredBy,
+                        style: TextStyle(
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.4,
+                            color: Colors.white.withValues(alpha: 0.6))),
+                  ]),
+                ),
+                const SizedBox(height: 24),
+              ]),
             ),
           ),
-          SafeArea(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              const Spacer(flex: 4),
-              // Brand cluster: the radar is drawn AROUND the mark, so rings,
-              // pulse and logo share one exact center.
-              SizedBox(
-                width: 290,
-                height: 290,
-                child: Stack(alignment: Alignment.center, children: [
-                  Positioned.fill(
-                    child: AnimatedBuilder(
-                      animation: Listenable.merge([_sweep, _pulse]),
-                      builder: (context, _) => CustomPaint(
-                        painter: _RadarPainter(
-                          angle: _sweep.value * 2 * math.pi,
-                          pulse: _pulse.value,
-                          color: c.brandSolid,
-                        ),
-                      ),
-                    ),
-                  ),
-                  ScaleTransition(
-                    scale: mark,
-                    child: FadeTransition(
-                      opacity: _slice(0, 0.25),
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: [
-                            BoxShadow(
-                                color: c.brandSolid.withValues(alpha: 0.35),
-                                blurRadius: 42,
-                                spreadRadius: 2),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(26),
-                          child: Image.asset(
-                            'assets/brand/mark.png',
-                            width: 128,
-                            height: 128,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ]),
-              ),
-              // Words sit tight under the mark, inside the radar's lower arc.
-              Transform.translate(
-                offset: const Offset(0, -58),
-                child: Column(children: [
-                  FadeTransition(
-                    opacity: word,
-                    child: SlideTransition(
-                      position: Tween(begin: const Offset(0, 0.5), end: Offset.zero).animate(word),
-                      child: Text.rich(
-                        TextSpan(children: [
-                          const TextSpan(text: 'School'),
-                          TextSpan(text: 'Demo', style: TextStyle(color: c.brandInk)),
-                        ]),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 42,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -1.2,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  FadeTransition(
-                    opacity: tag,
-                    child: SlideTransition(
-                      position: Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(tag),
-                      child: Text(kBrandTagline,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 13, color: c.muted)),
-                    ),
-                  ),
-                ]),
-              ),
-              const Spacer(flex: 2),
-              Center(
-                child: FadeTransition(
-                  opacity: robot,
-                  child: SlideTransition(
-                    position: Tween(begin: const Offset(0, 0.3), end: Offset.zero).animate(robot),
-                    child: Hero(
-                      tag: 'sr-robot',
-                      child: _HoverRobot(bob: _bob, height: 200),
-                    ),
-                  ),
-                ),
-              ),
-              const Spacer(flex: 2),
-              FadeTransition(
-                opacity: tag,
-                child: Column(children: [
-                  SizedBox(
-                    width: 34,
-                    child: LinearProgressIndicator(
-                      value: _reduce ? 1 : null,
-                      minHeight: 3,
-                      borderRadius: BorderRadius.circular(99),
-                      backgroundColor: c.hairline,
-                      color: c.brandSolid,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  // No school name here: the splash runs before sign-in, so
-                  // the app does not yet know whose school this is. It used
-                  // to print "Greenwood High School" to everyone.
-                  Text('POWERED BY EDUORBIQ',
-                      style: TextStyle(
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1.4,
-                          color: c.faint.withValues(alpha: 0.75))),
-                ]),
-              ),
-              const SizedBox(height: 24),
-            ]),
-          ),
-        ]),
+        ),
       ),
     );
   }
 }
 
-/// The graduate robot, hovering over its floor the way the web login's does.
-class _HoverRobot extends StatelessWidget {
-  const _HoverRobot({required this.bob, required this.height});
-  final Animation<double> bob;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.sr;
-    final reduce = MediaQuery.of(context).disableAnimations;
-    return AnimatedBuilder(
-      animation: bob,
-      builder: (context, _) {
-        final t = reduce ? 0.5 : Curves.easeInOut.transform(bob.value);
-        final lift = 9.0 * (t - 0.5);
-        return Column(mainAxisSize: MainAxisSize.min, children: [
-          Transform.translate(
-            offset: Offset(0, lift),
-            child: Image.asset('assets/brand/robot.png', height: height),
-          ),
-          const SizedBox(height: 2),
-          // The floor: shrinks and fades as the robot rises, so the hover reads.
-          Container(
-            width: height * (0.46 - 0.07 * t),
-            height: 9,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(99),
-              color: c.brandSolid2.withValues(alpha: 0.26 - 0.12 * t),
-            ),
-          ),
-        ]);
-      },
-    );
-  }
-}
-
-class _RadarPainter extends CustomPainter {
-  _RadarPainter({
-    required this.angle,
-    required this.pulse,
-    required this.color,
-    this.animated = true,
-  });
-  final double angle, pulse;
-  final Color color;
-
-  /// The splash's radar turns; the login's is a watermark. A static painter
-  /// that still answers `true` here is repainted on every parent rebuild.
-  final bool animated;
+/// The light behind the splash's tile: a still glow, and one ring that leaves
+/// the tile and fades, over and over.
+class _HaloPainter extends CustomPainter {
+  const _HaloPainter(this.t);
+  final double t;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final maxR = size.width / 2;
-    final ring = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = color.withValues(alpha: 0.13);
-    for (final r in [0.32, 0.56, 0.8]) {
-      canvas.drawCircle(center, maxR * r, ring);
-    }
-    // breathing pulse: expands and fades
-    final pr = maxR * (0.32 + 0.52 * pulse);
     canvas.drawCircle(
       center,
-      pr,
+      maxR,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          kSignInSky.withValues(alpha: 0.30),
+          kSignInSky.withValues(alpha: 0),
+        ]).createShader(Rect.fromCircle(center: center, radius: maxR)),
+    );
+    canvas.drawCircle(
+      center,
+      maxR * (0.56 + 0.42 * t),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..color = color.withValues(alpha: 0.22 * (1 - pulse)),
+        ..color = Colors.white.withValues(alpha: 0.28 * (1 - t)),
     );
-    // the rotating sweep with a bright leading edge
-    final sweepRect = Rect.fromCircle(center: center, radius: maxR * 0.8);
-    canvas.drawCircle(
-      center,
-      maxR * 0.8,
-      Paint()
-        ..shader = SweepGradient(
-          startAngle: 0,
-          endAngle: math.pi * 0.6,
-          transform: GradientRotation(angle),
-          colors: [color.withValues(alpha: 0), color.withValues(alpha: 0.26)],
-        ).createShader(sweepRect),
-    );
-    // leading edge dot
-    final tip = Offset(
-      center.dx + maxR * 0.8 * math.cos(angle + math.pi * 0.6),
-      center.dy + maxR * 0.8 * math.sin(angle + math.pi * 0.6),
-    );
-    canvas.drawCircle(tip, 3, Paint()..color = color.withValues(alpha: 0.5));
   }
 
   @override
-  bool shouldRepaint(_RadarPainter old) =>
-      animated && (old.angle != angle || old.pulse != pulse);
+  bool shouldRepaint(_HaloPainter old) => old.t != t;
 }
 
 // ═════════════════════════ Login (single form) ═════════════════════════
@@ -418,7 +303,7 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin {
+class _LoginScreenState extends State<LoginScreen> {
   final email = TextEditingController();
   final password = TextEditingController();
   final otp = TextEditingController();
@@ -457,17 +342,14 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   bool _showPass = false;
   bool _reduce = false;
 
-  // Only the robot moves here, and it moves by translating an already-rasterised
-  // image. The radar behind it is painted ONCE.
-  //
-  // It used to turn, like the splash's. The splash can afford that: it is on
-  // screen for two seconds and has no glass over it. On the login the sweep
-  // repainted the hero every frame, and because a `BackdropFilter` has to
-  // re-blur whatever sits behind it, the form's glass panel was re-blurred at
-  // the same rate — enough to starve the platform thread and hand Android an
-  // "isn't responding" dialog on a software-rendered device.
-  late final AnimationController _bob =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+  /// The form sits on the web's light card in both themes, as the website's
+  /// does, so its pieces read the light tokens whatever the phone is set to.
+  SRColors get _c => SRColors.light;
+
+  // Nothing on this screen animates on its own. It used to: a robot bobbing
+  // over a radar, which kept the screen repainting and, under a glass panel,
+  // was enough to hand Android an "isn't responding" dialog on a
+  // software-rendered device. The ground is painted once.
 
   @override
   void initState() {
@@ -490,16 +372,12 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _reduce = MediaQuery.of(context).disableAnimations;
-      if (!_reduce) {
-        _bob.repeat(reverse: true);
-      }
       setState(() {});
     });
   }
 
   @override
   void dispose() {
-    _bob.dispose();
     _emailFocus.dispose();
     _passFocus.dispose();
     _otpFocus.dispose();
@@ -813,6 +691,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     required TextEditingController controller,
     required FocusNode focus,
     required String label,
+    String? hint,
     required IconData icon,
     bool obscure = false,
     Widget? suffix,
@@ -821,9 +700,11 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   }) =>
       _authField(
         context,
+        colors: _c,
         controller: controller,
         focus: focus,
         label: label,
+        hint: hint,
         icon: icon,
         obscure: obscure,
         suffix: suffix,
@@ -838,7 +719,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   /// that was typed. It is the half that matters to somebody with three
   /// addresses, and until the code comes back nobody has proved they own it.
   Widget _stepHeader() {
-    final c = context.sr;
+    final c = _c;
     final sentTo = _challenge?.sentTo ?? email.text.trim();
     // Said as the server's own minutes: the window is topped up when the code
     // is proved, so "expires with the code" would be wrong both ways.
@@ -889,7 +770,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   /* ---- the one button, on six steps ------------------------------------- */
 
   String get _actionLabel => switch (mode) {
-        0 => 'Sign in',
+        0 => 'Sign In',
         1 => 'Send code',
         2 => 'Verify & sign in',
         3 => 'Send me a code',
@@ -898,7 +779,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       };
 
   IconData get _actionIcon => switch (mode) {
-        0 => Icons.arrow_forward,
+        0 => Icons.login,
         2 => Icons.login_outlined,
         5 => Icons.lock_reset,
         _ => Icons.send_outlined,
@@ -915,7 +796,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   /// Password ⇄ OTP as a segmented track with a sliding thumb, instead of a
   /// text link that read as fine print.
   Widget _modeToggle() {
-    final c = context.sr;
+    final c = _c;
     Widget half(int m, String label, IconData icon) {
       final on = mode == m;
       return Expanded(
@@ -977,438 +858,471 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
-    final c = context.sr;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-
-    return SRScaffold(bar: false, children: [
-      const SizedBox(height: 10),
-      // The brand lockup lies down so the hero below it gets the room.
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: [
-              BoxShadow(
-                  color: c.brandSolid.withValues(alpha: 0.30),
-                  blurRadius: 30,
-                  spreadRadius: 1,
-                  offset: const Offset(0, 7)),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(21),
-            child: Image.asset('assets/brand/mark.png', width: 74, height: 74),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text.rich(
-                    TextSpan(children: [
-                      const TextSpan(text: 'School'),
-                      TextSpan(text: 'Demo', style: TextStyle(color: c.brandInk)),
-                    ]),
-                    maxLines: 1,
-                    style: const TextStyle(
-                      fontSize: 37,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1,
-                      height: 1.05,
+    // The website's sign-in, at phone width: the mark and the name across the
+    // top of a navy page, and the form on a light card in its middle
+    // (`school-erp/src/app/(signin)/login`). The page is navy in both themes,
+    // and the card light in both, as on the web.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: kSignInNavy,
+        body: SignedOutGround(
+          child: SafeArea(
+            child: CustomScrollView(slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 544),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+                      child: Column(children: [
+                        const _SignInHeader(),
+                        const Spacer(),
+                        const SizedBox(height: 24),
+                        Theme(data: _lightForm, child: _SignInCard(child: _form())),
+                        const SizedBox(height: 24),
+                        const Spacer(),
+                        Text(kPoweredBy,
+                            style: TextStyle(
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 1.4,
+                                color: Colors.white.withValues(alpha: 0.6))),
+                      ]),
                     ),
                   ),
                 ),
-                Text(kBrandTagline,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11.5, color: c.muted)),
-              ]),
-        ),
-      ]),
-      const SizedBox(height: 6),
-      // The robot on a lit stage: a brand glow, the radar still turning, and
-      // the hover it had on the splash.
-      SizedBox(
-        height: 186,
-        child: Stack(alignment: Alignment.center, children: [
-          Container(
-            width: 230,
-            height: 230,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  (dark ? c.brandSolid : c.washA).withValues(alpha: dark ? 0.22 : 0.44),
-                  (dark ? c.brandSolid : c.washA).withValues(alpha: dark ? 0.09 : 0.18),
-                  (dark ? c.brandSolid : c.washA).withValues(alpha: 0),
-                ],
-                stops: const [0, 0.52, 1],
-              ),
-            ),
-          ),
-          // The splash paints this at full strength against its own backdrop;
-          // over the login's pale canvas the filled sweep reads as a grey
-          // disc, so the whole motif is dropped back to a watermark.
-          RepaintBoundary(
-            child: Opacity(
-              opacity: dark ? 0.55 : 0.38,
-              child: CustomPaint(
-                size: const Size(212, 212),
-                // A fixed angle and a fixed pulse: one frame, then never again.
-                painter: _RadarPainter(
-                  angle: -math.pi * 0.72,
-                  pulse: 0.42,
-                  color: c.brandSolid,
-                  animated: false,
-                ),
-              ),
-            ),
-          ),
-          RepaintBoundary(
-            child: Hero(tag: 'sr-robot', child: _HoverRobot(bob: _bob, height: 136)),
-          ),
-        ]),
-      ),
-      const SizedBox(height: 10),
-      // the form, on glass — password, or an OTP in two steps
-      _AuthCard(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (mode < 2) ...[
-            _modeToggle(),
-            const SizedBox(height: 14),
-            Text(
-                mode == 0
-                    ? 'One login — your school finds you.'
-                    : 'We send a one-time code — no password needed.',
-                style: TextStyle(fontSize: 12.5, color: c.muted)),
-          ] else
-            _stepHeader(),
-          const SizedBox(height: 14),
-          /*
-           * The one field the password form asks, asked again by both code
-           * flows — because the server resolves an ADDRESS or a MOBILE NUMBER
-           * out of it, and a parent only ever knows the number.
-           *
-           * Its LABEL cannot be the same on both, though, and saying "Email
-           * or mobile number" everywhere was wrong in both directions.
-           *
-           * On the password step a bare USERNAME works: `candidateEmails`
-           * slugifies whatever is typed and matches it against every tenant's
-           * synthetic `…@<code>.staff.local` / `.student.local` /
-           * `.parent.local` address, which is how a teacher signs in with her
-           * employee id. The label did not say so, so she tried her personal
-           * address, which is not her login. The web says "Email, username or
-           * mobile" here.
-           *
-           * On a CODE step a username is useless: nothing can be delivered to
-           * a synthetic domain, so a code requested with one silently goes
-           * nowhere. The web says so outright — "A username or employee ID
-           * cannot receive one" — and that sentence is the whole reason the
-           * two labels differ.
-           */
-          if (mode == 0 || mode == 1 || mode == 3) ...[
-            _field(
-              controller: email,
-              focus: _emailFocus,
-              label: mode == 0 ? 'Email, username or mobile' : 'Email address or mobile number',
-              icon: Icons.alternate_email,
-              keyboard: TextInputType.emailAddress,
-              onSubmitted: mode == 0 ? null : (_) => busy ? null : _sendCode(),
-            ),
-            const SizedBox(height: 7),
-            Text(
-                switch (mode) {
-                  0 => 'Parents: use your mobile number.',
-                  _ => 'The code goes to your email or mobile. A username or employee ID cannot receive one.',
-                },
-                style: TextStyle(fontSize: 11.5, height: 1.35, color: c.faint)),
-          ],
-          if (mode == 0) ...[
-            const SizedBox(height: 12),
-            // "or OTP": a login the school has just created has no password
-            // yet, and the OTP the school sent goes in this same field — the
-            // server signs it in and the app asks for its password next.
-            _field(
-              controller: password,
-              focus: _passFocus,
-              label: 'Password or OTP',
-              icon: Icons.lock_outline,
-              obscure: !_showPass,
-              onSubmitted: (_) => busy ? null : _signIn(),
-              suffix: IconButton(
-                onPressed: () => setState(() => _showPass = !_showPass),
-                icon: Icon(_showPass ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                    size: 19, color: c.faint),
-                tooltip: _showPass ? 'Hide password' : 'Show password',
-              ),
-            ),
-            const SizedBox(height: 9),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Text('New account? Enter the OTP your school sent.',
-                    style: TextStyle(fontSize: 11.5, height: 1.35, color: c.faint)),
-              ),
-              const SizedBox(width: 10),
-              GestureDetector(
-                // Step one of a reset, not a mailed link: the code goes to
-                // whichever of the two this account can actually be reached on.
-                onTap: busy ? null : () => _switchMode(3),
-                child: Text('Forgot password?',
-                    style:
-                        TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.brandInk)),
               ),
             ]),
-          ],
-          if (mode == 2 || mode == 4) ...[
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(17),
-                boxShadow: [
-                  BoxShadow(
-                      blurRadius: _otpFocus.hasFocus ? 18 : 7,
-                      offset: Offset(0, _otpFocus.hasFocus ? 5 : 2),
-                      color: c.brandSolid.withValues(alpha: _otpFocus.hasFocus ? 0.17 : 0.05)),
-                ],
-              ),
-              child: TextField(
-                controller: otp,
-                focusNode: _otpFocus,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                textAlign: TextAlign.center,
-                autofillHints: const [AutofillHints.oneTimeCode],
-                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: 14),
-                decoration: InputDecoration(
-                  counterText: '',
-                  hintText: '······',
-                  hintStyle: TextStyle(fontSize: 26, letterSpacing: 14, color: c.faint),
-                  filled: true,
-                  fillColor: c.card,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 15),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(17),
-                      borderSide: BorderSide(color: c.hairline)),
-                  enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(17),
-                      borderSide: BorderSide(color: c.hairline)),
-                  focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(17),
-                      borderSide: BorderSide(color: c.brandSolid, width: 1.7)),
-                ),
-                onSubmitted: (_) => busy ? null : (mode == 2 ? _verifyOtp() : _verifyResetCode()),
-              ),
-            ),
-            const SizedBox(height: 9),
-            Align(
-              alignment: Alignment.centerRight,
-              child: GestureDetector(
-                // The same challenge, a new code — so this screen does not
-                // restart and the id it is holding stays good. For the
-                // school's OTP the server resends on the school's own row.
-                onTap: busy ? null : _resendCode,
-                child: Text('Resend code',
-                    style:
-                        TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.brandInk)),
-              ),
-            ),
-          ],
-          if (mode == 5) ...[
-            _field(
-              controller: newPass,
-              focus: _newPassFocus,
-              label: 'New password',
-              icon: Icons.lock_outline,
-              obscure: !_showPass,
-              suffix: IconButton(
-                onPressed: () => setState(() => _showPass = !_showPass),
-                icon: Icon(_showPass ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                    size: 19, color: c.faint),
-                tooltip: _showPass ? 'Hide password' : 'Show password',
-              ),
-            ),
-            const SizedBox(height: 12),
-            // Typed twice, like every password form here: a typo in something
-            // obscured locks you out of the account you were recovering.
-            _field(
-              controller: confirmPass,
-              focus: _confirmFocus,
-              label: 'Confirm new password',
-              icon: Icons.lock_reset,
-              obscure: !_showPass,
-              onSubmitted: (_) => busy ? null : _setPassword(),
-            ),
-            const SizedBox(height: 8),
-            Text('At least 8 characters. Pick something you have not used here before.',
-                style: TextStyle(fontSize: 11.5, color: c.faint)),
-          ],
-          // Said BEFORE the password is typed, not after it is refused.
-          // The phone can only hold so many signed-in logins, and finding
-          // that out at the end of a form is finding it out too late.
-          if (mode < 3 && !_app.canAddAccount && !_app.isShowroom) ...[
-            const SizedBox(height: 12),
-            _Banner(
-                message: AppState.accountsFullMessage,
-                tone: Tone.warning,
-                icon: Icons.group_off_outlined),
-          ],
-          // ── Why you are looking at this screen ──────────────────────────
-          //
-          // A deactivated account is signed out mid-session now: the server
-          // answers `reason: 'deactivated'` on a refresh or a session read,
-          // and `_signOutDeactivated` revokes the session and lands here. Up
-          // to this banner it landed here SILENTLY — the person was working
-          // one moment and at the login screen the next, with their password
-          // no longer being accepted and nothing on screen saying why, which
-          // reads as the app having broken rather than as a decision the
-          // office took. The browser says it in the same place and the same
-          // shape (`src/lib/supabase/middleware.ts`).
-          //
-          // Read straight off the store rather than copied into `error` on
-          // the way in: `error` is the form's own refusal and is cleared by
-          // the next attempt, and this sentence has to outlive every failed
-          // attempt an account that no longer exists will produce. `AppState`
-          // owns the clearing — both sign-in paths drop it the moment
-          // somebody gets in — so it goes when it stops being true.
-          if (_app.deactivatedMessage != null) ...[
-            const SizedBox(height: 12),
-            _Banner(
-                message: _app.deactivatedMessage!,
-                tone: Tone.warning,
-                icon: Icons.person_off_outlined),
-          ],
-          if (error != null) ...[
-            const SizedBox(height: 12),
-            _Banner(message: error!, tone: Tone.destructive, icon: Icons.error_outline),
-          ],
-          if (notice != null) ...[
-            const SizedBox(height: 12),
-            _Banner(message: notice!, tone: Tone.success, icon: Icons.check_circle_outline),
-          ],
-          const SizedBox(height: 16),
-          BrandButton(
-            busy ? 'Working…' : _actionLabel,
-            icon: busy ? null : _actionIcon,
-            onTap: busy ? null : _action,
           ),
-          // No "Activate with OTP" button here any more (2026-12-05): a login
-          // the school has just created types the school's OTP into the
-          // password field above, and is asked for its password right after.
-        ]),
-      ),
-      const SizedBox(height: 16),
-      Center(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-          decoration: BoxDecoration(
-            color: c.card.withValues(alpha: dark ? 0.35 : 0.6),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: c.hairline.withValues(alpha: 0.75)),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.verified_user_outlined, size: 13.5, color: c.brandInk),
-            const SizedBox(width: 6),
-            Text('Secure sign-in',
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c.muted)),
-          ]),
         ),
       ),
-      const SizedBox(height: 10),
-      Center(
-        child: Text('An account in more than one school or role picks its workspace after sign-in.',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: c.faint)),
-      ),
-      const SizedBox(height: 14),
-      Center(
-        child: Text('POWERED BY EDUORBIQ',
+    );
+  }
+
+  /// What the card holds: password, or an OTP in two steps, or a reset.
+  Widget _form() {
+    final c = _c;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (mode < 2) ...[
+        // The web card's own heading and line.
+        const Text('Sign in',
             style: TextStyle(
-                fontSize: 8.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.4,
-                color: c.faint.withValues(alpha: 0.75))),
+                fontSize: 27,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
+                letterSpacing: -0.3,
+                color: kSignInNavy)),
+        const SizedBox(height: 3),
+        Text(
+            mode == 0
+                ? 'Access your $kBrandName account'
+                : 'We send a one-time code — no password needed.',
+            style: TextStyle(fontSize: 13.5, color: c.muted)),
+        const SizedBox(height: 16),
+        _modeToggle(),
+      ] else
+        _stepHeader(),
+      const SizedBox(height: 16),
+      /*
+       * The one field the password form asks, asked again by both code
+       * flows — because the server resolves an ADDRESS or a MOBILE NUMBER
+       * out of it, and a parent only ever knows the number.
+       *
+       * Its LABEL cannot be the same on both, though, and saying "Email
+       * or mobile number" everywhere was wrong in both directions.
+       *
+       * On the password step a bare USERNAME works: `candidateEmails`
+       * slugifies whatever is typed and matches it against every tenant's
+       * synthetic `…@<code>.staff.local` / `.student.local` /
+       * `.parent.local` address, which is how a teacher signs in with her
+       * employee id. The label did not say so, so she tried her personal
+       * address, which is not her login. The web says "Email, username or
+       * mobile" here.
+       *
+       * On a CODE step a username is useless: nothing can be delivered to
+       * a synthetic domain, so a code requested with one silently goes
+       * nowhere. The web says so outright — "A username or employee ID
+       * cannot receive one" — and that sentence is the whole reason the
+       * two labels differ.
+       */
+      if (mode == 0 || mode == 1 || mode == 3) ...[
+        _field(
+          controller: email,
+          focus: _emailFocus,
+          label: mode == 0 ? 'Email, username or mobile' : 'Email address or mobile number',
+          hint: mode == 0
+              ? 'Enter your email, username or mobile'
+              : 'Enter your email or mobile number',
+          icon: Icons.mail_outline,
+          keyboard: TextInputType.emailAddress,
+          onSubmitted: mode == 0 ? null : (_) => busy ? null : _sendCode(),
+        ),
+        const SizedBox(height: 7),
+        Text(
+            switch (mode) {
+              0 => 'Parents: use your mobile number.',
+              _ => 'The code goes to your email or mobile. A username or employee ID cannot receive one.',
+            },
+            style: TextStyle(fontSize: 11.5, height: 1.35, color: c.faint)),
+      ],
+      if (mode == 0) ...[
+        const SizedBox(height: 14),
+        // "or OTP": a login the school has just created has no password
+        // yet, and the OTP the school sent goes in this same field — the
+        // server signs it in and the app asks for its password next.
+        _field(
+          controller: password,
+          focus: _passFocus,
+          label: 'Password or OTP',
+          hint: 'Enter your password',
+          icon: Icons.lock_outline,
+          obscure: !_showPass,
+          onSubmitted: (_) => busy ? null : _signIn(),
+          suffix: IconButton(
+            onPressed: () => setState(() => _showPass = !_showPass),
+            icon: Icon(_showPass ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                size: 19, color: kSignInNavy),
+            tooltip: _showPass ? 'Hide password' : 'Show password',
+          ),
+        ),
+        const SizedBox(height: 9),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Text('New account? Enter the OTP your school sent.',
+                style: TextStyle(fontSize: 11.5, height: 1.35, color: c.faint)),
+          ),
+          const SizedBox(width: 10),
+          GestureDetector(
+            // Step one of a reset, not a mailed link: the code goes to
+            // whichever of the two this account can actually be reached on.
+            onTap: busy ? null : () => _switchMode(3),
+            child: const Text('Forgot password?',
+                style: TextStyle(
+                    fontSize: 12.5,
+                    color: kSignInNavy,
+                    decoration: TextDecoration.underline,
+                    decorationColor: kSignInNavy)),
+          ),
+        ]),
+      ],
+      if (mode == 2 || mode == 4) ...[
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              if (_otpFocus.hasFocus)
+                BoxShadow(color: kSignInSky.withValues(alpha: 0.45), spreadRadius: 3),
+            ],
+          ),
+          child: TextField(
+            controller: otp,
+            focusNode: _otpFocus,
+            keyboardType: TextInputType.number,
+            maxLength: 6,
+            textAlign: TextAlign.center,
+            autofillHints: const [AutofillHints.oneTimeCode],
+            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: 14),
+            decoration: InputDecoration(
+              counterText: '',
+              hintText: '······',
+              hintStyle: TextStyle(fontSize: 26, letterSpacing: 14, color: c.faint),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(vertical: 15),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: _fieldLine)),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: _fieldLine)),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: kSignInSky)),
+            ),
+            onSubmitted: (_) => busy ? null : (mode == 2 ? _verifyOtp() : _verifyResetCode()),
+          ),
+        ),
+        const SizedBox(height: 9),
+        Align(
+          alignment: Alignment.centerRight,
+          child: GestureDetector(
+            // The same challenge, a new code — so this screen does not
+            // restart and the id it is holding stays good. For the
+            // school's OTP the server resends on the school's own row.
+            onTap: busy ? null : _resendCode,
+            child: const Text('Resend code',
+                style: TextStyle(
+                    fontSize: 12.5,
+                    color: kSignInNavy,
+                    decoration: TextDecoration.underline,
+                    decorationColor: kSignInNavy)),
+          ),
+        ),
+      ],
+      if (mode == 5) ...[
+        _field(
+          controller: newPass,
+          focus: _newPassFocus,
+          label: 'New password',
+          hint: 'Enter a new password',
+          icon: Icons.lock_outline,
+          obscure: !_showPass,
+          suffix: IconButton(
+            onPressed: () => setState(() => _showPass = !_showPass),
+            icon: Icon(_showPass ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                size: 19, color: kSignInNavy),
+            tooltip: _showPass ? 'Hide password' : 'Show password',
+          ),
+        ),
+        const SizedBox(height: 14),
+        // Typed twice, like every password form here: a typo in something
+        // obscured locks you out of the account you were recovering.
+        _field(
+          controller: confirmPass,
+          focus: _confirmFocus,
+          label: 'Confirm new password',
+          hint: 'Enter it again',
+          icon: Icons.lock_reset,
+          obscure: !_showPass,
+          onSubmitted: (_) => busy ? null : _setPassword(),
+        ),
+        const SizedBox(height: 8),
+        Text('At least 8 characters. Pick something you have not used here before.',
+            style: TextStyle(fontSize: 11.5, color: c.faint)),
+      ],
+      // Said BEFORE the password is typed, not after it is refused.
+      // The phone can only hold so many signed-in logins, and finding
+      // that out at the end of a form is finding it out too late.
+      if (mode < 3 && !_app.canAddAccount && !_app.isShowroom) ...[
+        const SizedBox(height: 12),
+        _Banner(
+            message: AppState.accountsFullMessage,
+            tone: Tone.warning,
+            icon: Icons.group_off_outlined),
+      ],
+      // ── Why you are looking at this screen ──────────────────────────
+      //
+      // A deactivated account is signed out mid-session now: the server
+      // answers `reason: 'deactivated'` on a refresh or a session read,
+      // and `_signOutDeactivated` revokes the session and lands here. Up
+      // to this banner it landed here SILENTLY — the person was working
+      // one moment and at the login screen the next, with their password
+      // no longer being accepted and nothing on screen saying why, which
+      // reads as the app having broken rather than as a decision the
+      // office took. The browser says it in the same place and the same
+      // shape (`src/lib/supabase/middleware.ts`).
+      //
+      // Read straight off the store rather than copied into `error` on
+      // the way in: `error` is the form's own refusal and is cleared by
+      // the next attempt, and this sentence has to outlive every failed
+      // attempt an account that no longer exists will produce. `AppState`
+      // owns the clearing — both sign-in paths drop it the moment
+      // somebody gets in — so it goes when it stops being true.
+      if (_app.deactivatedMessage != null) ...[
+        const SizedBox(height: 12),
+        _Banner(
+            message: _app.deactivatedMessage!,
+            tone: Tone.warning,
+            icon: Icons.person_off_outlined),
+      ],
+      if (error != null) ...[
+        const SizedBox(height: 12),
+        _Banner(message: error!, tone: Tone.destructive, icon: Icons.error_outline),
+      ],
+      if (notice != null) ...[
+        const SizedBox(height: 12),
+        _Banner(message: notice!, tone: Tone.success, icon: Icons.check_circle_outline),
+      ],
+      const SizedBox(height: 18),
+      BrandButton(
+        busy ? (mode == 0 ? 'Signing in…' : 'Working…') : _actionLabel,
+        icon: busy ? null : _actionIcon,
+        onTap: busy ? null : _action,
+      ),
+      // No "Activate with OTP" button here any more (2026-12-05): a login
+      // the school has just created types the school's OTP into the
+      // password field above, and is asked for its password right after.
+      const SizedBox(height: 14),
+      const _LegalLine(),
+    ]);
+  }
+}
+
+/// The light form theme the sign-in card is drawn in, built once.
+final ThemeData _lightForm = srTheme(Brightness.light);
+
+/// A field's resting rim on the sign-in card: the web's navy at 18%.
+const Color _fieldLine = Color(0xFFD3DBE1);
+
+/// The mark, a rule and the name, across the top of the sign-in page — the
+/// web's `.header`.
+class _SignInHeader extends StatelessWidget {
+  const _SignInHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      const BrandLogo(size: 62),
+      const SizedBox(width: 17),
+      Container(width: 2, height: 43, color: kSignInSky),
+      const SizedBox(width: 17),
+      const Flexible(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: BrandName(size: 34, color: Colors.white, accent: kSignInSky),
+        ),
       ),
     ]);
   }
 }
 
-/// A field that lights up: the icon takes a brand chip and the whole well
-/// gains a soft brand glow while it holds focus.
+/// The web's sign-in card (`signin.module.css` `.card`): a pale blue sheet
+/// with a sky rim, lifted off the navy by a dark shadow and a blue glow.
+class _SignInCard extends StatelessWidget {
+  const _SignInCard({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
+      decoration: BoxDecoration(
+        // color-mix(in oklab, #40a2e3 9%, white)
+        color: const Color(0xFFEEF7FD),
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(color: kSignInSky),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.55),
+              blurRadius: 60,
+              spreadRadius: -20,
+              offset: const Offset(0, 24)),
+          BoxShadow(
+              color: kSignInSky.withValues(alpha: 0.5),
+              blurRadius: 70,
+              spreadRadius: -24),
+        ],
+      ),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(color: kSignInNavy),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// "By signing in you agree to our Terms and Privacy Policy." — the web card's
+/// last line, its two links opening the website's own pages.
+class _LegalLine extends StatelessWidget {
+  const _LegalLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = SRColors.light;
+    final style = TextStyle(fontSize: 11.5, height: 1.4, color: c.muted);
+    Widget link(String label, String path) => GestureDetector(
+          onTap: () => launchUrl(Uri.parse('${RecordApi.baseUrl}$path'),
+              mode: LaunchMode.externalApplication),
+          child: Text(label,
+              style: style.copyWith(
+                  decoration: TextDecoration.underline, decorationColor: c.muted)),
+        );
+    return Wrap(alignment: WrapAlignment.center, children: [
+      Text('By signing in you agree to our ', style: style),
+      link('Terms', '/terms'),
+      Text(' and ', style: style),
+      link('Privacy Policy', '/privacy'),
+      Text('.', style: style),
+    ]);
+  }
+}
+
+/// A field as the website draws one: its label above it, a red asterisk for
+/// a field the form needs, a white well with the icon in it, and a sky ring
+/// round the well while it holds focus (`signin.module.css` `.field`).
 ///
-/// The glow reads `focus.hasFocus` at build time, so the screen using it must
+/// The ring reads `focus.hasFocus` at build time, so the screen using it must
 /// rebuild when focus moves — both screens in this file listen to their focus
 /// nodes for exactly that.
+///
+/// [colors] pins the tokens: the sign-in card is light in both themes, so it
+/// passes [SRColors.light]; everything else reads the theme's.
 Widget _authField(
   BuildContext context, {
   required TextEditingController controller,
   required FocusNode focus,
   required String label,
+  String? hint,
   required IconData icon,
+  SRColors? colors,
   bool obscure = false,
   Widget? suffix,
   TextInputType? keyboard,
   Iterable<String>? autofillHints,
   void Function(String)? onSubmitted,
 }) {
-  final c = context.sr;
+  final c = colors ?? context.sr;
+  final light = c.card.computeLuminance() > 0.5;
   final on = focus.hasFocus;
-  OutlineInputBorder ring(Color color, double w) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(17), borderSide: BorderSide(color: color, width: w));
-  return AnimatedContainer(
-    duration: const Duration(milliseconds: 190),
-    curve: Curves.easeOut,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(17),
-      boxShadow: [
-        BoxShadow(
-          blurRadius: on ? 18 : 7,
-          offset: Offset(0, on ? 5 : 2),
-          color: c.brandSolid.withValues(alpha: on ? 0.17 : 0.05),
-        ),
-      ],
-    ),
-    child: TextField(
-      controller: controller,
-      focusNode: focus,
-      obscureText: obscure,
-      keyboardType: keyboard,
-      autofillHints: autofillHints,
-      onSubmitted: onSubmitted,
-      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: TextStyle(fontSize: 14.5, color: on ? c.brandInk : c.muted),
-        floatingLabelStyle:
-            TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.brandInk),
-        prefixIcon: Center(
-          widthFactor: 1,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 190),
-            margin: const EdgeInsets.only(left: 11, right: 9),
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(11),
-              color: on ? c.toneBg[Tone.brand] : c.page,
-              border: Border.all(color: on ? Colors.transparent : c.hairline),
-            ),
-            child: Icon(icon, size: 17, color: on ? c.brandInk : c.faint),
+  // The web's field ink is its navy; on a dark card that would vanish.
+  final ink = light ? c.brandSolid2 : c.brandInk;
+  OutlineInputBorder ring(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: color));
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    // The asterisk is its own Text, so the label still reads (and is found)
+    // as the label alone.
+    Row(children: [
+      Flexible(
+        child: Text(label,
+            style: TextStyle(
+                fontSize: 13, fontWeight: FontWeight.w600, color: light ? ink : c.ink)),
+      ),
+      ExcludeSemantics(
+        child: Text(' *',
+            style: TextStyle(
+                fontSize: 13, fontWeight: FontWeight.w600, color: c.tone[Tone.destructive])),
+      ),
+    ]),
+    const SizedBox(height: 6),
+    AnimatedContainer(
+      duration: const Duration(milliseconds: 190),
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          // box-shadow: 0 0 0 3px rgb(64 162 227 / .45)
+          BoxShadow(
+            spreadRadius: on ? 3 : 0,
+            color: kSignInSky.withValues(alpha: on ? 0.45 : 0),
           ),
+        ],
+      ),
+      child: TextField(
+        controller: controller,
+        focusNode: focus,
+        obscureText: obscure,
+        keyboardType: keyboard,
+        autofillHints: autofillHints,
+        onSubmitted: onSubmitted,
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.ink),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: TextStyle(fontSize: 14, color: c.muted),
+          prefixIcon: Icon(icon, size: 19, color: ink),
+          suffixIcon: suffix,
+          filled: true,
+          fillColor: light ? Colors.white : c.card,
+          contentPadding: const EdgeInsets.fromLTRB(2, 15, 14, 15),
+          border: ring(light ? _fieldLine : c.hairline),
+          enabledBorder: ring(light ? _fieldLine : c.hairline),
+          focusedBorder: ring(kSignInSky),
         ),
-        suffixIcon: suffix,
-        filled: true,
-        fillColor: c.card,
-        contentPadding: const EdgeInsets.fromLTRB(2, 17, 14, 17),
-        border: ring(c.hairline, 1),
-        enabledBorder: ring(c.hairline, 1),
-        focusedBorder: ring(c.brandSolid, 1.7),
       ),
     ),
-  );
+  ]);
 }
 
 /// A message the form can hand back, in the tone's own colours rather than
@@ -1683,18 +1597,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             ),
             const SizedBox(width: 12),
           ],
-          ClipRRect(
-            borderRadius: BorderRadius.circular(11),
-            child: Image.asset('assets/brand/mark.png', width: 34, height: 34),
-          ),
+          const BrandLogo(size: 38),
           const SizedBox(width: 10),
-          Text.rich(
-            TextSpan(children: [
-              const TextSpan(text: 'School'),
-              TextSpan(text: 'Demo', style: TextStyle(color: c.brandInk)),
-            ]),
-            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -0.4),
-          ),
+          const BrandName(size: 20),
         ]),
         const SizedBox(height: 18),
         _AuthCard(
@@ -1889,18 +1794,9 @@ class _WorkspaceChooserScreenState extends State<WorkspaceChooserScreen> {
     return SRScaffold(bar: false, children: [
       const SizedBox(height: 26),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.asset('assets/brand/mark.png', width: 40, height: 40),
-        ),
+        const BrandLogo(size: 46),
         const SizedBox(width: 10),
-        Text.rich(
-          TextSpan(children: [
-            const TextSpan(text: 'School'),
-            TextSpan(text: 'Demo', style: TextStyle(color: c.brandInk)),
-          ]),
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4),
-        ),
+        const BrandName(size: 25),
       ]),
       const SizedBox(height: 26),
       const Text('Choose a workspace',
@@ -1995,7 +1891,7 @@ class _WorkspaceChooserScreenState extends State<WorkspaceChooserScreen> {
       ),
       const SizedBox(height: 16),
       Center(
-        child: Text('POWERED BY EDUORBIQ',
+        child: Text(kPoweredBy,
             style: TextStyle(
                 fontSize: 8.5,
                 fontWeight: FontWeight.w600,

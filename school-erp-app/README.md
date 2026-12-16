@@ -1,9 +1,11 @@
 # SchoolDemo Mobile (Flutter)
 
 The parent + staff mobile app, in the product's own design system: Outfit,
-the emerald oklch chip palette from `src/app/globals.css` (converted to sRGB
-in `lib/theme.dart`), the rendered 3D glyphs from `public/nav-3d/`, and the
-glass dock. Light and dark themes follow the OS.
+the website's navy and blue palette from `src/app/globals.css` (in
+`lib/theme.dart`), the rendered 3D glyphs from `public/nav-3d/`, and the
+glass dock. Light and dark themes follow the OS. On screen the product is
+called **School ERP**, as on the website's sign-in page, with the website's
+logo (`lib/brand.dart`).
 
 ## Run
 
@@ -368,15 +370,17 @@ raises a real order. Override the host with
 `--dart-define=PORTAL_URL=https://…`.
 
 Every receipt row still renders an **A5 PDF on-device** (school header, line
-items, paid-via, EduOrbiq footer) into the system share sheet.
+items, paid-via, VisionBitz footer) into the system share sheet.
 
 ## Splash & login
 
-`/` is an animated splash — radar sweep, the mark scaling in, the graduate
-robot (`assets/brand/robot.png`, the web login's mascot) hovering over its
-floor — then `/login`: the brand header, the robot, and a Parent | Staff
-switch with an animated indicator; each tab signs into its own shell, and
-Explore-with-demo-data works on both. Animations respect
+`/` is an animated splash on the website's navy sign-in ground: the logo
+scaling in on a white tile (the launcher icon) with a soft light behind it,
+then "School ERP" and the brand line. `/login` is the website's sign-in page
+at phone width (`school-erp/src/app/(signin)/login`): the logo, a rule and
+"School ERP" across the top, the form on a light card with the website's
+wording, and the two waves along the bottom. The page is navy and the card
+light in both themes, as on the web. Animations respect
 `MediaQuery.disableAnimations`.
 
 ## Structure
@@ -416,7 +420,7 @@ lib/
   push.dart            FCM + the system tray
   receipt_pdf.dart     the on-device A5 receipt
 assets/nav3d/          the rendered 3D glyphs (copied from public/nav-3d)
-assets/brand/          the mark and the robot the login screen hovers
+assets/brand/logo.png the website's logo (public/brand/school-demo-logo.png, byte for byte)
 ```
 
 This map used to name nine files and stop at `staff_screens.dart`, which read

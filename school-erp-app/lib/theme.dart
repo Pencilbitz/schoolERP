@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// The six tone buckets the web app's nav chips use (globals.css .nav-chip):
-/// brand green for modules, the rest carry meaning (warning, destructive…).
+/// brand blue for modules, the rest carry meaning (warning, destructive…).
 enum Tone { brand, success, warning, info, destructive, neutral }
 
-/// SchoolDemo's design tokens, converted from the web app's oklch values
-/// (globals.css) to sRGB. One set per brightness.
+/// School ERP's design tokens, taken from the web app's `globals.css`. One set
+/// per brightness.
 class SRColors extends ThemeExtension<SRColors> {
   const SRColors({
     required this.canvas,
@@ -49,117 +49,124 @@ class SRColors extends ThemeExtension<SRColors> {
   final Color brandInk, brandSolid, brandSolid2, washA, washB, glass;
   final Map<Tone, Color> tone, toneBg, chipTop, chipBot, chipInk;
 
+  // Navy and blue, as the website has been since its rebrand: the brand
+  // tokens are the web's own hex (`globals.css` --primary #1b76b8,
+  // --primary-strong #0f5f9e, the sidebar navy #0c3558, --ring #40a2e3), the
+  // neutrals its blue-grey. Green survives only where it MEANS something —
+  // Tone.success, "present", "paid".
   static const light = SRColors(
-    canvas: Color(0xFFF6FAF8),
-    page: Color(0xFFF1F7F4),
+    canvas: Color(0xFFEDF2F8),
+    page: Color(0xFFE8EDF5),
     card: Color(0xFFFFFFFF),
-    hairline: Color(0xFFD7E1DC),
-    cardLine: Color(0xFF8FA49C),
-    ink: Color(0xFF1B262B),
-    muted: Color(0xFF59656C),
-    faint: Color(0xFF7E888D),
-    brandInk: Color(0xFF006842),
-    brandSolid: Color(0xFF00784E),
-    brandSolid2: Color(0xFF005F44),
-    washA: Color(0xFFCEF2DF),
-    washB: Color(0xFFD1F1FF),
+    hairline: Color(0xFFD8DFE9),
+    cardLine: Color(0xFF959FAF),
+    ink: Color(0xFF1F252D),
+    muted: Color(0xFF5F6671),
+    faint: Color(0xFF81878F),
+    brandInk: Color(0xFF0F5F9E),
+    brandSolid: Color(0xFF1B76B8),
+    brandSolid2: Color(0xFF0C3558),
+    washA: Color(0xFFD1EAFF),
+    washB: Color(0xFFD9ECFF),
     glass: Color(0xB8FFFFFF),
     tone: {
-      Tone.brand: Color(0xFF006E47),
+      Tone.brand: Color(0xFF0F5F9E),
       Tone.success: Color(0xFF217541),
       Tone.warning: Color(0xFF915C00),
-      Tone.info: Color(0xFF3460A1),
+      Tone.info: Color(0xFF0369A1),
       Tone.destructive: Color(0xFFA7434E),
       Tone.neutral: Color(0xFF526068),
     },
     toneBg: {
-      Tone.brand: Color(0xFFCBFAE2),
+      Tone.brand: Color(0xFFE3EFFF),
       Tone.success: Color(0xFFD7F9DE),
       Tone.warning: Color(0xFFFFEBC8),
-      Tone.info: Color(0xFFDCF0FF),
+      Tone.info: Color(0xFFE0F2FE),
       Tone.destructive: Color(0xFFFFE2E3),
-      Tone.neutral: Color(0xFFE8F0F5),
+      Tone.neutral: Color(0xFFE8EEF5),
     },
     chipTop: {
-      Tone.brand: Color(0xFFCBFAE2),
+      Tone.brand: Color(0xFFD6ECFF),
       Tone.success: Color(0xFFD1F9DA),
       Tone.warning: Color(0xFFFFE7C3),
-      Tone.info: Color(0xFFD5EFFF),
+      Tone.info: Color(0xFFD4EEFD),
       Tone.destructive: Color(0xFFFFDCDE),
-      Tone.neutral: Color(0xFFE6EEF3),
+      Tone.neutral: Color(0xFFE6EDF4),
     },
     chipBot: {
-      Tone.brand: Color(0xFFF0FFF7),
+      Tone.brand: Color(0xFFF4FBFF),
       Tone.success: Color(0xFFF2FFF5),
       Tone.warning: Color(0xFFFFF9ED),
-      Tone.info: Color(0xFFF3FCFF),
+      Tone.info: Color(0xFFF0F9FF),
       Tone.destructive: Color(0xFFFFF5F6),
-      Tone.neutral: Color(0xFFF9FCFD),
+      Tone.neutral: Color(0xFFF9FBFD),
     },
     chipInk: {
-      Tone.brand: Color(0xFF006E47),
+      Tone.brand: Color(0xFF0F5F9E),
       Tone.success: Color(0xFF106D38),
       Tone.warning: Color(0xFF824D00),
-      Tone.info: Color(0xFF2D5A9B),
+      Tone.info: Color(0xFF075985),
       Tone.destructive: Color(0xFF973240),
       Tone.neutral: Color(0xFF4F5D65),
     },
   );
 
+  // The web's `.dark` navy (`globals.css`): background #0d1e42, card #122854,
+  // border #27427a, primary #5bb4ee and its subtle #173a5e.
   static const dark = SRColors(
-    canvas: Color(0xFF0D1418),
-    page: Color(0xFF070D11),
-    card: Color(0xFF171F25),
-    hairline: Color(0xFF2D373D),
-    cardLine: Color(0xFF3F4D57),
-    ink: Color(0xFFE3EAE6),
-    muted: Color(0xFF89949A),
-    faint: Color(0xFF6A7378),
-    brandInk: Color(0xFF7AD3AA),
-    brandSolid: Color(0xFF00784E),
-    brandSolid2: Color(0xFF005F44),
-    washA: Color(0x4D00402B),
+    canvas: Color(0xFF0D1E42),
+    page: Color(0xFF0A1836),
+    card: Color(0xFF122854),
+    hairline: Color(0xFF1E3566),
+    cardLine: Color(0xFF27427A),
+    ink: Color(0xFFE8EBF4),
+    muted: Color(0xFFB4BED8),
+    faint: Color(0xFF7F8BAD),
+    brandInk: Color(0xFFA9D8F7),
+    brandSolid: Color(0xFF1B76B8),
+    brandSolid2: Color(0xFF0F5F9E),
+    washA: Color(0x4D173A5E),
     washB: Color(0x401D3559),
-    glass: Color(0xD9171F25),
+    glass: Color(0xD9122854),
     tone: {
-      Tone.brand: Color(0xFF9ADEBD),
+      Tone.brand: Color(0xFFA9D8F7),
       Tone.success: Color(0xFF85CA98),
       Tone.warning: Color(0xFFE6B374),
-      Tone.info: Color(0xFF94B9F1),
+      Tone.info: Color(0xFF7FA2E0),
       Tone.destructive: Color(0xFFF09DA2),
-      Tone.neutral: Color(0xFFA5B0B6),
+      Tone.neutral: Color(0xFFA5B0C8),
     },
     toneBg: {
-      Tone.brand: Color(0xFF00402B),
+      Tone.brand: Color(0xFF173A5E),
       Tone.success: Color(0xFF1B3B25),
       Tone.warning: Color(0xFF473012),
-      Tone.info: Color(0xFF22334C),
+      Tone.info: Color(0xFF1D3566),
       Tone.destructive: Color(0xFF50282B),
-      Tone.neutral: Color(0xFF282F33),
+      Tone.neutral: Color(0xFF26304A),
     },
     chipTop: {
-      Tone.brand: Color(0xFF00402B),
+      Tone.brand: Color(0xFF173A5E),
       Tone.success: Color(0xFF124022),
       Tone.warning: Color(0xFF4B2E00),
-      Tone.info: Color(0xFF1D3559),
+      Tone.info: Color(0xFF1D3566),
       Tone.destructive: Color(0xFF582127),
-      Tone.neutral: Color(0xFF2F373B),
+      Tone.neutral: Color(0xFF2A3550),
     },
     chipBot: {
-      Tone.brand: Color(0xFF0C261B),
+      Tone.brand: Color(0xFF0E2447),
       Tone.success: Color(0xFF112617),
       Tone.warning: Color(0xFF2C1D09),
-      Tone.info: Color(0xFF142133),
+      Tone.info: Color(0xFF13254A),
       Tone.destructive: Color(0xFF331719),
-      Tone.neutral: Color(0xFF1D2123),
+      Tone.neutral: Color(0xFF18213A),
     },
     chipInk: {
-      Tone.brand: Color(0xFF9ADEBD),
+      Tone.brand: Color(0xFFA9D8F7),
       Tone.success: Color(0xFFA4DCB2),
       Tone.warning: Color(0xFFEEC490),
-      Tone.info: Color(0xFFABCEFF),
+      Tone.info: Color(0xFFA3BDEC),
       Tone.destructive: Color(0xFFFFB3B7),
-      Tone.neutral: Color(0xFFC2CED5),
+      Tone.neutral: Color(0xFFC2CEE0),
     },
   );
 
@@ -200,10 +207,10 @@ ThemeData srTheme(Brightness brightness) {
     displayColor: c.ink,
   );
   // Buttons are themed explicitly. `fromSeed` derives `onPrimary` from the
-  // seed's tonal palette, and in the dark scheme that is a near-black green
-  // while `primary` is pinned to the brand's mid green — so every
+  // seed's tonal palette, and in the dark scheme that is a near-black shade
+  // while `primary` is pinned to the brand's mid tone — so every
   // FilledButton read as dark text on a dark fill, and every TextButton /
-  // OutlinedButton as mid green on a near-black page. The label colour now
+  // OutlinedButton as a mid tone on a near-black page. The label colour now
   // comes from the tokens, never from the seed.
   const radius = RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(14)));

@@ -1,119 +1,90 @@
-// Run with Node after installing the school-erp dependencies.
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+// The phone's launcher icons, drawn the way the website draws its own
+// (`school-erp/public/icon-512.png`): the logo on a white square.
+//
+// Run with Node from school-erp-app/, after installing the school-erp
+// dependencies (this borrows their `sharp`):
+//
+//   node scripts/generate-launcher-icons.mjs
+//
+// It reads assets/brand/logo.png, the website's
+// public/brand/school-demo-logo.png copied byte for byte, and writes the
+// Android legacy, adaptive and themed icons, every iOS AppIcon size and the
+// Play Store's 512 icon.
+import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(new URL('../../school-erp/package.json', import.meta.url));
 const sharp = require('sharp');
 const app = new URL('../', import.meta.url);
-const mark = await readFile(new URL('assets/brand/mark.png', app));
-// Set this path when generating on a host with Georgia installed elsewhere.
-const font = process.env.SCHOOLDEMO_WORDMARK_FONT
-  ?? '/System/Library/Fonts/Supplemental/Georgia Bold.ttf';
 const android = 'android/app/src/main/res';
 const ios = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
 const canvas = 1024;
 
-function ground(adaptive = false) {
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
-    <defs>
-      <linearGradient id="base" x1="0.08" y1="0" x2=".94" y2="1">
-        <stop stop-color="#edf9ff"/>
-        <stop offset=".48" stop-color="#bce5ff"/>
-        <stop offset="1" stop-color="#86b9f0"/>
-      </linearGradient>
-      <radialGradient id="light" cx=".47" cy=".34" r=".56">
-        <stop stop-color="#fff" stop-opacity=".97"/>
-        <stop offset=".58" stop-color="#ebfbff" stop-opacity=".56"/>
-        <stop offset="1" stop-color="#ebfbff" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="shine" x1="0" y1="0" x2=".8" y2="1">
-        <stop stop-color="#fff" stop-opacity=".82"/>
-        <stop offset=".74" stop-color="#fff" stop-opacity="0"/>
-      </linearGradient>
-      <linearGradient id="rim" x1="0" y1="0" x2=".85" y2="1">
-        <stop stop-color="#fff" stop-opacity=".95"/>
-        <stop offset=".66" stop-color="#f5fcff" stop-opacity=".7"/>
-        <stop offset="1" stop-color="#3687d4" stop-opacity=".36"/>
-      </linearGradient>
-    </defs>
-    <path fill="url(#base)" d="M0 0h1024v1024H0z"/>
-    <path fill="url(#light)" d="M0 0h1024v1024H0z"/>
-    <path fill="url(#shine)" d="M0 0h1024v94C715 69 391 158 0 441z"/>
-    ${adaptive ? '' : '<rect x="52" y="52" width="920" height="920" rx="218" fill="none" stroke="url(#rim)" stroke-width="5"/>'}
-  </svg>`);
-}
+// The logo with its transparent margin cut away, and the alpha channel the
+// themed icon and the safe-zone measurement are taken from.
+const source = await readFile(new URL('assets/brand/logo.png', app));
+const logo = await sharp(source).trim({ threshold: 1 }).png().toBuffer();
+const { data: alpha, info } = await sharp(logo).ensureAlpha().extractChannel('alpha')
+  .raw().toBuffer({ resolveWithObject: true });
 
-async function centered(input, width, centerY) {
-  const { data, info } = await sharp(input).resize(width).png().toBuffer({ resolveWithObject: true });
-  return {
-    input: data,
-    left: Math.round((canvas - info.width) / 2),
-    top: Math.round(centerY - info.height / 2),
-  };
-}
-
-async function renderWordmark() {
-  // Isolate font lookup and use a writable cache on build hosts.
-  const scratch = await mkdtemp(join(tmpdir(), 'schooldemo-fonts-'));
-  const config = join(scratch, 'fonts.conf');
-  const previousConfig = process.env.FONTCONFIG_FILE;
-  try {
-    await writeFile(config, '<fontconfig><cachedir prefix="relative">.</cachedir></fontconfig>');
-    process.env.FONTCONFIG_FILE = config;
-    return await sharp({
-      text: {
-        text: '<span letter_spacing="-1000"><span foreground="#102b59">School</span>'
-          + '<span foreground="#076458">Demo</span></span>',
-        font: 'Georgia Bold 240',
-        fontfile: font,
-        rgba: true,
-      },
-    }).png().toBuffer();
-  } finally {
-    if (previousConfig === undefined) delete process.env.FONTCONFIG_FILE;
-    else process.env.FONTCONFIG_FILE = previousConfig;
-    await rm(scratch, { recursive: true, force: true });
+// The farthest painted pixel from the logo's centre, in logo pixels. The
+// adaptive icon is sized off this rather than off the bounding box, so the
+// open book's corners stay inside the launcher's safe circle.
+let reach = 0;
+for (let y = 0; y < info.height; y++) {
+  for (let x = 0; x < info.width; x++) {
+    if (alpha[y * info.width + x] > 40) {
+      reach = Math.max(reach, Math.hypot(x + 0.5 - info.width / 2, y + 0.5 - info.height / 2));
+    }
   }
 }
 
-const wordmark = await renderWordmark();
-
-function transparent() {
-  return sharp({ create: { width: canvas, height: canvas, channels: 4, background: '#00000000' } });
+async function centered(input, width) {
+  const { data, info: size } = await sharp(input)
+    .resize({ width, kernel: 'lanczos3' }).png().toBuffer({ resolveWithObject: true });
+  return {
+    input: data,
+    left: Math.round((canvas - size.width) / 2),
+    top: Math.round((canvas - size.height) / 2),
+  };
 }
 
-const icon = await sharp(ground())
-  .composite([await centered(mark, 688, 422), await centered(wordmark, 850, 849)])
+function square(background) {
+  return sharp({ create: { width: canvas, height: canvas, channels: 4, background } });
+}
+
+// The website's icon-512 sets the logo across 80% of the square.
+const icon = await square('#ffffff')
+  .composite([await centered(logo, Math.round(canvas * 0.8))])
   .removeAlpha().png().toBuffer();
 
-// Keep the adaptive lockup within the center of the 108dp canvas.
-const foreground = await transparent()
-  .composite([await centered(mark, 454, 429), await centered(wordmark, 480, 682)])
+// Adaptive layers: a 108dp canvas of which a 66dp circle is always shown.
+// The logo's reach is held to 30% of the canvas (32dp of the 33dp radius).
+const adaptiveWidth = Math.round((canvas * 0.3 * info.width) / reach);
+const foreground = await square('#00000000')
+  .composite([await centered(logo, adaptiveWidth)])
   .png().toBuffer();
 
-const { data: alpha, info: markSize } = await sharp(mark).extractChannel('alpha')
-  .raw().toBuffer({ resolveWithObject: true });
-const monochromePixels = Buffer.alloc(alpha.length * 4, 255);
+// Themed icons (Android 13+): one flat silhouette the launcher tints.
+const silhouette = Buffer.alloc(alpha.length * 4, 255);
 for (let pixel = 0; pixel < alpha.length; pixel++) {
-  monochromePixels[pixel * 4 + 3] = alpha[pixel] > 90 ? 255 : 0;
+  silhouette[pixel * 4 + 3] = alpha[pixel] > 90 ? 255 : 0;
 }
-const monochromeMark = await sharp(monochromePixels, {
-  raw: { width: markSize.width, height: markSize.height, channels: 4 },
+const monochromeLogo = await sharp(silhouette, {
+  raw: { width: info.width, height: info.height, channels: 4 },
 }).png().toBuffer();
-const monochrome = await transparent()
-  .composite([await centered(monochromeMark, 536, 512)])
+const monochrome = await square('#00000000')
+  .composite([await centered(monochromeLogo, adaptiveWidth)])
   .png().toBuffer();
 
 function exportPng(input, size, destination) {
-  return sharp(input).resize(size, size).png().toFile(fileURLToPath(new URL(destination, app)));
+  return sharp(input).resize(size, size, { kernel: 'lanczos3' }).png()
+    .toFile(fileURLToPath(new URL(destination, app)));
 }
 
 const densities = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 const { images } = JSON.parse(await readFile(new URL(`${ios}/Contents.json`, app), 'utf8'));
-
 const iosSizes = new Map(images.map(({ filename, size, scale }) => [
   filename, Number.parseFloat(size) * Number.parseInt(scale, 10),
 ]));
@@ -127,7 +98,8 @@ await Promise.all([
       exportPng(monochrome, 108 * scale, `${folder}/ic_launcher_monochrome.png`),
     ];
   }),
-  ...iosSizes.entries().map(([filename, size]) => exportPng(icon, size, `${ios}/${filename}`)),
-  exportPng(ground(true), 432, `${android}/drawable-nodpi/ic_launcher_background_art.png`),
+  ...[...iosSizes.entries()].map(([filename, size]) => exportPng(icon, size, `${ios}/${filename}`)),
   exportPng(icon, 512, 'store/graphics/icon-512.png'),
 ]);
+
+console.log(`logo ${info.width}x${info.height}, reach ${reach.toFixed(1)}px, adaptive width ${adaptiveWidth}/${canvas}`);

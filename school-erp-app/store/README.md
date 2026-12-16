@@ -127,8 +127,8 @@ which is exactly what the emulator was drawing. Now:
 | File | What it is |
 | --- | --- |
 | `res/mipmap-anydpi-v26/ic_launcher.xml` | the adaptive icon: background, foreground, monochrome |
-| `res/drawable/ic_launcher_background.xml` | the emerald gradient ground, the product's own `#03120C`–`#0C2E21` |
-| `res/mipmap-*/ic_launcher_foreground.png` | the mark at 108 dp, inside the 66 dp safe zone |
+| `res/drawable/ic_launcher_background.xml` | plain white, as the website's own icon (`public/icon-512.png`) |
+| `res/mipmap-*/ic_launcher_foreground.png` | the website's logo at 108 dp, inside the 66 dp safe circle |
 | `res/mipmap-*/ic_launcher_monochrome.png` | the silhouette Android 13+ themed icons tint |
 | `res/drawable{,-v21}/launch_background.xml` | **repointed** at `@mipmap/ic_launcher_foreground` |
 
@@ -137,7 +137,9 @@ That last one is not cosmetic. `launch_background.xml` drew
 resolves to the adaptive-icon XML, which `<bitmap>` cannot inflate. Left alone,
 the fix for the splash would have broken the window background it draws into.
 
-Regenerate the layers with `python3 tools/adaptive_icon.py`. Verified on an
+Regenerate every launcher icon, Android and iOS, with
+`node scripts/generate-launcher-icons.mjs` from `school-erp-app/`
+(`python3 tools/adaptive_icon.py` redraws the two adaptive layers alone). Verified on an
 API 35 device: the icon now fills the launcher's circle instead of sitting as a
 square inside it.
 
@@ -212,8 +214,9 @@ python3 tools/graphics.py      # icon-512.png + feature-graphic-1024x500.png
 python3 tools/frames.py        # the eight captioned phone screenshots
 ```
 
-Both read from `screenshots/raw/` and `mobile/assets/brand/mark.png`, and need
-Pillow. The captions are the `SHOTS` list at the top of `tools/frames.py`.
+Both draw the website's navy sign-in ground and read
+`school-erp-app/assets/brand/logo.png` (frames.py also reads
+`screenshots/raw/`), and need Pillow. The captions are the `SHOTS` list at the top of `tools/frames.py`.
 
 New captures come off a device or emulator with:
 

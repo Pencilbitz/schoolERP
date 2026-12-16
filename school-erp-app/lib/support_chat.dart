@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_state.dart';
+import 'brand.dart';
 import 'desk_data.dart' show deskMimeOf, deskSafeFileName;
 import 'theme.dart';
 
@@ -20,7 +21,7 @@ final _caption = RegExp(r'^📎 (Attachment|\d+ attachments)$');
 /* ==========================================================================
  * Chat with SchoolDemo support (0702).
  *
- * The same conversation the web's corner button opens: a ticket on EduOrbiq's
+ * The same conversation the web's corner button opens: a ticket on VisionBitz's
  * support desk, worked from the CRM. Everything goes through the four
  * `support_chat_*` functions, which answer only for the signed-in person and
  * never return the team's internal notes — so a parent and a teacher use the
@@ -289,9 +290,9 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
         backgroundColor: c.brandSolid,
         foregroundColor: Colors.white,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('SchoolDemo support', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          const Text('School ERP support', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           Text(
-            _live ? 'Chat ${_ticket?['reference'] ?? ''} · we usually reply within minutes' : 'EduOrbiq Technologies',
+            _live ? 'Chat ${_ticket?['reference'] ?? ''} · we usually reply within minutes' : kCompanyName,
             style: const TextStyle(fontSize: 12, color: Colors.white70),
           ),
         ]),
@@ -322,7 +323,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.ink)),
                             const SizedBox(height: 6),
                             Text(
-                              'Write to the SchoolDemo team. We can see which school you are from, so you need not explain.',
+                              'Write to the School ERP team. We can see which school you are from, so you need not explain.',
                               textAlign: TextAlign.center,
                               style: TextStyle(color: c.muted),
                             ),

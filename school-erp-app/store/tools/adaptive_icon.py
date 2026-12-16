@@ -12,12 +12,15 @@ from PIL import Image
 
 APP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # school-erp-app/
 RES = f"{APP}/android/app/src/main/res"
-MARK = f"{APP}/assets/brand/mark.png"
+MARK = f"{APP}/assets/brand/logo.png"  # the website's logo, copied byte for byte
 
 # 108dp foreground per density bucket.
 BUCKETS = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
-# The mark sits inside the 66dp safe zone: 66/108 = 0.611, trimmed for breathing room.
-SAFE = 0.58
+# The logo sits inside the 66dp safe circle: its farthest corner at 30% of
+# the canvas, which for this logo is a width of 0.527 (as
+# scripts/generate-launcher-icons.mjs measures it). That script is the one to
+# run; this keeps the same proportion for anyone who reaches for Python.
+SAFE = 0.527
 
 
 def layers():

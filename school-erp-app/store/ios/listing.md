@@ -114,7 +114,7 @@ Fee payments go through the payment gateway your school has configured. Card and
 PRIVACY
 The school owns its records. SchoolDemo holds them on the school's instruction, does not sell them, and does not use them for advertising. Data is stored in India.
 
-Made by EduOrbiq. Questions: https://www.schooldemo.com
+Made by VisionBitz. Questions: https://www.schooldemo.com
 
 Requires a school that uses SchoolDemo.
 ```

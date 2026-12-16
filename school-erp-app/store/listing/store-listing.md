@@ -90,7 +90,7 @@ PRIVACY
 The school owns its records. SchoolDemo holds them on the school's instruction, does not sell them, and does not use them for advertising. Data is stored in India.
 Privacy policy: https://www.schooldemo.com/privacy
 
-Made by EduOrbiq. Questions: eduorbiqtech@gmail.com
+Made by VisionBitz. Questions: eduorbiqtech@gmail.com
 
 Requires a school that uses SchoolDemo. Want to see it first? Tap "Explore with demo data" on the sign-in screen and the app runs on sample data, without a login.
 ```

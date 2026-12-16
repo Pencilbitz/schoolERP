@@ -11,8 +11,8 @@ import 'package:schooldemo_mobile/theme.dart';
 /// halves (`openAuthChallenge` reusing the school's OTP, `updateUser`) are not
 /// re-tested from the phone.
 void main() {
-  // The sign-in form sits under the brand lockup and the robot, so a phone-
-  // shaped surface keeps the buttons in view without scrolling the list.
+  // The sign-in form sits under the brand header, so a tall phone-shaped
+  // surface keeps the buttons in view without scrolling.
   Future<void> tall(WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(480, 1500));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -24,7 +24,7 @@ void main() {
     await tester.pump();
   }
 
-  // The robot bobs for ever, so nothing on this screen ever "settles".
+  // One frame after the tap is enough: the step changes in `setState`.
   Future<void> tap(WidgetTester tester, String label) async {
     await tester.tap(find.text(label));
     await tester.pump();
