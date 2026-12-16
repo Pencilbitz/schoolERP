@@ -107,10 +107,10 @@ export default async function LoginPage({
       <main className={styles.main}>
         <section className={styles.hero}>
           <Image
-            src="/brand/school-erp-students-blue.webp"
+            src="/brand/school-erp-students-white.webp"
             alt=""
-            width={1213}
-            height={1296}
+            width={1256}
+            height={1180}
             priority
             className={styles.students}
           />
