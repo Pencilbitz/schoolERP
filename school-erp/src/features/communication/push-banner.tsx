@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Bell, Loader2, X } from '@/components/icon-set';
 
 import { Button } from '@/components/ui/button';
+import { BRAND_COMPANY } from '@/lib/brand';
 import { firebaseWebConfig } from '@/lib/env';
 
 /**
@@ -135,7 +136,8 @@ export function PushBanner() {
         <span className="font-medium">Turn on notifications</span>
         <span className="text-muted-foreground">
           {' '}
-          to get chat messages and school updates on this device, even when SchoolDemo is closed.
+          to get chat messages and school updates on this device, even when {BRAND_COMPANY} is
+          closed.
         </span>
       </p>
       <div className="flex items-center gap-1">

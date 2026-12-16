@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { BRAND_COMPANY } from '@/lib/brand';
 import { firebaseWebConfig } from '@/lib/env';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
@@ -169,7 +170,7 @@ export function PermissionAsk() {
         <DialogHeader icon={Bell}>
           <DialogTitle>Allow notifications and location</DialogTitle>
           <DialogDescription>
-            So school updates reach this device, even when SchoolDemo is closed.
+            So school updates reach this device, even when {BRAND_COMPANY} is closed.
           </DialogDescription>
         </DialogHeader>
 
