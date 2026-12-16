@@ -425,8 +425,17 @@ const NOTICE_TICK: Omit<ChannelMeta, 'value'> & { value: 'notice' } = {
 
 type TickMeta = Omit<ChannelMeta, 'value'> & { value: CommunicationChannel };
 
+/*
+ * WhatsApp is not offered as a tick: the school chose not to send campaigns on
+ * it from this screen. It stays in `CHANNEL_META`, which the mailbox's filter
+ * and badges read, and the WhatsApp handling below is kept, so offering it
+ * again is deleting this filter.
+ */
 const CHANNELS: (TickMeta & { available: boolean })[] = [
-  ...CHANNEL_META.map((entry) => ({ ...entry, available: true })),
+  ...CHANNEL_META.filter((entry) => entry.value !== 'whatsapp').map((entry) => ({
+    ...entry,
+    available: true,
+  })),
   { ...NOTICE_TICK, available: true },
 ];
 
@@ -1952,7 +1961,7 @@ export function ComposeWizard({
               })}
             </ol>
             <p className="mt-2 text-xs leading-snug text-muted-foreground">
-              Stops at the first one that reaches them. WhatsApp only if you tick it.
+              Stops at the first one that reaches them.
             </p>
             {/* Said out loud, and with the way back, because leaving SMS out
                 is the sender's own decision and the only other sign of it is
@@ -2074,7 +2083,7 @@ export function ComposeWizard({
             <p className="mt-2 text-xs leading-snug text-muted-foreground">
               Everyone gets it by every way you tick. Two ticks means a parent on both is
               written to twice. The notice board is on its own — a notice is
-              put up, not sent, so it cannot be combined with the four that
+              put up, not sent, so it cannot be combined with the three that
               are.
             </p>
           </div>
