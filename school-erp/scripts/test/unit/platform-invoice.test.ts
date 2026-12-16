@@ -307,7 +307,7 @@ test('the seller mapper fills every field from nothing', () => {
   for (const [key, value] of Object.entries(seller)) {
     assert.notEqual(value, undefined, `${key} is undefined in the fallback seller`);
   }
-  assert.equal(seller.legalName, 'EduOrbiq Technologies');
+  assert.equal(seller.legalName, 'VisionBitz');
   assert.equal(seller.hsnSac, '998314');
   assert.equal(seller.currency, 'INR');
 });

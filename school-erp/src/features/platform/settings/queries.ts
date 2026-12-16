@@ -18,7 +18,7 @@ import type {
  */
 
 const FALLBACK: PlatformSettings = {
-  sellerLegalName: 'EduOrbiq Technologies',
+  sellerLegalName: 'VisionBitz',
   sellerGstin: null,
   sellerPan: null,
   sellerAddressLine1: null,

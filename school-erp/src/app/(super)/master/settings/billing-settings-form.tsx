@@ -281,7 +281,7 @@ export function BillingSettingsForm({ settings }: { settings: PlatformSettings }
               control={form.control}
               name="upiVpa"
               label="UPI ID"
-              placeholder="eduorbiq@hdfcbank"
+              placeholder="name@bank"
               description="Leave blank and the QR carries the invoice reference instead of a payment request."
             />
             <TextField
@@ -321,7 +321,7 @@ export function BillingSettingsForm({ settings }: { settings: PlatformSettings }
               name="invoiceNotes"
               label="Notes"
               rows={5}
-              placeholder="Cheques payable to EduOrbiq Technologies."
+              placeholder="Cheques payable to VisionBitz."
             />
           </div>
         </ConsolePanel>

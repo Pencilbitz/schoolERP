@@ -268,7 +268,7 @@ export function sellerFromSettings(
   } | null,
 ): BillingSeller {
   return {
-    legalName: settings?.seller_legal_name ?? 'EduOrbiq Technologies',
+    legalName: settings?.seller_legal_name ?? 'VisionBitz',
     gstin: settings?.seller_gstin ?? null,
     pan: settings?.seller_pan ?? null,
     homeStateCode: settings?.home_state_code ?? null,
