@@ -159,7 +159,7 @@ export function MenuSearch({
           <Search className="size-5" />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold tracking-tight">Search</span>
+          <span className="block truncate text-sm font-semibold tracking-tight">Quick Search</span>
           <span className="block truncate text-xs text-muted-foreground">
             Every page, and your school&apos;s records
           </span>

@@ -293,7 +293,7 @@ export function AppRail({
         <div className={cn('mt-3 shrink-0', !expanded && 'flex justify-center')}>
           <RailRow
             icon={Search}
-            label="Search"
+            label="Quick Search"
             expanded={expanded}
             active={false}
             open={open === 'search'}

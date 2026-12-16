@@ -218,33 +218,15 @@ export interface NavItem {
  * they get in (Transport), how the school talks to them (Chat, Communication),
  * and then what the office itself runs on.
  *
- * Most rows are named after the PLACE IN A SCHOOL where that work happens —
- * Fee Counter, Staff Room, Front Desk, Transport Yard — and no two share a
- * suffix. Two things go wrong without that. A menu of bare nouns (Fees, Staff,
- * Transport) reads as a list of TABLES, so people arrive expecting a table
- * rather than a desk with a dashboard, work queues and a dozen screens under
- * it. And one repeated suffix is no better: fifteen rows all ending in the same
- * word is fifteen rows whose distinguishing part the eye has to hunt for, which
- * is the same undifferentiated wall the tones exist to break up.
+ * Rows are named for what is behind them, in plain words: Admissions,
+ * Students, Attendance, Transport, Communication. Where a bare noun would be
+ * ambiguous the label says a little more — Fees & Payments and Payroll &
+ * Salary keep the two money modules apart, Exams & Results and Calendar &
+ * Events name both halves of what the module holds, and Staff Management is the
+ * module rather than a screen about staff inside another one. The chat keeps
+ * its own name, Chat Room, so it is not read as part of Communication.
  *
- * ── Where the metaphor is dropped ─────────────────────────────────────────
- * Five rows are named for the job instead, because the place name was not one
- * a clerk could resolve: a school has no room called a Command Centre, a
- * Broadcast Desk or a Control Panel, and Store Room and Exam Cell name rooms
- * that exist but not the work — a storekeeper looking for stock, and a teacher
- * looking for marks, were reading past them. Dashboard, SMS & Notices,
- * Settings, Inventory Store and Examinations say what is behind the row. The
- * rule the paragraph above protects still holds: no two of the sixteen share a
- * suffix, and none collides with a screen inside another module.
- *
- * The names are also what keep the modules apart from screens INSIDE other
- * modules that share their noun. Admission has its own fee screens, and
- * "Admission Fee Receipts" sitting under a module called "Fees" reads as the
- * same thing twice; under "Fee Counter" it does not. Same for Communication's
- * chat and the Chat Room, and for Staff's payroll link and the Payroll Office.
- *
- * It gives the second level something to be, too: the row is the place, the
- * submenu is the work done there.
+ * The row names the module; the submenu names the work done there.
  */
 export const PRIMARY_NAV: NavItem[] = [
   {
@@ -259,7 +241,7 @@ export const PRIMARY_NAV: NavItem[] = [
   },
   {
     href: '/admission',
-    label: 'Admission Desk',
+    label: 'Admissions',
     icon: BookOpenCheck,
     page: 'admissions',
     group: 'people',
@@ -268,7 +250,7 @@ export const PRIMARY_NAV: NavItem[] = [
   },
   {
     href: '/students',
-    label: 'Student Hub',
+    label: 'Students',
     icon: Users,
     page: 'students',
     group: 'people',
@@ -277,7 +259,7 @@ export const PRIMARY_NAV: NavItem[] = [
   },
   {
     href: '/staff',
-    label: 'Staff Room',
+    label: 'Staff Management',
     icon: BadgeCheck,
     page: 'staff',
     group: 'people',
@@ -295,7 +277,7 @@ export const PRIMARY_NAV: NavItem[] = [
    */
   {
     href: '/attendance',
-    label: 'Attendance Register',
+    label: 'Attendance',
     icon: ClipboardList,
     page: 'attendance',
     group: 'daily',
@@ -304,7 +286,7 @@ export const PRIMARY_NAV: NavItem[] = [
   },
   {
     href: '/exams',
-    label: 'Examinations',
+    label: 'Exams & Results',
     icon: GraduationCap,
     page: 'exams',
     group: 'academics',
@@ -339,7 +321,7 @@ export const PRIMARY_NAV: NavItem[] = [
      * does not honour.
      */
     href: '/academics/calendar',
-    label: 'School Calendar',
+    label: 'Calendar & Events',
     icon: CalendarDays,
     page: 'timetable',
     group: 'academics',
@@ -347,7 +329,7 @@ export const PRIMARY_NAV: NavItem[] = [
   },
   {
     href: '/fees',
-    label: 'Fee Counter',
+    label: 'Fees & Payments',
     icon: Banknote,
     page: 'fees',
     group: 'money',
@@ -356,7 +338,7 @@ export const PRIMARY_NAV: NavItem[] = [
   },
   {
     href: '/transport',
-    label: 'Transport Yard',
+    label: 'Transport',
     icon: Bus,
     page: 'transport',
     group: 'operations',
@@ -372,7 +354,7 @@ export const PRIMARY_NAV: NavItem[] = [
   },
   {
     href: '/communication',
-    label: 'SMS & Notices',
+    label: 'Communication',
     icon: Megaphone,
     page: 'communication',
     group: 'daily',
@@ -384,8 +366,8 @@ export const PRIMARY_NAV: NavItem[] = [
     // without this entry those five destinations were reachable only through a
     // single link buried in Staff.
     href: '/payroll',
-    label: 'Payroll Office',
-    // Wallet, not Banknote: Fee Counter already wears the banknote, and with
+    label: 'Payroll & Salary',
+    // Wallet, not Banknote: Fees & Payments already wears the banknote, and with
     // the 3D renders gone the glyph is the only thing telling the two apart.
     icon: Wallet,
     page: 'payroll',
@@ -582,7 +564,7 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
         // grant decides what the readiness list can READ and what any of it can
         // save; `settings` decides who is offered a Control Panel screen at
         // all, and widening that would put this row in every teacher's sidebar.
-        // Same signpost the Admission desk carries, for the same reason: the
+        // Same signpost Admissions carries, for the same reason: the
         // desk names the setup it depends on rather than making the clerk go
         // hunting through Settings for the word 'student'.
         { href: '/settings/students', label: 'Student Settings', page: 'settings', icon: Settings, tone: 'neutral' },
@@ -1005,7 +987,7 @@ export const MODULE_SECTIONS: Record<string, NavSection[]> = {
         // 'staff' because that is what the route now requires: it stopped
         // being a tile grid and is the setup workspace itself, whose readiness
         // reads the staff tables RLS scopes to that resource. The same
-        // signpost the Student Hub and the Admission desk carry, for the same
+        // signpost Students and Admissions carry, for the same
         // reason — the desk names the setup it depends on rather than making
         // somebody hunt through Settings for the word 'staff'.
         { href: '/settings/staff', label: 'Staff Settings', page: 'settings', icon: Settings, tone: 'neutral' },
