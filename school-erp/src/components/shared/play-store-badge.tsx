@@ -20,7 +20,7 @@ export function PlayStoreBadge({ className }: { className?: string }) {
       href={PLAY_STORE_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Get the SchoolDemo app on Google Play"
+      aria-label="Get the VisionBitz app on Google Play"
       className={cn(
         'inline-flex h-12 shrink-0 items-center gap-2.5 rounded-xl whitespace-nowrap border border-white/20 bg-black px-4 text-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] transition hover:-translate-y-0.5 hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-lilac focus-visible:outline-none',
         className,

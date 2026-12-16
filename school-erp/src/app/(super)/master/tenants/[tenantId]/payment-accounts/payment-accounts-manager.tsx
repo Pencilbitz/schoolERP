@@ -346,7 +346,7 @@ function AccountDialog({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="own">The school&rsquo;s own API keys</SelectItem>
-                  <SelectItem value="partner">SchoolDemo partner key</SelectItem>
+                  <SelectItem value="partner">VisionBitz partner key</SelectItem>
                 </SelectContent>
               </Select>
             </div>

@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { ApproversWorkspace } from '@/features/procurement/components/ApproversWorkspace';
 
 export const metadata = {
-  title: 'Approver Settings | SchoolDemo',
+  title: 'Approver Settings | VisionBitz',
 };
 
 export default async function ApproversPage() {

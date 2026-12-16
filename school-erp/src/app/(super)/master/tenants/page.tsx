@@ -121,7 +121,7 @@ export default async function TenantsPage({ searchParams }: PageProps) {
       <ConsolePageHeader
         module="tenants"
         title="Schools"
-        description="Every school using SchoolDemo. Open one to see its plan, its usage and its settings."
+        description="Every school using VisionBitz. Open one to see its plan, its usage and its settings."
       />
 
       <StatStrip items={stats} module="tenants" />

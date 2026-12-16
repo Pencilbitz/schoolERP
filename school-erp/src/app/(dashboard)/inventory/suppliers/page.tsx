@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { SupplierWorkspace } from '@/features/suppliers/components/SupplierWorkspace';
 
 export const metadata = {
-  title: 'Supplier Details | SchoolDemo',
+  title: 'Supplier Details | VisionBitz',
 };
 
 export default async function SuppliersPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {

@@ -315,10 +315,10 @@ test('after a quiet spell the menu is shown again', async () => {
   assert.deepEqual((await chat(busy, ['and one more thing'])).said, [], 'mid-conversation: no menu');
 });
 
-test('SchoolDemo support: a ticket on our desk with who is asking, then their messages', async () => {
+test('VisionBitz support: a ticket on our desk with who is asking, then their messages', async () => {
   const db = fakeDb();
   const { said } = await chat(db, ['hi', '4', 'I cannot sign in to the app', 'It says wrong password']);
-  assert.match(said[1], /talking to the SchoolDemo support team\* \(VisionBitz\)\.\nYour request number: \*SR-T-0001\*/);
+  assert.match(said[1], /talking to the VisionBitz support team\*\.\nYour request number: \*SR-T-0001\*/);
   assert.equal(said.length, 2, 'the parent\'s messages are for the team: nothing answers them automatically');
 
   const [ticket] = db.tables.platform_support_tickets;
@@ -337,7 +337,7 @@ test('SchoolDemo support: a ticket on our desk with who is asking, then their me
 
   // Asking again carries on with the same open ticket; MENU leaves.
   const again = await chat(db, ['menu', 'support']);
-  assert.match(again.said[1], /You are talking to the SchoolDemo support team/);
+  assert.match(again.said[1], /You are talking to the VisionBitz support team/);
   assert.equal(db.tables.platform_support_tickets.length, 1);
 });
 

@@ -24,7 +24,7 @@ export async function StaffAccessBanner({ schoolName }: { schoolName: string }) 
     >
       {write ? <PencilLine className="size-4 shrink-0" aria-hidden /> : <Eye className="size-4 shrink-0" aria-hidden />}
       <span className="min-w-0 flex-1">
-        <strong className="font-medium">SchoolDemo team:</strong>{' '}
+        <strong className="font-medium">VisionBitz team:</strong>{' '}
         {write
           ? `you can view and edit ${schoolName}. Changes are saved under your name.`
           : `you are viewing ${schoolName} in read-only mode. Changes will not be saved.`}

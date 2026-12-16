@@ -531,7 +531,7 @@ export const ANSWER_UNUSABLE: Record<
 > = {
   updated: {
     staff: {
-      title: 'SchoolDemo has been updated',
+      title: 'VisionBitz has been updated',
       body: 'This page was opened before the update, so the server did not recognise the request. Nothing was saved.',
       next: 'Reload the page, then repeat the last step.',
     },

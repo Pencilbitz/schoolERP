@@ -50,7 +50,7 @@ export const SITE_ORIGIN = new URL(SITE_URL);
 /** The host a crawler must have asked for to be reading the canonical copy. */
 export const SITE_HOST = SITE_ORIGIN.host;
 
-export const SITE_NAME = 'SchoolDemo';
+export const SITE_NAME = BRAND_COMPANY;
 
 /** The company, which structured data asks for by name. See `BRAND_COMPANY`. */
 export const SITE_PUBLISHER = BRAND_COMPANY;
@@ -72,7 +72,7 @@ export const OG_IMAGE = {
   url: '/og.png',
   width: 1200,
   height: 630,
-  alt: 'SchoolDemo — smarter schools, one intelligent ecosystem.',
+  alt: 'VisionBitz — smarter schools, one intelligent ecosystem.',
 } as const;
 
 /**

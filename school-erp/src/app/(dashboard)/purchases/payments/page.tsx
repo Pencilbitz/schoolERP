@@ -3,7 +3,7 @@ import { requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { PaymentsWorkspace } from '@/features/purchases/PaymentsWorkspace';
 
-export const metadata: Metadata = { title: 'Supplier Payments | SchoolDemo' };
+export const metadata: Metadata = { title: 'Supplier Payments | VisionBitz' };
 
 export default async function PaymentsPage({
   searchParams,

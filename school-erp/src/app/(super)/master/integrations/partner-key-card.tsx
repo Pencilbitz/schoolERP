@@ -88,8 +88,8 @@ export function PartnerKeyCard({ partner }: { partner: PartnerKeyView }) {
           </div>
         </div>
         <CardDescription>
-          SchoolDemo&rsquo;s partner credentials. A school&rsquo;s payment account set to
-          &ldquo;SchoolDemo partner key&rdquo; uses these, with that school&rsquo;s own Razorpay
+          VisionBitz&rsquo;s partner credentials. A school&rsquo;s payment account set to
+          &ldquo;VisionBitz partner key&rdquo; uses these, with that school&rsquo;s own Razorpay
           account id, so the money settles to the school. Webhook URL for the partner dashboard:
           https://www.schooldemo.com/api/payments/razorpay
         </CardDescription>

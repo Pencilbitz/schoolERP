@@ -87,7 +87,7 @@ export function AuthFooter({ className, end }: { className?: string; end?: React
           dropped, so the footer does not eat the height the form needs. */}
       <div className="group/footer flex flex-col items-center justify-between gap-2 border-t border-border pt-[var(--auth-gap)] text-xs text-muted-foreground sm:flex-row has-[[data-app-badge]]:flex-row">
         <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-          <span>© {new Date().getFullYear()} SchoolDemo</span>
+          <span>© {new Date().getFullYear()} VisionBitz</span>
           <span aria-hidden className="hidden h-3 w-px bg-border sm:inline-block" />
           <span>
             Powered by <span className="font-semibold text-foreground">{BRAND_COMPANY}</span>

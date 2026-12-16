@@ -52,7 +52,7 @@ answer to its question when the form opens.
 **Intended audience** (240)
 
 ```
-Schools in India: parents and guardians, teachers and school office staff. The app is the mobile side of the SchoolDemo school platform. The school creates the accounts, and parents and staff sign in with the login their school gives them.
+Schools in India: parents and guardians, teachers and school office staff. The app is the mobile side of the VisionBitz school platform. The school creates the accounts, and parents and staff sign in with the login their school gives them.
 ```
 
 **How the app provides value to users** (276)

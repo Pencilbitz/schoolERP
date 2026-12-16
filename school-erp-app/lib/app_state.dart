@@ -5872,7 +5872,7 @@ class AppState extends ChangeNotifier {
         'p_email': email,
         'p_status': status,
         'p_reason': reason,
-        'p_user_agent': Platform.isIOS ? 'SchoolDemo iOS app' : 'SchoolDemo Android app',
+        'p_user_agent': Platform.isIOS ? 'VisionBitz iOS app' : 'VisionBitz Android app',
       });
     } catch (e) {
       debugPrint('record_login failed: $e');

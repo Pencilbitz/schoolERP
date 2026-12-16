@@ -37,7 +37,7 @@ export async function enterSchoolAsStaff(
       .eq('id', userId)
       .maybeSingle();
     const accountRole: string | undefined = profile?.role;
-    if (accountRole !== INTERNAL_STAFF_ROLE) return fail('This page is for the SchoolDemo team.');
+    if (accountRole !== INTERNAL_STAFF_ROLE) return fail('This page is for the VisionBitz team.');
 
     const admin = createAdminClient();
     const { data: mode, error } = await admin.rpc('enter_school_as_internal_staff', {

@@ -31,7 +31,7 @@ import { isSendableWhatsappProvider, sendWhatsapp as sendViaProvider } from '@/l
  *     saying so (`closed`, by the dispatch sweep); the next message starts
  *     afresh.
  *
- * Every automatic message greets the parent as SchoolDemo, by VisionBitz
+ * Every automatic message greets the parent as VisionBitz
  * (`BRAND_COMPANY`) — the number is shared, so no school's name is ours to use
  * until the parent's school is known.
  *
@@ -245,10 +245,10 @@ export function parseChoice<T extends { id: string; name: string }>(
 /* -------------------------------------------------------------------------- */
 
 /** Who is speaking, on every automatic message. */
-export const ROUTING_PRODUCT = 'SchoolDemo';
+export const ROUTING_PRODUCT = BRAND_COMPANY;
 export const ROUTING_COMPANY = BRAND_COMPANY;
-const SIGN_OFF = `\n\n— *${ROUTING_PRODUCT}* by ${ROUTING_COMPANY}`;
-const GREETING = `Hello! 👋 Welcome to *${ROUTING_PRODUCT}* — the school app by ${ROUTING_COMPANY}.`;
+const SIGN_OFF = `\n\n— *${ROUTING_PRODUCT}*`;
+const GREETING = `Hello! 👋 Welcome to *${ROUTING_PRODUCT}* — the school app.`;
 
 /** 1️⃣ 2️⃣ … for a numbered list; plain "10." past nine. */
 export function numberIcon(index: number): string {

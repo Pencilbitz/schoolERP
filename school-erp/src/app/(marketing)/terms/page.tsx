@@ -8,9 +8,9 @@ import { Clause, LegalPage, Points } from '../legal';
 
 export const metadata: Metadata = publicPageMetadata({
   path: '/terms',
-  title: 'Terms of service · SchoolDemo',
+  title: 'Terms of service · VisionBitz',
   description:
-    "Read the rules for using SchoolDemo, sending school messages and paying for the service.",
+    "Read the rules for using VisionBitz, sending school messages and paying for the service.",
 });
 
 /**
@@ -29,7 +29,7 @@ export default function TermsPage() {
       updated="18 September 2026"
       intro={
         <p>
-          These terms govern the use of SchoolDemo, operated by {COMPANY}. They are between us and
+          These terms govern the use of the {COMPANY} platform. They are between us and
           the school that holds the subscription. Staff and parents use the platform under the
           school&apos;s account, and these terms apply to them through it.
         </p>
@@ -37,7 +37,7 @@ export default function TermsPage() {
     >
       <Clause heading="1. The service">
         <p>
-          Schools use SchoolDemo online for admissions, attendance, fees, exams, buses, library records and messages. Parents can use it to see school updates. We update the service regularly.
+          Schools use VisionBitz online for admissions, attendance, fees, exams, buses, library records and messages. Parents can use it to see school updates. We update the service regularly.
         </p>
         <p>
           There is no public sign-up. A school is onboarded by {COMPANY}, and accounts exist only for
@@ -71,7 +71,7 @@ export default function TermsPage() {
 
       <Clause heading="4. Rules for school messages">
         <p>
-          Schools use SchoolDemo to send email and SMS. Follow these rules so all schools can keep sending messages.
+          Schools use VisionBitz to send email and SMS. Follow these rules so all schools can keep sending messages.
         </p>
         <Points>
           <li>
@@ -101,10 +101,10 @@ export default function TermsPage() {
         </p>
       </Clause>
 
-      <Clause heading="5. Other rules for using SchoolDemo">
+      <Clause heading="5. Other rules for using VisionBitz">
         <Points>
           <li>
-            Follow the law when using SchoolDemo. Store only material you have the right to store.
+            Follow the law when using VisionBitz. Store only material you have the right to store.
           </li>
           <li>
             Do not try to open another school&apos;s records, test the service for weaknesses without our written permission, or stop it from working.
@@ -123,7 +123,7 @@ export default function TermsPage() {
 
       <Clause heading="7. When the service may be unavailable">
         <p>
-          We try to keep SchoolDemo working at all times. We tell schools about planned work when we can. It may stop for a time if there is a fault, if a provider has a problem or if something outside our control happens.
+          We try to keep VisionBitz working at all times. We tell schools about planned work when we can. It may stop for a time if there is a fault, if a provider has a problem or if something outside our control happens.
         </p>
       </Clause>
 

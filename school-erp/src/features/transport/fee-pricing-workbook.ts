@@ -98,7 +98,7 @@ export const PRICING_XLSX =
 
 export async function buildPricingWorkbook(workspace: PricingWorkspace): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolDemo';
+  workbook.creator = 'VisionBitz';
   workbook.created = new Date();
 
   const headers = pricingHeaders(workspace.installments);

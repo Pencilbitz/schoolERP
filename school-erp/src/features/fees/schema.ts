@@ -697,7 +697,7 @@ export const paymentGatewaySchema = z.object({
 }).superRefine((value, ctx) => {
   if (value.connection === 'partner') {
     if (value.provider !== 'razorpay') {
-      ctx.addIssue({ code: 'custom', path: ['connection'], message: 'The SchoolDemo partner key is for Razorpay accounts only.' });
+      ctx.addIssue({ code: 'custom', path: ['connection'], message: 'The VisionBitz partner key is for Razorpay accounts only.' });
     }
     if (!value.account_id || !/^acc_[A-Za-z0-9]{6,32}$/.test(value.account_id)) {
       ctx.addIssue({ code: 'custom', path: ['account_id'], message: 'Enter the school\u2019s Razorpay account id — it starts with acc_.' });

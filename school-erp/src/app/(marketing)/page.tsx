@@ -70,7 +70,7 @@ import {
  * Kept to 46 characters so Google does not truncate it: the cut is around 60
  * on desktop and shorter on mobile, and the brand must survive it.
  */
-const TITLE = "School ERP & Management Platform | SchoolDemo";
+const TITLE = "School ERP & Management Platform | VisionBitz";
 
 /**
  * ~150 characters, because the snippet is cut near 155 and a sentence that
@@ -79,7 +79,7 @@ const TITLE = "School ERP & Management Platform | SchoolDemo";
  * app", not "powerful" or "seamless".
  */
 const DESCRIPTION =
-  "Manage admissions, attendance, fees, exams, school buses and staff pay in one place. Parents can use the SchoolDemo app.";
+  "Manage admissions, attendance, fees, exams, school buses and staff pay in one place. Parents can use the VisionBitz app.";
 
 /**
  * The terms this page answers, taken from what schools actually search for in
@@ -390,7 +390,7 @@ function Hero() {
             <BrowserFrame
               priority
               src="/marketing/app-dashboard.png"
-              alt="The SchoolDemo dashboard for a school. It shows the academic year, students on the roll, the class count, the administrator's own attendance for the month, and the school's coming calendar events."
+              alt="The VisionBitz dashboard for a school. It shows the academic year, students on the roll, the class count, the administrator's own attendance for the month, and the school's coming calendar events."
               address="schooldemo.com/dashboard"
               sizes="(min-width: 1280px) 68rem, (min-width: 640px) 92vw, 100vw"
               className="relative origin-top [transform:rotateX(2deg)]"
@@ -585,7 +585,7 @@ function Showcase() {
           }
         >
           <p>
-            {"See what staff can do on eight SchoolDemo screens. Some pictures show how the screens look on a phone."}
+            {"See what staff can do on eight VisionBitz screens. Some pictures show how the screens look on a phone."}
           </p>
         </SectionHead>
       </Container>
@@ -760,12 +760,12 @@ function Portal() {
             <div className="flex min-w-0 justify-center gap-4 lg:justify-end">
               <PhoneFrame
                 src="/marketing/phone-home.png"
-                alt="The SchoolDemo parent app home screen on a phone. The child's name and class, today's attendance, fees due and the bus. Then tiles for attendance, exams, fees, library, leave, notices, messages and chat."
+                alt="The VisionBitz parent app home screen on a phone. The child's name and class, today's attendance, fees due and the bus. Then tiles for attendance, exams, fees, library, leave, notices, messages and chat."
                 className="w-[34vw] max-w-44 translate-y-4 sm:w-44 lg:w-48"
               />
               <PhoneFrame
                 src="/marketing/phone-fees.png"
-                alt="The fees screen of the SchoolDemo parent app. The amount chosen to pay, a button to pay online, and the fee lines it is made of, each with its due date and concession."
+                alt="The fees screen of the VisionBitz parent app. The amount chosen to pay, a button to pay online, and the fee lines it is made of, each with its due date and concession."
                 className="w-[34vw] max-w-44 sm:w-44 lg:w-48"
               />
             </div>
@@ -774,7 +774,7 @@ function Portal() {
           <div className="relative mt-12">
             <BrowserFrame
               src="/marketing/portal-home.png"
-              alt="The SchoolDemo parent portal on a laptop. A greeting for the parent, the child's class and admission number, tiles for every part of the portal, and panels for attendance, fees and coming school events."
+              alt="The VisionBitz parent portal on a laptop. A greeting for the parent, the child's class and admission number, tiles for every part of the portal, and panels for attendance, fees and coming school events."
               address="schooldemo.com/parent"
               sizes="(min-width: 1280px) 64rem, (min-width: 640px) 90vw, 100vw"
             />
@@ -906,7 +906,7 @@ function Isolation() {
           }
         >
           <p>
-            SchoolDemo keeps your school&apos;s records secured.
+            VisionBitz keeps your school&apos;s records secured.
           </p>
         </SectionHead>
 
@@ -982,7 +982,7 @@ function Founders() {
           }
         >
           <p>
-            SchoolDemo is built and run by {COMPANY}. The founders show you how to use SchoolDemo. They also answer your emails.
+            {COMPANY} builds and runs the platform. The founders show you how to use it. They also answer your emails.
           </p>
         </SectionHead>
 
@@ -1223,7 +1223,7 @@ function Close() {
             </h2>
             <p className="mt-4 text-base leading-relaxed text-pretty text-slate-600">
               Tell us how many students you have. Tell us your school board and what you use for school work now.
-              {` We will show you how to use SchoolDemo and help you get started.`}
+              {` We will show you how to use VisionBitz and help you get started.`}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -1237,7 +1237,7 @@ function Close() {
             </div>
 
             <p className="mt-6 text-xs leading-relaxed text-slate-500">
-              SchoolDemo is built and run by {COMPANY}. Parents, ask your school office first if you need help with your child&apos;s details. The office can fix the record.
+              {COMPANY} builds and runs the platform. Parents, ask your school office first if you need help with your child&apos;s details. The office can fix the record.
             </p>
           </div>
         </div>
@@ -1619,7 +1619,7 @@ const PORTAL_POINTS = [
 const FOUNDER_PROMISES = [
   'A founder runs your demo',
   `${COMPANY} sets your school up`,
-  "Built by the SchoolDemo team",
+  "Built by the VisionBitz team",
 ] as const;
 
 /** What keeps one school's record out of another's. */
@@ -1637,7 +1637,7 @@ const GUARANTEES = [
   {
     icon: Users,
     title: 'Parents see only their children',
-    body: "Parents can see only their own children's details. This also works when the children go to different schools that use SchoolDemo.",
+    body: "Parents can see only their own children's details. This also works when the children go to different schools that use VisionBitz.",
   },
 ] as const;
 
@@ -1673,7 +1673,7 @@ const STRUCTURED_DATA = {
       '@id': `${SITE_URL}/#organization`,
       name: SITE_PUBLISHER,
       url: `${SITE_URL}/`,
-      description: `${SITE_PUBLISHER} builds and operates SchoolDemo, a school management platform used by schools.`,
+      description: `${SITE_PUBLISHER} builds and operates a school management platform used by schools.`,
       email: CONTACT_EMAIL,
       /*
         Was `{ '@type': 'Country', name: 'India' }`. Narrowing the served area
@@ -1718,7 +1718,7 @@ const STRUCTURED_DATA = {
         `WebApplication` — schema.org's own subtype of SoftwareApplication, and
         the exact one for a product used in a browser. Google reads it for the
         same app rich result, and it keeps the word "software" out of the page
-        source entirely (house rule: SchoolDemo is a platform).
+        source entirely (house rule: VisionBitz is a platform).
       */
       '@type': 'WebApplication',
       '@id': `${SITE_URL}/#platform`,

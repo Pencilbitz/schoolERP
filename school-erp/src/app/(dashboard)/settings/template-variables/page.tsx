@@ -34,7 +34,7 @@ export default async function TemplateVariablesPage() {
     <>
       <PageHeader
         title="Template variables"
-        description="See the print codes you can use on letters, receipts, certificates and forms. When you print, SchoolDemo replaces each code with the correct detail."
+        description="See the print codes you can use on letters, receipts, certificates and forms. When you print, VisionBitz replaces each code with the correct detail."
         breadcrumbs={[{ label: 'Settings', href: '/settings' }, { label: 'Template variables' }]}
       />
 

@@ -142,7 +142,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         <Container className="flex h-16 items-center justify-between gap-3 lg:grid lg:h-[4.5rem] lg:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/"
-            aria-label="SchoolDemo home"
+            aria-label="VisionBitz home"
             className="w-fit shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac"
           >
             <BrandLockup
@@ -368,7 +368,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
 
           <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-slate-900/[0.07] pt-6 text-xs text-slate-500 sm:flex-row">
             <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-              <span>© {new Date().getFullYear()} SchoolDemo</span>
+              <span>© {new Date().getFullYear()} VisionBitz</span>
               <span aria-hidden className="hidden h-3 w-px bg-slate-900/15 sm:inline-block" />
               <span>
                 Powered by <span className="font-semibold text-lilac-deep">{COMPANY}</span>

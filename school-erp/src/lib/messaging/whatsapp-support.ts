@@ -23,11 +23,11 @@ import { ROUTING_COMPANY, ROUTING_PRODUCT, sharedWhatsappAccount } from '@/lib/m
 type Admin = ReturnType<typeof createAdminClient>;
 
 const WINDOW_MS = 24 * 60 * 60 * 1000 - 60_000;
-const SIGN_OFF = `\n\n— *${ROUTING_PRODUCT}* Support, ${ROUTING_COMPANY}`;
+const SIGN_OFF = `\n\n— *${ROUTING_PRODUCT}* Support`;
 
 export const SUPPORT_TEXT = {
   connected: (reference: string | null) =>
-    `🛟 *You are now talking to the ${ROUTING_PRODUCT} support team* (${ROUTING_COMPANY}).${reference ? `\nYour request number: *${reference}*` : ''}\n\n👉 Please tell us the problem — for example: cannot log in, the app is not opening, or something is not working.\n\nOur team will reply to you here. Type *MENU* to go back to your school.`,
+    `🛟 *You are now talking to the ${ROUTING_PRODUCT} support team*.${reference ? `\nYour request number: *${reference}*` : ''}\n\n👉 Please tell us the problem — for example: cannot log in, the app is not opening, or something is not working.\n\nOur team will reply to you here. Type *MENU* to go back to your school.`,
   resumed: (reference: string | null) =>
     `🛟 You are talking to the ${ROUTING_PRODUCT} support team${reference ? ` (request *${reference}*)` : ''}.\n👉 Please type your message. Our team will reply here.\n\nType *MENU* to go back to your school.`,
   reply: (author: string | null, body: string) =>
@@ -94,7 +94,7 @@ export async function openSupportChat(
     ].join('\n'),
     is_internal: true,
     from_school: false,
-    author_name: 'SchoolDemo WhatsApp',
+    author_name: 'VisionBitz WhatsApp',
     // A note to ourselves is not news for the CRM's bell; the parent's first
     // message is.
     crm_notified_at: new Date().toISOString(),
@@ -278,7 +278,7 @@ export async function takeRating(
       body: `Rated ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)} (${rating}/5) on WhatsApp`,
       is_internal: true,
       from_school: false,
-      author_name: 'SchoolDemo WhatsApp',
+      author_name: 'VisionBitz WhatsApp',
       crm_notified_at: now.toISOString(),
     });
     return RATING_TEXT.thanks(rating);
@@ -292,7 +292,7 @@ export async function takeRating(
       body: `Feedback on WhatsApp: “${text.slice(0, 2000)}”`,
       is_internal: true,
       from_school: false,
-      author_name: 'SchoolDemo WhatsApp',
+      author_name: 'VisionBitz WhatsApp',
       crm_notified_at: now.toISOString(),
     });
     return RATING_TEXT.noted;

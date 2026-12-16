@@ -1,4 +1,4 @@
-# App Store submission pack — SchoolDemo (iOS)
+# App Store submission pack — VisionBitz (iOS)
 
 Prepared 10 December 2026 for **1.0.4 (5)**, the same build number as the Play
 release. Companion to the Play pack in `../README.md`.
@@ -17,7 +17,7 @@ store/ios/
 Runner.app 105 MB. Changes made for iOS in this pass:
 
 - `Info.plist`: `ITSAppUsesNonExemptEncryption = NO`; `UIBackgroundModes` →
-  `remote-notification`; `CFBundleName` → `SchoolDemo` (was the 18-char
+  `remote-notification`; `CFBundleName` → `VisionBitz` (was the 18-char
   package name).
 - `Runner.entitlements` (new) with `aps-environment`, wired into all three
   Runner build configurations.

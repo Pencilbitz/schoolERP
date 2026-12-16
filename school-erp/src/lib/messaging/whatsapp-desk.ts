@@ -8,7 +8,6 @@ import {
   linkedSchools,
   numberIcon,
   numberVariants,
-  ROUTING_COMPANY,
   ROUTING_PRODUCT,
   type LinkRole,
 } from '@/lib/messaging/whatsapp-routing';
@@ -121,7 +120,7 @@ interface Draft {
   subject?: string;
 }
 
-const SIGN_OFF = `\n\n— *${ROUTING_PRODUCT}* by ${ROUTING_COMPANY}`;
+const SIGN_OFF = `\n\n— *${ROUTING_PRODUCT}*`;
 const numbered = (options: readonly Option[]) =>
   options.map((option, index) => `${numberIcon(index)} ${option.name}`).join('\n');
 const REPLY_NUMBER = '👉 Reply with the number.';

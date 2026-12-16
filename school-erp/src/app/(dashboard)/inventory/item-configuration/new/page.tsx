@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { ItemDetailsForm } from '@/features/inventory/components/items/ItemDetailsForm';
 
 export const metadata = {
-  title: 'Create Item/Service | SchoolDemo',
+  title: 'Create Item/Service | VisionBitz',
 };
 
 export default async function CreateItemPage() {

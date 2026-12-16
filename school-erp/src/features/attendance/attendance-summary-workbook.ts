@@ -27,7 +27,7 @@ export async function buildAttendanceSummaryWorkbook(input: {
   const { schoolName, monthLabel, students } = input;
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolDemo';
+  workbook.creator = 'VisionBitz';
   const sheet = workbook.addWorksheet('Attendance', {
     views: [{ state: 'frozen', ySplit: 2 }],
   });

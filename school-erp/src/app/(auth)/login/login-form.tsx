@@ -258,8 +258,8 @@ const SIGN_IN_NOTICES: Record<string, string> = {
   oauth: 'That sign-in did not complete. Please try again.',
   // 0707: a company Google account the CRM has not added, or has turned off.
   staff_not_listed:
-    'Your SchoolDemo account is not on the team access list yet. Ask your manager to add you in the CRM.',
-  staff_blocked: 'Your SchoolDemo team access has been turned off. Ask your manager in the CRM.',
+    'Your VisionBitz account is not on the team access list yet. Ask your manager to add you in the CRM.',
+  staff_blocked: 'Your VisionBitz team access has been turned off. Ask your manager in the CRM.',
 };
 
 export function SignInNotice({ reason }: { reason: string }) {

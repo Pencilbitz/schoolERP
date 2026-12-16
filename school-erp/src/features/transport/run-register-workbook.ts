@@ -92,7 +92,7 @@ export async function buildRegisterTemplate(options: {
   );
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolDemo';
+  workbook.creator = 'VisionBitz';
   const sheet = workbook.addWorksheet(SHEET, { views: [{ state: 'frozen', ySplit: HEADER_ROW }] });
 
   sheet.getCell('A1').value = `Bus register — ${RUN_KIND_LABEL[options.kind]} — ${options.date}`;

@@ -11,16 +11,16 @@ Default language: **English (India) — en-IN**.
 ## App name  [30]
 
 ```
-SchoolDemo
+VisionBitz
 ```
 
 An alternative if the listing needs the extra discovery words — it still fits,
-but the launcher label, the icon and the splash all say `SchoolDemo`, and a
+but the launcher label, the icon and the splash all say `VisionBitz`, and a
 store name that differs from the installed name is the thing users report as
 "wrong app":
 
 ```
-SchoolDemo — Parent & Staff
+VisionBitz — Parent & Staff
 ```
 
 ## Short description  [80]
@@ -42,12 +42,12 @@ Your child's fees, attendance, results and bus — and a line to the teacher.
 ## Full description  [4000]
 
 ```
-SchoolDemo is a complete school ERP in one app — for parents and for every member of staff. Fees, attendance, results, transport, admissions, leave, tasks, notices and chat all run on the same records as your school's SchoolDemo web portal, so what the office enters is what you see.
+VisionBitz is a complete school ERP in one app — for parents and for every member of staff. Fees, attendance, results, transport, admissions, leave, tasks, notices and chat all run on the same records as your school's VisionBitz web portal, so what the office enters is what you see.
 
 Your school issues the login. There is nothing to set up.
 
 HOW IT WORKS
-1. The school runs SchoolDemo and creates your account.
+1. The school runs VisionBitz and creates your account.
 2. First sign-in: enter your mobile number, the one-time code from your school, then set your own password.
 3. If your number is linked to more than one school, pick the school. A parent who also teaches picks a workspace — Parent or Staff — and both stay signed in.
 4. The home screen shows only the modules your school has switched on and your role allows.
@@ -78,21 +78,21 @@ FOR STAFF
 • Admissions — the admission desk, enquiry to admission, with papers and prints.
 • Transport — bus attendance by run; swap a bus, driver or attendant for a day, a range or for good.
 • Front desk, communication, library and payroll — as far as your permissions allow.
-• Chat and support — message parents and colleagues, and reach SchoolDemo support from inside the app.
+• Chat and support — message parents and colleagues, and reach VisionBitz support from inside the app.
 
 NOTIFICATIONS
 Alerts, chat replies, approvals and reminders arrive as push notifications. You choose which alerts you get.
 
 ABOUT PAYMENTS
-Fee payments go through the payment gateway your school has configured. Card and bank details are never held by SchoolDemo, and online payment appears only where the school has switched it on.
+Fee payments go through the payment gateway your school has configured. Card and bank details are never held by VisionBitz, and online payment appears only where the school has switched it on.
 
 PRIVACY
-The school owns its records. SchoolDemo holds them on the school's instruction, does not sell them, and does not use them for advertising. Data is stored in India.
+The school owns its records. VisionBitz holds them on the school's instruction, does not sell them, and does not use them for advertising. Data is stored in India.
 Privacy policy: https://www.schooldemo.com/privacy
 
 Made by VisionBitz. Questions: eduorbiqtech@gmail.com
 
-Requires a school that uses SchoolDemo. Want to see it first? Tap "Explore with demo data" on the sign-in screen and the app runs on sample data, without a login.
+Requires a school that uses VisionBitz. Want to see it first? Tap "Explore with demo data" on the sign-in screen and the app runs on sample data, without a login.
 ```
 
 ## What's new (release notes)  [500]

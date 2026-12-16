@@ -69,7 +69,7 @@ it does not make the *app* a government app.
 
 Play's list means lending, banking, crypto exchanges and wallets, insurance,
 investments, debt management and real-money gaming. Collecting a school fee
-through a licensed Indian payment gateway is none of them — SchoolDemo is not
+through a licensed Indian payment gateway is none of them — VisionBitz is not
 the merchant, the school is, and the money settles to the school's own account.
 
 > Re-read Play's live list at submission time. It has grown twice in two years,

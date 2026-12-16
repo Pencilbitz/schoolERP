@@ -4,7 +4,7 @@ import { SupplierForm } from '@/features/suppliers/components/SupplierForm';
 import { notFound } from 'next/navigation';
 
 export const metadata = {
-  title: 'Edit Supplier | SchoolDemo',
+  title: 'Edit Supplier | VisionBitz',
 };
 
 export default async function EditSupplierPage({ params }: { params: Promise<{ id: string }> }) {

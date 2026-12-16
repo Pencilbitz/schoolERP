@@ -12,7 +12,7 @@ interface VisitorBadgeProps {
 }
 
 export function VisitorBadge({
-  schoolName = 'SchoolDemo',
+  schoolName = 'VisionBitz',
   visitorName,
   hostName,
   purpose,

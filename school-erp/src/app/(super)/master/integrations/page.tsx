@@ -66,7 +66,7 @@ export default async function IntegrationsOverviewPage() {
       key: 'tenants',
       label: 'Schools',
       value: formatNumber(coverage.tenants),
-      hint: 'Schools using SchoolDemo',
+      hint: 'Schools using VisionBitz',
       icon: Plug,
       tone: 'primary',
       href: '/master/tenants',

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>SchoolDemo</string>
+	<string>VisionBitz</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>SchoolDemo</string>
+	<string>VisionBitz</string>
 	<!-- Photographing a child's drawing for the report card's picture
 	     commentary (0367's `image` fields), from the Remarks tab of Mark
 	     entry, and the face check when a member of staff punches in or out

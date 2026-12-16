@@ -825,10 +825,10 @@ async function touchMobileDevice(
   try {
     const { error } = await userClient(accessToken).rpc('touch_device', {
       p_device_id: deviceId,
-      p_label: label ?? 'SchoolDemo app',
+      p_label: label ?? 'VisionBitz app',
       p_platform: platform ?? null,
       p_ip: null,
-      p_user_agent: label ?? 'SchoolDemo app',
+      p_user_agent: label ?? 'VisionBitz app',
     });
     if (error) console.error('[mobile-auth] touch_device failed:', error.message);
   } catch (error) {

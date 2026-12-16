@@ -18,7 +18,7 @@ with no notes it doesn't try anything else.
 ### Notes (paste as is)
 
 ```
-SchoolDemo is used by parents and staff of schools that subscribe to SchoolDemo. Accounts are created by the school, not in the app, so there is no in-app sign-up.
+VisionBitz is used by parents and staff of schools that subscribe to VisionBitz. Accounts are created by the school, not in the app, so there is no in-app sign-up.
 
 Sign in with the account above: a demonstration school with fictitious pupils. It opens the Parent workspace; staff screens are not in this account.
 

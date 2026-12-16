@@ -16,8 +16,9 @@ import 'theme.dart';
 /// - [kSignInNavy] and [kSignInSky] are that page's two colours
 ///   (`signin.module.css`, `--navy` and `--gold`).
 ///
-/// The launcher label and the store listing still say "SchoolDemo": those are
-/// set in `AndroidManifest.xml`, `Info.plist` and the store consoles.
+/// The launcher label and the store listing say "VisionBitz" (was "SchoolDemo"
+/// until 2026-12-16): those are set in `AndroidManifest.xml`, `Info.plist` and
+/// the store consoles, whose drafts are under `store/`.
 const String kBrandName = 'School ERP';
 const String _brandLead = 'School';
 const String _brandAccent = 'ERP';

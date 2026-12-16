@@ -254,18 +254,18 @@ export function SupportChat({ greetingName }: { greetingName?: string | null }) 
           setSeen(theirs);
           setOpen((value) => !value);
         }}
-        aria-label={open ? 'Close SchoolDemo Support' : 'Chat with SchoolDemo Support'}
+        aria-label={open ? 'Close VisionBitz Support' : 'Chat with VisionBitz Support'}
         aria-expanded={open}
         className={cn('relative h-9 shrink-0 gap-1.5 px-2 sm:px-2.5', open && 'bg-accent')}
       >
         <Headset className="size-4" aria-hidden />
-        <span className="hidden text-sm font-medium md:inline">SchoolDemo Support</span>
+        <span className="hidden text-sm font-medium md:inline">VisionBitz Support</span>
         {unread && <span className="absolute top-1 right-1 size-2.5 rounded-full bg-rose-500 ring-2 ring-white" />}
       </Button>
 
       {open && typeof document !== 'undefined' && createPortal(
         <section
-          aria-label="SchoolDemo support chat"
+          aria-label="VisionBitz support chat"
           className="bg-card fixed top-16 right-4 z-50 flex h-[min(34rem,calc(100dvh-5rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border shadow-2xl lg:right-6"
         >
           <header className="bg-primary text-primary-foreground flex items-center gap-3 px-4 py-3">
@@ -273,9 +273,9 @@ export function SupportChat({ greetingName }: { greetingName?: string | null }) 
               <Headset className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">SchoolDemo Support</p>
+              <p className="text-sm font-semibold">{BRAND_COMPANY} Support</p>
               <p className="truncate text-xs opacity-80">
-                {live ? `Chat ${ticket?.reference ?? ''} · we usually reply within minutes` : `${BRAND_COMPANY} · ask us anything`}
+                {live ? `Chat ${ticket?.reference ?? ''} · we usually reply within minutes` : 'Ask us anything'}
               </p>
             </div>
             {live && (
@@ -295,7 +295,7 @@ export function SupportChat({ greetingName }: { greetingName?: string | null }) 
               size="icon"
               variant="ghost"
               onClick={() => setOpen(false)}
-              aria-label="Close SchoolDemo Support"
+              aria-label="Close VisionBitz Support"
               className="text-primary-foreground size-7 hover:bg-white/15"
             >
               <X className="size-4" />

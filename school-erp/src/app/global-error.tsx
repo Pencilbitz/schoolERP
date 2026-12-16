@@ -68,7 +68,7 @@ export default function GlobalError({
       >
         <div style={{ maxWidth: '28rem', textAlign: 'center' }}>
           <h1 style={{ fontSize: '1.25rem', fontWeight: 600, margin: '0 0 0.5rem' }}>
-            SchoolDemo could not start
+            VisionBitz could not start
           </h1>
           <p style={{ fontSize: '0.875rem', lineHeight: 1.6, color: '#475569', margin: 0 }}>
             This is a fault on our side, not something you did, and it has been

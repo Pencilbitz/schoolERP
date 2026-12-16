@@ -57,7 +57,7 @@ No, Required (not optional) = Yes**, unless the row says otherwise.
 | Purchase history | Yes | No | App functionality |
 
 The gateway (Razorpay on schools that have enabled it) takes the card, UPI or
-netbanking detail in its own sheet; SchoolDemo never receives or stores it.
+netbanking detail in its own sheet; VisionBitz never receives or stores it.
 Play still counts an SDK's collection as the app's, which is why the row says
 Yes and is marked shared. "Purchase history" is the fee payment and its receipt.
 

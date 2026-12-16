@@ -172,26 +172,26 @@ function credentialsFrom(
    */
   if (isPartnerRow(row)) {
     if (row.provider !== 'razorpay') {
-      return { ok: false, reason: 'The SchoolDemo partner key is for Razorpay accounts only.' };
+      return { ok: false, reason: 'The VisionBitz partner key is for Razorpay accounts only.' };
     }
     const accountId = text(row.config, 'account_id');
     if (!accountId || !RAZORPAY_ACCOUNT_ID.test(accountId)) {
       return {
         ok: false,
-        reason: 'This account uses the SchoolDemo partner key but has no Razorpay account id (acc_…).',
+        reason: 'This account uses the VisionBitz partner key but has no Razorpay account id (acc_…).',
       };
     }
     if (!partner) {
       return {
         ok: false,
         reason:
-          'This account uses the SchoolDemo partner key, which is not set up or switched on — Master → Integrations → Razorpay partner key.',
+          'This account uses the VisionBitz partner key, which is not set up or switched on — Master → Integrations → Razorpay partner key.',
       };
     }
     if (partner.mode !== mode) {
       return {
         ok: false,
-        reason: `This account is in ${mode} mode but the SchoolDemo partner key is a ${partner.mode} key.`,
+        reason: `This account is in ${mode} mode but the VisionBitz partner key is a ${partner.mode} key.`,
       };
     }
     return {

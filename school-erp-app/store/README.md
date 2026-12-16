@@ -1,4 +1,4 @@
-# Google Play submission pack — SchoolDemo
+# Google Play submission pack — VisionBitz
 
 Everything needed to put this app on Google Play: the artefact, the graphics,
 and an answer for every field and declaration the Play Console asks for.

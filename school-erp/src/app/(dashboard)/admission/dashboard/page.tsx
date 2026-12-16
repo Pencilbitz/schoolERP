@@ -1192,7 +1192,7 @@ export default async function AdmissionDashboardPage() {
             <EmptyState
               icon={Users}
               title="No siblings matched"
-              description="SchoolDemo looks for a student from the same family. It checks the parent’s name, mobile number and email."
+              description="VisionBitz looks for a student from the same family. It checks the parent’s name, mobile number and email."
               className="py-8"
             />
           )}

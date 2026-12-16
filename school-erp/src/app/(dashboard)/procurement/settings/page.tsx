@@ -2,7 +2,7 @@ import { requirePage } from '@/lib/auth/session';
 import { ProcurementSettingsHome } from '@/features/procurement/components/ProcurementSettingsHome';
 
 export const metadata = {
-  title: 'Purchase Settings · SchoolDemo',
+  title: 'Purchase Settings · VisionBitz',
 };
 
 export default async function ProcurementSettingsPage() {

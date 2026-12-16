@@ -323,7 +323,7 @@ export function WalkthroughButton({ className }: { className?: string }) {
                 <div>
                   <p className="flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] text-white/90 uppercase">
                     <Sparkles aria-hidden className="size-3.5" />
-                    See how SchoolDemo works
+                    See how VisionBitz works
                   </p>
                   <h2
                     id={`${formId}-title`}

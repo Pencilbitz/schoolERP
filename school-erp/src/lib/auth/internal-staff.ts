@@ -59,4 +59,4 @@ export function parseStaffMode(value: string | null | undefined): StaffMode | nu
 
 /** The sentence a refused write shows an employee. */
 export const STAFF_READ_ONLY_MESSAGE =
-  'You have read-only access. Ask your manager to give you write access in the CRM (SchoolDemo → Team school access).';
+  'You have read-only access. Ask your manager to give you write access in the CRM (VisionBitz → Team school access).';

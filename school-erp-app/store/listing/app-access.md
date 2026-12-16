@@ -17,7 +17,7 @@ instruction below as a single entry.
 | Any other instructions | the text below |
 
 ```
-This app is used by parents and staff of a school that subscribes to SchoolDemo; accounts are issued by the school and cannot be self-registered.
+This app is used by parents and staff of a school that subscribes to VisionBitz; accounts are issued by the school and cannot be self-registered.
 
 No credentials are needed to review it. On the sign-in screen, tap "Explore with demo data". A workspace chooser appears with two sample accounts:
 

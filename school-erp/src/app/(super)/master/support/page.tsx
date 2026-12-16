@@ -85,7 +85,7 @@ export default async function SupportPage() {
       <ConsolePageHeader
         module="support"
         title="Support desk"
-        description="Chats from the SchoolDemo app, the web and WhatsApp, and requests the team raises: who is asking, from which page, when the first reply is due, and how it was rated."
+        description="Chats from the VisionBitz app, the web and WhatsApp, and requests the team raises: who is asking, from which page, when the first reply is due, and how it was rated."
       />
 
       <StatStrip items={stats} />

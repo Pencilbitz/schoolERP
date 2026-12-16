@@ -30,7 +30,7 @@
          the reminder still rings, only inexactly (PushService.scheduleOne). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <application
-        android:label="SchoolDemo"
+        android:label="VisionBitz"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true"/>

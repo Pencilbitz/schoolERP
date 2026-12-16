@@ -314,7 +314,7 @@ export function SchoolSetupWizard({
         {current === 'school' && (
           <>
             <StepHead
-              title={`Welcome to SchoolDemo, ${school.name}`}
+              title={`Welcome to VisionBitz, ${school.name}`}
               hint="A few minutes to set the school up. First, check the school's details — they appear on receipts, certificates and the parent app."
             />
             <div className="grid gap-4 sm:grid-cols-2">
@@ -579,7 +579,7 @@ export function SchoolSetupWizard({
                 </li>
               ))}
             </ul>
-            <p className="text-muted-foreground text-xs">To add a module, contact your SchoolDemo account manager.</p>
+            <p className="text-muted-foreground text-xs">To add a module, contact your VisionBitz account manager.</p>
           </>
         )}
 
