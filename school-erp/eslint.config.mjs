@@ -54,23 +54,21 @@ const eslintConfig = defineConfig([
       The Flutter apps' own build output.
 
       `npm run lint` is a bare `eslint`, so it walks the whole working tree —
-      and `mobile/` and `schoolradar_app/` are Flutter projects whose builds
+      and `mobile/` is a Flutter project whose build can
       emit JavaScript: `build/web/main.dart.js` is a single compiled file that
       alone reports over four thousand errors, and the bundled `canvaskit.js`
       and `otpelf.js` add more. On a machine that has built the app, 8,184 of
       the 8,718 errors `eslint` reported came from four generated files nobody
       wrote and nobody can fix, which is a report with no signal left in it.
 
-      Both are gitignored by their own `.gitignore` (`/build/`), so this is not
+      It is gitignored by its own `.gitignore` (`/build/`), so this is not
       hiding anything a reviewer would otherwise see — `globalIgnores`' own
-      `build/**` matches only the repository root, which is why these have to be
+      `build/**` matches only the repository root, which is why it has to be
       named. The Dart SOURCE under `mobile/lib` is not JavaScript and was never
       linted by this config.
     */
     "mobile/build/**",
     "mobile/.dart_tool/**",
-    "schoolradar_app/build/**",
-    "schoolradar_app/.dart_tool/**",
 
     /*
       One-off scripts that never ship: `scratch/` and the `test-*.js` probes at

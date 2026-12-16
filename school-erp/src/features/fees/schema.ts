@@ -679,7 +679,7 @@ export const paymentGatewaySchema = z.object({
   mode: z.enum(['test', 'live']).default('test'),
   /**
    * Whose keys reach this account (0721). `own`: the school's Key ID and
-   * secret below. `partner`: SchoolRadar's partner key, acting on the school's
+   * secret below. `partner`: SchoolDemo's partner key, acting on the school's
    * Razorpay account named by `account_id`.
    */
   connection: z.enum(['own', 'partner']).default('own'),
@@ -697,7 +697,7 @@ export const paymentGatewaySchema = z.object({
 }).superRefine((value, ctx) => {
   if (value.connection === 'partner') {
     if (value.provider !== 'razorpay') {
-      ctx.addIssue({ code: 'custom', path: ['connection'], message: 'The SchoolRadar partner key is for Razorpay accounts only.' });
+      ctx.addIssue({ code: 'custom', path: ['connection'], message: 'The SchoolDemo partner key is for Razorpay accounts only.' });
     }
     if (!value.account_id || !/^acc_[A-Za-z0-9]{6,32}$/.test(value.account_id)) {
       ctx.addIssue({ code: 'custom', path: ['account_id'], message: 'Enter the school\u2019s Razorpay account id — it starts with acc_.' });

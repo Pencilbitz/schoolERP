@@ -25,7 +25,7 @@ import { BRAND_TAGLINE, BRAND_TAGLINE_ACCENT, BRAND_TAGLINE_LEAD } from '@/lib/b
 /**
  * The browser tab, on a school's own subdomain: the school's name after the
  * page's ("Sign in · Greenwood International School") and its logo as the
- * icon. A school with no logo keeps the root layout's SchoolRadar icon, the
+ * icon. A school with no logo keeps the root layout's SchoolDemo icon, the
  * same artwork the page shows in its place. Everywhere else this returns
  * nothing and the root layout's title and icon stand.
  *

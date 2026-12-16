@@ -1,11 +1,11 @@
-# SchoolRadar
+# SchoolDemo
 
 EduOrbiq Tech's school platform: the web ERP and its phone app, in one
 repository because they share one database and change together.
 
 | Folder | What it is | Stack | Live |
 |---|---|---|---|
-| [`school-erp/`](school-erp/) | **School ERP**: the web platform for school admins, staff, parents and students, plus the APIs the app calls | Next.js, Supabase | www.schoolradar.in (Vercel project `school-radar`, Root Directory `school-erp`) |
+| [`school-erp/`](school-erp/) | **School ERP**: the web platform for school admins, staff, parents and students, plus the APIs the app calls | Next.js, Supabase | www.schooldemo.com (Vercel project `school-radar`, Root Directory `school-erp`) |
 | [`school-erp-app/`](school-erp-app/) | **School ERP app**: staff and parents on Android and iOS, a client of `school-erp/`'s APIs | Flutter | Play Store, built by `.github/workflows/mobile-release.yml` |
 
 The CRM and its app live in a separate repository, **`eduorbiq-crm`** (folders
@@ -14,7 +14,7 @@ in one common folder:
 
 ```
 C:\Users\penci\cc\eduorbiq-tech\
-├── SchoolRadar\     this repo: school-erp\ + school-erp-app\
+├── SchoolDemo\     this repo: school-erp\ + school-erp-app\
 └── eduorbiq-crm\    crm\ + crm-app\
 ```
 

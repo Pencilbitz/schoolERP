@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/record_360.dart';
-import 'package:schoolradar_mobile/record_data.dart';
-import 'package:schoolradar_mobile/record_form.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/record_360.dart';
+import 'package:schooldemo_mobile/record_data.dart';
+import 'package:schooldemo_mobile/record_form.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// The staff side's student 360, colleague 360 and record form.
 ///

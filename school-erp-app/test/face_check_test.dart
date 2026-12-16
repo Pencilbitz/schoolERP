@@ -4,7 +4,7 @@
 // `record_face_check` wire values.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
-import 'package:schoolradar_mobile/face/face_check.dart';
+import 'package:schooldemo_mobile/face/face_check.dart';
 
 /// A detected face, shaped for the case under test — built from the map ML
 /// Kit's platform channel returns, which has no public constructor otherwise.

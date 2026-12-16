@@ -22,7 +22,7 @@ keytool -printcert -file /tmp/aabx/META-INF/SCHOOLRA.RSA | grep -E "Owner|SHA256
 Expected — the same fingerprint as `android/CREDENTIALS.md`:
 
 ```
-Owner: CN=EduOrbiq Tech, OU=SchoolRadar, O=EduOrbiq, L=Coimbatore, ST=Tamil Nadu, C=IN
+Owner: CN=EduOrbiq Tech, OU=SchoolDemo, O=EduOrbiq, L=Coimbatore, ST=Tamil Nadu, C=IN
    SHA256: CD:66:81:95:81:4F:93:6A:E1:33:44:80:5B:61:09:8F:47:94:7A:C1:DC:00:17:2D:9E:95:E9:C9:A8:30:86:A2
 ```
 

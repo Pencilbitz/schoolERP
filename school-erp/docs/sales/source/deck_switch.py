@@ -19,7 +19,7 @@ arguments.
 
 from deck import BRAND, FOOT  # noqa: F401  (re-exported for the renderers)
 
-TITLE = "SchoolRadar — Already using an ERP?"
+TITLE = "SchoolDemo — Already using an ERP?"
 
 SLIDES = [
     # ── 1 ────────────────────────────────────────────────────────────────────
@@ -38,7 +38,7 @@ SLIDES = [
     # ── 2 ────────────────────────────────────────────────────────────────────
     {
         "type": "statement",
-        "kicker": "Who is behind SchoolRadar",
+        "kicker": "Who is behind SchoolDemo",
         "title": "Meet EduOrbiq.",
         "mascot": 168,
         "body": [
@@ -291,7 +291,7 @@ SLIDES = [
     # ── 19 ───────────────────────────────────────────────────────────────────
     {
         "type": "compare",
-        "kicker": "The SchoolRadar difference",
+        "kicker": "The SchoolDemo difference",
         "title": "More than a change of system",
         "shot": "win-helpdesk.png",
         "rows": [
@@ -314,7 +314,7 @@ SLIDES = [
                 "processes, not with our feature list.",
         "steps": [
             {"n": "1", "title": "Show us the gaps", "body": "Tell us what is difficult today — support, reports, training, adoption, or anything else."},
-            {"n": "2", "title": "See the flow live", "body": "We work the matching SchoolRadar screens in front of you, on realistic records."},
+            {"n": "2", "title": "See the flow live", "body": "We work the matching SchoolDemo screens in front of you, on realistic records."},
             {"n": "3", "title": "Agree the path", "body": "You get a school-specific switch, support and service proposal — with the commercials on it."},
         ],
     },
@@ -322,7 +322,7 @@ SLIDES = [
     # ── 21 ───────────────────────────────────────────────────────────────────
     {
         "type": "close",
-        "kicker": "EduOrbiq  ·  SchoolRadar",
+        "kicker": "EduOrbiq  ·  SchoolDemo",
         "title": "Don't just change systems.\nUpgrade the experience.",
         "body": "A responsive team. A connected platform. And a digital presence that "
                 "looks and feels like your school, not like your vendor.",
@@ -331,8 +331,8 @@ SLIDES = [
             {"title": "Ask for a switch plan", "body": "What moves, what cannot, and when — written down before you commit."},
         ],
         "contact": [
-            ("Website", "www.schoolradar.in"),
-            ("Email", "info@schoolradar.in"),
+            ("Website", "www.schooldemo.com"),
+            ("Email", "info@schooldemo.com"),
             ("Made by", "EduOrbiq"),
         ],
     },

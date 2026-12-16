@@ -54,7 +54,7 @@ if (cmd === 'register') {
   if (!app) {
     const op = await call(token, 'POST', `${api}/${project}/androidApps`, {
       packageName: pkg,
-      displayName: 'SchoolRadar Mobile (Android)',
+      displayName: 'SchoolDemo Mobile (Android)',
     });
     console.error('create:', op.status, JSON.stringify(op.json).slice(0, 200));
     // poll the operation

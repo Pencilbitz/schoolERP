@@ -35,7 +35,7 @@ export async function exportPlatformReportWorkbook(input: {
     const buffer = await buildReportWorkbook({
       // The console is the platform, not a school — so the sheet is headed with
       // the product rather than with a tenant that does not apply.
-      schoolName: 'SchoolRadar — platform',
+      schoolName: 'SchoolDemo — platform',
       title: input.title,
       subtitle: input.subtitle ?? `${input.rows.length} row(s)`,
       columns: input.columns,

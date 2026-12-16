@@ -17,7 +17,7 @@ import { WalkthroughButton } from './walkthrough';
  *
  * ── Why this exists at all, and what it is for ─────────────────────────────
  * `/` used to redirect a signed-out visitor straight to `/login`, which meant
- * this product had no public face: every address on `schoolradar.in` answered
+ * this product had no public face: every address on the platform domain answered
  * with a sign-in form. That is fine for a school, which arrives with a
  * credential, and it is a problem for everybody else who has a legitimate
  * reason to look at the domain and no way in — the most consequential being
@@ -37,7 +37,7 @@ import { WalkthroughButton } from './walkthrough';
  * are suppressed. It was REMOVED on request. `/privacy` still carries all of
  * it, so the answer is still public and still one click from the footer — but
  * it is now one place rather than two, and the link an SES reviewer may have
- * been given (`schoolradar.in/#email`) no longer resolves to anything. If that
+ * been given (`/#email` on the platform domain) no longer resolves to anything. If that
  * request is ever resubmitted, send them to `/privacy` instead.
  *
  * ── Why it borrows the sign-in screen's clothes ────────────────────────────
@@ -142,7 +142,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         <Container className="flex h-16 items-center justify-between gap-3 lg:grid lg:h-[4.5rem] lg:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/"
-            aria-label="SchoolRadar home"
+            aria-label="SchoolDemo home"
             className="w-fit shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac"
           >
             <BrandLockup
@@ -368,7 +368,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
 
           <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-slate-900/[0.07] pt-6 text-xs text-slate-500 sm:flex-row">
             <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-              <span>© {new Date().getFullYear()} SchoolRadar</span>
+              <span>© {new Date().getFullYear()} SchoolDemo</span>
               <span aria-hidden className="hidden h-3 w-px bg-slate-900/15 sm:inline-block" />
               <span>
                 Powered by <span className="font-semibold text-lilac-deep">{COMPANY}</span>

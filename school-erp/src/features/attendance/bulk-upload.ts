@@ -164,7 +164,7 @@ export async function buildAttendanceTemplate(
   const register = await loadMonthlyRegister(className, section, null, null, month);
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolRadar';
+  workbook.creator = 'SchoolDemo';
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet(SHEET, {

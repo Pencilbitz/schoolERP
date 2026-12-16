@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/comms_compose.dart';
-import 'package:schoolradar_mobile/comms_data.dart';
-import 'package:schoolradar_mobile/comms_mailbox.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/comms_compose.dart';
+import 'package:schooldemo_mobile/comms_data.dart';
+import 'package:schooldemo_mobile/comms_mailbox.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// The staff side of Communication used to be an OUTBOX wearing the word
 /// mailbox: one flat list of campaigns, newest first, and no answer anywhere

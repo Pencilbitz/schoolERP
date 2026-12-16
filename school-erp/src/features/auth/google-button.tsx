@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 
 /**
- * Sign in with Google, for the SchoolRadar team only (0707).
+ * Sign in with Google, for the SchoolDemo team only (0707).
  *
  * Schools still sign in with what their school issued them. This door is for
  * employees on a company Google account (eduorbiqtech.com, schoolradar.in) who
@@ -41,7 +41,7 @@ export function GoogleButton({ className, label }: { className?: string; label?:
       const message = oauthError.message.toLowerCase();
       setError(
         message.includes('not enabled') || message.includes('provider')
-          ? 'Google sign-in is not switched on yet. Ask the SchoolRadar admin to enable it.'
+          ? 'Google sign-in is not switched on yet. Ask the SchoolDemo admin to enable it.'
           : oauthError.message,
       );
       setPending(false);
@@ -56,7 +56,7 @@ export function GoogleButton({ className, label }: { className?: string; label?:
         type="button"
         onClick={signInWithGoogle}
         disabled={pending}
-        aria-label={label ?? 'SchoolRadar team: sign in with Google'}
+        aria-label={label ?? 'SchoolDemo team: sign in with Google'}
         className={
           className ??
           'flex h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-border bg-card text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-70'
@@ -68,7 +68,7 @@ export function GoogleButton({ className, label }: { className?: string; label?:
             {/* "Team" alone on a phone, where it shares a row with the one-time
                 code button; the aria-label keeps the full name for every size. */}
             <span className="sm:hidden">Team</span>
-            <span className="hidden sm:inline">SchoolRadar team</span>
+            <span className="hidden sm:inline">SchoolDemo team</span>
           </>
         )}
       </button>

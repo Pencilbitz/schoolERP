@@ -146,7 +146,7 @@ export function blocks(list) {
     .join('');
 }
 
-export async function writeDocx(path, list, { title = 'Report', creator = 'SchoolRadar' } = {}) {
+export async function writeDocx(path, list, { title = 'Report', creator = 'SchoolDemo' } = {}) {
   const zip = new JSZip();
 
   zip.file(

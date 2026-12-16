@@ -1,4 +1,4 @@
-# Signing SchoolRadar for the Play Store
+# Signing SchoolDemo for the Play Store
 
 ## The key
 

@@ -8,7 +8,7 @@
  * ── Why the exclusions are a list and not a regex ──────────────────────────
  * Almost every host this app is reached at has three labels and looks exactly
  * like a tenant address. `school-erp-git-main-x.vercel.app` is a preview
- * deploy. `www.schoolradar.in` is the marketing front. `10.202.116.72:3001` is
+ * deploy. `www.schooldemo.com` is the marketing front. `10.202.116.72:3001` is
  * a laptop on the school Wi-Fi being shown to somebody in the room — the very
  * case `next.config.ts` bends over backwards to support.
  *
@@ -19,7 +19,7 @@
  * page, which is always correct and never wrong about whose school it is.
  *
  * ── Why the apex is configurable, and why the default is not decoration ────
- * The deployment serves tenants at `schoolradar.in`, so that is the default. A
+ * The platform's domain is `schooldemo.com`, so that is the default. A
  * deployment on another domain sets `NEXT_PUBLIC_TENANT_DOMAIN` rather than
  * having its tenants silently stop resolving.
  *
@@ -30,14 +30,14 @@
  * door list to nothing, so a person with doors at several schools is asked to
  * choose at an address that already named one. That is exactly how it read for
  * the whole time this said `schoolerp.app` while production answered on
- * `schoolradar.in`. If tenant addresses stop behaving like tenants, compare
+ * another domain. If tenant addresses stop behaving like tenants, compare
  * this value with the Host header before looking anywhere else.
  */
 
 import { MASTER_SUBDOMAIN } from '@/lib/auth/master-code';
 
-/** The address tenants live under. `greenwood.schoolradar.in` → `greenwood`. */
-export const TENANT_DOMAIN = process.env.NEXT_PUBLIC_TENANT_DOMAIN?.trim() || 'schoolradar.in';
+/** The address tenants live under. `greenwood.schooldemo.com` → `greenwood`. */
+export const TENANT_DOMAIN = process.env.NEXT_PUBLIC_TENANT_DOMAIN?.trim() || 'schooldemo.com';
 
 /**
  * The platform's own door, as a whole address.
@@ -126,7 +126,7 @@ export function subdomainFromHost(host: string | null | undefined): string | nul
 /**
  * The subdomain a school gets by default: its code, lowercased.
  *
- * `GREENWOOD` → `greenwood`, so the school is at `greenwood.schoolradar.in`
+ * `GREENWOOD` → `greenwood`, so the school is at `greenwood.schooldemo.com`
  * without anybody having to choose a name. Null when the code cannot be a
  * hostname label (a two-letter code, a leading or trailing hyphen, or a reserved
  * word). In that case the school signs in from its code at the apex, as it
@@ -183,7 +183,7 @@ function labelFromHost(host: string | null | undefined): string | null {
   if (!clean.endsWith(`.${TENANT_DOMAIN}`)) return null;
 
   const label = clean.slice(0, -(TENANT_DOMAIN.length + 1));
-  // `a.b.schoolradar.in` is one label beneath the domain, or nothing.
+  // `a.b.schooldemo.com` is one label beneath the domain, or nothing.
   if (!label || label.includes('.')) return null;
   return label;
 }

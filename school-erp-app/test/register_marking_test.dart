@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/register_data.dart';
-import 'package:schoolradar_mobile/staff_screens.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/register_data.dart';
+import 'package:schooldemo_mobile/staff_screens.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 RollRow _child(String id, String name, String roll,
         {String status = 'P', RollLeave? leave, String? typeName}) =>

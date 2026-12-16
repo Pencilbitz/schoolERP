@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/sessions.dart';
+import 'package:schooldemo_mobile/sessions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// What makes an account "signed in until you sign out" is this file: the

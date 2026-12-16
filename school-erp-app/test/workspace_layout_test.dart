@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/theme.dart';
-import 'package:schoolradar_mobile/widgets.dart';
+import 'package:schooldemo_mobile/theme.dart';
+import 'package:schooldemo_mobile/widgets.dart';
 
 void main() {
   testWidgets('Launcher keeps its previous four-column phone layout', (

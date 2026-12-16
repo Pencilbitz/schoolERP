@@ -3,7 +3,7 @@ import { requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { GRNWorkspace } from '@/features/purchases/GRNWorkspace';
 
-export const metadata: Metadata = { title: 'Goods Receipt Notes | SchoolRadar' };
+export const metadata: Metadata = { title: 'Goods Receipt Notes | SchoolDemo' };
 
 /** The statuses 0085 allows on inventory_purchase_grns. */
 const GRN_STATUSES = ['draft', 'processed', 'cancelled'] as const;

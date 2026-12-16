@@ -9,10 +9,10 @@
  * to record it. Registering a domain somebody already verified in the SES
  * console therefore has to succeed.
  *
- * It did not. `schoolradar.in` was verified in the console on 2026-09-18 while
+ * It did not. The platform domain was verified in the console on 2026-09-18 while
  * the production-access ticket was in the queue — the obvious order to do it
  * in — and every attempt to register it in `/master/integrations` answered
- * "Email identity schoolradar.in already exist." and wrote nothing. The domain
+ * "Email identity <domain> already exist." and wrote nothing. The domain
  * was verified at Amazon, absent here, and unreachable through any screen.
  *
  * ── The trap, which is worth stating precisely ─────────────────────────────
@@ -20,7 +20,7 @@
  * used could not fire:
  *
  *   SES v2 sends NO `__type` in the body. A duplicate identity answers `400`
- *   with `{"message":"Email identity schoolradar.in already exist."}` and the
+ *   with `{"message":"Email identity <domain> already exist."}` and the
  *   exception name appears ONLY in the `x-amzn-errortype` header. Matching
  *   `/AlreadyExists/` against the body is matching it against the word
  *   "exist." — which is not the same string, and never becomes one.
@@ -45,7 +45,7 @@ const CREDENTIALS = {
 };
 
 /** Exactly what SES v2 answers a second `CreateEmailIdentity` for a domain. */
-const DUPLICATE_BODY = '{"message":"Email identity schoolradar.in already exist."}';
+const DUPLICATE_BODY = '{"message":"Email identity schooldemo.com already exist."}';
 
 /** What `GetEmailIdentity` then returns for that verified domain. */
 const IDENTITY_BODY = JSON.stringify({
@@ -93,7 +93,7 @@ test('a domain AWS already holds is adopted, not refused', async () => {
   ]);
 
   try {
-    const result = await createSesIdentity(CREDENTIALS, 'schoolradar.in');
+    const result = await createSesIdentity(CREDENTIALS, 'schooldemo.com');
 
     assert.equal(result.ok, true, result.error ?? 'the duplicate was refused');
     assert.equal(result.error, null);
@@ -103,7 +103,7 @@ test('a domain AWS already holds is adopted, not refused', async () => {
     // The second call is the read-back. Without it the tokens the school has to
     // publish would be lost, which is the whole reason the row is written.
     assert.equal(stub.paths.length, 2, 'the identity was not read back after the duplicate');
-    assert.match(stub.paths[1], /\/v2\/email\/identities\/schoolradar\.in$/);
+    assert.match(stub.paths[1], /\/v2\/email\/identities\/schooldemo\.com$/);
   } finally {
     stub.restore();
   }

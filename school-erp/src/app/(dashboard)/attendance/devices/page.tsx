@@ -101,7 +101,7 @@ export default async function BiometricDevicesPage({
     <>
       <PageHeader
         title="Biometric platforms"
-        description="See the attendance devices on the wall and who is on each device. Choose the people here. SchoolRadar sends their details to the device. Each person then adds a fingerprint or face at the device."
+        description="See the attendance devices on the wall and who is on each device. Choose the people here. SchoolDemo sends their details to the device. Each person then adds a fingerprint or face at the device."
         breadcrumbs={[{ label: 'Attendance Register', href: '/attendance' }, { label: 'Platforms' }]}
         badge={
           devices.length > 0 ? (

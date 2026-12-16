@@ -154,7 +154,7 @@ export default async function ConsoleAssistantPage({
         ]}
         aside={
           <p className="text-xs text-muted-foreground">
-            The person who had the chat can read it. Only authorised SchoolRadar staff can read it here.
+            The person who had the chat can read it. Only authorised SchoolDemo staff can read it here.
           </p>
         }
       />

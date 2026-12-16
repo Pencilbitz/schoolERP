@@ -179,7 +179,7 @@ export async function listEnquiries(): Promise<Enquiry[]> {
 /** The same enquiries as a real `.xlsx`. */
 export async function buildEnquiryWorkbook(rows: readonly Enquiry[]): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolRadar';
+  workbook.creator = 'SchoolDemo';
   const sheet = workbook.addWorksheet('Enquiries');
 
   sheet.columns = [

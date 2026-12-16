@@ -428,7 +428,7 @@ class ModuleTile extends StatelessWidget {
   final String? badge;
 
   /// A plain icon in place of the 3D glyph, for a tile with no asset of its
-  /// own (SchoolRadar Support).
+  /// own (SchoolDemo Support).
   final IconData? icon;
 
   @override

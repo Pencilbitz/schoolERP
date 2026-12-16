@@ -936,7 +936,7 @@ function providerRef(c, person, ch) {
   const n = chance(`ref:${c.k}:${person.id}:${ch}`);
   if (ch === 'sms') return String(40000000 + Math.floor(n * 59999999));
   if (ch === 'email') return uid(`resend:${c.k}:${person.id}`);
-  if (ch === 'push') return `projects/schoolradar-erp/messages/${uid(`fcm:${c.k}:${person.id}`)}`;
+  if (ch === 'push') return `projects/schooldemo-erp/messages/${uid(`fcm:${c.k}:${person.id}`)}`;
   return `wamid.HBgM${createHash('sha1').update(`${c.k}:${person.id}`).digest('base64').replace(/[^A-Za-z0-9]/g, '').slice(0, 30)}`;
 }
 

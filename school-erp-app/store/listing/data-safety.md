@@ -11,7 +11,7 @@ photos, files or audio are collected; that stopped being true in this build.
 **Play Console → Policy → App content → Data safety.** Every answer below was
 read off the app rather than guessed: the Dart sources in `mobile/lib`, the
 plugins in `pubspec.yaml`, the merged manifest of the release build, and the
-published policy at <https://www.schoolradar.in/privacy>.
+published policy at <https://www.schooldemo.com/privacy>.
 
 The form asks about data **your app and its SDKs transmit off the device**. A
 record a school keeps in its own database, which this app only displays, is not
@@ -24,7 +24,7 @@ sends, is.
 | --- | --- |
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** — everything goes to Supabase and the payment gateway over HTTPS/TLS |
-| Do you provide a way for users to request that their data be deleted? | **Yes** → `https://www.schoolradar.in/privacy` (clause 9, "Your rights") |
+| Do you provide a way for users to request that their data be deleted? | **Yes** → `https://www.schooldemo.com/privacy` (clause 9, "Your rights") |
 
 Supporting note if Play asks for the deletion route in words: *the school is the
 controller of the record and deletes on request; where a parent cannot reach the
@@ -57,7 +57,7 @@ No, Required (not optional) = Yes**, unless the row says otherwise.
 | Purchase history | Yes | No | App functionality |
 
 The gateway (Razorpay on schools that have enabled it) takes the card, UPI or
-netbanking detail in its own sheet; SchoolRadar never receives or stores it.
+netbanking detail in its own sheet; SchoolDemo never receives or stores it.
 Play still counts an SDK's collection as the app's, which is why the row says
 Yes and is marked shared. "Purchase history" is the fee payment and its receipt.
 

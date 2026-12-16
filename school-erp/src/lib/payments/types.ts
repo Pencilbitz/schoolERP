@@ -53,8 +53,8 @@ export interface GatewayConfig {
    * Null means "these are the school's own keys", and every call acts on the
    * account they belong to. Set, every call names this account
    * (`X-Razorpay-Account`), so the order, the payment and the settlement are
-   * the school's even though SchoolRadar's key signed the request. Sending the
-   * partner key WITHOUT it would take the money into SchoolRadar's account,
+   * the school's even though SchoolDemo's key signed the request. Sending the
+   * partner key WITHOUT it would take the money into SchoolDemo's account,
    * which is why the resolver refuses a partner account with no id.
    */
   accountId?: string | null;

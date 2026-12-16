@@ -37,7 +37,7 @@ function isOutOfBandWrite(url: string, method: string): boolean {
 }
 
 /**
- * Every server-side request to Supabase, with the SchoolRadar team's read-only
+ * Every server-side request to Supabase, with the SchoolDemo team's read-only
  * rule applied (0707).
  *
  * For an employee standing in a school in READ mode, each request carries

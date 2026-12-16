@@ -28,7 +28,7 @@ if (!sender.email) { console.log('No verified sender — nothing would go out.')
 const outcome = await sendEmail(
   { schoolId: school.id, actorId: null, purpose: 'probe.mail', entityType: null, entityId: null },
   TO,
-  `SchoolRadar mail probe — ${school.name}`,
+  `SchoolDemo mail probe — ${school.name}`,
   `<p>This is a delivery probe from <strong>${school.name}</strong>.</p><p>It went out as <strong>${sender.email}</strong>${sender.replyTo ? ` with replies to <strong>${sender.replyTo}</strong>` : ''}.</p><p>If you are reading this in your inbox, the alert email path works. If you found it in spam, the sender domain is the problem, not the code.</p>`,
   `Delivery probe from ${school.name}. Sent as ${sender.email}${sender.replyTo ? `, replies to ${sender.replyTo}` : ''}.`,
 );

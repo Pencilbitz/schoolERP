@@ -31,7 +31,7 @@ export interface OutboxEntry {
   savedAt: number;
 }
 
-const KEY = 'schoolradar.chat.outbox';
+const KEY = 'schooldemo.chat.outbox';
 
 /** Anything older than this was queued in a session nobody remembers; replaying it would be a message from last week arriving today. */
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;

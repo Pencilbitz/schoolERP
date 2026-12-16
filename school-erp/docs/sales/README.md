@@ -5,8 +5,8 @@ open depends on what the school already has.
 
 | Deck | Take it to | Slides |
 | --- | --- | --- |
-| `SchoolRadar-Sales-Deck` | A school running on registers, spreadsheets and WhatsApp. Argues the platform. | 25 |
-| `SchoolRadar-Deck-Existing-ERP` | A school already on another ERP. Argues the **service**, because they already agree a system helps. | 22 |
+| `SchoolDemo-Sales-Deck` | A school running on registers, spreadsheets and WhatsApp. Argues the platform. | 25 |
+| `SchoolDemo-Deck-Existing-ERP` | A school already on another ERP. Argues the **service**, because they already agree a system helps. | 22 |
 
 Use the `.pptx` to present and edit — every slide is native shapes and text, so a
 figure can be retyped and a slide dropped without touching an image. Use the
@@ -14,15 +14,15 @@ figure can be retyped and a slide dropped without touching an image. Use the
 
 ## House rules baked into the copy
 
-- **Never call SchoolRadar "software." It is a platform.** Where a sentence is
+- **Never call SchoolDemo "software." It is a platform.** Where a sentence is
   about the incumbent or the category, it says "system" — so the word never
   attaches to us either way. A guard is below.
-- The contact address is **info@schoolradar.in** throughout.
+- The contact address is **info@schooldemo.com** throughout.
 - The mascot appears on the cover, the app slide and the closing slide.
 
 ## Deck 1 — new schools (25 slides)
 
-Cover · the problem · what SchoolRadar is · in numbers · the School Overview ·
+Cover · the problem · what SchoolDemo is · in numbers · the School Overview ·
 the 16-module menu · a nine-slide module tour (Admission, Students, Attendance,
 Fee Counter, Fees overview, Examinations, Transport, SMS & Notices, Library) ·
 Payroll and Front Desk · the parent portal · the app · parent app screens ·
@@ -76,7 +76,7 @@ jade mascot beside it has a baked-in dark background and leaves a visible
 rectangle on a slide.
 
 One edit was made to a capture: the Admission Desk's online-form address was
-rewritten from `http://localhost:3105/...` to `https://www.schoolradar.in/...`,
+rewritten from `http://localhost:3105/...` to `https://www.schooldemo.com/...`,
 because the dev host is an artefact of where it was captured.
 
 ## Claims that need re-checking if the product moves
@@ -109,11 +109,11 @@ python3 -m venv venv && ./venv/bin/pip install python-pptx Pillow
 ./venv/bin/python source/build_html.py source/deck.html logo.png glyphs mark.png deck
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
   --no-pdf-header-footer --virtual-time-budget=25000 \
-  --print-to-pdf=SchoolRadar-Sales-Deck.pdf "file://$PWD/source/deck.html"
+  --print-to-pdf=SchoolDemo-Sales-Deck.pdf "file://$PWD/source/deck.html"
 
 # 3. the PowerPoint — same last argument
 ./venv/bin/python source/build_pptx.py source/img glyphs mark.png \
-  SchoolRadar-Sales-Deck.pptx deck
+  SchoolDemo-Sales-Deck.pptx deck
 ```
 
 Swap `deck` for `deck_switch` to build the existing-ERP pair.
@@ -131,7 +131,7 @@ every page.
 ```bash
 ./venv/bin/python -c "
 import pymupdf
-for f in ('SchoolRadar-Sales-Deck.pdf', 'SchoolRadar-Deck-Existing-ERP.pdf'):
+for f in ('SchoolDemo-Sales-Deck.pdf', 'SchoolDemo-Deck-Existing-ERP.pdf'):
     t = '\n'.join(p.get_text() for p in pymupdf.open(f)).lower()
     print(f, 'software:', 'software' in t, '| old email:', 'eduorbiqtech' in t)"
 ```

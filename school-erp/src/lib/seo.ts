@@ -22,9 +22,9 @@ import { TENANT_DOMAIN } from '@/lib/tenant-host';
  * ── Why `www.` and not the apex ────────────────────────────────────────────
  * Because the deployment answers on `www.` and redirects the apex to it:
  *
- *   $ curl -sI https://schoolradar.in
+ *   $ curl -sI https://<domain>
  *   HTTP/2 308
- *   location: https://www.schoolradar.in/
+ *   location: https://www.<domain>/
  *
  * A canonical URL that points at a 308 is a canonical pointing somewhere other
  * than where the content is, and a sitemap full of redirects is the most
@@ -49,7 +49,7 @@ export const SITE_ORIGIN = new URL(SITE_URL);
 /** The host a crawler must have asked for to be reading the canonical copy. */
 export const SITE_HOST = SITE_ORIGIN.host;
 
-export const SITE_NAME = 'SchoolRadar';
+export const SITE_NAME = 'SchoolDemo';
 
 /** The legal entity, repeated here because structured data asks for it by name. */
 export const SITE_PUBLISHER = 'EduOrbiq';
@@ -71,7 +71,7 @@ export const OG_IMAGE = {
   url: '/og.png',
   width: 1200,
   height: 630,
-  alt: 'SchoolRadar — smarter schools, one intelligent ecosystem.',
+  alt: 'SchoolDemo — smarter schools, one intelligent ecosystem.',
 } as const;
 
 /**
@@ -116,10 +116,10 @@ export function publicPageMetadata({
 
   return {
     /**
-     * `absolute` because the root layout sets `template: '%s · SchoolRadar'`,
+     * `absolute` because the root layout sets `template: '%s · SchoolDemo'`,
      * and these titles already end in the product's name. Without it the
-     * landing page went out as "SchoolRadar — school administration for Indian
-     * schools · SchoolRadar", which is the whole brand twice inside Google's
+     * landing page went out as "SchoolDemo — school administration for Indian
+     * schools · SchoolDemo", which is the whole brand twice inside Google's
      * ~60-character cut.
      */
     title: { absolute: title },

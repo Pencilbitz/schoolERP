@@ -42,7 +42,7 @@ const points = (list) =>
 const lockup = (dark) => `
   <div class="lockup">
     <img src="{{img:public/brand/erp-mark.png:160}}" alt="">
-    <div class="word${dark ? ' on-dark' : ''}">school<span>radar</span></div>
+    <div class="word${dark ? ' on-dark' : ''}">school<span>demo</span></div>
   </div>`;
 
 function launch(post) {
@@ -62,7 +62,7 @@ function launch(post) {
     </div>
     <img class="robot" src="{{img:public/brand/mascot-robot-graduate.png:900}}" alt="">
     <div class="band dark-band">
-      <span>www.schoolradar.in</span>
+      <span>www.schooldemo.com</span>
       <span class="right">A platform by <b>EduOrbiq</b></span>
     </div>
   </div>`;
@@ -88,7 +88,7 @@ function withShot(post) {
     </div>
     <img class="shot" src="{{img:${IMG}/${post.shot}}}" alt="">
     <div class="band">
-      <span>www.schoolradar.in</span>
+      <span>www.schooldemo.com</span>
       <span class="right">Book a free demo</span>
     </div>
   </div>`;
@@ -115,7 +115,7 @@ function withPhone(post) {
     </div>
     <img class="phone" src="{{img:${IMG}/${post.shot}}}" alt="">
     <div class="band">
-      <span>www.schoolradar.in</span>
+      <span>www.schooldemo.com</span>
       <span class="right">Free on Android</span>
     </div>
   </div>`;

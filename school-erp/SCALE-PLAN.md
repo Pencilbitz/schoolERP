@@ -171,8 +171,8 @@ answers `invalidToken`. Confirm in the two consoles, not from the repo.)*
 ## 0.1 — CONTEXT BLOCK (paste at the start of every session)
 
 ```
-PROJECT: SchoolRadar — multi-tenant school ERP
-REPO: /Users/mac/Documents/Deepak Personal/SchoolRadar
+PROJECT: SchoolDemo — multi-tenant school ERP
+REPO: school-erp/ in the SchoolERP-main checkout
 READ FIRST: SCALE-PLAN.md (this plan), AGENTS.md
 
 STACK

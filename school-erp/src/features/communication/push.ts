@@ -63,7 +63,7 @@ function workerUrl(config: WebConfig): string {
 const TEST_PURPOSE = 'push.test';
 
 /** Raised on `window` when the test push reaches this page. */
-export const PUSH_TEST_ARRIVED = 'schoolradar:push-test-arrived';
+export const PUSH_TEST_ARRIVED = 'schooldemo:push-test-arrived';
 
 /**
  * A push that arrived while a tab of this site is visible.

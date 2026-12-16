@@ -359,8 +359,8 @@ const PUBLIC_PREFIXES = [
    *
    * Measured on production before this line existed:
    *
-   *   $ curl -sI https://www.schoolradar.in/robots.txt   → HTTP/2 307
-   *   $ curl -sI https://www.schoolradar.in/sitemap.xml  → HTTP/2 307
+   *   $ curl -sI https://www.<domain>/robots.txt   → HTTP/2 307
+   *   $ curl -sI https://www.<domain>/sitemap.xml  → HTTP/2 307
    *
    * Both were being answered with a redirect to `/login`. Nothing was broken in
    * a way anybody could see: the pages rendered, the site was up, and the
@@ -542,7 +542,7 @@ const IDLE_COOKIE_OPTIONS = {
 } as const;
 
 export async function updateSession(request: NextRequest) {
-  // Only this function may say a request is a SchoolRadar-team request (0707).
+  // Only this function may say a request is a SchoolDemo-team request (0707).
   // Whatever the browser sent under that name is dropped before anything is
   // forwarded.
   request.headers.delete(STAFF_MODE_HEADER);
@@ -1143,7 +1143,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   /**
-   * The SchoolRadar team (0707).
+   * The SchoolDemo team (0707).
    *
    * A Google sign-up that is not on the CRM's list is `google_unlinked`, and is
    * signed out here wherever it turns up. The callback refuses it too, but a

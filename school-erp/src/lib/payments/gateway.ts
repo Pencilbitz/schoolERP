@@ -99,7 +99,7 @@ interface GatewayRow {
 /** A Razorpay account id, as the partner dashboard shows it. */
 export const RAZORPAY_ACCOUNT_ID = /^acc_[A-Za-z0-9]{6,32}$/;
 
-/** SchoolRadar's partner key, from `platform_integrations` (0721). */
+/** SchoolDemo's partner key, from `platform_integrations` (0721). */
 interface PartnerKey {
   keyId: string;
   keySecret: string;
@@ -165,33 +165,33 @@ function credentialsFrom(
   const mode = text(row.config, 'mode') === 'live' ? 'live' : 'test';
 
   /*
-   * Partner-connected: SchoolRadar's partner key, acting on the school's own
+   * Partner-connected: SchoolDemo's partner key, acting on the school's own
    * account. Every refusal here is deliberate, because each one is a way for
    * the partner key to be sent WITHOUT a school account, and that request
-   * would succeed — into SchoolRadar's account instead of the school's.
+   * would succeed — into SchoolDemo's account instead of the school's.
    */
   if (isPartnerRow(row)) {
     if (row.provider !== 'razorpay') {
-      return { ok: false, reason: 'The SchoolRadar partner key is for Razorpay accounts only.' };
+      return { ok: false, reason: 'The SchoolDemo partner key is for Razorpay accounts only.' };
     }
     const accountId = text(row.config, 'account_id');
     if (!accountId || !RAZORPAY_ACCOUNT_ID.test(accountId)) {
       return {
         ok: false,
-        reason: 'This account uses the SchoolRadar partner key but has no Razorpay account id (acc_…).',
+        reason: 'This account uses the SchoolDemo partner key but has no Razorpay account id (acc_…).',
       };
     }
     if (!partner) {
       return {
         ok: false,
         reason:
-          'This account uses the SchoolRadar partner key, which is not set up or switched on — Master → Integrations → Razorpay partner key.',
+          'This account uses the SchoolDemo partner key, which is not set up or switched on — Master → Integrations → Razorpay partner key.',
       };
     }
     if (partner.mode !== mode) {
       return {
         ok: false,
-        reason: `This account is in ${mode} mode but the SchoolRadar partner key is a ${partner.mode} key.`,
+        reason: `This account is in ${mode} mode but the SchoolDemo partner key is a ${partner.mode} key.`,
       };
     }
     return {

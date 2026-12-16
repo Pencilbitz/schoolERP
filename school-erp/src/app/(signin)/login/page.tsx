@@ -83,7 +83,7 @@ export default async function LoginPage({
       <header className={styles.header}>
         <div className={styles.brand}>
           <Image
-            src={own?.logo_url ?? '/brand/school-radar-logo.png'}
+            src={own?.logo_url ?? '/brand/school-demo-logo.png'}
             alt=""
             width={96}
             height={96}

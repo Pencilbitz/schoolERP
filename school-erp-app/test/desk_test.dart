@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:schoolradar_mobile/app_state.dart';
-import 'package:schoolradar_mobile/desk_data.dart';
-import 'package:schoolradar_mobile/desk_screens.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/app_state.dart';
+import 'package:schooldemo_mobile/desk_data.dart';
+import 'package:schooldemo_mobile/desk_screens.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// The help desk and the form desk, in the parts that have no database in them.
 ///

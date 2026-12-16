@@ -68,7 +68,7 @@ Future<void> main() async {
 
   if (sentryDsn.isEmpty) {
     _installErrorHandlers();
-    await _startSchoolRadar();
+    await _startSchoolDemo();
     return;
   }
 
@@ -117,7 +117,7 @@ Future<void> main() async {
       // round, the in-house reporter would be the one that got overwritten and
       // `app_errors` would simply never see a mobile row.
       _installErrorHandlers();
-      await _startSchoolRadar();
+      await _startSchoolDemo();
     },
   );
 }
@@ -189,7 +189,7 @@ SentryEvent _scrub(SentryEvent event) {
 }
 
 /// Everything start-up did before 0604, unchanged.
-Future<void> _startSchoolRadar() async {
+Future<void> _startSchoolDemo() async {
   // The bundled Outfit files (assets/google_fonts/) ship under OFL-1.1, which
   // asks for its notice to travel with them: it is listed on the licences
   // page beside the packages'. Read lazily, only if that page is opened.
@@ -253,16 +253,16 @@ Future<void> _startSchoolRadar() async {
   // session rather than running at launch. `PushService.scheduleEventReminders`
   // is given real dates and drops anything already gone by itself.
   unawaited(PushService.init().then((_) => AppState.I.scheduleCalendarReminders()));
-  runApp(const SchoolRadarApp());
+  runApp(const SchoolDemoApp());
 }
 
-class SchoolRadarApp extends StatelessWidget {
-  const SchoolRadarApp({super.key});
+class SchoolDemoApp extends StatelessWidget {
+  const SchoolDemoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SchoolRadar',
+      title: 'SchoolDemo',
       debugShowCheckedModeBanner: false,
       navigatorKey: AppState.I.navigatorKey,
       // The first gives every mobile report a `route` to group by. Without it
@@ -321,7 +321,7 @@ class SchoolRadarApp extends StatelessWidget {
         '/documents': (_) => _guard('/documents', const DocumentsScreen()),
         '/helpdesk': (_) => _guard('/helpdesk', const HelpdeskScreen()),
         '/profile': (_) => _guard('/profile', const ProfileScreen()),
-        // SchoolRadar's own support team (0702), for anybody signed in.
+        // SchoolDemo's own support team (0702), for anybody signed in.
         '/support': (_) => _guard('/support', const SupportChatScreen()),
         '/staff': (_) => _guard('/staff', const StaffHomeScreen()),
         '/staff/register': (_) => _guard('/staff/register', const StaffRegisterScreen()),

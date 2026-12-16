@@ -1996,7 +1996,7 @@
    * name is the first thing it says.
    *
    * ── The `vw` term, and why only this pair has one ────────────────────────
-   * "SchoolRadar" is one word, and one word cannot wrap. Every other measure
+   * "SchoolDemo" is one word, and one word cannot wrap. Every other measure
    * here is free to be driven by height alone because it either wraps, or
    * shrinks, or is decoration that may be clipped; the name is none of those,
    * so on a tall narrow phone — 390x844, and worse at 360 — a height-only size
@@ -2057,9 +2057,9 @@
    * ── Re-measure here before changing that sentence ───────────────────────
    * This is the tightest line of type on the signed-out screens, so the copy
    * and this number are a pair. Two earlier versions sat on the boundary:
-   * "See your school smarter with SchoolRadar." measured 409px — one pixel
+   * "See your school smarter with SchoolDemo." measured 409px — one pixel
    * INTO the 408px column, i.e. already over — and "See your whole school with
-   * SchoolRadar." measured 387px.
+   * SchoolDemo." measured 387px.
    *
    * The first half is now the brand's own "Smarter Schools." from
    * `@/lib/brand`, which is far shorter than either and nowhere near the

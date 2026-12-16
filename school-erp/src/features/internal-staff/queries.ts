@@ -4,7 +4,7 @@ import { normaliseStaffEmail, type StaffMode } from '@/lib/auth/internal-staff';
 import { createAdminClient } from '@/lib/supabase/server';
 
 /**
- * Reads for the SchoolRadar team's access (0707). `internal_staff` is closed to
+ * Reads for the SchoolDemo team's access (0707). `internal_staff` is closed to
  * `authenticated`, so these use the service role, and every caller has already
  * established who is asking.
  */

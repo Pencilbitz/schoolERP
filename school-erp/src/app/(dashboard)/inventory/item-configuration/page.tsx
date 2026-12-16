@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { ItemsWorkspace } from '../../../../features/inventory/items-workspace';
 
 export const metadata = {
-  title: 'Item Configuration | SchoolRadar',
+  title: 'Item Configuration | SchoolDemo',
 };
 
 export default async function ItemConfigurationPage() {

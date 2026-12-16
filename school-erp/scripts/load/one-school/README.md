@@ -1,7 +1,7 @@
 # One-school load test
 
 Answers one question before launch: **can one large school (about 8,000 students)
-use SchoolRadar with about 500 people on it at the same time, for 30 minutes,
+use SchoolDemo with about 500 people on it at the same time, for 30 minutes,
 on the database size we pay for today? If not, what breaks first?**
 
 The people it plays, out of 500 by default:
@@ -26,7 +26,7 @@ slow down or stop every school using the app. Both scripts refuse production
 before they send anything:
 
 - `prepare-sessions.mjs` refuses the production project's ref, and also any URL that matches `.env.local`.
-- `one-school.k6.js` refuses `schoolradar.in`, any school's subdomain of it, and a session file made against production.
+- `one-school.k6.js` refuses `schooldemo.com`, any school's subdomain of it, and a session file made against production.
 
 Everything below uses a **separate staging Supabase project** and a **separate web deploy**.
 

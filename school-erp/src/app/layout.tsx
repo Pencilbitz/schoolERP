@@ -42,7 +42,7 @@ export const metadata: Metadata = {
    * to make those work; that is the mistake this comment exists to stop. It was
    * relaxed nowhere and the landing page went out carrying
    * `noindex, nofollow` from here for as long as the page existed, which is why
-   * `schoolradar.in` could not be found by name.
+   * the product could not be found by name.
    */
   robots: { index: false, follow: false },
   /**

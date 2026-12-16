@@ -266,7 +266,7 @@ export default async function ConsoleOverviewPage() {
       <ConsolePageHeader
         module="overview"
         title="Platform overview"
-        description="Every school using SchoolRadar: what it pays, what it uses, and what is going wrong today."
+        description="Every school using SchoolDemo: what it pays, what it uses, and what is going wrong today."
         actions={
           /* "New school" is in the sticky header on every screen in the
              console, so repeating it here only made three identical green

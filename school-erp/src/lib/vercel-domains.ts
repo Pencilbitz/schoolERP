@@ -8,7 +8,7 @@ import 'server-only';
  * `lib/tenant-host.ts`), but only once the request has arrived. Vercel only
  * routes a hostname to this project, and only issues it a certificate, when the
  * project lists that hostname among its domains. Before this module, every new
- * school's `code.schoolradar.in` had to be added by hand in the Vercel
+ * school's `code.<domain>` had to be added by hand in the Vercel
  * dashboard. Until somebody did, it answered with Vercel's own 404.
  *
  * ── DNS is still a one-time job ────────────────────────────────────────────

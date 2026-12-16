@@ -66,7 +66,7 @@ const STEPS = [
   {
     key: 'card',
     title: 'Report card',
-    hint: 'Pick a design for this exam. If you leave it blank, SchoolRadar picks the best matching design.',
+    hint: 'Pick a design for this exam. If you leave it blank, SchoolDemo picks the best matching design.',
     icon: Sparkles,
     optional: true,
   },

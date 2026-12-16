@@ -95,7 +95,7 @@ export const ASSIGN_XLSX =
 
 export async function buildAssignWorkbook(workspace: AssignWorkspace): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolRadar';
+  workbook.creator = 'SchoolDemo';
   workbook.created = new Date();
 
   const headers = assignHeaders();

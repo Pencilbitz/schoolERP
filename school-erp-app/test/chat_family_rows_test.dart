@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/chat_data.dart';
-import 'package:schoolradar_mobile/chat_screens.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/chat_data.dart';
+import 'package:schooldemo_mobile/chat_screens.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// The staff picker's parent rows (0631): the parent is who the message goes
 /// to, the child is how the school knows them. Each row must say both.

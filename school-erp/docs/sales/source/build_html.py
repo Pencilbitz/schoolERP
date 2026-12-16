@@ -53,7 +53,7 @@ def cover(s):
       <div class="cover-left">
         <div class="brandline">
           <img src="{MARK}" alt="">
-          <div><strong>schoolradar</strong><span>Smarter schools. Brighter tomorrow.</span></div>
+          <div><strong>schooldemo</strong><span>Smarter schools. Brighter tomorrow.</span></div>
         </div>
         <p class="cover-kicker">{e(s['kicker'])}</p>
         <h1 class="cover-title">{e(s['title'])}</h1>
@@ -260,7 +260,7 @@ def reason(s):
             <div class="rresult"><span>The result</span><p>{e(s['result'])}</p></div>
           </div>
           <div class="rcard appr">
-            <span class="rlabel">The SchoolRadar approach</span>
+            <span class="rlabel">The SchoolDemo approach</span>
             <p class="rbody">{e(s['approach'])}</p>
           </div>
         </div>
@@ -353,7 +353,7 @@ def close(s):
         <div class="act-row">{acts}</div>
         <div class="con-row">{con}</div>
       </div>
-      <img class="close-robot" src="img/mascot.png" alt="SchoolRadar">
+      <img class="close-robot" src="img/mascot.png" alt="SchoolDemo">
     </div>"""
 
 
@@ -799,7 +799,7 @@ body {{
 def build():
     out = [
         "<!doctype html><html><head><meta charset='utf-8'>",
-        "<title>SchoolRadar — Sales Deck</title>",
+        "<title>SchoolDemo — Sales Deck</title>",
         f"<style>{CSS}</style></head><body>",
     ]
     total = len(SLIDES)
@@ -807,7 +807,7 @@ def build():
         body = RENDER[s["type"]](s)
         dark = s["type"] in ("cover", "close")
         foot = "" if dark else (
-            f'<div class="foot"><strong>SchoolRadar</strong>'
+            f'<div class="foot"><strong>SchoolDemo</strong>'
             f'<span>{html.escape(FOOT)}</span>'
             f'<span>{i} / {total}</span></div>'
         )

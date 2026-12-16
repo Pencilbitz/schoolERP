@@ -2,13 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/app_state.dart';
-import 'package:schoolradar_mobile/doors.dart';
-import 'package:schoolradar_mobile/parent_screens.dart';
-import 'package:schoolradar_mobile/sessions.dart';
-import 'package:schoolradar_mobile/splash_login.dart';
-import 'package:schoolradar_mobile/theme.dart';
-import 'package:schoolradar_mobile/widgets.dart';
+import 'package:schooldemo_mobile/app_state.dart';
+import 'package:schooldemo_mobile/doors.dart';
+import 'package:schooldemo_mobile/parent_screens.dart';
+import 'package:schooldemo_mobile/sessions.dart';
+import 'package:schooldemo_mobile/splash_login.dart';
+import 'package:schooldemo_mobile/theme.dart';
+import 'package:schooldemo_mobile/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The app bar is the one piece of chrome on every signed-in screen, and

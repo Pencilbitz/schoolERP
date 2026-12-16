@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/admission_data.dart';
+import 'package:schooldemo_mobile/admission_data.dart';
 
 /// The desk's pure logic: the pipeline filters, the derived analytics, and
 /// the checks made before a record is sent.

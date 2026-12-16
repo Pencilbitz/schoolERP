@@ -18,7 +18,7 @@ with no notes it doesn't try anything else.
 ### Notes (paste as is)
 
 ```
-SchoolRadar is used by parents and staff of schools that subscribe to SchoolRadar. Accounts are created by the school, not in the app, so there is no in-app sign-up.
+SchoolDemo is used by parents and staff of schools that subscribe to SchoolDemo. Accounts are created by the school, not in the app, so there is no in-app sign-up.
 
 Sign in with the account above: a demonstration school with fictitious pupils. It opens the Parent workspace; staff screens are not in this account.
 

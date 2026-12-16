@@ -2,7 +2,7 @@
 
 ## Launch poster
 
-`SchoolRadar-Launch-Poster` — A3 portrait (297 × 420 mm), one page, three files:
+`SchoolDemo-Launch-Poster` — A3 portrait (297 × 420 mm), one page, three files:
 
 | File | Use it for |
 | --- | --- |
@@ -14,8 +14,8 @@
 
 | File | Size | Where |
 | --- | --- | --- |
-| `SchoolRadar-Launch-Poster-instagram.png` | 1080 × 1350 (4:5) | Instagram feed, LinkedIn portrait |
-| `SchoolRadar-Launch-Poster-story.png` | 1080 × 1920 (9:16) | Instagram and WhatsApp stories |
+| `SchoolDemo-Launch-Poster-instagram.png` | 1080 × 1350 (4:5) | Instagram feed, LinkedIn portrait |
+| `SchoolDemo-Launch-Poster-story.png` | 1080 × 1920 (9:16) | Instagram and WhatsApp stories |
 
 ```sh
 node docs/marketing/source/build_poster_social.mjs
@@ -40,7 +40,7 @@ node docs/marketing/source/build_poster.mjs
 
 Everything the page needs is inlined by the build, so nothing it produces
 reaches out to the network: the Outfit webfont (fetched once, cached in
-`source/outfit.cache.css`), a QR of `www.schoolradar.in` drawn fresh, and every
+`source/outfit.cache.css`), a QR of `www.schooldemo.com` drawn fresh, and every
 image behind a `{{img:<repo path>[:<width px>]}}` token —
 
 | Token path | What it is |
@@ -69,9 +69,9 @@ in straight will look flat beside the others.
 - Three screens carry the proof: the School Overview, the staff app and the
   parent app. The caption says "real screens, not mock-ups" because they are —
   keep that true if you swap one.
-- **Never "software" — SchoolRadar is a platform.** The same house rule as the
+- **Never "software" — SchoolDemo is a platform.** The same house rule as the
   sales decks, and the reason the headline reads "One platform."
-- Contact is `info@schoolradar.in`, matching every other piece of collateral.
+- Contact is `info@schooldemo.com`, matching every other piece of collateral.
 
 The QR points at the site, not at a form. It is verified at build time only in
 the sense that it is drawn from that one URL constant — if the launch wants a

@@ -5,10 +5,10 @@ import { sendWhatsapp as sendViaProvider } from '@/lib/messaging/whatsapp';
 import { ROUTING_COMPANY, ROUTING_PRODUCT, sharedWhatsappAccount } from '@/lib/messaging/whatsapp-routing';
 
 /**
- * A parent talking to SchoolRadar's own support team on WhatsApp (0666).
+ * A parent talking to SchoolDemo's own support team on WhatsApp (0666).
  *
  * The conversation is a ticket on the platform support desk (0622), which
- * EduOrbiq's team works from the CRM (SchoolRadar → Support). One open ticket
+ * EduOrbiq's team works from the CRM (SchoolDemo → Support). One open ticket
  * per WhatsApp number: asking again while one is open carries on with it.
  *
  *   • Opening it writes an INTERNAL note addressed to the team with who is
@@ -94,7 +94,7 @@ export async function openSupportChat(
     ].join('\n'),
     is_internal: true,
     from_school: false,
-    author_name: 'SchoolRadar WhatsApp',
+    author_name: 'SchoolDemo WhatsApp',
     // A note to ourselves is not news for the CRM's bell; the parent's first
     // message is.
     crm_notified_at: new Date().toISOString(),
@@ -278,7 +278,7 @@ export async function takeRating(
       body: `Rated ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)} (${rating}/5) on WhatsApp`,
       is_internal: true,
       from_school: false,
-      author_name: 'SchoolRadar WhatsApp',
+      author_name: 'SchoolDemo WhatsApp',
       crm_notified_at: now.toISOString(),
     });
     return RATING_TEXT.thanks(rating);
@@ -292,7 +292,7 @@ export async function takeRating(
       body: `Feedback on WhatsApp: “${text.slice(0, 2000)}”`,
       is_internal: true,
       from_school: false,
-      author_name: 'SchoolRadar WhatsApp',
+      author_name: 'SchoolDemo WhatsApp',
       crm_notified_at: now.toISOString(),
     });
     return RATING_TEXT.noted;

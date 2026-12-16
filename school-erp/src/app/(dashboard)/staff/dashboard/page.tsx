@@ -1193,7 +1193,7 @@ export default async function StaffDashboardPage() {
         <GlassPanel
           className="h-full"
           title="Whether payroll can run"
-          description="Set the staff member&apos;s salary first. Then make the payslip. SchoolRadar skips staff with no salary set and gives no warning."
+          description="Set the staff member&apos;s salary first. Then make the payslip. SchoolDemo skips staff with no salary set and gives no warning."
           tone={unpayable > 0 ? 'destructive' : 'success'}
           more={{ href: '/payroll', label: 'Open payroll' }}
         >

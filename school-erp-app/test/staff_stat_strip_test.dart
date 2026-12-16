@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/staff_screens.dart';
-import 'package:schoolradar_mobile/theme.dart';
-import 'package:schoolradar_mobile/widgets.dart';
+import 'package:schooldemo_mobile/staff_screens.dart';
+import 'package:schooldemo_mobile/theme.dart';
+import 'package:schooldemo_mobile/widgets.dart';
 
 /// The staff home's figures strip: three tiles that line up whatever is
 /// written in them, on a narrow phone and under a large system font.

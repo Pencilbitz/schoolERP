@@ -2431,7 +2431,7 @@ class _LiveChatThreadState extends State<LiveChatThread> {
     final rec = _recorder ??= AudioRecorder();
     try {
       if (!await rec.hasPermission()) {
-        if (mounted) toast(context, 'The microphone has not been allowed for SchoolRadar.', bad: true);
+        if (mounted) toast(context, 'The microphone has not been allowed for SchoolDemo.', bad: true);
         return;
       }
       final dir = await getTemporaryDirectory();

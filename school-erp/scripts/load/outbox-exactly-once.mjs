@@ -148,7 +148,7 @@ async function makeProbe() {
 /**
  * `fileURLToPath`, never `.pathname`.
  *
- * This repository lives at ".../Deepak Personal/SchoolRadar". `URL.pathname`
+ * This repository has lived at ".../Deepak Personal/...". `URL.pathname`
  * percent-encodes the space, so the cwd handed to spawn is a directory that
  * does not exist and the failure arrives as `spawn ENOENT` — which reads like a
  * missing binary. It has cost this codebase the driver and about fifteen CI

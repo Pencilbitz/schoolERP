@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/staff_screens2.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/staff_screens2.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// The staff room is the school's own, or it is nothing.
 ///

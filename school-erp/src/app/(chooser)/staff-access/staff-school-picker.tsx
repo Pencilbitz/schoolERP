@@ -72,7 +72,7 @@ export function StaffSchoolPicker({
             aria-hidden
             className="size-1.5 shrink-0 rounded-full bg-primary"
           />
-          <span className="truncate">SchoolRadar team · {userName}</span>
+          <span className="truncate">SchoolDemo team · {userName}</span>
         </p>
 
         <h1 className="text-[2rem] leading-[1.15] font-semibold tracking-[-0.025em] text-foreground sm:text-[2.5rem]">

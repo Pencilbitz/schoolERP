@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/directory_filters.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/directory_filters.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// The Students and Staff lists' filters: the web's filter bar, on the phone.
 ///

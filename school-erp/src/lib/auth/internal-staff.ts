@@ -1,5 +1,5 @@
 /**
- * The SchoolRadar team: employees who sign in with Google and open schools to
+ * The SchoolDemo team: employees who sign in with Google and open schools to
  * help them (0707).
  *
  * Kept free of `server-only` and `next/headers` so the middleware, the Google
@@ -59,4 +59,4 @@ export function parseStaffMode(value: string | null | undefined): StaffMode | nu
 
 /** The sentence a refused write shows an employee. */
 export const STAFF_READ_ONLY_MESSAGE =
-  'You have read-only access. Ask your manager to give you write access in the CRM (SchoolRadar → Team school access).';
+  'You have read-only access. Ask your manager to give you write access in the CRM (SchoolDemo → Team school access).';

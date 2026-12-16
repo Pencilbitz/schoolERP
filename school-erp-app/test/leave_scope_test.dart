@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/leave_data.dart';
+import 'package:schooldemo_mobile/leave_data.dart';
 
 /// What the leave screens offer, and what they say when there is nothing to
 /// offer — the half that goes wrong quietly.

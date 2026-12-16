@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/staff_attendance.dart';
-import 'package:schoolradar_mobile/staff_screens3.dart';
-import 'package:schoolradar_mobile/theme.dart';
-import 'package:schoolradar_mobile/widgets.dart';
+import 'package:schooldemo_mobile/staff_attendance.dart';
+import 'package:schooldemo_mobile/staff_screens3.dart';
+import 'package:schooldemo_mobile/theme.dart';
+import 'package:schooldemo_mobile/widgets.dart';
 
 /// The Attendance hub's staff row is the staffroom's register, not the
 /// directory — the web's Attendance menu has Staff attendance there, and a

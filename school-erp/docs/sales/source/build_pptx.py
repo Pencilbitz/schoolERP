@@ -178,7 +178,7 @@ def lead(slide, x, y, s, w=860, size=16.5):
 
 def footer(slide, n, total):
     box(slide, 64, 672, W - 128, 1, fill=rgb("line"))
-    text(slide, 64, 681, 300, 16, "SchoolRadar", size=10.5, bold=True, color=rgb("brand_dk"))
+    text(slide, 64, 681, 300, 16, "SchoolDemo", size=10.5, bold=True, color=rgb("brand_dk"))
     text(slide, 420, 681, 440, 16, FOOT, size=10.5, color=rgb("muted"), align=PP_ALIGN.CENTER)
     text(slide, 1000, 681, 216, 16, f"{n} / {total}", size=10.5, color=rgb("muted"),
          align=PP_ALIGN.RIGHT)
@@ -226,7 +226,7 @@ def dot_list(slide, x, y, w, items, size=13.5, gap=9):
 
 def brandline(slide, x, y, dark=True):
     picture(slide, MARK, x, y, w=50)
-    text(slide, x + 63, y + 1, 400, 30, "schoolradar", size=25, bold=True,
+    text(slide, x + 63, y + 1, 400, 30, "schooldemo", size=25, bold=True,
          color=hexrgb("FFFFFF") if dark else rgb("ink"), caps_spacing=-0.3)
     text(slide, x + 63, y + 35, 400, 14, "SMARTER SCHOOLS. BRIGHTER TOMORROW.",
          size=10, color=rgb("lime"), caps_spacing=2.0)
@@ -479,7 +479,7 @@ def s_reason(slide, s):
         box(slide, x, y, w, h, MSO_SHAPE.ROUNDED_RECTANGLE, radius=16,
             fill=rgb("wash2"), line=rgb("line"))
         box(slide, x, y + 8, 4, h - 16, fill=rgb("brand"))
-        text(slide, x + 22, y + 20, w - 44, 16, "THE SCHOOLRADAR APPROACH",
+        text(slide, x + 22, y + 20, w - 44, 16, "THE SCHOOLDEMO APPROACH",
              size=10.5, bold=True, color=rgb("brand_dk"), caps_spacing=1.3)
         text(slide, x + 22, y + 44, w - 44, h - 60, s["approach"],
              size=13.6 if shot else 14.5, line_spacing=1.45)

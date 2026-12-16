@@ -371,12 +371,12 @@ export async function createSesIdentity(
     holds but this database does not is one no school can send from. That is the
     ordinary case whenever somebody has verified the domain in the SES console
     first, which is exactly what a person does while they are waiting on the
-    production-access ticket. Refusing it left `schoolradar.in` verified at
+    production-access ticket. Refusing it left the platform domain verified at
     Amazon, unrecorded here, and unreachable through any screen.
 
     The class of the failure is in the `x-amzn-errortype` HEADER. SES v2 sends
     no `__type` in the body — the whole body is
-    `{"message":"Email identity schoolradar.in already exist."}`, whose English
+    `{"message":"Email identity <domain> already exist."}`, whose English
     does not contain the token `AlreadyExists` at all, so the previous body-only
     match could never have fired. `raw` and `__type` are still consulted in case
     another endpoint or a future API version does put it there.

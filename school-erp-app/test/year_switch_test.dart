@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/app_state.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/app_state.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// What a change of academic year has to invalidate.
 ///

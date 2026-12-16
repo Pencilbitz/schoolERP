@@ -588,7 +588,7 @@ function pageOf(ticket: Ticket): string | null {
   return ticket.context.screen ?? ticket.context.title ?? ticket.context.path ?? null;
 }
 
-/** "Chrome on Windows", "SchoolRadar app on Android" — from what the browser said. */
+/** "Chrome on Windows", "SchoolDemo app on Android" — from what the browser said. */
 function deviceOf(ticket: Ticket): string | null {
   const c = ticket.context;
   if (c.device) return c.device;

@@ -47,7 +47,7 @@ import { cn } from '@/lib/utils';
  * stored or sent anywhere.
  */
 
-const DISMISSED_KEY = 'schoolradar.permission-ask.dismissed';
+const DISMISSED_KEY = 'schooldemo.permission-ask.dismissed';
 
 /** A permission as this popup cares about it. */
 type Ask = 'granted' | 'ask' | 'blocked' | 'unsupported';
@@ -169,7 +169,7 @@ export function PermissionAsk() {
         <DialogHeader icon={Bell}>
           <DialogTitle>Allow notifications and location</DialogTitle>
           <DialogDescription>
-            So school updates reach this device, even when SchoolRadar is closed.
+            So school updates reach this device, even when SchoolDemo is closed.
           </DialogDescription>
         </DialogHeader>
 

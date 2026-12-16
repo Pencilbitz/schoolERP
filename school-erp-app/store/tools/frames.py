@@ -5,9 +5,10 @@ Raw device captures are 1080x2400 (9:20) — outside Play's accepted aspect band
 which is why each one is placed inside a 9:16 canvas rather than uploaded as-is.
 """
 import math
+import os
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-STORE = "/Users/mac/Documents/Deepak Personal/SchoolRadar/mobile/store"
+STORE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # school-erp-app/store
 RAW = f"{STORE}/screenshots/raw"
 OUT = f"{STORE}/screenshots/phone"
 F = f"{__file__.rsplit('/', 1)[0]}/fonts"  # Outfit, the product's own face

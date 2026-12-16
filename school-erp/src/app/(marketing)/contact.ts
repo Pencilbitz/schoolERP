@@ -8,7 +8,7 @@
  *
  * ── Why it is on the domain now ────────────────────────────────────────────
  * It was `eduorbiqtech@gmail.com` for one reason, and that reason has expired.
- * When `schoolradar.in` was verified with SES on 2026-09-18 it got three DKIM
+ * When the platform domain was verified with SES on 2026-09-18 it got three DKIM
  * CNAMEs and no MX — the domain could send and could not receive — so an
  * address on it printed here would have bounced every message sent to it. A
  * dead contact address on a privacy policy is worse than an unglamorous one: it
@@ -18,7 +18,7 @@
  *
  * The domain now publishes MX:
  *
- *   $ dig +short MX schoolradar.in
+ *   $ dig +short MX <the platform domain>
  *   1 smtp.google.com.
  *
  * — so there is a mailbox behind this, and the condition the gmail address was
@@ -27,7 +27,7 @@
  * same day: the pages it appears on are the ones read by people deciding
  * whether to trust the sender.
  */
-export const CONTACT_EMAIL = 'info@schoolradar.in';
+export const CONTACT_EMAIL = 'info@schooldemo.com';
 
 /** The legal entity behind the product. The footer already says it out loud. */
 export const COMPANY = 'EduOrbiq';

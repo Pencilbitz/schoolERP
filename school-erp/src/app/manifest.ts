@@ -8,7 +8,7 @@ import { SITE_NAME } from '@/lib/seo';
  * Schools run this on a counter PC and on a phone in a corridor, and both of
  * those end up as an installed shortcut sooner or later. Without a manifest the
  * shortcut is named after the page title at the moment it was added — "Fees ·
- * SchoolRadar", or whatever screen happened to be open — and carries a screen-
+ * SchoolDemo", or whatever screen happened to be open — and carries a screen-
  * shot of the favicon on a white tile.
  *
  * ── Why `standalone` and not `fullscreen` ──────────────────────────────────

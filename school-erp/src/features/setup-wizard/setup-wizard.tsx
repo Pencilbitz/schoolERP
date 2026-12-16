@@ -119,7 +119,7 @@ function Already({ children }: { children: ReactNode }) {
 }
 
 /**
- * The first-run set-up, inside SchoolRadar.
+ * The first-run set-up, inside SchoolDemo.
  *
  * Shown to a school's administrator on sign-in while the school has no
  * academic year, classes or terms. Steps the school already has are shown as
@@ -314,7 +314,7 @@ export function SchoolSetupWizard({
         {current === 'school' && (
           <>
             <StepHead
-              title={`Welcome to SchoolRadar, ${school.name}`}
+              title={`Welcome to SchoolDemo, ${school.name}`}
               hint="A few minutes to set the school up. First, check the school's details — they appear on receipts, certificates and the parent app."
             />
             <div className="grid gap-4 sm:grid-cols-2">
@@ -579,7 +579,7 @@ export function SchoolSetupWizard({
                 </li>
               ))}
             </ul>
-            <p className="text-muted-foreground text-xs">To add a module, contact your SchoolRadar account manager.</p>
+            <p className="text-muted-foreground text-xs">To add a module, contact your SchoolDemo account manager.</p>
           </>
         )}
 

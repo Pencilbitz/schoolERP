@@ -193,9 +193,9 @@ if (sendTo) {
   if (!from) bad('cannot test a send without a sending domain');
   else {
     const r = await sendSesEmail({ ...creds, configurationSet: cfg.configuration_set ?? null }, {
-      to: sendTo, subject: 'SchoolRadar SES health check',
+      to: sendTo, subject: 'SchoolDemo SES health check',
       html: `<p>Sent as <strong>${from}</strong>. If this is in your inbox and "signed by" reads <strong>${domain}</strong>, the sender identity is correct.</p>`,
-      text: `Sent as ${from}.`, fromEmail: from, fromName: 'SchoolRadar',
+      text: `Sent as ${from}.`, fromEmail: from, fromName: 'SchoolDemo',
     });
     if (r.ok) ok(`accepted by SES, id ${r.ref}`);
     else bad(`refused: ${r.error}`);

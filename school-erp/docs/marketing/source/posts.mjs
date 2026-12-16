@@ -28,7 +28,7 @@ export const POSTS = [
     kind: 'win',
     icon: 'dashboard',
     module: 'Why schools choose us',
-    title: 'What is different\nabout SchoolRadar',
+    title: 'What is different\nabout SchoolDemo',
     points: [
       'The modules connect — a stop fare lands on the fee bill',
       'Nothing is deleted quietly; receipts are cancelled',

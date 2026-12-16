@@ -160,7 +160,7 @@ const LOGINS = {
   // desk, so the front-desk and accounts seats are its own.
   demosch01: { email: 'admin@gmail.com', password: 'Admin@123', school: 'DEMOSCH01' },
   // DEMOSCHOOL — "Demo Public School", the running-school seed under the
-  // SchoolRadar demo login (scripts/seed-running-school, 2026-12-03).
+  // SchoolDemo demo login (scripts/seed-running-school, 2026-12-03).
   demoschool: { email: 'info@schoolradar.in', password: 'Next@123', school: 'DEMOSCHOOL' },
   frontdesk: { email: 'frontdesk@demosch01.school', school: 'DEMOSCH01' },
   accounts: { email: 'accounts@demosch01.school', school: 'DEMOSCH01' },

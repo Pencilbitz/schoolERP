@@ -12,9 +12,9 @@
  * that size first: a 1004px mascot printed 38mm wide is 2.8MB of nothing.
  *
  * Outputs, into `docs/marketing/`:
- *   SchoolRadar-Launch-Poster.html   the page, openable anywhere
- *   SchoolRadar-Launch-Poster.pdf    A3 portrait, for the printer
- *   SchoolRadar-Launch-Poster.png    ~300dpi, for WhatsApp and socials
+ *   SchoolDemo-Launch-Poster.html   the page, openable anywhere
+ *   SchoolDemo-Launch-Poster.pdf    A3 portrait, for the printer
+ *   SchoolDemo-Launch-Poster.png    ~300dpi, for WhatsApp and socials
  */
 
 import { existsSync } from 'node:fs';
@@ -27,9 +27,9 @@ import QRCode from 'qrcode';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
 const OUT = path.resolve(HERE, '..');
-const NAME = 'SchoolRadar-Launch-Poster';
+const NAME = 'SchoolDemo-Launch-Poster';
 
-const SITE = 'https://www.schoolradar.in';
+const SITE = 'https://www.schooldemo.com';
 
 /** The same lookup `lib/documents/pdf.ts` does. */
 function localChrome() {

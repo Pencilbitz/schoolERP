@@ -12,9 +12,9 @@ import type { Json } from '@/types/database';
 import { cn } from '@/lib/utils';
 
 /**
- * Chat with SchoolRadar support (0702), from any page.
+ * Chat with SchoolDemo support (0702), from any page.
  *
- * A "SchoolRadar Support" button in the top app bar opens a panel. The panel
+ * A "SchoolDemo Support" button in the top app bar opens a panel. The panel
  * is portalled to <body>: the header's backdrop-filter would otherwise become
  * the containing block for its `fixed` position and clip it to the bar. Everything goes through the
  * `support_chat_*` functions, which answer only for the signed-in person and
@@ -253,18 +253,18 @@ export function SupportChat({ greetingName }: { greetingName?: string | null }) 
           setSeen(theirs);
           setOpen((value) => !value);
         }}
-        aria-label={open ? 'Close SchoolRadar Support' : 'Chat with SchoolRadar Support'}
+        aria-label={open ? 'Close SchoolDemo Support' : 'Chat with SchoolDemo Support'}
         aria-expanded={open}
         className={cn('relative h-9 shrink-0 gap-1.5 px-2 sm:px-2.5', open && 'bg-accent')}
       >
         <Headset className="size-4" aria-hidden />
-        <span className="hidden text-sm font-medium md:inline">SchoolRadar Support</span>
+        <span className="hidden text-sm font-medium md:inline">SchoolDemo Support</span>
         {unread && <span className="absolute top-1 right-1 size-2.5 rounded-full bg-rose-500 ring-2 ring-white" />}
       </Button>
 
       {open && typeof document !== 'undefined' && createPortal(
         <section
-          aria-label="SchoolRadar support chat"
+          aria-label="SchoolDemo support chat"
           className="bg-card fixed top-16 right-4 z-50 flex h-[min(34rem,calc(100dvh-5rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border shadow-2xl lg:right-6"
         >
           <header className="bg-primary text-primary-foreground flex items-center gap-3 px-4 py-3">
@@ -272,7 +272,7 @@ export function SupportChat({ greetingName }: { greetingName?: string | null }) 
               <Headset className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">SchoolRadar Support</p>
+              <p className="text-sm font-semibold">SchoolDemo Support</p>
               <p className="truncate text-xs opacity-80">
                 {live ? `Chat ${ticket?.reference ?? ''} · we usually reply within minutes` : 'EduOrbiq Technologies · ask us anything'}
               </p>
@@ -294,7 +294,7 @@ export function SupportChat({ greetingName }: { greetingName?: string | null }) 
               size="icon"
               variant="ghost"
               onClick={() => setOpen(false)}
-              aria-label="Close SchoolRadar Support"
+              aria-label="Close SchoolDemo Support"
               className="text-primary-foreground size-7 hover:bg-white/15"
             >
               <X className="size-4" />

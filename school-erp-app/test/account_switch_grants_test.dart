@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/app_state.dart';
-import 'package:schoolradar_mobile/sessions.dart';
+import 'package:schooldemo_mobile/app_state.dart';
+import 'package:schooldemo_mobile/sessions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// What a login may open, in the seconds before the server says so.

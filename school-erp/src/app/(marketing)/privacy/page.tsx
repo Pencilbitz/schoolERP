@@ -8,9 +8,9 @@ import { Clause, LegalPage, Points } from '../legal';
 
 export const metadata: Metadata = publicPageMetadata({
   path: '/privacy',
-  title: 'Privacy policy · SchoolRadar',
+  title: 'Privacy policy · SchoolDemo',
   description:
-    "See what records SchoolRadar keeps, who can see them and where they are stored.",
+    "See what records SchoolDemo keeps, who can see them and where they are stored.",
 });
 
 /**
@@ -33,7 +33,7 @@ export default function PrivacyPage() {
       updated="8 December 2026"
       intro={
         <p>
-          SchoolRadar is operated by {COMPANY}. Schools use it to keep their records. Most personal details on the site belong to the school. This page says what we keep and why. It tells you who can see the records and who to ask for help.
+          SchoolDemo is operated by {COMPANY}. Schools use it to keep their records. Most personal details on the site belong to the school. This page says what we keep and why. It tells you who can see the records and who to ask for help.
         </p>
       }
     >
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
           The <strong className="font-semibold text-slate-900">school</strong> is in charge of its student, parent and staff records. It decides what to keep and why. Ask the school if you want to see, fix or delete a record.
         </p>
         <p>
-          {COMPANY} is the <strong className="font-semibold text-slate-900">processor</strong>. We keep and use the records as the school asks, so SchoolRadar can work. We do not use the records for our own work. We do not sell them, rent them or use them for training.
+          {COMPANY} is the <strong className="font-semibold text-slate-900">processor</strong>. We keep and use the records as the school asks, so SchoolDemo can work. We do not use the records for our own work. We do not sell them, rent them or use them for training.
         </p>
       </Clause>
 
@@ -85,10 +85,10 @@ export default function PrivacyPage() {
 
       <Clause heading="4. Email, SMS and notifications">
         <p>
-          Schools send messages only to their own staff and to parents and guardians of students at the school. These messages include fee receipts and reminders, absence notices, exam results, login details and school notices. SchoolRadar cannot send marketing emails.
+          Schools send messages only to their own staff and to parents and guardians of students at the school. These messages include fee receipts and reminders, absence notices, exam results, login details and school notices. SchoolDemo cannot send marketing emails.
         </p>
         <p>
-          The school must confirm its email address before it can send email. If the address is missing or unconfirmed, SchoolRadar skips the email and keeps a record of that.
+          The school must confirm its email address before it can send email. If the address is missing or unconfirmed, SchoolDemo skips the email and keeps a record of that.
         </p>
         <p>
           To stop receiving messages, ask the school: it holds the record and can remove or suppress
@@ -105,7 +105,7 @@ export default function PrivacyPage() {
         </p>
       </Clause>
 
-      <Clause heading="5. Who helps us run SchoolRadar">
+      <Clause heading="5. Who helps us run SchoolDemo">
         <p>We use only the providers listed below.</p>
         <Points>
           <li>
@@ -164,7 +164,7 @@ export default function PrivacyPage() {
 
       <Clause heading="8. How long we keep records">
         <p>
-          We keep records while the school keeps them and has an agreement with us. Schools must keep student records for years after students leave. The school decides how long. If the school stops using SchoolRadar, we return or delete the records as the school asks.
+          We keep records while the school keeps them and has an agreement with us. Schools must keep student records for years after students leave. The school decides how long. If the school stops using SchoolDemo, we return or delete the records as the school asks.
         </p>
         <p>
           The school also sets how long face photos and punch locations are kept. Unless it chooses otherwise, that is one year. After that, they are deleted automatically overnight. A face registration is kept while the staff member keeps using it, and deleted once it has gone unused for that long.

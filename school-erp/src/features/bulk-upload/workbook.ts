@@ -86,7 +86,7 @@ export async function buildWorkbook(options: BuildOptions): Promise<Buffer> {
   const { form, mode, fields, rows = [] } = options;
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolRadar';
+  workbook.creator = 'SchoolDemo';
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet(form === 'student' ? 'Students' : 'Staff', {

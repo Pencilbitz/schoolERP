@@ -30,9 +30,9 @@ driver stays at the repo root's `.claude/skills/run-school-erp/driver.mjs` and
 finds `school-erp/` (its `.env.local`, its `node_modules`, its dev server) by
 itself. The phone app is `school-erp-app/`.
 
-All paths below are relative to `school-erp/` (the driver's path to the repo root),
-`/Users/mac/Documents/Deepak Personal/SchoolRadar`. **Note the space in that
-path** — see gotcha 12.
+All paths below are relative to `school-erp/`. The checkout has lived in a
+folder with a space in its name (`…/Deepak Personal/…`), so never assume a path
+is free of spaces — see gotcha 12.
 
 ## Prerequisites
 
@@ -160,7 +160,7 @@ ok  login demo  ->  demo <admin@gmail.com>  [DEMO — Demo]  (1446ms)
 ok  goto /dashboard  ->  http://localhost:3000/dashboard  (4270ms)
 ok  wait main 120000  ->  found  (114ms)
 ok  sleep 4000  ->  slept 4000ms  (4001ms)
-ok  eval …  ->  {"title":"My Dashboard · SchoolRadar","h1":"Good evening, Administrator! 👋"}
+ok  eval …  ->  {"title":"My Dashboard · SchoolDemo","h1":"Good evening, Administrator! 👋"}
 ok  shot demo-dashboard  ->  /var/folders/…/T/erp-shots/demo-dashboard.png  (914ms)
 ```
 

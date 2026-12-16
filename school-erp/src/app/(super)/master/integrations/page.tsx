@@ -66,7 +66,7 @@ export default async function IntegrationsOverviewPage() {
       key: 'tenants',
       label: 'Schools',
       value: formatNumber(coverage.tenants),
-      hint: 'Schools using SchoolRadar',
+      hint: 'Schools using SchoolDemo',
       icon: Plug,
       tone: 'primary',
       href: '/master/tenants',

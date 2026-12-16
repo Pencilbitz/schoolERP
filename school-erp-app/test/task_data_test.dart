@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:schoolradar_mobile/app_state.dart';
-import 'package:schoolradar_mobile/task_data.dart';
-import 'package:schoolradar_mobile/task_screens.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/app_state.dart';
+import 'package:schooldemo_mobile/task_data.dart';
+import 'package:schooldemo_mobile/task_screens.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// Tasks (0644), in the parts that have no database in them.
 ///

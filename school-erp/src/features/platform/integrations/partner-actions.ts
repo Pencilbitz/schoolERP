@@ -10,10 +10,10 @@ import { createAdminClient, createClient } from '@/lib/supabase/server';
 import type { Json } from '@/types/database';
 
 /**
- * The SchoolRadar Razorpay partner key (0721).
+ * The SchoolDemo Razorpay partner key (0721).
  *
  * One credential for the whole platform. A school's payment account set to
- * "SchoolRadar partner key" is reached with it, naming the school's own
+ * "SchoolDemo partner key" is reached with it, naming the school's own
  * Razorpay account (`acc_…`) on every call, so the money is the school's.
  *
  * Same rules as every other credential here: the secrets are never sent to a

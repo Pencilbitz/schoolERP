@@ -175,7 +175,7 @@ class _UpdateRequiredScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'A new version of SchoolRadar is available. Please update '
+                  'A new version of SchoolDemo is available. Please update '
                   'from the Play Store to keep using the app.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14, height: 1.45, color: c.muted),

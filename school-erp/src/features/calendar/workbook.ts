@@ -126,7 +126,7 @@ export async function buildCalendarTemplate(
   sessionName: string | null,
 ): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolRadar';
+  workbook.creator = 'SchoolDemo';
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet('Calendar', {

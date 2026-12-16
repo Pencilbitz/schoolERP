@@ -3,8 +3,8 @@
  *
  *   node docs/marketing/source/build_poster_social.mjs
  *
- *   docs/marketing/SchoolRadar-Launch-Poster-instagram.png   1080x1350 (4:5)
- *   docs/marketing/SchoolRadar-Launch-Poster-story.png       1080x1920 (9:16)
+ *   docs/marketing/SchoolDemo-Launch-Poster-instagram.png   1080x1350 (4:5)
+ *   docs/marketing/SchoolDemo-Launch-Poster-story.png       1080x1920 (9:16)
  *
  * Not a scaled A3. The print poster is 1:1.41 and reads from two metres; a feed
  * post is 1:1.25 and reads from a hand, so the type is far larger relative to
@@ -21,7 +21,7 @@ import QRCode from 'qrcode';
 import { browser, inlineImages, OUT, outfit } from './kit.mjs';
 
 const IMG = 'docs/sales/source/img';
-const SITE = 'https://www.schoolradar.in';
+const SITE = 'https://www.schooldemo.com';
 
 const MODULES = [
   ['admission', 'Admission'], ['students', 'Students'],
@@ -175,7 +175,7 @@ h1 .grad {
     <div class="lockup">
       <img src="{{img:public/brand/erp-mark.png:260}}" alt="">
       <div>
-        <div class="word">school<span>radar</span></div>
+        <div class="word">school<span>demo</span></div>
         <div class="tag">Smarter schools. Brighter tomorrow.</div>
       </div>
     </div>
@@ -206,7 +206,7 @@ h1 .grad {
     <div>
       <div class="eyebrow">Now taking demos</div>
       <h3>See it on your own data.</h3>
-      <div class="contact">www.schoolradar.in<span>·</span>info@schoolradar.in</div>
+      <div class="contact">www.schooldemo.com<span>·</span>info@schooldemo.com</div>
     </div>
     <div class="qr">${qr}</div>
   </div>
@@ -234,7 +234,7 @@ async function main() {
       await tab.goto(pathToFileURL(tmp).href, { waitUntil: 'networkidle0' });
       await tab.evaluateHandle('document.fonts.ready');
       await tab.screenshot({
-        path: path.join(OUT, `SchoolRadar-Launch-Poster-${name}.png`),
+        path: path.join(OUT, `SchoolDemo-Launch-Poster-${name}.png`),
         clip: { x: 0, y: 0, width: 1080, height: f.h },
       });
       await unlink(tmp);

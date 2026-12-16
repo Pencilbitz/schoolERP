@@ -30,7 +30,7 @@ import { firebaseWebConfig } from '@/lib/env';
  * `PermissionAsk` does.
  */
 
-const SNOOZE_KEY = 'schoolradar.push-banner.snoozed-until';
+const SNOOZE_KEY = 'schooldemo.push-banner.snoozed-until';
 const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000;
 
 /** What the strip needs to know, as one primitive so the store cannot loop. */
@@ -135,7 +135,7 @@ export function PushBanner() {
         <span className="font-medium">Turn on notifications</span>
         <span className="text-muted-foreground">
           {' '}
-          to get chat messages and school updates on this device, even when SchoolRadar is closed.
+          to get chat messages and school updates on this device, even when SchoolDemo is closed.
         </span>
       </p>
       <div className="flex items-center gap-1">

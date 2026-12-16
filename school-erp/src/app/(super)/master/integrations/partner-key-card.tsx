@@ -26,10 +26,10 @@ import { useTransition } from '@/hooks/use-transition';
 import { toastResult } from '@/lib/forms';
 
 /**
- * The SchoolRadar Razorpay partner key (0721).
+ * The SchoolDemo Razorpay partner key (0721).
  *
  * Entered once. A school's payment account reaches its own Razorpay account
- * with it when the account's Connection is "SchoolRadar partner key" — set
+ * with it when the account's Connection is "SchoolDemo partner key" — set
  * per account under Tenants → (school) → Payment accounts.
  */
 export function PartnerKeyCard({ partner }: { partner: PartnerKeyView }) {
@@ -88,10 +88,10 @@ export function PartnerKeyCard({ partner }: { partner: PartnerKeyView }) {
           </div>
         </div>
         <CardDescription>
-          SchoolRadar&rsquo;s partner credentials. A school&rsquo;s payment account set to
-          &ldquo;SchoolRadar partner key&rdquo; uses these, with that school&rsquo;s own Razorpay
+          SchoolDemo&rsquo;s partner credentials. A school&rsquo;s payment account set to
+          &ldquo;SchoolDemo partner key&rdquo; uses these, with that school&rsquo;s own Razorpay
           account id, so the money settles to the school. Webhook URL for the partner dashboard:
-          https://www.schoolradar.in/api/payments/razorpay
+          https://www.schooldemo.com/api/payments/razorpay
         </CardDescription>
       </CardHeader>
 

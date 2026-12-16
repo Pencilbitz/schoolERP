@@ -221,7 +221,7 @@ export async function buildMarksWorkbook(input: {
   const { context, subjectLabel, examName, roster, existing } = input;
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolRadar';
+  workbook.creator = 'SchoolDemo';
 
   writeSubjectSheet(workbook, SHEET, `${examName} — ${subjectLabel}`, {
     context,
@@ -267,7 +267,7 @@ export async function buildMarksWorkbookMulti(input: {
   subjects: SheetSubject[];
 }): Promise<{ buffer: Buffer; sheets: { subjectMapId: string; sheetName: string }[] }> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolRadar';
+  workbook.creator = 'SchoolDemo';
 
   const taken = new Set<string>([META_SHEET.toLowerCase()]);
   const sheets: { subjectMapId: string; sheetName: string }[] = [];

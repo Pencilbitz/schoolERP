@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * The bridge that lets an HTTP-only eSSL terminal reach SchoolRadar.
+ * The bridge that lets an HTTP-only eSSL terminal reach SchoolDemo.
  *
  * ── Why this has to exist ──────────────────────────────────────────────────
  * The app is served from Vercel, which will not answer plain HTTP on any
  * address. Port 80 replies 308 to the HTTPS URL, always, and that is not a
  * setting anybody can turn off:
  *
- *     $ curl -sI "http://www.schoolradar.in/iclock/cdata?SN=X"
+ *     $ curl -sI "http://www.<domain>/iclock/cdata?SN=X"
  *     HTTP/1.1 308 Permanent Redirect
- *     location: https://www.schoolradar.in/iclock/cdata?SN=X
+ *     location: https://www.<domain>/iclock/cdata?SN=X
  *
  * A browser follows that and never notices. ZKTeco push firmware — which is
  * what every eSSL ADMS terminal speaks — does NOT follow redirects, and has no
@@ -19,9 +19,9 @@
  * Plenty of eSSL models have no HTTPS or SSL switch at all. Those terminals
  * cannot talk to Vercel directly, and no amount of configuration at either end
  * changes that. This process is the missing half: it speaks plain HTTP on the
- * school's own network, and HTTPS to SchoolRadar.
+ * school's own network, and HTTPS to SchoolDemo.
  *
- *     terminal  ──HTTP:80──▶  this  ──HTTPS:443──▶  <school>.schoolradar.in
+ *     terminal  ──HTTP:80──▶  this  ──HTTPS:443──▶  <school>.schooldemo.com
  *
  * ── Why a relay and not a change at the server ─────────────────────────────
  * Accepting plain HTTP on the public internet for this protocol would mean PINs
@@ -51,7 +51,7 @@
  *
  * Options:
  *   --school <subdomain>   the school's own address label, e.g. `demo` for
- *                          demo.schoolradar.in. Required unless --target is given.
+ *                          demo.schooldemo.com. Required unless --target is given.
  *   --target <url>         full upstream origin, overriding --school. For
  *                          staging or a self-hosted deployment.
  *   --port <n>             what to listen on (default 80; needs root under 1024,
@@ -94,7 +94,7 @@ function options(argv) {
 
 const OPTS = options(process.argv.slice(2));
 
-const TENANT_DOMAIN = process.env.SCHOOLRADAR_DOMAIN?.trim() || 'schoolradar.in';
+const TENANT_DOMAIN = process.env.SCHOOLDEMO_DOMAIN?.trim() || 'schooldemo.com';
 
 /**
  * The upstream, resolved once.
@@ -251,7 +251,7 @@ function lanAddresses() {
 
 server.listen(OPTS.port, () => {
   const addresses = lanAddresses();
-  console.log(`\n  SchoolRadar biometric relay`);
+  console.log(`\n  SchoolDemo biometric relay`);
   console.log(`  forwarding  /iclock/*  ->  https://${UPSTREAM}\n`);
 
   if (addresses.length === 0) {

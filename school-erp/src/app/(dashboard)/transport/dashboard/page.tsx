@@ -1278,7 +1278,7 @@ export default async function TransportDashboardPage() {
         <GlassPanel
           className="h-full"
           title="Stops that cannot raise a fare"
-          description="Pick the student&apos;s class and set the charge for the stop. When you save, SchoolRadar adds this charge to the list of fee items."
+          description="Pick the student&apos;s class and set the charge for the stop. When you save, SchoolDemo adds this charge to the list of fee items."
           tone="warning"
           more={{ href: '/transport/reports', label: 'Unbillable stops' }}
         >

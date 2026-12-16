@@ -6,7 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 /// brand green for modules, the rest carry meaning (warning, destructive…).
 enum Tone { brand, success, warning, info, destructive, neutral }
 
-/// SchoolRadar's design tokens, converted from the web app's oklch values
+/// SchoolDemo's design tokens, converted from the web app's oklch values
 /// (globals.css) to sRGB. One set per brightness.
 class SRColors extends ThemeExtension<SRColors> {
   const SRColors({

@@ -161,9 +161,9 @@ class StaffHomeScreen extends StatelessWidget {
             _mod(context, 'Chat', 'chat', '/chat',
                 badge: HomeBadges.label(HomeBadges.chat.value)),
             _mod(context, 'Settings', 'settings', '/staff/settings'),
-            // SchoolRadar's own support team (0702) — its own icon, so it is
+            // SchoolDemo's own support team (0702) — its own icon, so it is
             // not mistaken for the school's Front desk. Staff only.
-            _mod(context, 'SchoolRadar Support', 'front-office', '/support',
+            _mod(context, 'SchoolDemo Support', 'front-office', '/support',
                 icon: Icons.support_agent),
             ]) ?t,
           ]),

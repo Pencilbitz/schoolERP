@@ -2,11 +2,11 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/app_state.dart';
-import 'package:schoolradar_mobile/chat_data.dart';
-import 'package:schoolradar_mobile/chat_monitor.dart';
-import 'package:schoolradar_mobile/chat_screens.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/app_state.dart';
+import 'package:schooldemo_mobile/chat_data.dart';
+import 'package:schooldemo_mobile/chat_monitor.dart';
+import 'package:schooldemo_mobile/chat_screens.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// The parts of chat that are pure, and are shared with the web app by
 /// agreement rather than by code.

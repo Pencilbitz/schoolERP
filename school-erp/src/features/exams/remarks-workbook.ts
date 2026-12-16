@@ -108,7 +108,7 @@ export async function buildRemarksWorkbook(input: {
   sheets: RemarkSheet[];
 }): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolRadar';
+  workbook.creator = 'SchoolDemo';
 
   const taken = new Set<string>([META_SHEET.toLowerCase()]);
   const meta = workbook.addWorksheet(META_SHEET, { state: 'veryHidden' });

@@ -1,4 +1,4 @@
-# SchoolRadar repository
+# SchoolDemo repository
 
 Two parts. Work from inside the one you are changing.
 

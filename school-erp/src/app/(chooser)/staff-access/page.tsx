@@ -11,7 +11,7 @@ import { StaffSchoolPicker } from './staff-school-picker';
 export const metadata: Metadata = { title: 'Open a school' };
 
 /**
- * Where a SchoolRadar employee lands after Google sign-in, and comes back to
+ * Where a SchoolDemo employee lands after Google sign-in, and comes back to
  * switch schools (0707).
  *
  * Every active school is listed. What the employee may do — view only, or

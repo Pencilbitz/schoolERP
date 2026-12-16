@@ -1,4 +1,4 @@
-# SchoolRadar Mobile (Flutter)
+# SchoolDemo Mobile (Flutter)
 
 The parent + staff mobile app, in the product's own design system: Outfit,
 the emerald oklch chip palette from `src/app/globals.css` (converted to sRGB
@@ -330,7 +330,7 @@ emulator's system services crash repeatedly on this host (even at 3 GB RAM),
 so the shade could never be inspected; also note `adb shell am force-stop`
 is the WRONG test (Android deliberately withholds FCM from force-stopped
 apps — a user's swipe-away is `am kill`). Definitive check on a real phone:
-install `SchoolRadar-release.apk`, grab the token from logcat, swipe the app
+install `SchoolDemo-release.apk`, grab the token from logcat, swipe the app
 away, run the send command above, and the notification should appear in the
 shade via Google Play services.
 

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/exam_data.dart';
+import 'package:schooldemo_mobile/exam_data.dart';
 
 /// Who may key which mark — 0563's three rules, as the phone applies them.
 ///

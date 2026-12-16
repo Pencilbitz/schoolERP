@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/leave_data.dart';
-import 'package:schoolradar_mobile/register_data.dart' show Register;
+import 'package:schooldemo_mobile/leave_data.dart';
+import 'package:schooldemo_mobile/register_data.dart' show Register;
 
 /// The three things 0645 added on the phone that do not need a server:
 /// which approved leave may still be cancelled, what the approver's balance

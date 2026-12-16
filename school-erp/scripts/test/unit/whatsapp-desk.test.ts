@@ -112,8 +112,8 @@ test('helpers', () => {
   assert.equal(pickNumber(['a', 'b'], 'option 1'), 'a');
   assert.equal(pickNumber(['a', 'b'], '3'), null);
   assert.equal(pickNumber(['a', 'b'], 'bus is late'), null);
-  assert.equal(ticketLink('greenwood', 't1'), 'https://greenwood.schoolradar.in/parent/helpdesk/t1');
-  assert.equal(ticketLink(null, 't1'), 'https://www.schoolradar.in/parent/helpdesk/t1');
+  assert.equal(ticketLink('greenwood', 't1'), 'https://greenwood.schooldemo.com/parent/helpdesk/t1');
+  assert.equal(ticketLink(null, 't1'), 'https://www.schooldemo.com/parent/helpdesk/t1');
 });
 
 test('a school without the menu: told once the office has it, not on every message, again on a hello', async () => {
@@ -140,7 +140,7 @@ test('menu, then a ticket asked field by field and filed', async () => {
   assert.equal(said[1], DESK_TEXT.askSubject, 'one child, one topic, no categories: straight to the title');
   assert.equal(said[2], DESK_TEXT.askDescription);
   assert.match(said[3], /TKT2026-0001/);
-  assert.match(said[3], /https:\/\/greenwood\.schoolradar\.in\/parent\/helpdesk\/t1/);
+  assert.match(said[3], /https:\/\/greenwood\.schooldemo\.com\/parent\/helpdesk\/t1/);
 
   const [ticket] = db.tables.tickets;
   assert.equal(ticket.subject, 'Bus is late');
@@ -296,7 +296,7 @@ test('checking a ticket: only their own, by list number or ticket number', async
   assert.match(said[1], /1️⃣ TKT2026-0001 — Bus is late\n/);
   assert.equal(said[2], DESK_TEXT.ticketNotFound, "another family's ticket is not found");
   assert.match(said[3], /Status: \*In Progress\*/);
-  assert.match(said[3], /greenwood\.schoolradar\.in\/parent\/helpdesk\/t1/);
+  assert.match(said[3], /greenwood\.schooldemo\.com\/parent\/helpdesk\/t1/);
 });
 
 test('no tickets yet: told so', async () => {
@@ -315,10 +315,10 @@ test('after a quiet spell the menu is shown again', async () => {
   assert.deepEqual((await chat(busy, ['and one more thing'])).said, [], 'mid-conversation: no menu');
 });
 
-test('SchoolRadar support: a ticket on our desk with who is asking, then their messages', async () => {
+test('SchoolDemo support: a ticket on our desk with who is asking, then their messages', async () => {
   const db = fakeDb();
   const { said } = await chat(db, ['hi', '4', 'I cannot sign in to the app', 'It says wrong password']);
-  assert.match(said[1], /talking to the SchoolRadar support team\* \(EduOrbiq Technologies\)\.\nYour request number: \*SR-T-0001\*/);
+  assert.match(said[1], /talking to the SchoolDemo support team\* \(EduOrbiq Technologies\)\.\nYour request number: \*SR-T-0001\*/);
   assert.equal(said.length, 2, 'the parent\'s messages are for the team: nothing answers them automatically');
 
   const [ticket] = db.tables.platform_support_tickets;
@@ -337,7 +337,7 @@ test('SchoolRadar support: a ticket on our desk with who is asking, then their m
 
   // Asking again carries on with the same open ticket; MENU leaves.
   const again = await chat(db, ['menu', 'support']);
-  assert.match(again.said[1], /You are talking to the SchoolRadar support team/);
+  assert.match(again.said[1], /You are talking to the SchoolDemo support team/);
   assert.equal(db.tables.platform_support_tickets.length, 1);
 });
 

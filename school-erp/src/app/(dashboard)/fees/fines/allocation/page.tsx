@@ -62,7 +62,7 @@ export default async function FineAllocationPage({
     <LedgerScreen
       eyebrow="Fees"
       title="Fine allocation"
-      description="See today’s late fees for each family. SchoolRadar works them out from due dates each time you open the page."
+      description="See today’s late fees for each family. SchoolDemo works them out from due dates each time you open the page."
       crumbs={[
         { label: 'Fee Counter', href: '/fees' },
         { label: 'Fines', href: '/fees/fines' },

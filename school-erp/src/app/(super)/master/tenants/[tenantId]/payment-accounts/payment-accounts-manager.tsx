@@ -40,7 +40,7 @@ export interface GatewayAccount {
   provider: string;
   mode: 'test' | 'live';
   keyId: string;
-  /** `partner`: reached with SchoolRadar's partner key (0721). */
+  /** `partner`: reached with SchoolDemo's partner key (0721). */
   connection: 'own' | 'partner';
   /** The school's Razorpay account id, for `partner`. */
   accountId: string | null;
@@ -346,7 +346,7 @@ function AccountDialog({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="own">The school&rsquo;s own API keys</SelectItem>
-                  <SelectItem value="partner">SchoolRadar partner key</SelectItem>
+                  <SelectItem value="partner">SchoolDemo partner key</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -467,7 +467,7 @@ function AccountDialog({
             account's own; a partner-connected account left blank uses the
             partner key's webhook secret.
           */}
-          Razorpay webhook URL for this account: https://www.schoolradar.in/api/payments/razorpay
+          Razorpay webhook URL for this account: https://www.schooldemo.com/api/payments/razorpay
           — with the webhook secret above. Partner accounts may leave the secret blank to use the
           partner key&rsquo;s.
         </p>

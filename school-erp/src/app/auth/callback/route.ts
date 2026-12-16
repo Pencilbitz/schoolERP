@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${origin}/login?error=nolink`);
   }
 
-  // The SchoolRadar team, and Google sign-ups that are not on its list (0707).
+  // The SchoolDemo team, and Google sign-ups that are not on its list (0707).
   const accountRole: string = profile.role;
   if (accountRole === INTERNAL_STAFF_ROLE || accountRole === GOOGLE_UNLINKED_ROLE) {
     return finishInternalStaff(supabase, data.user, data.session, accountRole, origin);

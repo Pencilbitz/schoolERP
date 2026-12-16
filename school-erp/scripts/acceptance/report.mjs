@@ -41,7 +41,7 @@ const push = (...blocks) => B.push(...blocks);
 /* ------------------------------------------------------------------ cover */
 
 push(
-  { type: 'title', text: 'SchoolRadar - Two-Tenant Acceptance Run' },
+  { type: 'title', text: 'SchoolDemo - Two-Tenant Acceptance Run' },
   { type: 'subtitle', text:
     `Two schools built, run for a full academic year, and rolled into the next -- ` +
     `concurrently, by sixteen members of staff. Executed ${RUN_DATE}.` },
@@ -742,7 +742,7 @@ if (ci) {
   );
 }
 
-const OUT = fileURLToPath(new URL('../../docs/SchoolRadar-Two-Tenant-Acceptance-Report.docx', import.meta.url));
-const size = await writeDocx(OUT, B, { title: 'SchoolRadar - Two-Tenant Acceptance Run' });
+const OUT = fileURLToPath(new URL('../../docs/SchoolDemo-Two-Tenant-Acceptance-Report.docx', import.meta.url));
+const size = await writeDocx(OUT, B, { title: 'SchoolDemo - Two-Tenant Acceptance Run' });
 console.log(`report -> ${OUT}`);
 console.log(`${(size / 1024).toFixed(0)} KB, ${B.length} blocks, ${all.length} findings`);

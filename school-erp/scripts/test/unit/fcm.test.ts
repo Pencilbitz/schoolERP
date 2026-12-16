@@ -66,8 +66,8 @@ process.env.MESSAGING_RATE_FCM = '1000000';
 
 function installAccount(): void {
   process.env.FIREBASE_SERVICE_ACCOUNT = JSON.stringify({
-    client_email: 'unit-tests@schoolradar-erp.iam.gserviceaccount.com',
-    project_id: 'schoolradar-erp',
+    client_email: 'unit-tests@schooldemo-erp.iam.gserviceaccount.com',
+    project_id: 'schooldemo-erp',
     private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
   });
   resetFcmCache();
@@ -117,7 +117,7 @@ test('an absent service account is reported, not thrown', async () => {
 });
 
 test('a service account missing a field is treated as absent', async () => {
-  process.env.FIREBASE_SERVICE_ACCOUNT = JSON.stringify({ project_id: 'schoolradar-erp' });
+  process.env.FIREBASE_SERVICE_ACCOUNT = JSON.stringify({ project_id: 'schooldemo-erp' });
   resetFcmCache();
   assert.equal(isFcmConfigured(), false);
 
@@ -192,7 +192,7 @@ test('a credential failure never deletes tokens', async () => {
 test('reaching one device of several counts as reached, and prunes the dead ones', async () => {
   installAccount();
   stubFetch((url) => url.includes('messages:send')
-    ? { status: 200, body: { name: 'projects/schoolradar-erp/messages/1' } }
+    ? { status: 200, body: { name: 'projects/schooldemo-erp/messages/1' } }
     : { status: 200, body: {} });
 
   // First the happy case: every device takes it.
@@ -211,7 +211,7 @@ test('reaching one device of several counts as reached, and prunes the dead ones
           status: 404,
           body: { error: { status: 'UNREGISTERED', details: [{ errorCode: 'UNREGISTERED' }] } },
         }
-      : { status: 200, body: { name: 'projects/schoolradar-erp/messages/2' } };
+      : { status: 200, body: { name: 'projects/schooldemo-erp/messages/2' } };
   });
 
   outcome = await sendFcmMulticast(['wiped', 'live'], { title: 't', body: 'b' });
@@ -261,7 +261,7 @@ test('a link travels as data, never as webpush.fcm_options.link', async () => {
 test('a thousand concurrent sends mint exactly one access token', async () => {
   installAccount();
   const counters = { mints: 0 };
-  stubFetch(() => ({ status: 200, body: { name: 'projects/schoolradar-erp/messages/x' } }), counters);
+  stubFetch(() => ({ status: 200, body: { name: 'projects/schooldemo-erp/messages/x' } }), counters);
 
   // Launched together, deliberately: every one of them finds an empty cache.
   // Without the latch in `accessToken()` each would start its own mint, which is
@@ -279,7 +279,7 @@ test('a thousand concurrent sends mint exactly one access token', async () => {
 test('the cached token is reused across later sends', async () => {
   installAccount();
   const counters = { mints: 0 };
-  stubFetch(() => ({ status: 200, body: { name: 'projects/schoolradar-erp/messages/x' } }), counters);
+  stubFetch(() => ({ status: 200, body: { name: 'projects/schooldemo-erp/messages/x' } }), counters);
 
   await sendFcm('one', { title: 't', body: 'b' });
   await sendFcm('two', { title: 't', body: 'b' });

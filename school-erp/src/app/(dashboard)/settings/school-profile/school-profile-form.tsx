@@ -300,7 +300,7 @@ export function SchoolProfileForm({
                   blank, which is why the description leads with that.
 
                   Login credentials, password resets and OTPs go out on
-                  SchoolRadar's own registered header by default (0492), so a
+                  SchoolDemo's own registered header by default (0492), so a
                   school that has not been through the DLT process can still
                   send somebody a way back into their account. Filling this in
                   opts out of that — which is correct for a school with its own
@@ -313,7 +313,7 @@ export function SchoolProfileForm({
                   name="auth_sms_sender_id"
                   label="Own sender ID for login &amp; OTP"
                   placeholder="Leave blank"
-                  description="Leave blank to use SchoolRadar's sender for login, password reset and OTP. Enter your own sender only if it is registered for these messages on the DLT portal."
+                  description="Leave blank to use SchoolDemo's sender for login, password reset and OTP. Enter your own sender only if it is registered for these messages on the DLT portal."
                   disabled={!canEdit}
                 />
               </FieldGroup>
@@ -375,7 +375,7 @@ export function SchoolProfileForm({
  * account, so it has never been editable anywhere. The domain is editable, in
  * the card directly below this one; it is repeated here because "what is our
  * address?" is a question asked far more often than it is answered, and because
- * the assembled host (`name.schoolradar.in`) is the form of it people actually
+ * the assembled host (`name.schooldemo.com`) is the form of it people actually
  * need to copy.
  */
 function IdentityCard({ school, domain }: { school: SchoolRow; domain: string | null }) {
@@ -397,14 +397,14 @@ function IdentityCard({ school, domain }: { school: SchoolRow; domain: string | 
             <>
               <CopyableValue value={domain} icon={Globe} />
               <p className="text-xs text-muted-foreground">
-                Your sign-in address, with your logo and name already on it. Ask SchoolRadar to
+                Your sign-in address, with your logo and name already on it. Ask SchoolDemo to
                 change it — the address has to be set up on our side before it answers.
               </p>
             </>
           ) : (
             <p className="text-xs text-muted-foreground">
               No sign-in address of your own yet — staff and parents sign in with the school code
-              above. Ask SchoolRadar for one.
+              above. Ask SchoolDemo for one.
             </p>
           )}
         </div>

@@ -1,4 +1,4 @@
-# Google Play submission pack — SchoolRadar
+# Google Play submission pack — SchoolDemo
 
 Everything needed to put this app on Google Play: the artefact, the graphics,
 and an answer for every field and declaration the Play Console asks for.
@@ -41,7 +41,7 @@ answered, so answer them before uploading anything.
 | # | Play Console | Use |
 | --- | --- | --- |
 | 1 | Create app — name, default language **en-IN**, App, Free | `listing/store-listing.md` |
-| 2 | Policy → App content → **Privacy policy** | `https://www.schoolradar.in/privacy` |
+| 2 | Policy → App content → **Privacy policy** | `https://www.schooldemo.com/privacy` |
 | 3 | → **App access** | `listing/app-access.md` (restricted; demo-mode instructions) |
 | 4 | → **Ads** | No |
 | 5 | → **Content rating** | `listing/content-rating.md` |
@@ -67,7 +67,7 @@ the command is in `BUILD-VERIFICATION.md`.
 | min / target / compile SDK | 24 / **36** / 36 |
 | ABIs in the bundle | arm64-v8a, armeabi-v7a, x86_64 |
 | Bundle size | 59.8 MB — Play splits it per device, so the download is a fraction of that |
-| Signed by | `CN=EduOrbiq Tech, OU=SchoolRadar, O=EduOrbiq, L=Coimbatore, ST=Tamil Nadu, C=IN` |
+| Signed by | `CN=EduOrbiq Tech, OU=SchoolDemo, O=EduOrbiq, L=Coimbatore, ST=Tamil Nadu, C=IN` |
 | Upload key SHA-256 | `CD:66:81:95:…:86:A2` — matches `android/CREDENTIALS.md`, i.e. **not** the Android debug key |
 | 16 KB page size | **Compatible** — every native library's LOAD segments align to 16 KB or more |
 | Advertising ID | absent from the merged manifest |
@@ -193,7 +193,7 @@ upload is wired, that form has to be re-answered the same day.
 
 The privacy policy's clause 9 is what the Data safety form points at, and it is
 a human route: ask the school, or write to the support address. If Play ever
-asks for a dedicated page, `https://www.schoolradar.in/privacy` is the URL to
+asks for a dedicated page, `https://www.schooldemo.com/privacy` is the URL to
 give until a `/data-deletion` page exists.
 
 ### 6. Version numbers after this one

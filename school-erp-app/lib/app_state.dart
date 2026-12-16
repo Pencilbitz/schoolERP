@@ -701,7 +701,7 @@ const Map<String, String?> routePageKeys = {
   '/staff': null,
   '/accounts': null,
   '/alerts': null,
-  // Chat with SchoolRadar support (0702): staff only — see `canRoute`.
+  // Chat with SchoolDemo support (0702): staff only — see `canRoute`.
   '/support': null,
 
   // ── Parent portal ──
@@ -5233,7 +5233,7 @@ class AppState extends ChangeNotifier {
     if (route == '/staff/transport' && transportCrew && !isPortalRole) {
       return true;
     }
-    // SchoolRadar Support (0702) is for school staff only; families raise
+    // SchoolDemo Support (0702) is for school staff only; families raise
     // things with their school through Help Desk instead.
     if (route == '/support') return !isPortalRole;
     final shell = routeShellPageKeys[route];
@@ -5872,7 +5872,7 @@ class AppState extends ChangeNotifier {
         'p_email': email,
         'p_status': status,
         'p_reason': reason,
-        'p_user_agent': Platform.isIOS ? 'SchoolRadar iOS app' : 'SchoolRadar Android app',
+        'p_user_agent': Platform.isIOS ? 'SchoolDemo iOS app' : 'SchoolDemo Android app',
       });
     } catch (e) {
       debugPrint('record_login failed: $e');

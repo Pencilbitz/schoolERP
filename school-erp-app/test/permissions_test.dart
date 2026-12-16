@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/app_state.dart';
+import 'package:schooldemo_mobile/app_state.dart';
 
 /// The maps below are not invented: they are what `my_page_session()` returned
 /// for these logins against the live project on 2026-11-19, trimmed to the

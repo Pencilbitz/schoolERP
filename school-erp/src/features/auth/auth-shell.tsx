@@ -31,7 +31,7 @@ export function AuthBackdrop() {
  * where the lockup alone is all the width there is.
  *
  * `tagline` hangs a line of copy off the name. Do not hand it a line that
- * prints "SchoolRadar": the lockup directly above it already does.
+ * prints "SchoolDemo": the lockup directly above it already does.
  */
 export function AuthHeader({
   aside,
@@ -69,7 +69,7 @@ export function AuthHeader({
 /**
  * The rule and the lines under it, identical on every screen out here.
  *
- * It names the maker as well as the year: SchoolRadar is the product a school
+ * It names the maker as well as the year: SchoolDemo is the product a school
  * signs into, EduOrbiq is the company behind it, and the signed-out screens are
  * the only place in the app where that second fact belongs.
  */
@@ -86,7 +86,7 @@ export function AuthFooter({ className, end }: { className?: string; end?: React
           dropped, so the footer does not eat the height the form needs. */}
       <div className="group/footer flex flex-col items-center justify-between gap-2 border-t border-border pt-[var(--auth-gap)] text-xs text-muted-foreground sm:flex-row has-[[data-app-badge]]:flex-row">
         <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-          <span>© {new Date().getFullYear()} SchoolRadar</span>
+          <span>© {new Date().getFullYear()} SchoolDemo</span>
           <span aria-hidden className="hidden h-3 w-px bg-border sm:inline-block" />
           <span>
             Powered by <span className="font-semibold text-foreground">EduOrbiq</span>

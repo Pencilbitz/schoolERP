@@ -6,7 +6,7 @@
  * three different taglines:
  *
  *   website   "Smarter Schools. One Intelligent Ecosystem."
- *   sign-in   "See your whole school with SchoolRadar. One Intelligent Ecosystem."
+ *   sign-in   "See your whole school with SchoolDemo. One Intelligent Ecosystem."
  *   Android   "Everything the school does, in one place"
  *
  * A visitor meets at least two of those in a single sitting — they read the
@@ -29,8 +29,8 @@
  * The line itself is the brand's, set on 2026-12-04: "Smarter Schools. One
  * Intelligent Ecosystem." on every page. It had spent a while as "Your school.
  * In one place." — change it here and in the two Flutter copies named above
- * (`mobile/lib/splash_login.dart`, `schoolradar_app/lib/src/auth/
- * login_screen.dart` and its splash), never at a call site.
+ * (`school-erp-app/lib/splash_login.dart`, its splash and its sign-in
+ * screen), never at a call site.
  */
 
 /** The first half, in the body colour. Ends with its own full stop. */

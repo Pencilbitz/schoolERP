@@ -6,11 +6,13 @@ inside the splash circle — which is what the device was showing. An adaptive
 icon is drawn in two layers (108dp canvas, 66dp safe zone), so the mark keeps
 its own ground and fills the shape the launcher asks for.
 """
+import os
+
 from PIL import Image
 
-REPO = "/Users/mac/Documents/Deepak Personal/SchoolRadar"
-RES = f"{REPO}/mobile/android/app/src/main/res"
-MARK = f"{REPO}/mobile/assets/brand/mark.png"
+APP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # school-erp-app/
+RES = f"{APP}/android/app/src/main/res"
+MARK = f"{APP}/assets/brand/mark.png"
 
 # 108dp foreground per density bucket.
 BUCKETS = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}

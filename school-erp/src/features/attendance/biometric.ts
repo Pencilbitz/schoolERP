@@ -286,7 +286,7 @@ export interface SyncPlan {
  * where.
  *
  * ── Why the bare apex is never offered ─────────────────────────────────────
- * `https://schoolradar.in/iclock/cdata` answers **308**, to `www.` — the
+ * `https://<domain>/iclock/cdata` answers **308**, to `www.` — the
  * apex→www canonicalisation the marketing site needs (see `lib/seo.ts`). A
  * browser follows that and never notices. eSSL firmware does not follow
  * redirects, and it has no way to report one: the terminal sits there looking
@@ -299,7 +299,7 @@ export interface SyncPlan {
  * header, or the canonicalisation being changed later — so that the address
  * this screen PRINTS is always one that answered.
  *
- * Not a fix for somebody typing `schoolradar.in` from memory. Nothing in code
+ * Not a fix for somebody typing the bare domain from memory. Nothing in code
  * can be; that is what the warning beside the field is for.
  */
 export async function ingestOrigin(): Promise<string> {
@@ -307,7 +307,7 @@ export async function ingestOrigin(): Promise<string> {
   const raw = list.get('x-forwarded-host') ?? list.get('host') ?? 'localhost:3000';
   const proto = list.get('x-forwarded-proto') ?? (raw.startsWith('localhost') ? 'http' : 'https');
 
-  // Compared without the port so `schoolradar.in:3000` is caught too.
+  // Compared without the port so `schooldemo.com:3000` is caught too.
   const host = raw.split(':')[0].toLowerCase() === TENANT_DOMAIN.toLowerCase()
     ? `www.${raw}`
     : raw;

@@ -1,10 +1,10 @@
 /**
  * One-school load test, step 2 of 2: about 500 people of one school using
- * SchoolRadar at the same time, held for 30 minutes.
+ * SchoolDemo at the same time, held for 30 minutes.
  *
  * STAGING ONLY: a staging Supabase project seeded with LOAD25, and a web deploy
  * (Vercel preview) whose env points at that project. See README.md beside this
- * file for the setup. It refuses the production project and schoolradar.in.
+ * file for the setup. It refuses the production project and schooldemo.com.
  *
  *   k6 run -e BASE_URL=https://<staging web> scripts/load/one-school/one-school.k6.js
  *
@@ -55,7 +55,7 @@ import { Counter, Rate, Trend } from 'k6/metrics';
 /** The deployed app's database. Never a load-test target. */
 const PRODUCTION_REFS = ['qyjgjphpeghjnsqvmqzj'];
 /** The live site and every school's subdomain on it. */
-const PRODUCTION_DOMAIN = 'schoolradar.in';
+const PRODUCTION_DOMAIN = 'schooldemo.com';
 
 const S = JSON.parse(open(__ENV.SESSIONS || './.sessions.json'));
 const BASE = (__ENV.BASE_URL || '').trim().replace(/\/+$/, '');
@@ -80,7 +80,7 @@ const THINK_MAX = Math.max(THINK_MIN, num(__ENV.THINK_MAX, 30));
 const ATTENDANCE_DATE = __ENV.ATTENDANCE_DATE || todayInIndia();
 const REALTIME = __ENV.REALTIME === '1';
 const LAST_SEEN_EVERY_MS = 5 * 60_000; // presence-provider.tsx's LAST_SEEN_EVERY_MS
-const UA = 'SchoolRadar-load-test/1 (k6; one-school rehearsal)';
+const UA = 'SchoolDemo-load-test/1 (k6; one-school rehearsal)';
 
 const TEACHER_PAGES = pages(__ENV.TEACHER_PAGES, '/dashboard:3,/attendance:3,/students:2,/exams/dashboard:1');
 const PARENT_PAGES = pages(

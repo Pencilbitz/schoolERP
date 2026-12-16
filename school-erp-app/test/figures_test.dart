@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/app_state.dart';
-import 'package:schoolradar_mobile/chat_screens.dart';
-import 'package:schoolradar_mobile/desk_data.dart' show ymd;
-import 'package:schoolradar_mobile/portal_data.dart';
-import 'package:schoolradar_mobile/widgets.dart';
+import 'package:schooldemo_mobile/app_state.dart';
+import 'package:schooldemo_mobile/chat_screens.dart';
+import 'package:schooldemo_mobile/desk_data.dart' show ymd;
+import 'package:schooldemo_mobile/portal_data.dart';
+import 'package:schooldemo_mobile/widgets.dart';
 
 /// The figures the app PRINTS — money, percentages and days.
 ///

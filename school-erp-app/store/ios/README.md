@@ -1,4 +1,4 @@
-# App Store submission pack — SchoolRadar (iOS)
+# App Store submission pack — SchoolDemo (iOS)
 
 Prepared 10 December 2026 for **1.0.4 (5)**, the same build number as the Play
 release. Companion to the Play pack in `../README.md`.
@@ -17,7 +17,7 @@ store/ios/
 Runner.app 105 MB. Changes made for iOS in this pass:
 
 - `Info.plist`: `ITSAppUsesNonExemptEncryption = NO`; `UIBackgroundModes` →
-  `remote-notification`; `CFBundleName` → `SchoolRadar` (was the 18-char
+  `remote-notification`; `CFBundleName` → `SchoolDemo` (was the 18-char
   package name).
 - `Runner.entitlements` (new) with `aps-environment`, wired into all three
   Runner build configurations.
@@ -61,7 +61,7 @@ First review usually takes 1–3 days.
    demo school.
 5. **Reviewer login.** Confirm `adm0001f@demo.parent.local` still signs in.
    A staff demo login would let Apple see the staff half too.
-6. **Support URL.** `https://www.schoolradar.in` must show a way to contact
+6. **Support URL.** `https://www.schooldemo.com` must show a way to contact
    you (email or form) or Apple rejects under 1.5.
 7. **Play's `app-access.md` names "Explore with demo data".** The sign-in
    screen in 1.0.4 no longer has that button; the Play notes need the same fix.

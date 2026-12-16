@@ -2,7 +2,7 @@ import { requirePage } from '@/lib/auth/session';
 import { SupplierForm } from '@/features/suppliers/components/SupplierForm';
 
 export const metadata = {
-  title: 'Add Supplier | SchoolRadar',
+  title: 'Add Supplier | SchoolDemo',
 };
 
 export default async function CreateSupplierPage() {

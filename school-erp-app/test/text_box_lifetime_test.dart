@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/chat_screens.dart';
-import 'package:schoolradar_mobile/staff_screens.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/chat_screens.dart';
+import 'package:schooldemo_mobile/staff_screens.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// A box with a text field must keep that field's controller until the box
 /// itself is gone, not until the `showDialog` that opened it returns.

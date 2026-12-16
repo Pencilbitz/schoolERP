@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/register_data.dart';
-import 'package:schoolradar_mobile/staff_screens.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/register_data.dart';
+import 'package:schooldemo_mobile/staff_screens.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// The school's own attendance statuses on the phone's register (0627/0630):
 /// "On Duty", "Half day" and the rest are offered beside Present, Absent, Late

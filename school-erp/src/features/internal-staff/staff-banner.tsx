@@ -5,7 +5,7 @@ import { STAFF_ACCESS_ROUTE } from '@/lib/auth/internal-staff';
 import { currentStaffMode } from '@/lib/auth/staff-mode';
 
 /**
- * Says, on every page, that a SchoolRadar employee is looking at this school
+ * Says, on every page, that a SchoolDemo employee is looking at this school
  * and whether they may change anything (0707). Renders nothing for anyone else.
  */
 export async function StaffAccessBanner({ schoolName }: { schoolName: string }) {
@@ -24,7 +24,7 @@ export async function StaffAccessBanner({ schoolName }: { schoolName: string }) 
     >
       {write ? <PencilLine className="size-4 shrink-0" aria-hidden /> : <Eye className="size-4 shrink-0" aria-hidden />}
       <span className="min-w-0 flex-1">
-        <strong className="font-medium">SchoolRadar team:</strong>{' '}
+        <strong className="font-medium">SchoolDemo team:</strong>{' '}
         {write
           ? `you can view and edit ${schoolName}. Changes are saved under your name.`
           : `you are viewing ${schoolName} in read-only mode. Changes will not be saved.`}

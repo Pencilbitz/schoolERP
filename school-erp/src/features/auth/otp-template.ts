@@ -149,7 +149,7 @@ export function activationEmailBody(
   minutes: number,
 ): string {
   return (
-    `${schoolName} has created a SchoolRadar login for you.\n\n` +
+    `${schoolName} has created a SchoolDemo login for you.\n\n` +
     `Your OTP is: ${code}\n\n` +
     `To choose your password, open ${activateUrl}, enter ${address} (or your username or ` +
     `mobile number) and this OTP. It expires in ${minutes} minutes and can be used once.\n\n` +

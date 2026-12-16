@@ -2,8 +2,8 @@
 // ERP's `my_face_status()` (0646 §10): no geofences, no field days, no
 // enforce-from date — `enabled`, `linked`, `has_approved` and `today` instead.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/face/face_check.dart';
-import 'package:schoolradar_mobile/face/face_status.dart';
+import 'package:schooldemo_mobile/face/face_check.dart';
+import 'package:schooldemo_mobile/face/face_status.dart';
 
 FaceStatus _status({
   bool enabled = true,

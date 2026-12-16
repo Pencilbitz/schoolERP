@@ -141,7 +141,7 @@ export async function buildReportWorkbook(input: ReportWorkbookInput): Promise<B
   const width = Math.max(columns.length, 1);
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolRadar';
+  workbook.creator = 'SchoolDemo';
   workbook.created = new Date();
 
   // A sheet name is capped at 31 characters and cannot contain any of : \ / ? * [ ]

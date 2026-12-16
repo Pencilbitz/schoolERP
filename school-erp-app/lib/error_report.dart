@@ -150,7 +150,7 @@ class ErrorReporter {
         // There is no browser here, so this column carries what a user agent
         // carries: the build and the device's OS. It is the first thing read
         // when one version crashes and the one before it did not.
-        'p_user_agent': 'SchoolRadar/$_appVersion '
+        'p_user_agent': 'SchoolDemo/$_appVersion '
             '(${Platform.operatingSystem} ${Platform.operatingSystemVersion})',
         'p_ip': null,
       };

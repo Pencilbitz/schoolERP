@@ -226,7 +226,7 @@ export default async function TenantBillingPage({
           ) : (
             <ConsoleEmpty
               title="No purchase order"
-              description="This school does not use purchase orders for billing. SchoolRadar does not make bills for it automatically."
+              description="This school does not use purchase orders for billing. SchoolDemo does not make bills for it automatically."
             />
           )}
         </ConsolePanel>

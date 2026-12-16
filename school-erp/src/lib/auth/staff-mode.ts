@@ -10,7 +10,7 @@ import {
 } from '@/lib/auth/internal-staff';
 
 /**
- * The SchoolRadar-team mode of THIS request, as the middleware decided it:
+ * The SchoolDemo-team mode of THIS request, as the middleware decided it:
  * `read`, `write`, or null for everybody who is not an employee standing in a
  * school (0707).
  *

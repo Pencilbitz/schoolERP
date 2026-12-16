@@ -303,7 +303,7 @@ export async function requireTenant(): Promise<SessionContext & { school: School
 export async function requirePage(page: PageKey, mode: PermissionAction = 'view') {
   const session = await requireTenant();
 
-  // A SchoolRadar employee in read-only mode (0707): said here, in a sentence,
+  // A SchoolDemo employee in read-only mode (0707): said here, in a sentence,
   // before the database says it with an error code.
   if ((mode === 'edit' || mode === 'approve') && (await currentStaffMode()) === 'read') {
     throw new Error(STAFF_READ_ONLY_MESSAGE);

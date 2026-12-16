@@ -340,7 +340,7 @@ export type ProfileRow = {
   avatar_url: string | null;
   /**
    * Also `internal_staff` or `google_unlinked` (0707), ACCOUNT roles only: a
-   * SchoolRadar employee, and a Google sign-up not on the list. Neither is ever
+   * SchoolDemo employee, and a Google sign-up not on the list. Neither is ever
    * a session's role inside a school, so `UserRole` does not carry them;
    * compare against the constants in `@/lib/auth/internal-staff`.
    */
@@ -8270,7 +8270,7 @@ export type SchoolIntegrationRow = {
 export type PlatformIntegrationRow = {
   id: string;
   /** One row per channel, enforced by a unique constraint. */
-  /** `payment_partner` is the SchoolRadar Razorpay partner key (0721). */
+  /** `payment_partner` is the SchoolDemo Razorpay partner key (0721). */
   kind: Extract<IntegrationKind, 'sms' | 'whatsapp' | 'smtp'> | 'payment_partner';
   provider: string;
   /**
@@ -12454,7 +12454,7 @@ type NullableKeys<Row> = {
  * `Optional` names the columns that are NOT NULL but carry a database default,
  * so the app may omit them. Everything else that is NOT NULL is required.
  */
-/** A SchoolRadar employee allowed to sign in with Google (0707). Kept from the CRM. */
+/** A SchoolDemo employee allowed to sign in with Google (0707). Kept from the CRM. */
 export type InternalStaffRow = {
   email: string;
   full_name: string | null;
@@ -15212,7 +15212,7 @@ export type Database = {
         Returns: boolean;
       };
 
-      /** 0707: open a school as a SchoolRadar employee. `read`, `write`, or null when refused. */
+      /** 0707: open a school as a SchoolDemo employee. `read`, `write`, or null when refused. */
       enter_school_as_internal_staff: {
         Args: { p_user: string; p_school: string; p_session: string };
         Returns: 'read' | 'write' | null;

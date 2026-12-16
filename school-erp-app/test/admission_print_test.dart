@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
-import 'package:schoolradar_mobile/admission_print.dart';
+import 'package:schooldemo_mobile/admission_print.dart';
 
 /// The PDF is cut to the page the school's design asked for.
 void main() {

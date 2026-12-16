@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/parent_comms.dart';
-import 'package:schoolradar_mobile/parent_screens.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/parent_comms.dart';
+import 'package:schooldemo_mobile/parent_screens.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// The portal's Notices and Messages have been three shapes: two launcher
 /// tiles, then one screen with a switcher, then two tiles again.

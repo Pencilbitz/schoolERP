@@ -33,7 +33,7 @@ import type { Database } from '@/types/database';
  * Signing in from the phone app.
  *
  * ── Why the app cannot simply talk to Supabase ─────────────────────────────
- * Every step of a SchoolRadar sign-in past "is this password right" needs the
+ * Every step of a SchoolDemo sign-in past "is this password right" needs the
  * service role, and the service role must never leave this building:
  *
  *  - **What was typed is not an address.** Most accounts here have no mailbox.
@@ -241,7 +241,7 @@ export async function mobileSignIn(input: {
   identifier: string;
   password: string;
   deviceId?: string | null;
-  /** "SchoolRadar on iPhone" — what the device list will call this phone. */
+  /** "SchoolDemo on iPhone" — what the device list will call this phone. */
   deviceLabel?: string | null;
   /** `ios` or `android`. The device list groups on it. */
   platform?: string | null;
@@ -825,10 +825,10 @@ async function touchMobileDevice(
   try {
     const { error } = await userClient(accessToken).rpc('touch_device', {
       p_device_id: deviceId,
-      p_label: label ?? 'SchoolRadar app',
+      p_label: label ?? 'SchoolDemo app',
       p_platform: platform ?? null,
       p_ip: null,
-      p_user_agent: label ?? 'SchoolRadar app',
+      p_user_agent: label ?? 'SchoolDemo app',
     });
     if (error) console.error('[mobile-auth] touch_device failed:', error.message);
   } catch (error) {

@@ -191,7 +191,7 @@ export const db = createClient(URL_, SERVICE_KEY, { auth: { persistSession: fals
 
 /*
  * The principal's login is a real person's (DEMOSCHOOL's is the school's own
- * mailbox, info@schoolradar.in), and parents and staff demo the app on the
+ * mailbox, info@schooldemo.com), and parents and staff demo the app on the
  * seeded logins. They stay signed in on their phones while a stage runs. Two
  * things the seed used to do signed every one of those phones out:
  *

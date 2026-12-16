@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/app_state.dart';
-import 'package:schoolradar_mobile/leave_data.dart';
-import 'package:schoolradar_mobile/leave_form_widgets.dart';
-import 'package:schoolradar_mobile/parent_screens2.dart';
-import 'package:schoolradar_mobile/register_data.dart' show Register;
-import 'package:schoolradar_mobile/sessions.dart';
-import 'package:schoolradar_mobile/staff_screens3.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/app_state.dart';
+import 'package:schooldemo_mobile/leave_data.dart';
+import 'package:schooldemo_mobile/leave_form_widgets.dart';
+import 'package:schooldemo_mobile/parent_screens2.dart';
+import 'package:schooldemo_mobile/register_data.dart' show Register;
+import 'package:schooldemo_mobile/sessions.dart';
+import 'package:schooldemo_mobile/staff_screens3.dart';
+import 'package:schooldemo_mobile/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The two leave screens' layout: the staff "My leave" screen with its apply

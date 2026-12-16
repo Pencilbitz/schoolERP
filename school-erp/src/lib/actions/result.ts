@@ -47,9 +47,9 @@ const PG_MESSAGES: Record<string, string> = {
   '23514': 'Some values are outside the allowed range.',
   '23P01': 'That range overlaps an existing record.',
   '42501': 'You do not have permission to perform this action.',
-  // 0707: a SchoolRadar employee with read-only access.
+  // 0707: a SchoolDemo employee with read-only access.
   '25006':
-    'You have read-only access. Ask your manager to give you write access in the CRM (SchoolRadar → Team school access).',
+    'You have read-only access. Ask your manager to give you write access in the CRM (SchoolDemo → Team school access).',
   PGRST116: 'The record could not be found.',
 };
 

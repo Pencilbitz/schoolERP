@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
  * A filesystem PATH, not a URL pathname.
  *
  * `new URL(...).pathname` percent-encodes, so a checkout under a directory with
- * a space in it — `/Users/…/Deepak Personal/SchoolRadar` — yields
+ * a space in it — `/Users/…/Deepak Personal/…` — yields
  * `/Users/…/Deepak%20Personal/src/`, every `statSync` below misses, and the
  * specifier falls through to the default resolver as `Cannot find package
  * '@/lib'`. That reads as a broken guard rather than as the encoding it is, and

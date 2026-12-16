@@ -242,7 +242,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                       child: Text.rich(
                         TextSpan(children: [
                           const TextSpan(text: 'School'),
-                          TextSpan(text: 'Radar', style: TextStyle(color: c.brandInk)),
+                          TextSpan(text: 'Demo', style: TextStyle(color: c.brandInk)),
                         ]),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
@@ -1011,7 +1011,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   child: Text.rich(
                     TextSpan(children: [
                       const TextSpan(text: 'School'),
-                      TextSpan(text: 'Radar', style: TextStyle(color: c.brandInk)),
+                      TextSpan(text: 'Demo', style: TextStyle(color: c.brandInk)),
                     ]),
                     maxLines: 1,
                     style: const TextStyle(
@@ -1691,7 +1691,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           Text.rich(
             TextSpan(children: [
               const TextSpan(text: 'School'),
-              TextSpan(text: 'Radar', style: TextStyle(color: c.brandInk)),
+              TextSpan(text: 'Demo', style: TextStyle(color: c.brandInk)),
             ]),
             style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -0.4),
           ),
@@ -1897,7 +1897,7 @@ class _WorkspaceChooserScreenState extends State<WorkspaceChooserScreen> {
         Text.rich(
           TextSpan(children: [
             const TextSpan(text: 'School'),
-            TextSpan(text: 'Radar', style: TextStyle(color: c.brandInk)),
+            TextSpan(text: 'Demo', style: TextStyle(color: c.brandInk)),
           ]),
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4),
         ),

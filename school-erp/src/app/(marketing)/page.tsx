@@ -62,7 +62,7 @@ import {
  * title opens with. A title that opens on a synonym is competing for a term
  * with no traffic.
  *
- * ⚠️ House rule: SchoolRadar is a PLATFORM, never "software" — not in the
+ * ⚠️ House rule: SchoolDemo is a PLATFORM, never "software" — not in the
  * title, the copy, the keywords or the structured data (docs/sales/README.md).
  * The search match is carried by "School ERP" and "Management"; the noun that
  * names what we are is "Platform".
@@ -70,7 +70,7 @@ import {
  * Kept to 46 characters so Google does not truncate it: the cut is around 60
  * on desktop and shorter on mobile, and the brand must survive it.
  */
-const TITLE = "School ERP & Management Platform | SchoolRadar";
+const TITLE = "School ERP & Management Platform | SchoolDemo";
 
 /**
  * ~150 characters, because the snippet is cut near 155 and a sentence that
@@ -79,7 +79,7 @@ const TITLE = "School ERP & Management Platform | SchoolRadar";
  * app", not "powerful" or "seamless".
  */
 const DESCRIPTION =
-  "Manage admissions, attendance, fees, exams, school buses and staff pay in one place. Parents can use the SchoolRadar app.";
+  "Manage admissions, attendance, fees, exams, school buses and staff pay in one place. Parents can use the SchoolDemo app.";
 
 /**
  * The terms this page answers, taken from what schools actually search for in
@@ -390,8 +390,8 @@ function Hero() {
             <BrowserFrame
               priority
               src="/marketing/app-dashboard.png"
-              alt="The SchoolRadar dashboard for a school. It shows the academic year, students on the roll, the class count, the administrator's own attendance for the month, and the school's coming calendar events."
-              address="schoolradar.in/dashboard"
+              alt="The SchoolDemo dashboard for a school. It shows the academic year, students on the roll, the class count, the administrator's own attendance for the month, and the school's coming calendar events."
+              address="schooldemo.com/dashboard"
               sizes="(min-width: 1280px) 68rem, (min-width: 640px) 92vw, 100vw"
               className="relative origin-top [transform:rotateX(2deg)]"
             />
@@ -585,7 +585,7 @@ function Showcase() {
           }
         >
           <p>
-            {"See what staff can do on eight SchoolRadar screens. Some pictures show how the screens look on a phone."}
+            {"See what staff can do on eight SchoolDemo screens. Some pictures show how the screens look on a phone."}
           </p>
         </SectionHead>
       </Container>
@@ -760,12 +760,12 @@ function Portal() {
             <div className="flex min-w-0 justify-center gap-4 lg:justify-end">
               <PhoneFrame
                 src="/marketing/phone-home.png"
-                alt="The SchoolRadar parent app home screen on a phone. The child's name and class, today's attendance, fees due and the bus. Then tiles for attendance, exams, fees, library, leave, notices, messages and chat."
+                alt="The SchoolDemo parent app home screen on a phone. The child's name and class, today's attendance, fees due and the bus. Then tiles for attendance, exams, fees, library, leave, notices, messages and chat."
                 className="w-[34vw] max-w-44 translate-y-4 sm:w-44 lg:w-48"
               />
               <PhoneFrame
                 src="/marketing/phone-fees.png"
-                alt="The fees screen of the SchoolRadar parent app. The amount chosen to pay, a button to pay online, and the fee lines it is made of, each with its due date and concession."
+                alt="The fees screen of the SchoolDemo parent app. The amount chosen to pay, a button to pay online, and the fee lines it is made of, each with its due date and concession."
                 className="w-[34vw] max-w-44 sm:w-44 lg:w-48"
               />
             </div>
@@ -774,8 +774,8 @@ function Portal() {
           <div className="relative mt-12">
             <BrowserFrame
               src="/marketing/portal-home.png"
-              alt="The SchoolRadar parent portal on a laptop. A greeting for the parent, the child's class and admission number, tiles for every part of the portal, and panels for attendance, fees and coming school events."
-              address="schoolradar.in/parent"
+              alt="The SchoolDemo parent portal on a laptop. A greeting for the parent, the child's class and admission number, tiles for every part of the portal, and panels for attendance, fees and coming school events."
+              address="schooldemo.com/parent"
               sizes="(min-width: 1280px) 64rem, (min-width: 640px) 90vw, 100vw"
             />
           </div>
@@ -906,7 +906,7 @@ function Isolation() {
           }
         >
           <p>
-            SchoolRadar keeps your school&apos;s records secured.
+            SchoolDemo keeps your school&apos;s records secured.
           </p>
         </SectionHead>
 
@@ -982,7 +982,7 @@ function Founders() {
           }
         >
           <p>
-            SchoolRadar is built and run by {COMPANY}. The founders show you how to use SchoolRadar. They also answer your emails.
+            SchoolDemo is built and run by {COMPANY}. The founders show you how to use SchoolDemo. They also answer your emails.
           </p>
         </SectionHead>
 
@@ -1223,7 +1223,7 @@ function Close() {
             </h2>
             <p className="mt-4 text-base leading-relaxed text-pretty text-slate-600">
               Tell us how many students you have. Tell us your school board and what you use for school work now.
-              {` We will show you how to use SchoolRadar and help you get started.`}
+              {` We will show you how to use SchoolDemo and help you get started.`}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -1237,7 +1237,7 @@ function Close() {
             </div>
 
             <p className="mt-6 text-xs leading-relaxed text-slate-500">
-              SchoolRadar is built and run by {COMPANY}. Parents, ask your school office first if you need help with your child&apos;s details. The office can fix the record.
+              SchoolDemo is built and run by {COMPANY}. Parents, ask your school office first if you need help with your child&apos;s details. The office can fix the record.
             </p>
           </div>
         </div>
@@ -1445,7 +1445,7 @@ const SCREENS: readonly Screen[] = [
       'Application fee, documents and entrance test, all on the same row',
     ],
     image: '/marketing/modules/admission.png',
-    address: 'schoolradar.in/admission',
+    address: 'schooldemo.com/admission',
     alt: "Admission list with steps, application details and fees.",
   },
   {
@@ -1460,7 +1460,7 @@ const SCREENS: readonly Screen[] = [
       'A photo view, for when a face is quicker than a name',
     ],
     image: '/marketing/modules/students.png',
-    address: 'schoolradar.in/students',
+    address: 'schooldemo.com/students',
     alt: "Student list with class, admission number and contact details.",
   },
   {
@@ -1475,7 +1475,7 @@ const SCREENS: readonly Screen[] = [
       "See monthly attendance and the percentage used on report cards",
     ],
     image: '/marketing/modules/attendance.png',
-    address: 'schoolradar.in/attendance',
+    address: 'schooldemo.com/attendance',
     alt: "Class attendance with counts for present, absent, late and on leave.",
     phone: {
       src: '/marketing/app/staff-attendance.png',
@@ -1494,7 +1494,7 @@ const SCREENS: readonly Screen[] = [
       "See 32 fee reports, including daily payments and the full payment list",
     ],
     image: '/marketing/app-fees.png',
-    address: 'schoolradar.in/fees/collect',
+    address: 'schooldemo.com/fees/collect',
     alt: "Fee collection screen with a student search and class filters.",
     phone: {
       src: '/marketing/app/staff-counter.png',
@@ -1513,7 +1513,7 @@ const SCREENS: readonly Screen[] = [
       "Share results in the parent app in one click",
     ],
     image: '/marketing/modules/exams.png',
-    address: 'schoolradar.in/exams',
+    address: 'schooldemo.com/exams',
     alt: "Exam list with classes, dates and marks entered.",
     phone: {
       src: '/marketing/app/parent-results.png',
@@ -1532,7 +1532,7 @@ const SCREENS: readonly Screen[] = [
       "Keep a record of changes to bus fees families have already paid",
     ],
     image: '/marketing/modules/transport.png',
-    address: 'schoolradar.in/transport',
+    address: 'schooldemo.com/transport',
     alt: "Bus list with routes, drivers, seats and stops.",
     phone: {
       src: '/marketing/app/parent-transport.png',
@@ -1551,7 +1551,7 @@ const SCREENS: readonly Screen[] = [
       'Save drafts and schedule a notice for later',
     ],
     image: '/marketing/modules/communication.png',
-    address: 'schoolradar.in/communication',
+    address: 'schooldemo.com/communication',
     alt: "Sent notices with who received them, how they were sent and when.",
     phone: {
       src: '/marketing/app/parent-chat.png',
@@ -1570,7 +1570,7 @@ const SCREENS: readonly Screen[] = [
       "See where each copy is",
     ],
     image: '/marketing/modules/library.png',
-    address: 'schoolradar.in/library',
+    address: 'schooldemo.com/library',
     alt: "Library screen with late books, fines, returns and books on hold.",
   },
 ] as const;
@@ -1619,7 +1619,7 @@ const PORTAL_POINTS = [
 const FOUNDER_PROMISES = [
   'A founder runs your demo',
   `${COMPANY} sets your school up`,
-  "Built by the SchoolRadar team",
+  "Built by the SchoolDemo team",
 ] as const;
 
 /** What keeps one school's record out of another's. */
@@ -1637,7 +1637,7 @@ const GUARANTEES = [
   {
     icon: Users,
     title: 'Parents see only their children',
-    body: "Parents can see only their own children's details. This also works when the children go to different schools that use SchoolRadar.",
+    body: "Parents can see only their own children's details. This also works when the children go to different schools that use SchoolDemo.",
   },
 ] as const;
 
@@ -1673,7 +1673,7 @@ const STRUCTURED_DATA = {
       '@id': `${SITE_URL}/#organization`,
       name: SITE_PUBLISHER,
       url: `${SITE_URL}/`,
-      description: `${SITE_PUBLISHER} builds and operates SchoolRadar, a school management platform used by schools.`,
+      description: `${SITE_PUBLISHER} builds and operates SchoolDemo, a school management platform used by schools.`,
       email: CONTACT_EMAIL,
       /*
         Was `{ '@type': 'Country', name: 'India' }`. Narrowing the served area
@@ -1718,7 +1718,7 @@ const STRUCTURED_DATA = {
         `WebApplication` — schema.org's own subtype of SoftwareApplication, and
         the exact one for a product used in a browser. Google reads it for the
         same app rich result, and it keeps the word "software" out of the page
-        source entirely (house rule: SchoolRadar is a platform).
+        source entirely (house rule: SchoolDemo is a platform).
       */
       '@type': 'WebApplication',
       '@id': `${SITE_URL}/#platform`,

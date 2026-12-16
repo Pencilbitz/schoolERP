@@ -16,7 +16,7 @@ import type { ReportCard } from '@/features/exams/report-card-print';
  * as the house style to adopt.
  *
  * So this file is the definition, written once, rather than a reconstruction of
- * something older. The mapping onto SchoolRadar's real entities:
+ * something older. The mapping onto SchoolDemo's real entities:
  *
  *     gp<n>   TERM              `terms.sort_order`      Term I → gp1
  *     es<n>   ASSESSMENT        `exams.sort_order`      within that term

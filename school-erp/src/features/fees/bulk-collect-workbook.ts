@@ -102,7 +102,7 @@ export async function buildCollectionWorkbook(
   workspace: BulkCollectWorkspace,
 ): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SchoolRadar';
+  workbook.creator = 'SchoolDemo';
   workbook.created = new Date();
 
   const headers = collectionHeaders(workspace.heads);

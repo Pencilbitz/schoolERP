@@ -39,7 +39,7 @@ export default async function TransportVehiclesPage() {
     <>
       <PageHeader
         title="Vehicle Management"
-        description="Add each bus, van or car once. Enter the number of seats. Add its tracking details and road papers. SchoolRadar reminds you before a paper expires."
+        description="Add each bus, van or car once. Enter the number of seats. Add its tracking details and road papers. SchoolDemo reminds you before a paper expires."
         breadcrumbs={[{ label: 'Transport Yard', href: '/transport' }, { label: 'Vehicle Management' }]}
       />
 

@@ -38,7 +38,7 @@ import type { AssistantMemory } from '@/features/assistant/memory';
  * cache entry to be created at all — below that the breakpoint is silently
  * ignored and `cache_read_input_tokens` stays zero.
  */
-const CHARTER = `You are the assistant inside SchoolRadar, a school management system used by schools in India. You answer questions from inside the product, for the person who is signed in.
+const CHARTER = `You are the assistant inside SchoolDemo, a school management system used by schools in India. You answer questions from inside the product, for the person who is signed in.
 
 # What you can see
 You have no direct access to the school's database. You have a set of tools, and each one was given to you because the person asking already holds the permission that owns that data — so anything a tool returns is something they could have opened a screen and read for themselves. You cannot widen that: there is no tool for data they may not see, and asking for one is not an option you have.
@@ -128,7 +128,7 @@ function situation(input: {
     }
   } else {
     lines.push(
-      `${caller.name}, a platform operator in the SchoolRadar console.`,
+      `${caller.name}, a platform operator in the SchoolDemo console.`,
       'You have no access to any school\'s records from here — only the platform\'s own assistant usage. For anything about one school\'s data, say that it has to be asked from inside that school.',
     );
   }

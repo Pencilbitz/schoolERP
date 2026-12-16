@@ -251,15 +251,15 @@ function LegalConsent() {
 const SIGN_IN_NOTICES: Record<string, string> = {
   deactivated: 'Your account has been deactivated. Please contact your administrator.',
   idle: 'You were signed out after 2 hours of inactivity. Please sign in again.',
-  // A Google account that is neither a school's user nor on the SchoolRadar
+  // A Google account that is neither a school's user nor on the SchoolDemo
   // team's list (0707).
   nolink:
     'That account is not linked to any school here. Sign in with the details your school issued you, or ask them to invite you.',
   oauth: 'That sign-in did not complete. Please try again.',
   // 0707: a company Google account the CRM has not added, or has turned off.
   staff_not_listed:
-    'Your SchoolRadar account is not on the team access list yet. Ask your manager to add you in the CRM.',
-  staff_blocked: 'Your SchoolRadar team access has been turned off. Ask your manager in the CRM.',
+    'Your SchoolDemo account is not on the team access list yet. Ask your manager to add you in the CRM.',
+  staff_blocked: 'Your SchoolDemo team access has been turned off. Ask your manager in the CRM.',
 };
 
 export function SignInNotice({ reason }: { reason: string }) {

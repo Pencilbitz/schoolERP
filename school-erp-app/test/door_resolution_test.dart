@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/app_state.dart';
-import 'package:schoolradar_mobile/doors.dart';
+import 'package:schooldemo_mobile/app_state.dart';
+import 'package:schooldemo_mobile/doors.dart';
 
 /// Which door the app thinks it is standing in — the one question a
 /// teacher whose own child attends her school gets asked, and the one the

@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { TransactionDateWorkspace } from '@/features/procurement/components/TransactionDateWorkspace';
 
 export const metadata = {
-  title: 'Transaction Date Settings | SchoolRadar',
+  title: 'Transaction Date Settings | SchoolDemo',
 };
 
 export default async function TransactionDatePage() {

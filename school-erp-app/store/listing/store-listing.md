@@ -11,16 +11,16 @@ Default language: **English (India) — en-IN**.
 ## App name  [30]
 
 ```
-SchoolRadar
+SchoolDemo
 ```
 
 An alternative if the listing needs the extra discovery words — it still fits,
-but the launcher label, the icon and the splash all say `SchoolRadar`, and a
+but the launcher label, the icon and the splash all say `SchoolDemo`, and a
 store name that differs from the installed name is the thing users report as
 "wrong app":
 
 ```
-SchoolRadar — Parent & Staff
+SchoolDemo — Parent & Staff
 ```
 
 ## Short description  [80]
@@ -42,12 +42,12 @@ Your child's fees, attendance, results and bus — and a line to the teacher.
 ## Full description  [4000]
 
 ```
-SchoolRadar is a complete school ERP in one app — for parents and for every member of staff. Fees, attendance, results, transport, admissions, leave, tasks, notices and chat all run on the same records as your school's SchoolRadar web portal, so what the office enters is what you see.
+SchoolDemo is a complete school ERP in one app — for parents and for every member of staff. Fees, attendance, results, transport, admissions, leave, tasks, notices and chat all run on the same records as your school's SchoolDemo web portal, so what the office enters is what you see.
 
 Your school issues the login. There is nothing to set up.
 
 HOW IT WORKS
-1. The school runs SchoolRadar and creates your account.
+1. The school runs SchoolDemo and creates your account.
 2. First sign-in: enter your mobile number, the one-time code from your school, then set your own password.
 3. If your number is linked to more than one school, pick the school. A parent who also teaches picks a workspace — Parent or Staff — and both stay signed in.
 4. The home screen shows only the modules your school has switched on and your role allows.
@@ -78,21 +78,21 @@ FOR STAFF
 • Admissions — the admission desk, enquiry to admission, with papers and prints.
 • Transport — bus attendance by run; swap a bus, driver or attendant for a day, a range or for good.
 • Front desk, communication, library and payroll — as far as your permissions allow.
-• Chat and support — message parents and colleagues, and reach SchoolRadar support from inside the app.
+• Chat and support — message parents and colleagues, and reach SchoolDemo support from inside the app.
 
 NOTIFICATIONS
 Alerts, chat replies, approvals and reminders arrive as push notifications. You choose which alerts you get.
 
 ABOUT PAYMENTS
-Fee payments go through the payment gateway your school has configured. Card and bank details are never held by SchoolRadar, and online payment appears only where the school has switched it on.
+Fee payments go through the payment gateway your school has configured. Card and bank details are never held by SchoolDemo, and online payment appears only where the school has switched it on.
 
 PRIVACY
-The school owns its records. SchoolRadar holds them on the school's instruction, does not sell them, and does not use them for advertising. Data is stored in India.
-Privacy policy: https://www.schoolradar.in/privacy
+The school owns its records. SchoolDemo holds them on the school's instruction, does not sell them, and does not use them for advertising. Data is stored in India.
+Privacy policy: https://www.schooldemo.com/privacy
 
 Made by EduOrbiq. Questions: eduorbiqtech@gmail.com
 
-Requires a school that uses SchoolRadar. Want to see it first? Tap "Explore with demo data" on the sign-in screen and the app runs on sample data, without a login.
+Requires a school that uses SchoolDemo. Want to see it first? Tap "Explore with demo data" on the sign-in screen and the app runs on sample data, without a login.
 ```
 
 ## What's new (release notes)  [500]
@@ -109,7 +109,7 @@ Kept in `release-notes.txt` so a release script can read it.
 | Category | **Education** |
 | Tags (max 5) | School, Education, Parenting, Communication, Productivity — pick from Play's fixed list; it changes, so match the closest offered |
 | Email | `eduorbiqtech@gmail.com` |
-| Website | `https://www.schoolradar.in` |
+| Website | `https://www.schooldemo.com` |
 | Phone | optional — leave blank unless a staffed number exists |
 | External marketing | leave off |
 

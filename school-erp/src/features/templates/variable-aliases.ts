@@ -58,7 +58,7 @@ const SUFFIXED: Record<string, string> = {
  * words, and every one of them printed blank — silently, because `$!` is the
  * quiet reference.
  *
- * Read as: this ERP word means that SchoolRadar token. Only words a real card
+ * Read as: this ERP word means that SchoolDemo token. Only words a real card
  * was found to use are listed; guessing at more would be inventing a
  * vocabulary nobody writes.
  */

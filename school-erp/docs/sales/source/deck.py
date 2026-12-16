@@ -1,4 +1,4 @@
-"""The SchoolRadar sales-desk deck, as data.
+"""The SchoolDemo sales-desk deck, as data.
 
 One list of slides, rendered twice — once to HTML (which Chrome prints to PDF)
 and once to PowerPoint. Keeping the words in one place is what stops the two
@@ -25,7 +25,7 @@ BRAND = {
     "muted": "526F63",
 }
 
-FOOT = "EduOrbiq  ·  www.schoolradar.in  ·  info@schoolradar.in"
+FOOT = "EduOrbiq  ·  www.schooldemo.com  ·  info@schooldemo.com"
 
 SLIDES = [
     # ── 1 ────────────────────────────────────────────────────────────────────
@@ -66,7 +66,7 @@ SLIDES = [
     # ── 3 ────────────────────────────────────────────────────────────────────
     {
         "type": "statement",
-        "kicker": "What SchoolRadar is",
+        "kicker": "What SchoolDemo is",
         "title": "One record. Everybody looking\nat the same thing.",
         "mascot": 168,
         "body": [
@@ -98,7 +98,7 @@ SLIDES = [
             {"value": "1", "label": "App, two workspaces",
              "note": "Parents and staff use the same app. Each sees only their own side."},
             {"value": "100%", "label": "Your own data",
-             "note": "No other school on SchoolRadar can read a single row of yours."},
+             "note": "No other school on SchoolDemo can read a single row of yours."},
         ],
     },
 
@@ -296,7 +296,7 @@ SLIDES = [
         "kicker": "The parent portal",
         "title": "The answer, before they\nring the office",
         "lead": "Every parent gets their own login. It shows their children and nobody "
-                "else's — even if they have children in two schools that both use SchoolRadar.",
+                "else's — even if they have children in two schools that both use SchoolDemo.",
         "points": [
             "This month's attendance, exactly as the class teacher marked it",
             "Fees due and paid, with receipts that print",
@@ -407,7 +407,7 @@ SLIDES = [
     {
         "type": "compare",
         "kicker": "Why schools choose us",
-        "title": "What is different about SchoolRadar",
+        "title": "What is different about SchoolDemo",
         "shot": "win-parent-home.png",
         "rows": [
             ("The parent app is included", "Not a paid add-on, not a cut-down version. Every parent in the school, free."),
@@ -450,11 +450,11 @@ SLIDES = [
                 "own school on the screen — not a demo of somebody else's.",
         "actions": [
             {"title": "Book a walkthrough", "body": "Forty minutes. On a call, or at your school."},
-            {"title": "Try the app first", "body": "Install SchoolRadar and tap “Explore with demo data” — no login needed."},
+            {"title": "Try the app first", "body": "Install SchoolDemo and tap “Explore with demo data” — no login needed."},
         ],
         "contact": [
-            ("Website", "www.schoolradar.in"),
-            ("Email", "info@schoolradar.in"),
+            ("Website", "www.schooldemo.com"),
+            ("Email", "info@schooldemo.com"),
             ("Made by", "EduOrbiq"),
         ],
     },

@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
  * The blue book-and-graduates logo, transparent, shown on a white tile so it
  * reads on the navy headers.
  *
- * `public/brand/school-radar-logo.png` carries it. The favicon, app icons and link
+ * `public/brand/school-demo-logo.png` carries it. The favicon, app icons and link
  * preview were generated from the same artwork.
  */
 /**
@@ -27,7 +27,7 @@ export function MarkTile({ className }: { className?: string }) {
         className,
       )}
     >
-      <Image src="/brand/school-radar-logo.png" alt="" width={512} height={512} className="size-full object-contain" />
+      <Image src="/brand/school-demo-logo.png" alt="" width={512} height={512} className="size-full object-contain" />
     </span>
   );
 }

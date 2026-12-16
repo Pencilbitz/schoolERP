@@ -10,7 +10,7 @@ const sharp = require('sharp');
 const app = new URL('../', import.meta.url);
 const mark = await readFile(new URL('assets/brand/mark.png', app));
 // Set this path when generating on a host with Georgia installed elsewhere.
-const font = process.env.SCHOOLRADAR_WORDMARK_FONT
+const font = process.env.SCHOOLDEMO_WORDMARK_FONT
   ?? '/System/Library/Fonts/Supplemental/Georgia Bold.ttf';
 const android = 'android/app/src/main/res';
 const ios = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
@@ -57,7 +57,7 @@ async function centered(input, width, centerY) {
 
 async function renderWordmark() {
   // Isolate font lookup and use a writable cache on build hosts.
-  const scratch = await mkdtemp(join(tmpdir(), 'schoolradar-fonts-'));
+  const scratch = await mkdtemp(join(tmpdir(), 'schooldemo-fonts-'));
   const config = join(scratch, 'fonts.conf');
   const previousConfig = process.env.FONTCONFIG_FILE;
   try {
@@ -66,7 +66,7 @@ async function renderWordmark() {
     return await sharp({
       text: {
         text: '<span letter_spacing="-1000"><span foreground="#102b59">School</span>'
-          + '<span foreground="#076458">Radar</span></span>',
+          + '<span foreground="#076458">Demo</span></span>',
         font: 'Georgia Bold 240',
         fontfile: font,
         rgba: true,

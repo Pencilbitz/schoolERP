@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/planner_data.dart';
+import 'package:schooldemo_mobile/planner_data.dart';
 
 void main() {
   group('PlannerReminder rows (planner_reminders, 0643)', () {

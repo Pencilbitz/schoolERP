@@ -10,12 +10,12 @@ import { FOUNDERS } from '../people';
 
 export const metadata: Metadata = publicPageMetadata({
   path: '/founders',
-  title: 'The founders · SchoolRadar',
-  description: `Meet Goutham and Deepak, the founders of ${COMPANY}. Read about their work on SchoolRadar.`,
+  title: 'The founders · SchoolDemo',
+  description: `Meet Goutham and Deepak, the founders of ${COMPANY}. Read about their work on SchoolDemo.`,
   keywords: [
-    'SchoolRadar founders',
+    'SchoolDemo founders',
     `${COMPANY} founders`,
-    `who builds SchoolRadar`,
+    `who builds SchoolDemo`,
     'school ERP company india',
   ],
 });
@@ -92,13 +92,13 @@ export default function FoundersPage() {
       <article className="mx-auto max-w-2xl py-[var(--auth-edge)] pt-14 pb-24">
         <Eyebrow icon={Users}>Who builds it</Eyebrow>
         <h1 className="mt-5 text-3xl leading-tight font-semibold tracking-tight text-balance text-slate-900 sm:text-4xl">
-          The two people behind <Lit>SchoolRadar</Lit>
+          The two people behind <Lit>SchoolDemo</Lit>
         </h1>
         {/* The same lit bar every heading on this site closes on — the landing
             sections, this page and both legal documents. */}
         <TitleRule />
         <p className="mt-5 text-base leading-relaxed text-pretty text-slate-600">
-          SchoolRadar is built and run by {COMPANY}. The founders show you how it works and answer your emails. Here is what each founder does.
+          SchoolDemo is built and run by {COMPANY}. The founders show you how it works and answer your emails. Here is what each founder does.
         </p>
 
         {FOUNDERS.map((person, index) => (
@@ -202,7 +202,7 @@ export default function FoundersPage() {
             className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-lilac-deep underline decoration-lilac underline-offset-4 transition-colors hover:text-lilac-deep"
           >
             <span aria-hidden>&larr;</span>
-            See what SchoolRadar does
+            See what SchoolDemo does
           </Link>
         </div>
       </article>

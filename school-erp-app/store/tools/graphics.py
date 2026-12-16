@@ -4,13 +4,15 @@
 Both are flattened to RGB on purpose — Play shows the icon on its own white and
 dark surfaces, and an alpha hole there reads as a hole rather than as a shape.
 """
+import os
+
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-REPO = "/Users/mac/Documents/Deepak Personal/SchoolRadar"
-OUT = f"{REPO}/mobile/store/graphics"
+APP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # school-erp-app/
+OUT = f"{APP}/store/graphics"
 F = f"{__file__.rsplit('/', 1)[0]}/fonts"  # Outfit, the product's own face
-MARK = f"{REPO}/mobile/assets/brand/mark.png"
-SHOT = f"{REPO}/mobile/store/screenshots/raw/03-parent-home.png"
+MARK = f"{APP}/assets/brand/mark.png"
+SHOT = f"{APP}/store/screenshots/raw/03-parent-home.png"
 
 semi = lambda s: ImageFont.truetype(f"{F}/Outfit-3.ttf", s)
 bold = lambda s: ImageFont.truetype(f"{F}/Outfit-4.ttf", s)
@@ -97,7 +99,7 @@ def feature():
     d = ImageDraw.Draw(bg)
     d.text((228, 112), "School", font=semi(78), fill=(245, 255, 250))
     wsp = d.textlength("School", font=semi(78))
-    d.text((228 + wsp, 112), "Radar", font=semi(78), fill=(122, 222, 173))
+    d.text((228 + wsp, 112), "Demo", font=semi(78), fill=(122, 222, 173))
     # The device starts at x=735, so the copy auto-shrinks to clear it rather
     # than running under the phone.
     def fit(text, maker, start, limit=620):

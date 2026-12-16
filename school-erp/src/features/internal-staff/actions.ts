@@ -8,7 +8,7 @@ import { INTERNAL_STAFF_ROLE, type StaffMode } from '@/lib/auth/internal-staff';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 
 /**
- * Open a school as a SchoolRadar employee (0707).
+ * Open a school as a SchoolDemo employee (0707).
  *
  * The caller is read from the verified token, never from the form, and the
  * session pinned is the one in that token. `enter_school_as_internal_staff`
@@ -37,7 +37,7 @@ export async function enterSchoolAsStaff(
       .eq('id', userId)
       .maybeSingle();
     const accountRole: string | undefined = profile?.role;
-    if (accountRole !== INTERNAL_STAFF_ROLE) return fail('This page is for the SchoolRadar team.');
+    if (accountRole !== INTERNAL_STAFF_ROLE) return fail('This page is for the SchoolDemo team.');
 
     const admin = createAdminClient();
     const { data: mode, error } = await admin.rpc('enter_school_as_internal_staff', {

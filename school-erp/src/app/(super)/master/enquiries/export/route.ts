@@ -20,7 +20,7 @@ export async function GET() {
   return new Response(new Uint8Array(workbook), {
     headers: {
       'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'content-disposition': `attachment; filename="schoolradar-enquiries-${stamp}.xlsx"`,
+      'content-disposition': `attachment; filename="schooldemo-enquiries-${stamp}.xlsx"`,
       /* Always rebuilt: a cached copy would be missing the newest lead. */
       'cache-control': 'no-store',
     },

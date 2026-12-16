@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/splash_login.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/splash_login.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// A new login's first sign-in, and the app's half of the web's
 /// `/change-password`.

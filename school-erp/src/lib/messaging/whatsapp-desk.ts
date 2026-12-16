@@ -31,7 +31,7 @@ import {
  *         ├─ 2 "Check a ticket" → which one (their own only) → its status and link
  *         ├─ 3 "Message the office", or anything else typed → chatting
  *         ├─ 5 "A different school" (or SWITCH) → choose / name and verify again
- *         └─ 4 "SchoolRadar support" → a ticket on EduOrbiq's own support desk
+ *         └─ 4 "SchoolDemo support" → a ticket on EduOrbiq's own support desk
  *                                     (whatsapp-support.ts); stays there until MENU
  *
  * `chatting` is the ordinary conversation: messages go to the school's
@@ -587,7 +587,7 @@ export async function deskConverse(
 }
 
 /**
- * Hand the chat to SchoolRadar's own support team: open (or carry on) the
+ * Hand the chat to SchoolDemo's own support team: open (or carry on) the
  * number's ticket on the platform desk, with who is asking for the team.
  */
 async function beginSupport(admin: Admin, schoolId: string, message: DeskMessage, deps: DeskDeps, save: Save) {

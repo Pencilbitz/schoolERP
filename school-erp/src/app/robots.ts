@@ -7,7 +7,7 @@ import { SITE_HOST, SITE_URL } from '@/lib/seo';
  * What a crawler is allowed to ask for.
  *
  * ── Why there was none, and what that cost ─────────────────────────────────
- * `https://www.schoolradar.in/robots.txt` answered **307 to /login** — the
+ * `https://www.<domain>/robots.txt` answered **307 to /login** — the
  * middleware's public list had never heard of it, so the one file every crawler
  * fetches first was a redirect to a sign-in form. A robots.txt that redirects
  * is not a permissive robots.txt; the well-behaved crawlers treat the fetch as
@@ -18,8 +18,8 @@ import { SITE_HOST, SITE_URL } from '@/lib/seo';
  * ── Why it reads the Host header ───────────────────────────────────────────
  * Because the same application answers on every school's subdomain, and each
  * one of them serves this exact landing page to a signed-out visitor. Left
- * alone, `greenwood.schoolradar.in/` is a byte-identical copy of
- * `www.schoolradar.in/` — and a crawler that finds twenty copies of one page
+ * alone, `greenwood.schooldemo.com/` is a byte-identical copy of
+ * `www.schooldemo.com/` — and a crawler that finds twenty copies of one page
  * across twenty hosts does not pick the one you wanted; it picks one, or it
  * discounts them all. The canonical URL on the page is the polite half of the
  * answer. This is the half that keeps a school's own address out of the index

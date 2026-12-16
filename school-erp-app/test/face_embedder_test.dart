@@ -7,8 +7,8 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:schoolradar_mobile/face/face_check.dart';
-import 'package:schoolradar_mobile/face/face_embedder.dart';
+import 'package:schooldemo_mobile/face/face_check.dart';
+import 'package:schooldemo_mobile/face/face_embedder.dart';
 
 /// A grey frame with one bright square in it, standing in for a face.
 img.Image _frameWithFaceAt(Rect box, {int width = 400, int height = 400}) {

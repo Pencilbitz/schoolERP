@@ -1,6 +1,6 @@
 # Credential register
 
-Every key, secret and connection string SchoolRadar uses, in one place: what it
+Every key, secret and connection string SchoolDemo uses, in one place: what it
 is, where it must be set, and what breaks when it is missing.
 
 > **Secret values have been removed from this file.** It records what each
@@ -232,7 +232,7 @@ Not secrets, but they change behaviour and belong in the same register.
 
 | Variable | Default | Effect |
 |----------|---------|--------|
-| `NEXT_PUBLIC_TENANT_DOMAIN` | `schoolradar.in` | root domain tenant subdomains hang off ([tenant-host.ts:30](../../src/lib/tenant-host.ts#L30)) |
+| `NEXT_PUBLIC_TENANT_DOMAIN` | `schooldemo.com` | root domain tenant subdomains hang off ([tenant-host.ts:30](../../src/lib/tenant-host.ts#L30)) |
 | `NEXT_PUBLIC_APP_HOST` | `${TENANT_DOMAIN}` (the apex) | the non-tenant app host ([tenant-host.ts](../../src/lib/tenant-host.ts)) |
 | `DISPATCH_BASE_URL` | `http://localhost:3000` | where the sweeper calls. **Set in GitHub Actions** — an unset value points a production sweep at localhost and it silently does nothing |
 
@@ -242,7 +242,7 @@ Host header, every tenant address resolves to *no school*: the sign-in page
 drops its crest, the host boundary in `tenant-scope` stops enforcing anything,
 and `signIn` offers the school chooser at an address that already named the
 school. Nothing is logged — it reads as "subdomains were never built". That was
-live on `schoolradar.in` until 2026-09-19, while this said `schoolerp.app`.
+live on the platform's first domain until 2026-09-19, while this said `schoolerp.app`.
 
 `NEXT_PUBLIC_APP_HOST` has to be a hostname that **resolves and is aliased to
 this project** — the middleware redirects a session standing at the wrong
@@ -250,7 +250,7 @@ tenant to it. It defaults to the apex for that reason: `app.<domain>` reads
 better but needs a DNS record somebody has to remember to add.
 
 Tenant addresses need the same record. `<name>.<domain>` resolves only if DNS
-and the Vercel project both know it, so either add a wildcard (`*.schoolradar.in`)
+and the Vercel project both know it, so either add a wildcard (`*.schooldemo.com`)
 once, or add each subdomain as it is provisioned — a school whose `subdomain`
 column is set but whose hostname was never added does not fail in the app, it
 fails in the browser's address bar.

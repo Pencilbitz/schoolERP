@@ -2960,7 +2960,7 @@ class Portal {
 /// product's canonical host, which is what `robots.ts` publishes.
 const portalBaseUrl = String.fromEnvironment(
   'PORTAL_URL',
-  defaultValue: 'https://www.schoolradar.in',
+  defaultValue: 'https://www.schooldemo.com',
 );
 
 /// The page that takes a payment for one child, or null when no host is known.

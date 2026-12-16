@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:schoolradar_mobile/app_state.dart';
-import 'package:schoolradar_mobile/exam_entry.dart';
-import 'package:schoolradar_mobile/staff_screens3.dart';
-import 'package:schoolradar_mobile/theme.dart';
+import 'package:schooldemo_mobile/app_state.dart';
+import 'package:schooldemo_mobile/exam_entry.dart';
+import 'package:schooldemo_mobile/staff_screens3.dart';
+import 'package:schooldemo_mobile/theme.dart';
 
 /// Does the screen actually BUILD?
 ///
