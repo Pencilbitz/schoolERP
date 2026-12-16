@@ -7,8 +7,8 @@
   --u: 0.9px;
   --edge: calc(96 * var(--u));
   /* The two brand colours. Everything else here is a tint of them. */
-  --navy: #0d1e42;
-  --gold: #e0b868;
+  --navy: #0c3558;
+  --gold: #40a2e3;
   --cream: color-mix(in oklab, var(--gold) 9%, white);
 
   --ink: white;
@@ -29,13 +29,13 @@
   overflow: hidden;
   color: var(--ink);
   background:
-    radial-gradient(60% 55% at 38% 62%, rgb(224 184 104 / 0.12), transparent 70%),
-    linear-gradient(160deg, #142a59 0%, var(--navy) 50%, #081530 100%);
+    radial-gradient(60% 55% at 38% 62%, rgb(64 162 227 / 0.12), transparent 70%),
+    linear-gradient(160deg, #115087 0%, var(--navy) 50%, #06233d 100%);
 }
 
 /* The scrollbar gutter is painted by the document, not by this page. */
 :global(html):has(.root) {
-  background: #0d1e42;
+  background: #0c3558;
   color-scheme: dark;
 }
 
@@ -54,7 +54,7 @@
   width: calc(170 * var(--u));
   height: calc(220 * var(--u));
   border-radius: 50%;
-  background: rgb(224 184 104 / 0.14);
+  background: rgb(64 162 227 / 0.14);
   animation: float 9s ease-in-out infinite;
 }
 
@@ -130,7 +130,7 @@
   background: var(--cream);
   box-shadow:
     0 24px 60px -20px rgb(0 0 0 / 0.65),
-    0 0 70px -24px rgb(224 184 104 / 0.6);
+    0 0 70px -24px rgb(64 162 227 / 0.6);
 
   /* Light tokens: the form and the shared pieces in it (saved accounts, notices). */
   color-scheme: light;
@@ -207,7 +207,7 @@
 
 .field:focus-within {
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgb(224 184 104 / 0.45);
+  box-shadow: 0 0 0 3px rgb(64 162 227 / 0.45);
 }
 
 .field:has([aria-invalid='true']) {
@@ -298,9 +298,9 @@
   position: relative;
   overflow: hidden;
   border: 1px solid var(--gold);
-  background: linear-gradient(100deg, var(--navy), #1d3566);
+  background: linear-gradient(100deg, var(--navy), #1b76b8);
   color: white;
-  box-shadow: 0 10px 24px -10px rgb(13 30 66 / 0.7);
+  box-shadow: 0 10px 24px -10px rgb(12 53 88 / 0.7);
 }
 
 .google {
@@ -478,7 +478,7 @@
     height: calc(38 * var(--u));
     border-radius: calc(10 * var(--u));
     border: 1px solid var(--line);
-    background: rgb(224 184 104 / 0.12);
+    background: rgb(64 162 227 / 0.12);
     color: var(--gold);
   }
 
@@ -643,7 +643,7 @@
     top: 0;
     bottom: 0;
     width: 35%;
-    background: linear-gradient(100deg, transparent, rgb(224 184 104 / 0.45), transparent);
+    background: linear-gradient(100deg, transparent, rgb(64 162 227 / 0.45), transparent);
     animation: sheen 4s ease-in-out infinite;
     pointer-events: none;
   }
@@ -659,7 +659,7 @@
   width: calc(620 * var(--u));
   height: calc(620 * var(--u));
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(94 130 204 / 0.5), transparent);
+  background: radial-gradient(closest-side, rgb(64 162 227 / 0.5), transparent);
 }
 
 /* ---- Saved accounts, kept to a slim row each ------------------------------ */

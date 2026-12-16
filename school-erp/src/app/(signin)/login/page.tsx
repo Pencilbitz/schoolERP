@@ -67,14 +67,14 @@ export default async function LoginPage({
       <div aria-hidden className={styles.blob} />
       <svg aria-hidden className={styles.wave} viewBox="0 0 1821 290" preserveAspectRatio="none">
         <path
-          fill="#1a3264"
-          stroke="#e0b868"
+          fill="#0f4572"
+          stroke="#40a2e3"
           vectorEffect="non-scaling-stroke"
           d="M0 90C300 10 610 10 910 90S1520 170 1821 90C2121 10 2431 10 2731 90S3341 170 3642 90V290H0Z"
         />
         <path
-          fill="#12264f"
-          stroke="#e0b868"
+          fill="#0a3050"
+          stroke="#40a2e3"
           vectorEffect="non-scaling-stroke"
           d="M0 180C300 260 610 240 910 170S1520 100 1821 180C2121 260 2431 240 2731 170S3341 100 3642 180V290H0Z"
         />
@@ -107,10 +107,10 @@ export default async function LoginPage({
       <main className={styles.main}>
         <section className={styles.hero}>
           <Image
-            src="/brand/school-erp-students-navy.webp"
+            src="/brand/school-erp-students-blue.webp"
             alt=""
             width={1213}
-            height={1297}
+            height={1296}
             priority
             className={styles.students}
           />

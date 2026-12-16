@@ -343,7 +343,7 @@ function Hero() {
                 hero reflows the moment the image lands.
               */}
               <Image
-                src="/brand/school-erp-students-navy.webp"
+                src="/brand/school-erp-students-blue.webp"
                 alt=""
                 width={1213}
                 height={1297}
