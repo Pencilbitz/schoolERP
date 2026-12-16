@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { setStudentPhoto } from '@/features/students/file-actions';
 import { useTransition } from '@/hooks/use-transition';
 import { toastResult } from '@/lib/forms';
@@ -94,10 +95,33 @@ export function StudentPhotoUpload({
   return (
     <div className="flex items-center gap-3">
       <div className="relative">
-        <Avatar className="size-14">
-          {photoUrl && <AvatarImage src={photoUrl} alt="" />}
-          <AvatarFallback>{name.slice(0, 2).toUpperCase()}</AvatarFallback>
-        </Avatar>
+        {photoUrl ? (
+          <Dialog>
+            <DialogTrigger
+              type="button"
+              aria-label={`View ${name}'s photograph`}
+              className="cursor-zoom-in rounded-full"
+            >
+              <Avatar className="size-14">
+                <AvatarImage src={photoUrl} alt="" />
+                <AvatarFallback>{name.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+            </DialogTrigger>
+            <DialogContent className="w-auto max-w-[min(90vw,32rem)] p-2 sm:max-w-[min(90vw,32rem)]">
+              <DialogTitle className="sr-only">{name}</DialogTitle>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photoUrl}
+                alt={`${name}'s photograph`}
+                className="max-h-[80dvh] w-full rounded-md object-contain"
+              />
+            </DialogContent>
+          </Dialog>
+        ) : (
+          <Avatar className="size-14">
+            <AvatarFallback>{name.slice(0, 2).toUpperCase()}</AvatarFallback>
+          </Avatar>
+        )}
 
         {canEdit && (
           <>

@@ -7,10 +7,11 @@ import { cn } from '@/lib/utils';
  * The product's mark and wordmark.
  *
  * ── The mark ───────────────────────────────────────────────────────────────
- * A gold crest on a navy rounded square. The frame is part of the artwork.
+ * The blue book-and-graduates logo, transparent, shown on a white tile so it
+ * reads on the navy headers.
  *
- * `public/brand/erp-logo-crest.png` carries it; it, the favicon, the app icons
- * and the link preview all come from `scripts/icons/generate-brand-icons.mjs`.
+ * `public/brand/school-radar-logo.png` carries it. The favicon, app icons and link
+ * preview were generated from the same artwork.
  */
 /**
  * The mark on its tile, shaped by the caller.
@@ -22,11 +23,11 @@ export function MarkTile({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'flex shrink-0 items-center justify-center',
+        'flex shrink-0 items-center justify-center bg-white p-[8%]',
         className,
       )}
     >
-      <Image src="/brand/erp-logo-crest.png" alt="" width={512} height={512} className="size-full" />
+      <Image src="/brand/school-radar-logo.png" alt="" width={512} height={512} className="size-full object-contain" />
     </span>
   );
 }
