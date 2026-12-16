@@ -1,8 +1,13 @@
 import { cn } from '@/lib/utils';
 
-/** The Android app's Play listing — same id the app's own update screen opens. */
+/**
+ * The Android app's Play listing — same id the app's own update screen opens.
+ * `com.visionbitz.schoolerp` since 2026-12-16; it was
+ * `com.eduorbiq.schoolradar_mobile`. Play shows "not found" here until the new
+ * id's listing is published.
+ */
 export const PLAY_STORE_URL =
-  'https://play.google.com/store/apps/details?id=com.eduorbiq.schoolradar_mobile';
+  'https://play.google.com/store/apps/details?id=com.visionbitz.schoolerp';
 
 /**
  * "Get it on Google Play", drawn rather than loaded as an image so it needs no
