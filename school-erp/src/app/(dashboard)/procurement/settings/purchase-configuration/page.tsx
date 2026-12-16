@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { PurchaseConfigWorkspace } from '@/features/procurement/components/PurchaseConfigWorkspace';
 
 export const metadata = {
-  title: 'Purchase Settings · VisionBitz',
+  title: 'Purchase Settings',
 };
 
 export default async function PurchaseConfigPage() {
