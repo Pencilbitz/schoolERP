@@ -115,7 +115,7 @@ class _AppUpdateGateState extends State<AppUpdateGate>
 
   /// The Play Store listing, for when the in-app flow is not on offer.
   Future<void> _openStore() async {
-    final id = _packageName ?? 'com.eduorbiq.schoolradar_mobile';
+    final id = _packageName ?? 'com.visionbitz.schoolerp';
     final market = Uri.parse('market://details?id=$id');
     final web = Uri.parse('https://play.google.com/store/apps/details?id=$id');
     try {

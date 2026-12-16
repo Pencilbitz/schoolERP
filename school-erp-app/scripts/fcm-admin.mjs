@@ -49,12 +49,12 @@ if (cmd === 'register') {
   const token = await accessToken('https://www.googleapis.com/auth/cloud-platform');
   // already there?
   const list = await call(token, 'GET', `${api}/${project}/androidApps`);
-  const pkg = 'com.eduorbiq.schoolradar_mobile';
+  const pkg = 'com.visionbitz.schoolerp';
   let app = (list.json?.apps ?? []).find((a) => a.packageName === pkg);
   if (!app) {
     const op = await call(token, 'POST', `${api}/${project}/androidApps`, {
       packageName: pkg,
-      displayName: 'SchoolDemo Mobile (Android)',
+      displayName: 'School ERP (Android)',
     });
     console.error('create:', op.status, JSON.stringify(op.json).slice(0, 200));
     // poll the operation

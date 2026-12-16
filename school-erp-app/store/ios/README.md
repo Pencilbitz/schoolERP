@@ -30,7 +30,7 @@ Runner.app 105 MB. Changes made for iOS in this pass:
 | # | Where | What |
 | --- | --- | --- |
 | 1 | developer.apple.com → Membership | copy the **Team ID** |
-| 2 | Xcode → Runner target → Signing & Capabilities | Team = yours, Automatic signing. Xcode registers the bundle ID `com.eduorbiq.schoolradarMobile` and adds Push Notifications from the entitlements file |
+| 2 | Xcode → Runner target → Signing & Capabilities | Team = yours, Automatic signing. Xcode registers the bundle ID `com.visionbitz.schoolerp` and adds Push Notifications from the entitlements file |
 | 3 | App Store Connect → My Apps → + New App | `listing.md` → New App dialog |
 | 4 | App Information, Pricing | `listing.md` |
 | 5 | App Privacy | `app-privacy.md` |
@@ -47,7 +47,7 @@ First review usually takes 1–3 days.
    nothing below can start until it is active.
 2. **Push notifications on iOS.** In the Firebase console for
    `schoolradar-erp`: Add app → iOS → bundle ID
-   `com.eduorbiq.schoolradarMobile`, copy its app id (`1:734593868785:ios:…`).
+   `com.visionbitz.schoolerp`, copy its app id (`1:734593868785:ios:…`).
    Then in Apple Developer → Keys, create an **APNs key** (.p8) and upload it
    under Firebase → Project settings → Cloud Messaging → Apple app. Without
    this the iOS app works, but it shows notifications only while open.

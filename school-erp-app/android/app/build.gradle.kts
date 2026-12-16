@@ -17,7 +17,7 @@ plugins {
 }
 
 android {
-    namespace = "com.eduorbiq.schoolradar_mobile"
+    namespace = "com.visionbitz.schoolerp"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -29,7 +29,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.eduorbiq.schoolradar_mobile"
+        // School ERP's own id since 2026-12-16. It was
+        // com.eduorbiq.schoolradar_mobile, which Play keeps as a separate app:
+        // a phone with that one installed gets no update from this one.
+        applicationId = "com.visionbitz.schoolerp"
         // firebase_messaging and flutter_local_notifications both float the
         // floor above Flutter's default 21.
         minSdk = maxOf(23, flutter.minSdkVersion)

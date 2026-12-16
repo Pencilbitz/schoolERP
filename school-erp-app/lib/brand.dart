@@ -37,9 +37,9 @@ const String kBrandSlogan = 'A smarter way to manage your school activities.';
 /// The company behind the product, named in the "Powered by" line on the
 /// splash, the sign-in and school-chooser screens and the fee receipt, and
 /// under the support chat's title. VisionBitz since 2026-12-16; it was
-/// EduOrbiq. The package id (`com.eduorbiq.schoolradar_mobile`), the signing
-/// key and the support email keep the old name: the stores and the inbox own
-/// those, and changing them would make a different app.
+/// EduOrbiq. The app id followed on the same day (`com.visionbitz.schoolerp`,
+/// was `com.eduorbiq.schoolradar_mobile`). The signing key and the support
+/// email keep the old name.
 const String kCompanyName = 'VisionBitz';
 const String kPoweredBy = 'POWERED BY VISIONBITZ';
 

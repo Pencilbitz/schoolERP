@@ -1,4 +1,4 @@
-package com.eduorbiq.schoolradar_mobile
+package com.visionbitz.schoolerp
 
 import io.flutter.embedding.android.FlutterActivity
 

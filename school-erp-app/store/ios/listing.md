@@ -17,7 +17,7 @@ spelling matches the app's own copy.
 | Platforms | iOS |
 | Name [30] | `SchoolDemo` |
 | Primary language | English (U.K.) |
-| Bundle ID | `com.eduorbiq.schoolradarMobile` (appears once registered in Certificates, IDs & Profiles) |
+| Bundle ID | `com.visionbitz.schoolerp` (appears once registered in Certificates, IDs & Profiles) |
 | SKU | `schoolradar-ios` (internal only; never shown) |
 | User access | Full access |
 

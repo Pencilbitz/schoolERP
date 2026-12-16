@@ -62,7 +62,7 @@ the command is in `BUILD-VERIFICATION.md`.
 
 | | |
 | --- | --- |
-| Application ID | `com.eduorbiq.schoolradar_mobile` |
+| Application ID | `com.visionbitz.schoolerp` since 2026-12-16. The bundle checked here was `com.eduorbiq.schoolradar_mobile`, which Play treats as a different app |
 | Version | `1.0.0` (versionCode **1**) |
 | min / target / compile SDK | 24 / **36** / 36 |
 | ABIs in the bundle | arm64-v8a, armeabi-v7a, x86_64 |
