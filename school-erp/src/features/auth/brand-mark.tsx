@@ -23,11 +23,14 @@ export function MarkTile({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'flex shrink-0 items-center justify-center bg-white p-[8%]',
+        'flex shrink-0 items-center justify-center bg-white',
         className,
       )}
     >
-      <Image src="/brand/school-demo-logo.png" alt="" width={512} height={512} className="size-full object-contain" />
+      {/* 84%, not `p-[8%]` on the tile: a percentage padding is taken from
+          the width of the tile's container, so in the wide signed-out header
+          8% came to half the tile on each side and the logo was 0px wide. */}
+      <Image src="/brand/school-demo-logo.png" alt="" width={512} height={512} className="size-[84%] object-contain" />
     </span>
   );
 }

@@ -86,7 +86,7 @@ export async function openSupportChat(
   await admin.from('platform_support_messages').insert({
     ticket_id: ticket.id,
     body: [
-      '📣 EduOrbiq support team — a support request came in on WhatsApp.',
+      `📣 ${ROUTING_COMPANY} support team — a support request came in on WhatsApp.`,
       '',
       ...who.details,
       '',

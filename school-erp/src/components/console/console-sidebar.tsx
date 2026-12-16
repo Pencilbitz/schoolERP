@@ -20,6 +20,7 @@ import {
 } from '@/features/platform/navigation';
 import { OPERATOR_ROLE_LABELS, type OperatorRole } from '@/features/platform/permissions';
 import { useLocalPreference } from '@/hooks/use-local-preference';
+import { BRAND_COMPANY } from '@/lib/brand';
 import { chip } from '@/lib/hue';
 import { cn } from '@/lib/utils';
 
@@ -81,7 +82,7 @@ export function ConsoleSidebar({ groups, role, collapsed, onNavigate }: ConsoleS
           </span>
           {!collapsed && (
             <div className="min-w-0">
-              <p className="truncate text-sm leading-tight font-semibold tracking-tight">Edu Orbiq</p>
+              <p className="truncate text-sm leading-tight font-semibold tracking-tight">{BRAND_COMPANY}</p>
               <p className="truncate text-[0.6875rem] leading-tight text-muted-foreground">
                 Platform console
               </p>

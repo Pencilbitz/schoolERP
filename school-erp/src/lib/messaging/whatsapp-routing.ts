@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { BRAND_COMPANY } from '@/lib/brand';
 import type { createAdminClient } from '@/lib/supabase/server';
 import { isSendableWhatsappProvider, sendWhatsapp as sendViaProvider } from '@/lib/messaging/whatsapp';
 
@@ -30,8 +31,8 @@ import { isSendableWhatsappProvider, sendWhatsapp as sendViaProvider } from '@/l
  *     saying so (`closed`, by the dispatch sweep); the next message starts
  *     afresh.
  *
- * Every automatic message greets the parent as SchoolDemo, by EduOrbiq
- * Technologies — the number is shared, so no school's name is ours to use
+ * Every automatic message greets the parent as SchoolDemo, by VisionBitz
+ * (`BRAND_COMPANY`) — the number is shared, so no school's name is ours to use
  * until the parent's school is known.
  *
  * Messages kept while this goes on have no school, which no school can read
@@ -245,7 +246,7 @@ export function parseChoice<T extends { id: string; name: string }>(
 
 /** Who is speaking, on every automatic message. */
 export const ROUTING_PRODUCT = 'SchoolDemo';
-export const ROUTING_COMPANY = 'EduOrbiq Technologies';
+export const ROUTING_COMPANY = BRAND_COMPANY;
 const SIGN_OFF = `\n\n— *${ROUTING_PRODUCT}* by ${ROUTING_COMPANY}`;
 const GREETING = `Hello! 👋 Welcome to *${ROUTING_PRODUCT}* — the school app by ${ROUTING_COMPANY}.`;
 

@@ -156,13 +156,13 @@ test('three wrong answers end it, and it stays quiet for the day', async () => {
   assert.equal(db.tables.whatsapp_routing[0].stage, 'gave_up');
 });
 
-test('every automatic message speaks as SchoolDemo, by EduOrbiq Technologies, and greets first', () => {
-  assert.match(ROUTING_TEXT.askSchool, /^Hello! 👋 Welcome to \*SchoolDemo\* — the school app by EduOrbiq Technologies\./);
+test('every automatic message speaks as SchoolDemo, by VisionBitz, and greets first', () => {
+  assert.match(ROUTING_TEXT.askSchool, /^Hello! 👋 Welcome to \*SchoolDemo\* — the school app by VisionBitz\./);
   assert.match(ROUTING_TEXT.choose([{ name: 'A' }], true), /^Hello! 👋/);
   assert.doesNotMatch(ROUTING_TEXT.choose([{ name: 'A' }]), /Hello/, 'a repeated list does not greet again');
   assert.match(ROUTING_TEXT.connected('Demo'), /connected to \*Demo\*/);
   for (const text of [ROUTING_TEXT.gaveUp, ROUTING_TEXT.closed]) {
-    assert.match(text, /— \*SchoolDemo\* by EduOrbiq Technologies$/);
+    assert.match(text, /— \*SchoolDemo\* by VisionBitz$/);
   }
   assert.match(ROUTING_TEXT.closed, /we have closed this chat/);
 });

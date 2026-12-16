@@ -1,3 +1,5 @@
+import { BRAND_COMPANY } from '@/lib/brand';
+
 /**
  * The address a stranger writes to, named once.
  *
@@ -29,8 +31,11 @@
  */
 export const CONTACT_EMAIL = 'info@schooldemo.com';
 
-/** The legal entity behind the product. The footer already says it out loud. */
-export const COMPANY = 'EduOrbiq';
+/**
+ * The company behind the product. The footer says it out loud, and the privacy
+ * policy and the terms name it as the operator. Set in `src/lib/brand.ts`.
+ */
+export const COMPANY = BRAND_COMPANY;
 
 /**
  * The number a demo enquiry is sent to over WhatsApp.

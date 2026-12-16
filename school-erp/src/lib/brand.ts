@@ -14,9 +14,7 @@
  * introduced itself by a different name each time. Nobody chose that; it is
  * what happens when the same sentence lives in three files.
  *
- * Importing from here makes the drift impossible on the web. The Flutter app
- * cannot import TypeScript, so its copy carries a comment pointing back at
- * this file — the one place a change has to be mirrored by hand.
+ * Importing from here makes the drift impossible on the web.
  *
  * ── The two halves ────────────────────────────────────────────────────────
  * They are separate constants because every surface sets the second half in
@@ -28,9 +26,11 @@
 /*
  * The line itself is the brand's, set on 2026-12-04: "Smarter Schools. One
  * Intelligent Ecosystem." on every page. It had spent a while as "Your school.
- * In one place." — change it here and in the two Flutter copies named above
- * (`school-erp-app/lib/splash_login.dart`, its splash and its sign-in
- * screen), never at a call site.
+ * In one place." — change it here, never at a call site.
+ *
+ * The phone app no longer carries this line (2026-12-16): it introduces itself
+ * as the sign-in page does, "School ERP" and "A smarter way to manage your
+ * school activities.", in `school-erp-app/lib/brand.dart`.
  */
 
 /** The first half, in the body colour. Ends with its own full stop. */
@@ -44,3 +44,20 @@ export const BRAND_TAGLINE_ACCENT = 'One Intelligent Ecosystem.';
  * `<title>`, an `alt`, an `aria-label`, a meta description.
  */
 export const BRAND_TAGLINE = `${BRAND_TAGLINE_LEAD} ${BRAND_TAGLINE_ACCENT}`;
+
+/**
+ * The company behind the product, everywhere it is named: "Powered by" on the
+ * public site and the signed-out screens, the operator in the privacy policy
+ * and the terms (`COMPANY` in `app/(marketing)/contact.ts`), the publisher in
+ * the structured data, the support chat, the platform console, and the
+ * WhatsApp assistant's greeting and sign-off. The phone app's `kCompanyName`
+ * (`school-erp-app/lib/brand.dart`) says the same.
+ *
+ * VisionBitz since 2026-12-16; it was EduOrbiq. Some things keep the old name
+ * on purpose and are not read from here: the DLT-registered SMS templates
+ * (`features/auth/otp-template.ts`, migration 0652), which must match their
+ * registration word for word; the seller's legal name and UPI id on platform
+ * invoices (set in the console's billing settings); the internal staff email
+ * domains; and the app's package id.
+ */
+export const BRAND_COMPANY = 'VisionBitz';

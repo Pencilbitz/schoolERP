@@ -9,6 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { MODULE_CATALOGUE, isModuleEnabled, isModuleLicensed } from '@/features/settings/modules';
 import { updateFeatures } from '@/features/settings/actions';
 import { useTransition } from '@/hooks/use-transition';
+import { BRAND_COMPANY } from '@/lib/brand';
 import { chip, ink } from '@/lib/hue';
 import { toastResult } from '@/lib/forms';
 import { cn } from '@/lib/utils';
@@ -85,7 +86,7 @@ export function ModulesForm({
             <>
               {' '}
               {lockedCount} {lockedCount === 1 ? 'module is' : 'modules are'} not in your school&apos;s
-              plan; contact EduOrbiq to add {lockedCount === 1 ? 'it' : 'them'}.
+              plan; contact {BRAND_COMPANY} to add {lockedCount === 1 ? 'it' : 'them'}.
             </>
           )}
         </p>

@@ -40,7 +40,8 @@
  *   avoid printing the line twice.
  *   - `Edu Orbiq` → `COMPANY`. The source spells the company with a space; the
  *     footer, the privacy policy, the terms and the structured-data graph all
- *     spell it `EduOrbiq`. A reviewer at a mailbox provider compares exactly
+ *     spell it as `COMPANY` does (`VisionBitz` since 2026-12-16; it was
+ *     `EduOrbiq`). A reviewer at a mailbox provider compares exactly
  *     that, so the name is interpolated from one constant instead of being a
  *     fourth spelling. See `contact.ts`.
  *

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { BrandLockup } from '@/features/auth/brand-mark';
+import { BRAND_COMPANY } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 
 /**
@@ -70,7 +71,7 @@ export function AuthHeader({
  * The rule and the lines under it, identical on every screen out here.
  *
  * It names the maker as well as the year: SchoolDemo is the product a school
- * signs into, EduOrbiq is the company behind it, and the signed-out screens are
+ * signs into, VisionBitz is the company behind it, and the signed-out screens are
  * the only place in the app where that second fact belongs.
  */
 export function AuthFooter({ className, end }: { className?: string; end?: ReactNode }) {
@@ -89,7 +90,7 @@ export function AuthFooter({ className, end }: { className?: string; end?: React
           <span>© {new Date().getFullYear()} SchoolDemo</span>
           <span aria-hidden className="hidden h-3 w-px bg-border sm:inline-block" />
           <span>
-            Powered by <span className="font-semibold text-foreground">EduOrbiq</span>
+            Powered by <span className="font-semibold text-foreground">{BRAND_COMPANY}</span>
           </span>
         </p>
         <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">

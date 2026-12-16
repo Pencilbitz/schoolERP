@@ -318,7 +318,7 @@ test('after a quiet spell the menu is shown again', async () => {
 test('SchoolDemo support: a ticket on our desk with who is asking, then their messages', async () => {
   const db = fakeDb();
   const { said } = await chat(db, ['hi', '4', 'I cannot sign in to the app', 'It says wrong password']);
-  assert.match(said[1], /talking to the SchoolDemo support team\* \(EduOrbiq Technologies\)\.\nYour request number: \*SR-T-0001\*/);
+  assert.match(said[1], /talking to the SchoolDemo support team\* \(VisionBitz\)\.\nYour request number: \*SR-T-0001\*/);
   assert.equal(said.length, 2, 'the parent\'s messages are for the team: nothing answers them automatically');
 
   const [ticket] = db.tables.platform_support_tickets;
@@ -328,7 +328,7 @@ test('SchoolDemo support: a ticket on our desk with who is asking, then their me
   assert.equal(ticket.requester_name, 'Asha Rao');
   const [note, first, second] = db.tables.platform_support_messages;
   assert.equal(note.is_internal, true);
-  assert.match(String(note.body), /EduOrbiq support team/);
+  assert.match(String(note.body), /VisionBitz support team/);
   assert.match(String(note.body), /Customer: Asha Rao \(parent\)/);
   assert.match(String(note.body), /School: Greenwood High/);
   assert.match(String(note.body), /Children: Ravi Rao/);

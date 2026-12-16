@@ -14,6 +14,7 @@
 
 import type { Metadata } from 'next';
 
+import { BRAND_COMPANY } from '@/lib/brand';
 import { TENANT_DOMAIN } from '@/lib/tenant-host';
 
 /**
@@ -51,8 +52,8 @@ export const SITE_HOST = SITE_ORIGIN.host;
 
 export const SITE_NAME = 'SchoolDemo';
 
-/** The legal entity, repeated here because structured data asks for it by name. */
-export const SITE_PUBLISHER = 'EduOrbiq';
+/** The company, which structured data asks for by name. See `BRAND_COMPANY`. */
+export const SITE_PUBLISHER = BRAND_COMPANY;
 
 /**
  * The preview card.

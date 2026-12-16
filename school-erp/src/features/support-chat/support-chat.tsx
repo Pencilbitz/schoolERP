@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { CheckCircle2, FileText, Headset, Loader2, Paperclip, Send, Star, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { BRAND_COMPANY } from '@/lib/brand';
 import { createClient } from '@/lib/supabase/client';
 import type { Json } from '@/types/database';
 import { cn } from '@/lib/utils';
@@ -274,7 +275,7 @@ export function SupportChat({ greetingName }: { greetingName?: string | null }) 
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">SchoolDemo Support</p>
               <p className="truncate text-xs opacity-80">
-                {live ? `Chat ${ticket?.reference ?? ''} · we usually reply within minutes` : 'EduOrbiq Technologies · ask us anything'}
+                {live ? `Chat ${ticket?.reference ?? ''} · we usually reply within minutes` : `${BRAND_COMPANY} · ask us anything`}
               </p>
             </div>
             {live && (

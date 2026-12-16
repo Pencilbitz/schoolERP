@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { fail, failed, invalid, ok, type ActionResult } from '@/lib/actions/result';
 import { recordAudit } from '@/lib/audit';
+import { BRAND_COMPANY } from '@/lib/brand';
 import { requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { CURRENCY_SYMBOLS } from '@/features/settings/constants';
@@ -160,7 +161,7 @@ export async function updateFeatures(input: unknown): Promise<ActionResult<null>
       .map(([key]) => MODULE_CATALOGUE.find((module) => module.key === key)?.label ?? key);
     if (notBought.length) {
       return fail(
-        `${notBought.join(', ')} ${notBought.length === 1 ? 'is' : 'are'} not in your school's plan. Contact EduOrbiq to add ${notBought.length === 1 ? 'it' : 'them'}.`,
+        `${notBought.join(', ')} ${notBought.length === 1 ? 'is' : 'are'} not in your school's plan. Contact ${BRAND_COMPANY} to add ${notBought.length === 1 ? 'it' : 'them'}.`,
       );
     }
 
