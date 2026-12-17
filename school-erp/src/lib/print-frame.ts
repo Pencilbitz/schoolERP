@@ -24,6 +24,14 @@ import { toast } from 'sonner';
  * Tearing the frame down at that point cancels the job in Safari and prints a
  * blank page in Firefox. So it is removed on `afterprint`, with a long timer
  * behind it for the browsers that never fire one.
+ *
+ * ── Why the markup goes on before the frame goes in ─────────────────────────
+ * An iframe added to the page with no `src` and no `srcdoc` loads an empty
+ * `about:blank` first, and fires `load` for it synchronously, inside
+ * `appendChild`. When `srcdoc` was set after appending, the handler below
+ * caught THAT load and printed the empty document: Chrome's print sheet opened
+ * on a blank page with only its own header and footer. So `srcdoc` is set while
+ * the frame is still detached, and only a load of `about:srcdoc` prints, once.
  */
 
 /** How long a print sheet may stay open before the frame is reclaimed anyway. */
@@ -36,8 +44,14 @@ export function printHtml(html: string): void {
   frame.style.cssText =
     'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
 
+  let printed = false;
+
   frame.addEventListener('load', () => {
     const win = frame.contentWindow;
+    // Not the document yet: an empty start page, or a load after printing.
+    if (printed || (win && win.location.href !== 'about:srcdoc')) return;
+    printed = true;
+
     if (!win) {
       frame.remove();
       toast.error('The document could not be prepared for printing.');
@@ -58,10 +72,11 @@ export function printHtml(html: string): void {
     win.print();
   });
 
-  document.body.appendChild(frame);
   // `srcdoc` rather than document.write: the markup arrives as one complete
-  // document, so the frame loads once and the `load` handler above fires once.
+  // document. Set BEFORE the frame is attached, so its first load is the
+  // document and not an empty page (see the note at the top of this file).
   frame.srcdoc = html;
+  document.body.appendChild(frame);
 }
 
 /**
