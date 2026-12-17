@@ -49,7 +49,7 @@
  * test. `wait` failing is a failure; `probe` reporting "denied" is not.
  */
 import { execSync, spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -67,7 +67,9 @@ const SHOTS = flag('--shots', join(tmpdir(), 'erp-shots'));
 const HEADED = argv.includes('--headed');
 const CHROME =
   flag('--chrome', null) ??
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  (process.platform === 'win32'
+    ? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+    : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 
 // fileURLToPath, NOT `new URL(...).pathname` — this checkout lives under
 // "Deepak Personal" and a raw pathname arrives percent-encoded, so every
@@ -283,8 +285,10 @@ async function pinSchool(session, code) {
 }
 
 async function login(role = 'admin', school = null) {
-  const spec = LOGINS[role];
-  if (!spec) throw new Error(`unknown role "${role}" — one of ${Object.keys(LOGINS).join(', ')}`);
+  // An address instead of a role signs in that account by minting a link, for
+  // databases whose accounts are not the ones named in LOGINS.
+  const spec = LOGINS[role] ?? (role.includes('@') ? { email: role } : null);
+  if (!spec) throw new Error(`unknown role "${role}" — one of ${Object.keys(LOGINS).join(', ')}, or an email address`);
   const { email, password } = spec;
   const { createClient } = fromApp('@supabase/supabase-js');
   const sb = createClient(E.NEXT_PUBLIC_SUPABASE_URL, E.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
@@ -329,8 +333,30 @@ const pending = new Map();
 const consoleLines = [];
 let profileDir = null;
 
+/**
+ * Remove profiles left by earlier runs whose driver has exited.
+ *
+ * On Windows Chrome's child processes can outlive quit(), keeping the profile
+ * locked past the rmSync there, so each run used to leave 90–200 MB behind.
+ * The folder is named after the driver's pid: no such process, no owner.
+ */
+function sweepStaleProfiles() {
+  for (const name of readdirSync(tmpdir())) {
+    const match = /^erp-driver-(\d+)$/.exec(name);
+    if (!match || Number(match[1]) === process.pid) continue;
+    try {
+      process.kill(Number(match[1]), 0);
+      continue; // its driver is still running
+    } catch (error) {
+      if (error.code === 'EPERM') continue; // alive, someone else's
+    }
+    try { rmSync(join(tmpdir(), name), { recursive: true, force: true }); } catch {}
+  }
+}
+
 async function startChrome() {
   if (chrome) return;
+  sweepStaleProfiles();
   profileDir = join(tmpdir(), `erp-driver-${process.pid}`);
   mkdirSync(profileDir, { recursive: true });
   // Port 0 and read back what Chrome actually took. A hard-coded port collides
@@ -814,7 +840,9 @@ async function clickRow(rowText, label) {
 async function upload(selector, path) {
   await startChrome();
   if (!path) throw new Error('upload wants a selector and an absolute file path');
-  if (!path.startsWith('/')) throw new Error(`upload needs an absolute path — got "${path}"`);
+  // `/…` on macOS and Linux, `C:\…` or `C:/…` on Windows.
+  if (!path.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(path))
+    throw new Error(`upload needs an absolute path — got "${path}"`);
   const { root } = await cdp('DOM.getDocument');
   const { nodeId } = await cdp('DOM.querySelector', { nodeId: root.nodeId, selector });
   if (!nodeId) throw new Error(`no element ${selector}`);
@@ -859,14 +887,20 @@ async function quit() {
   try { ws?.close(); } catch {}
   if (chrome && chrome.exitCode === null) {
     const ended = new Promise((r) => chrome.once('exit', r));
-    try { chrome.kill(); } catch {}
+    // On Windows kill() ends only the parent; its GPU and renderer processes
+    // live on, hold the profile open, and the rmSync below fails silently,
+    // leaving ~90 MB behind per run. End the whole tree there.
+    try {
+      if (process.platform === 'win32') execSync(`taskkill /pid ${chrome.pid} /T /F`, { stdio: 'ignore' });
+      else chrome.kill();
+    } catch {}
     // Chrome writes its profile out as it shuts down, so removing the directory
     // the instant after kill() loses the race: the rmSync succeeds, Chrome then
     // recreates Default/ and Variations/, and $TMPDIR fills with erp-driver-*
     // husks that look exactly like stranded browsers from a killed run.
     await Promise.race([ended, new Promise((r) => setTimeout(r, 3000))]);
   }
-  if (profileDir) try { rmSync(profileDir, { recursive: true, force: true }); } catch {}
+  if (profileDir) try { rmSync(profileDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch {}
 }
 
 // A killed driver used to leave its Chrome behind (the profile dir is
@@ -878,6 +912,15 @@ for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'])
 const HANDLERS = {
   login: (a) => login(a[0] ?? 'admin', a[1] ?? null),
   grant: (a) => grant(a),
+  // `downloads <abs dir>`: files the page downloads (templates, exports) land
+  // there. The whole rest of the line is the folder, so a space needs no quotes.
+  downloads: async (a) => {
+    const dir = a.join(' ').replace(/^"(.*)"$/, '$1');
+    await startChrome();
+    // The driver talks to the page target, where Browser.* does not reach.
+    await cdp('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
+    return `downloads go to ${dir}`;
+  },
   goto: (a) => goto(a[0]),
   wait: (a) => waitFor(a[0], a[1] ?? 30_000),
   waiturl: (a) => waitUrl(a[0], a[1] ?? 120_000),
