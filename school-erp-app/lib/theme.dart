@@ -6,6 +6,60 @@ import 'package:google_fonts/google_fonts.dart';
 /// brand blue for modules, the rest carry meaning (warning, destructive…).
 enum Tone { brand, success, warning, info, destructive, neutral }
 
+/// The web's `.nav-chip` (globals.css, VisionBitz 2026-12-15): a lit gradient
+/// tile, light at the top-left and deep at the bottom-right, with a white
+/// glyph and a soft drop in the tile's own hue. The stops are the oklch values
+/// the CSS computes per hue — `oklch(0.72 c·1.25 h)` to `oklch(0.5 c·1.45 h)`,
+/// glow `oklch(0.35 c h)` — written out as sRGB, so a module tile on the phone
+/// is the same colour as the same module's tile on the website.
+///
+/// The web keeps the gradient in dark mode too (`.dark .nav-chip` changes the
+/// ink and the rim, not the image), so there is one set for both themes.
+class LitChip {
+  const LitChip(this.top, this.bottom, this.glow);
+  final Color top, bottom, glow;
+
+  static const _byTone = {
+    Tone.brand: LitChip(Color(0xFF49ABFD), Color(0xFF0065BF), Color(0xFF003C74)),
+    Tone.success: LitChip(Color(0xFF53BE76), Color(0xFF007C2C), Color(0xFF004A18)),
+    Tone.warning: LitChip(Color(0xFFDB9424), Color(0xFF9A4C00), Color(0xFF5D2C00)),
+    Tone.info: LitChip(Color(0xFF69A5FD), Color(0xFF175FC0), Color(0xFF0B3875)),
+    Tone.destructive: LitChip(Color(0xFFFA7381), Color(0xFFB6123C), Color(0xFF6F0922)),
+    Tone.neutral: LitChip(Color(0xFF94A8B3), Color(0xFF516773), Color(0xFF2F3D44)),
+  };
+
+  static LitChip of(Tone tone) => _byTone[tone]!;
+}
+
+/// A module's glyph, as a stroke icon — the website draws every module as a
+/// line icon on its chip (`nav-icon.tsx`, "Hugeicons, everywhere"), so the
+/// app's tiles do the same. Keyed by the module names the screens already
+/// pass as `glyph:`; the nearest Material outline to the web's icon.
+IconData navGlyphIcon(String glyph) => switch (glyph) {
+      'dashboard' => Icons.space_dashboard_outlined,
+      'admission' => Icons.menu_book_outlined,
+      'students' => Icons.groups_outlined,
+      'staff' => Icons.badge_outlined,
+      'attendance' => Icons.checklist_rounded,
+      'exams' => Icons.school_outlined,
+      'calendar' => Icons.calendar_month_outlined,
+      'fees' => Icons.currency_rupee_rounded,
+      'transport' => Icons.directions_bus_outlined,
+      'chat' => Icons.chat_bubble_outline_rounded,
+      'communication' => Icons.campaign_outlined,
+      'messages' => Icons.mail_outline_rounded,
+      'payroll' => Icons.account_balance_wallet_outlined,
+      'settings' => Icons.settings_outlined,
+      'library' => Icons.local_library_outlined,
+      'leave' => Icons.event_busy_outlined,
+      'forms' => Icons.assignment_outlined,
+      'tasks' => Icons.task_alt_rounded,
+      'documents' => Icons.description_outlined,
+      'front-office' => Icons.room_service_outlined,
+      'ticket' => Icons.headset_mic_outlined,
+      _ => Icons.apps_rounded,
+    };
+
 /// School ERP's design tokens, taken from the web app's `globals.css`. One set
 /// per brightness.
 class SRColors extends ThemeExtension<SRColors> {

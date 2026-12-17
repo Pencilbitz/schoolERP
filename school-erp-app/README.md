@@ -419,7 +419,7 @@ lib/
   error_report.dart    what the app says when it breaks (`record_app_error`, 0604)
   push.dart            FCM + the system tray
   receipt_pdf.dart     the on-device A5 receipt
-assets/nav3d/          the rendered 3D glyphs (copied from public/nav-3d)
+lib/theme.dart         also LitChip + navGlyphIcon: the website's module chips (lit gradient, white line icon)
 assets/brand/logo.png the website's logo (public/brand/school-demo-logo.png, byte for byte)
 ```
 

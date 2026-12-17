@@ -1006,7 +1006,7 @@ class _StaffTasksScreenState extends State<StaffTasksScreen> {
       header: PageHead(
         title: 'Tasks',
         sub: _sub,
-        glyph: 'forms',
+        glyph: 'tasks',
         trailing: s == null
             ? null
             : GestureDetector(
@@ -1370,7 +1370,7 @@ class _StaffTasksScreenState extends State<StaffTasksScreen> {
       ),
     ];
     return SRScaffold(
-      header: const PageHead(title: 'Tasks', sub: 'Demo data · 2 open', glyph: 'forms'),
+      header: const PageHead(title: 'Tasks', sub: 'Demo data · 2 open', glyph: 'tasks'),
       dock: staffDock,
       children: [
         SRCard(
@@ -2058,7 +2058,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             : t == null
                 ? 'Not on file'
                 : t.statusText,
-        glyph: 'forms',
+        glyph: 'tasks',
       ),
       dock: staffDock,
       children: [
@@ -2376,7 +2376,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       header: PageHead(
         title: e != null ? 'Edit ${e.number}' : 'New task',
         sub: e != null ? 'The change goes on its trail' : 'Hand a colleague a piece of work',
-        glyph: 'forms',
+        glyph: 'tasks',
       ),
       dock: staffDock,
       children: [

@@ -18,6 +18,7 @@ import 'push.dart';
 import 'register_data.dart' show Register;
 import 'sessions.dart';
 import 'theme.dart';
+import 'widgets.dart' show NavChip;
 
 /// Supabase project (edu-erp, Mumbai). The publishable key is the client key
 /// the web app ships too; override per flavour with --dart-define.
@@ -6843,10 +6844,7 @@ class _PushBannerState extends State<_PushBanner> with SingleTickerProviderState
                 boxShadow: const [BoxShadow(blurRadius: 28, offset: Offset(0, 14), color: Color(0x40000000))],
               ),
               child: Row(children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset('assets/nav3d/${widget.glyph}.png', width: 38, height: 38),
-                ),
+                NavChip(glyph: widget.glyph, size: 38, radius: 12),
                 const SizedBox(width: 11),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

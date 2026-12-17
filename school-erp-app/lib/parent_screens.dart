@@ -4532,9 +4532,7 @@ class _TransportScreenState extends State<TransportScreen> {
             decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(17)),
-            child: Padding(
-                padding: const EdgeInsets.all(7),
-                child: Image.asset('assets/nav3d/transport.png')),
+            child: Icon(navGlyphIcon('transport'), size: 27, color: Colors.white),
           ),
         ]),
         if (skipped) ...[

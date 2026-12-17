@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'theme.dart';
 
-/// The web app's `.nav-chip`: a diagonal tinted gradient with a rim, carrying
-/// either a rendered 3D glyph PNG or a stroke icon in the tone's ink.
+/// The web app's `.nav-chip`: a lit gradient tile in the tone's hue with a
+/// white stroke glyph (see [LitChip]). A module passes its [glyph] name and is
+/// drawn with that module's line icon ([navGlyphIcon]); anything else passes
+/// an [icon].
 class NavChip extends StatelessWidget {
   const NavChip({
     super.key,
@@ -17,14 +19,14 @@ class NavChip extends StatelessWidget {
     this.radius = 18,
   });
 
-  final String? glyph; // assets/nav3d/<glyph>.png
+  final String? glyph; // a module name, see navGlyphIcon
   final IconData? icon;
   final Tone tone;
   final double size, radius;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.sr;
+    final lit = LitChip.of(tone);
     return Container(
       width: size,
       height: size,
@@ -33,15 +35,22 @@ class NavChip extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [c.chipTop[tone]!, c.chipBot[tone]!],
+          colors: [lit.top, lit.bottom],
         ),
-        border: Border.all(color: c.chipInk[tone]!.withValues(alpha: 0.24)),
+        // The lit rim along the top of the tile, then the drop in its own hue.
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+        boxShadow: [
+          BoxShadow(
+            color: lit.glow.withValues(alpha: 0.38),
+            blurRadius: size * 0.2,
+            spreadRadius: -size * 0.05,
+            offset: Offset(0, size * 0.08),
+          ),
+        ],
       ),
       child: Center(
-        child: glyph != null
-            ? Image.asset('assets/nav3d/$glyph.png',
-                width: size * 0.78, height: size * 0.78)
-            : Icon(icon, size: size * 0.5, color: c.chipInk[tone]),
+        child: Icon(glyph != null ? navGlyphIcon(glyph!) : icon,
+            size: size * 0.48, color: Colors.white),
       ),
     );
   }
@@ -260,14 +269,17 @@ class Avatar extends StatelessWidget {
   const Avatar(this.initials, {super.key, this.size = 34, this.hueShift = 0});
   final String initials;
   final double size;
-  final int hueShift; // 0 blue, 1 green, 2 orange — mirrors .ava variants
+  final int hueShift; // 0 blue, 1 sky, 2 navy — the web's brand family
 
   @override
   Widget build(BuildContext context) {
+    // The website's brand blues only (--primary #1b76b8, --ring #40a2e3,
+    // the sidebar navy #0c3558): three shades so a list of people is not one
+    // flat colour, none of them the old green or orange.
     const gradients = [
-      [Color(0xFF3E8FA8), Color(0xFF3C6CA8)],
-      [Color(0xFF47A877), Color(0xFF2E8A6B)],
-      [Color(0xFFD99A4E), Color(0xFFC7703A)],
+      [Color(0xFF40A2E3), Color(0xFF1B76B8)],
+      [Color(0xFF69A5FD), Color(0xFF175FC0)],
+      [Color(0xFF1B76B8), Color(0xFF0C3558)],
     ];
     final g = gradients[hueShift % 3];
     return Container(
@@ -361,8 +373,8 @@ class DockItem {
   final IconData icon;
   final String? route;
 
-  /// `assets/nav3d/<glyph>.png`: the same 3D art the launcher's tiles
-  /// wear, so a tab looks like the module it opens.
+  /// A module name (see `navGlyphIcon`): the same glyph the launcher's
+  /// tiles wear, so a tab looks like the module it opens.
   final String? glyph;
 
   /// Draws the signed-in account's own avatar, the one at the right of
@@ -974,12 +986,12 @@ class _DockTab extends StatelessWidget {
                       child: item.avatar
                           ? _DockAvatar(active: active)
                           : item.glyph != null
-                              ? Image.asset(
-                                  'assets/nav3d/${item.glyph}.png',
-                                  width: 28,
-                                  height: 28,
-                                  filterQuality: FilterQuality.medium,
-                                )
+                              // The open tab wears its module's chip; the
+                              // others are the same glyph as a bare stroke.
+                              ? active
+                                  ? NavChip(glyph: item.glyph, size: 28, radius: 9)
+                                  : Icon(navGlyphIcon(item.glyph!),
+                                      size: 23, color: look.ink)
                               : Icon(item.icon,
                                   size: 22,
                                   color: active ? look.inkActive : look.ink),

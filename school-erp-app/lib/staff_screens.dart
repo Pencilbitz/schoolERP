@@ -133,7 +133,7 @@ class StaffHomeScreen extends StatelessWidget {
             for (final t in <Widget?>[
             _mod(context, 'Attendance', 'attendance', '/staff/attendance'),
             _mod(context, 'Leave', 'leave', '/staff/leave'),
-            _mod(context, 'Tasks', 'forms', '/staff/tasks'),
+            _mod(context, 'Tasks', 'tasks', '/staff/tasks'),
             _mod(context, 'Exams', 'exams', '/staff/exams'),
             _mod(context, 'Fees', 'fees', '/staff/fees'),
             _mod(context, 'Students', 'students', '/staff/students'),
