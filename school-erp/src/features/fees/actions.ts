@@ -274,12 +274,18 @@ const CATEGORY_PATHS = [
  * refused by the database rather than merely discouraged here. `fee_structure_items`
  * is the one exception and passes false — a structure item is a price the grid
  * rewrites, not evidence of a payment.
+ *
+ * `yearScoped` stamps the selected year on create, for a table 0405 filed
+ * under a year whose form does not carry one. Without it the row is written
+ * with a null year, and every screen reading it through `inFeeYear` asks for
+ * the selected year and never sees it — a ledger was saved, reported success
+ * and was missing from its own list.
  */
 function crud<TSchema extends z.ZodType>(
   table: Parameters<typeof createCrudActions>[0]['table'],
   schema: TSchema,
   label: string,
-  archivable = true,
+  { archivable = true, yearScoped = false }: { archivable?: boolean; yearScoped?: boolean } = {},
 ) {
   return createCrudActions({
     table,
@@ -288,17 +294,20 @@ function crud<TSchema extends z.ZodType>(
     revalidate: FEE_PATHS,
     label,
     archivable,
+    yearScoped,
   });
 }
 
 const feeTypeCrud = crud('fee_types', feeTypeSchema, 'fee type');
-const ledgerCrud = crud('fee_ledgers', feeLedgerSchema, 'ledger');
+const ledgerCrud = crud('fee_ledgers', feeLedgerSchema, 'ledger', { yearScoped: true });
 const categoryCrud = crud('student_fee_categories', feeCategorySchema, 'category');
 const concessionCrud = crud('fee_concessions', feeConcessionSchema, 'concession');
 const fineCrud = crud('fee_fines', feeFineSchema, 'fine');
 const bankCrud = crud('bank_accounts', bankAccountSchema, 'bank account');
 const structureCrud = crud('fee_structures', feeStructureSchema, 'fee structure');
-const structureItemCrud = crud('fee_structure_items', feeStructureItemSchema, 'line item', false);
+const structureItemCrud = crud('fee_structure_items', feeStructureItemSchema, 'line item', {
+  archivable: false,
+});
 
 /* -------------------------------------------------------------------------- */
 /* Records that own a class map                                               */
