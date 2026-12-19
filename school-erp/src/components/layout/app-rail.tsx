@@ -321,6 +321,7 @@ export function AppRail({
           )}
 
           <button
+            suppressHydrationWarning
             type="button"
             onClick={() => setWidth(!expanded)}
             aria-label={expanded ? 'Collapse menu' : 'Expand menu'}
@@ -540,6 +541,7 @@ function RailRow({
     </Link>
   ) : (
     <button
+      suppressHydrationWarning
       type="button"
       suppressHydrationWarning
       onClick={onClick}
@@ -605,6 +607,7 @@ function SubSection({
       {titled &&
         (section.collapsible ? (
           <button
+            suppressHydrationWarning
             type="button"
             onClick={() => setShut(!shut)}
             aria-expanded={visible}
@@ -692,6 +695,7 @@ function PanelSection({
     <div className="mb-3 last:mb-0">
       {section.collapsible ? (
         <button
+          suppressHydrationWarning
           type="button"
           onClick={() => setShut(!shut)}
           aria-expanded={visible}

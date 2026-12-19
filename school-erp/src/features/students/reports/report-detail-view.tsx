@@ -331,10 +331,10 @@ export function ReportDetailView({
       view.columns.map((column) => ({
         id: column.key,
         header: column.label,
-        meta: column.label,
+        meta: { label: column.label, align: 'center' as const },
         accessorFn: (row) => row[column.key],
         cell: ({ row }) => (
-          <span className={cn('block text-sm', column.numeric && 'text-right tabular-nums')}>
+          <span className={cn('block text-center text-sm', column.numeric && 'tabular-nums')}>
             {display(row.original[column.key])}
           </span>
         ),

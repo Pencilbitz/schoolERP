@@ -12,7 +12,7 @@ import {
   type ActionResult,
 } from '@/lib/actions/result';
 import { requirePage, requireTenant } from '@/lib/auth/session';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { notifyAlert } from '@/features/communication/alert-dispatch';
 import {
   staffToTellOfCancelledLeave,
@@ -200,6 +200,47 @@ export async function decideLeaveRequest(input: unknown): Promise<ActionResult<n
 }
 
 /**
+ * Whose leave it is and what kind, as the message will say it.
+ *
+ * Read with the service role because the person pressing the button is usually
+ * the applicant, and `staff` and `leave_types` are shut to a plain teacher —
+ * read as the caller, the name came back empty and the approver was told
+ * "Leave request from ". Callers pass ids off a row they have already read
+ * under their own rules, and both reads are held to that school.
+ *
+ * `leave_requests.leave_type` is the CODE, not the id, and a code is unique only
+ * per school.
+ */
+async function leaveWords(
+  schoolId: string,
+  staffId: string,
+  code: string,
+): Promise<{ staff_name: string; leave_type: string }> {
+  const admin = createAdminClient();
+  const [{ data: applicant }, { data: type }] = await Promise.all([
+    admin
+      .from('staff')
+      .select('first_name, last_name')
+      .eq('school_id', schoolId)
+      .eq('id', staffId)
+      .maybeSingle(),
+    admin
+      .from('leave_types')
+      .select('name')
+      .eq('school_id', schoolId)
+      .eq('code', code)
+      .maybeSingle(),
+  ]);
+
+  return {
+    staff_name: applicant
+      ? [applicant.first_name, applicant.last_name].filter(Boolean).join(' ')
+      : '',
+    leave_type: type?.name ?? code,
+  };
+}
+
+/**
  * Tell somebody about a leave request, whatever just happened to it.
  *
  * One reader for three alerts, because the facts are identical and the only
@@ -257,45 +298,16 @@ async function tellAboutLeave(
   const target = who === 'head' ? request.reporting_head_id : request.staff_id;
   if (!target) return;
 
-  const { data: applicant } = await supabase
-    .from('staff')
-    .select('first_name, last_name')
-    .eq('school_id', schoolId)
-    .eq('id', request.staff_id)
-    .maybeSingle();
-
-  /**
-   * `leave_requests.leave_type` is the CODE, not the id.
-   *
-   * 0092 declared it as text against a check constraint and 0162's types table
-   * carries the same code in its own column — so this joins on `code`. Matching
-   * on `id` would find nothing and every message would name a blank leave type,
-   * silently, which is the sort of thing nobody notices until a teacher asks
-   * why the school said "your  has been approved".
-   *
-   * And a code is unique PER SCHOOL — every tenant has a "CL". Without the
-   * school this is a `maybeSingle()` over a column that is not unique, which
-   * does not return the wrong name so much as fail outright the moment the
-   * reader can see a second row.
-   */
-  const { data: type } = await supabase
-    .from('leave_types')
-    .select('name')
-    .eq('school_id', schoolId)
-    .eq('code', request.leave_type)
-    .maybeSingle();
+  const words = await leaveWords(schoolId, request.staff_id, request.leave_type);
 
   notifyAlert(key, {
     staffIds: [target],
     entity: { type: 'leave_requests', id: request.id },
     link: '/staff/leave',
     vars: {
-      staff_name: applicant
-        ? [applicant.first_name, applicant.last_name].filter(Boolean).join(' ')
-        : '',
+      ...words,
       from_date: request.start_date,
       to_date: request.end_date,
-      leave_type: type?.name ?? request.leave_type,
     },
   });
 }
@@ -312,46 +324,28 @@ async function tellAboutLeave(
 async function tellAboutCancelledLeave(
   supabase: Awaited<ReturnType<typeof createClient>>,
   schoolId: string,
-  userId: string,
   request: Pick<
     LeaveRequestRow,
     'id' | 'staff_id' | 'reporting_head_id' | 'leave_type' | 'start_date' | 'end_date'
   >,
 ): Promise<void> {
-  const [{ data: chain }, { data: actor }, { data: applicant }, { data: type }] =
-    await Promise.all([
-      supabase
-        .from('leave_request_approvals')
-        .select('decided_by')
-        .eq('school_id', schoolId)
-        .eq('leave_request_id', request.id)
-        .eq('status', 'approved'),
-      supabase
-        .from('staff')
-        .select('id')
-        .eq('school_id', schoolId)
-        .eq('profile_id', userId)
-        .maybeSingle(),
-      supabase
-        .from('staff')
-        .select('first_name, last_name')
-        .eq('school_id', schoolId)
-        .eq('id', request.staff_id)
-        .maybeSingle(),
-      // The CODE, per school — see `tellAboutLeave`.
-      supabase
-        .from('leave_types')
-        .select('name')
-        .eq('school_id', schoolId)
-        .eq('code', request.leave_type)
-        .maybeSingle(),
-    ]);
+  const [{ data: chain }, { data: actorId }, words] = await Promise.all([
+    supabase
+      .from('leave_request_approvals')
+      .select('decided_by')
+      .eq('school_id', schoolId)
+      .eq('leave_request_id', request.id)
+      .eq('status', 'approved'),
+    // The definer: a teacher cannot read their own `staff` row (0583).
+    supabase.rpc('my_staff_id'),
+    leaveWords(schoolId, request.staff_id, request.leave_type),
+  ]);
 
   const staffIds = staffToTellOfCancelledLeave({
     applicant: request.staff_id,
     watcher: request.reporting_head_id,
     approvers: (chain ?? []).map((step) => step.decided_by),
-    actor: actor?.id ?? null,
+    actor: actorId ?? null,
   });
   if (staffIds.length === 0) return;
 
@@ -360,12 +354,9 @@ async function tellAboutCancelledLeave(
     entity: { type: 'leave_requests', id: request.id },
     link: '/staff/leave',
     vars: {
-      staff_name: applicant
-        ? [applicant.first_name, applicant.last_name].filter(Boolean).join(' ')
-        : '',
+      ...words,
       from_date: request.start_date,
       to_date: request.end_date,
-      leave_type: type?.name ?? request.leave_type,
     },
   });
 }
@@ -393,7 +384,7 @@ export async function cancelLeaveRequest(input: unknown): Promise<ActionResult<n
     // Withdrawing a pending request is nobody's news; cancelling approved
     // leave is, to the people who planned cover around it.
     if (row && wasApprovedBeforeCancel(row)) {
-      await tellAboutCancelledLeave(supabase, session.schoolId, session.userId, row);
+      await tellAboutCancelledLeave(supabase, session.schoolId, row);
     }
 
     refresh();

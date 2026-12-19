@@ -91,14 +91,14 @@ export function StudentLeaveApprovals({
   return (
     <>
       <div className="overflow-x-auto rounded-lg border border-border">
-        <Table className="min-w-[44rem]">
+        <Table className="min-w-[40rem]">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead>Student</TableHead>
               <TableHead>Leave</TableHead>
               <TableHead>Dates</TableHead>
-              <TableHead className="hidden lg:table-cell">Reason</TableHead>
-              <TableHead className="w-56 text-right">Decision</TableHead>
+              <TableHead className="hidden xl:table-cell">Reason</TableHead>
+              <TableHead className="w-52 text-right">Decision</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -111,7 +111,7 @@ export function StudentLeaveApprovals({
                   )}
                 </TableCell>
 
-                <TableCell className="py-3">
+                <TableCell className="py-3 whitespace-nowrap">
                   <p>{row.leave_type}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     Applied {formatRelative(row.created_at)}
@@ -126,16 +126,23 @@ export function StudentLeaveApprovals({
                   <p className="mt-0.5 text-xs text-muted-foreground">{dayCount(row.days)}</p>
                 </TableCell>
 
-                <TableCell className="hidden max-w-xs py-3 lg:table-cell">
+                {/* `TableCell` is `whitespace-nowrap` and the text inherits it, so the
+                    reason also needs `whitespace-normal` or it never wraps at all.
+                    The cap is on a block INSIDE the cell: `max-width` on a table cell
+                    is ignored, so the reason used to run out on one line, stretch
+                    the table past the screen and slide under the buttons. */}
+                <TableCell className="hidden py-3 xl:table-cell">
                   {row.reason ? (
-                    <p className="text-sm text-muted-foreground">{row.reason}</p>
+                    <p className="max-w-64 text-sm break-words whitespace-normal text-muted-foreground">
+                      {row.reason}
+                    </p>
                   ) : (
                     <span className="text-sm text-muted-foreground">—</span>
                   )}
                 </TableCell>
 
                 <TableCell className="py-3">
-                  <div className="flex justify-end gap-2">
+                  <div className="flex justify-end gap-2 whitespace-nowrap">
                     <Button
                       size="sm"
                       variant="outline"
@@ -154,7 +161,9 @@ export function StudentLeaveApprovals({
                   {/* The reason is the whole point of the row, so it moves under
                       the buttons rather than disappearing on a narrow screen. */}
                   {row.reason && (
-                    <p className="mt-2 text-xs text-muted-foreground lg:hidden">{row.reason}</p>
+                    <p className="mt-2 ml-auto max-w-64 text-left text-xs break-words whitespace-normal text-muted-foreground xl:hidden">
+                      {row.reason}
+                    </p>
                   )}
 
                   {(documents[row.id]?.length ?? 0) > 0 && (
