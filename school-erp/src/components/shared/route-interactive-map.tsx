@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bus, Maximize2 } from '@/components/icon-set';
 import { Button } from '@/components/ui/button';
+import { type MapStyle, mapTiles } from '@/lib/map-tiles';
 import { cn } from '@/lib/utils';
 import 'leaflet/dist/leaflet.css';
 
@@ -49,7 +50,7 @@ export function RouteInteractiveMap({
   const polylineRef = useRef<any>(null);
   const busMarkerRef = useRef<any>(null);
 
-  const [mapType, setMapType] = useState<'street' | 'satellite' | 'dark'>('street');
+  const [mapType, setMapType] = useState<MapStyle>('street');
   const [isReady, setIsReady] = useState(false);
 
   // Derive coordinates for each stop
@@ -124,21 +125,8 @@ export function RouteInteractiveMap({
         }
       });
 
-      let tileUrl = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-      let attribution = '&copy; OpenStreetMap &copy; CARTO';
-
-      if (mapType === 'satellite') {
-        tileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-        attribution = 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community';
-      } else if (mapType === 'dark') {
-        tileUrl = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-      }
-
-      L.tileLayer(tileUrl, {
-        attribution,
-        maxZoom: 19,
-        subdomains: 'abcd',
-      }).addTo(map);
+      const tiles = mapTiles(mapType);
+      L.tileLayer(tiles.url, tiles.options).addTo(map);
     });
   }, [mapType, isReady]);
 

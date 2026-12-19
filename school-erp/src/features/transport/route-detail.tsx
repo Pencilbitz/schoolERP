@@ -27,6 +27,7 @@ import dynamic from 'next/dynamic';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { notifyActionFailure } from '@/components/feedback/notice';
 import { batchUpdateRouteStops, removeRoute } from '@/features/transport/actions';
+import { googleMapsLegs, type PinnedStop } from '@/features/transport/google-maps-link';
 import {
   MIN_STOPS_PER_ROUTE,
   readStopList,
@@ -135,6 +136,33 @@ function toEditable(stop: RouteStop): EditableStopItem {
     latitude: stop.latitude,
     longitude: stop.longitude,
   };
+}
+
+/** One figure about the route. The text wraps inside the card, never past it. */
+function StatCard({
+  icon: Icon,
+  tone,
+  label,
+  value,
+}: {
+  icon: typeof MapPin;
+  tone: string;
+  label: string;
+  value: string | number;
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border/80 bg-card p-3 shadow-xs @min-[40rem]:p-4">
+      <div className={cn('flex size-11 shrink-0 items-center justify-center rounded-xl', tone)}>
+        <Icon className="size-5" />
+      </div>
+      <div className="min-w-0">
+        <div className="text-[11px] leading-tight font-semibold text-muted-foreground">{label}</div>
+        <div className="mt-0.5 text-sm leading-tight font-extrabold break-words text-foreground">
+          {value}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function RouteDetail({
@@ -370,10 +398,19 @@ export function RouteDetail({
           })()
         : null;
 
+  const pinnedStops: PinnedStop[] = [];
+  const unpinnedNames: string[] = [];
+  activeStopsList.forEach((stop, index) => {
+    const pin = pointOf(stop);
+    if (pin) pinnedStops.push({ sequenceNo: index + 1, ...pin });
+    else unpinnedNames.push(stop.name.trim() || `Stop ${index + 1}`);
+  });
+  const mapsLegs = googleMapsLegs(pinnedStops);
+
   return (
     <div className="space-y-6 pb-24">
       {/* 1. Header Card */}
-      <div className="p-6 border border-border/80 bg-card rounded-xl shadow-xs space-y-4">
+      <div className="p-4 sm:p-6 border border-border/80 bg-card rounded-xl shadow-xs space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             {/* Bus Icon Box */}
@@ -382,8 +419,8 @@ export function RouteDetail({
             </div>
 
             {/* Route Info */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 {isEditMode ? (
                   <Input
                     value={routeName}
@@ -410,7 +447,7 @@ export function RouteDetail({
               </div>
 
               {/* Sub Details Grid */}
-              <div className="flex items-center gap-6 text-xs text-muted-foreground flex-wrap">
+              <div className="flex items-start gap-x-6 gap-y-2 text-xs text-muted-foreground flex-wrap">
                 <div>
                   <span className="text-[11px] block font-semibold text-muted-foreground/80">Route No.</span>
                   {isEditMode ? (
@@ -427,14 +464,14 @@ export function RouteDetail({
                   )}
                 </div>
 
-                <div className="border-l border-border/60 pl-6">
+                <div className="border-border/60 sm:border-l sm:pl-6">
                   <span className="text-[11px] block font-semibold text-muted-foreground/80">Direction</span>
                   <span className="font-semibold text-foreground capitalize">
                     {route.direction === 'both' ? 'Both Ways' : route.direction}
                   </span>
                 </div>
 
-                <div className="border-l border-border/60 pl-6">
+                <div className="border-border/60 sm:border-l sm:pl-6">
                   <span className="text-[11px] block font-semibold text-muted-foreground/80">Last Updated</span>
                   <span className="font-medium text-foreground">
                     {formatDateTime(route.updated_at)}
@@ -445,7 +482,7 @@ export function RouteDetail({
           </div>
 
           {/* Action Buttons Header */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Button
               variant="outline"
               size="sm"
@@ -494,78 +531,49 @@ export function RouteDetail({
         </div>
       </div>
 
-      {/* 2. Key Metrics Row (6 Stat Cards) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 2xl:grid-fill-6 gap-4">
-        {/* Total Stops */}
-        <div className="p-4 border border-border/80 bg-card rounded-xl shadow-xs flex items-center gap-3">
-          <div className="size-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center shrink-0">
-            <MapPin className="size-5" />
-          </div>
-          <div>
-            <div className="text-[11px] text-muted-foreground font-semibold">Total Stops</div>
-            <div className="text-base font-extrabold text-foreground">{activeStopsList.length}</div>
-          </div>
-        </div>
-
-        {/* Assigned Bus */}
-        <div className="p-4 border border-border/80 bg-card rounded-xl shadow-xs flex items-center gap-3">
-          <div className="size-11 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center shrink-0">
-            <Bus className="size-5" />
-          </div>
-          <div>
-            <div className="text-[11px] text-muted-foreground font-semibold">Assigned Bus</div>
-            <div className="text-xs font-extrabold text-foreground truncate max-w-[100px]">
-              {routeLoad?.registration_no || 'Not assigned'}
-            </div>
-          </div>
-        </div>
-
-        {/* Assigned Driver */}
-        <div className="p-4 border border-border/80 bg-card rounded-xl shadow-xs flex items-center gap-3">
-          <div className="size-11 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 flex items-center justify-center shrink-0">
-            <User className="size-5" />
-          </div>
-          <div>
-            <div className="text-[11px] text-muted-foreground font-semibold">Assigned Driver</div>
-            <div className="text-xs font-extrabold text-foreground truncate max-w-[100px]">
-              {routeLoad?.driver_name || 'Not assigned'}
-            </div>
-          </div>
-        </div>
-
-        {/* Students Assigned */}
-        <div className="p-4 border border-border/80 bg-card rounded-xl shadow-xs flex items-center gap-3">
-          <div className="size-11 rounded-xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 flex items-center justify-center shrink-0">
-            <Users className="size-5" />
-          </div>
-          <div>
-            <div className="text-[11px] text-muted-foreground font-semibold">Students Assigned</div>
-            <div className="text-base font-extrabold text-foreground">{totalRidersCount}</div>
-          </div>
-        </div>
-
-        {/* Est. Distance */}
-        <div className="p-4 border border-border/80 bg-card rounded-xl shadow-xs flex items-center gap-3">
-          <div className="size-11 rounded-xl bg-cyan-100 dark:bg-cyan-950/60 text-cyan-600 flex items-center justify-center shrink-0">
-            <RouteIcon className="size-5" />
-          </div>
-          <div>
-            <div className="text-[11px] text-muted-foreground font-semibold">Distance</div>
-            <div className="text-base font-extrabold text-foreground">
-              {route.total_distance_km === null ? 'Not measured' : `${route.total_distance_km} km`}
-            </div>
-          </div>
-        </div>
-
-        {/* Est. Travel Time */}
-        <div className="p-4 border border-border/80 bg-card rounded-xl shadow-xs flex items-center gap-3">
-          <div className="size-11 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center shrink-0">
-            <Clock className="size-5" />
-          </div>
-          <div>
-            <div className="text-[11px] text-muted-foreground font-semibold">Time on the road</div>
-            <div className="text-base font-extrabold text-foreground">{runMinutes}</div>
-          </div>
+      {/* 2. Key Metrics. Columns follow the width of this panel, not the window:
+          the sidebar takes a share of it, and six across needs room for words
+          like "Not measured" beside an icon. */}
+      <div className="@container">
+        <div className="grid grid-cols-2 gap-3 @min-[40rem]:grid-cols-3 @min-[40rem]:gap-4 @min-[75rem]:grid-cols-6">
+          <StatCard
+            icon={MapPin}
+            tone="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600"
+            label="Total Stops"
+            value={activeStopsList.length}
+          />
+          <StatCard
+            icon={Bus}
+            tone="bg-blue-100 dark:bg-blue-950/60 text-blue-600"
+            label="Assigned Bus"
+            value={routeLoad?.registration_no || 'Not assigned'}
+          />
+          <StatCard
+            icon={User}
+            tone="bg-purple-100 dark:bg-purple-950/60 text-purple-600"
+            label="Assigned Driver"
+            value={routeLoad?.driver_name || 'Not assigned'}
+          />
+          <StatCard
+            icon={Users}
+            tone="bg-orange-100 dark:bg-orange-950/60 text-orange-600"
+            label="Students Assigned"
+            value={totalRidersCount}
+          />
+          <StatCard
+            icon={RouteIcon}
+            tone="bg-cyan-100 dark:bg-cyan-950/60 text-cyan-600"
+            label="Distance"
+            value={
+              route.total_distance_km === null ? 'Not measured' : `${route.total_distance_km} km`
+            }
+          />
+          <StatCard
+            icon={Clock}
+            tone="bg-rose-100 dark:bg-rose-950/60 text-rose-600"
+            label="Time on the road"
+            value={runMinutes}
+          />
         </div>
       </div>
 
@@ -753,20 +761,41 @@ export function RouteDetail({
 
         {/* RIGHT COLUMN: Route Map */}
         <div className="p-5 border border-border/80 bg-card rounded-xl shadow-xs space-y-4 lg:sticky lg:top-6">
-          <div className="flex items-center justify-between border-b border-border/60 pb-3">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-3">
+            <div className="flex shrink-0 items-center gap-2">
               <MapPin className="size-4 text-emerald-600" />
               <h3 className="text-sm font-bold text-foreground">Route Map</h3>
             </div>
-            <a
-              href={`https://www.google.com/maps/search/${encodeURIComponent(routeName)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="text-xs font-semibold text-sky-600 hover:underline flex items-center gap-1.5"
-            >
-              Open in Google Maps <ExternalLink className="size-3.5" />
-            </a>
+            <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+              {mapsLegs.map((leg) => (
+                <a
+                  key={leg.from}
+                  href={leg.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs font-semibold text-sky-600 hover:underline flex items-center gap-1.5"
+                >
+                  {mapsLegs.length === 1
+                    ? 'Open in Google Maps'
+                    : `Google Maps: stops ${leg.from} to ${leg.to}`}{' '}
+                  <ExternalLink className="size-3.5" />
+                </a>
+              ))}
+            </div>
           </div>
+
+          {unpinnedNames.length > 0 && (
+            <p className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-subtle/40 px-3 py-2 text-xs text-foreground">
+              <AlertCircle className="mt-px size-3.5 shrink-0 text-warning" aria-hidden />
+              <span>
+                <strong>{unpinnedNames.join(', ')}</strong>{' '}
+                {unpinnedNames.length === 1 ? 'has' : 'have'} no saved location, so the place shown
+                here is not real and Google Maps leaves {unpinnedNames.length === 1 ? 'it' : 'them'}{' '}
+                out. Choose Edit Route to set {unpinnedNames.length === 1 ? 'it' : 'them'} on the
+                map.
+              </span>
+            </p>
+          )}
 
           <div className="rounded-xl overflow-hidden border border-border">
             <RouteInteractiveMap

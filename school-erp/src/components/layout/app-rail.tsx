@@ -541,7 +541,6 @@ function RailRow({
     </Link>
   ) : (
     <button
-      suppressHydrationWarning
       type="button"
       suppressHydrationWarning
       onClick={onClick}
