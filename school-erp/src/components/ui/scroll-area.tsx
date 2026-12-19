@@ -35,7 +35,10 @@ function ScrollArea({
         // `relative` keeps absolutely positioned children (the hidden input
         // Radix puts beside each checkbox in a form) inside the scroller. Without
         // it they escape the clip and add blank space to whatever holds the list.
-        className="relative size-full rounded-[inherit]transition-[color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-1 [&>div]:block!"
+        // `max-h-[inherit]` is what lets a caller cap the root with `max-h-*`:
+        // `size-full` cannot resolve against a max-height, so without it the
+        // viewport grew to its content and spilled out of the panel.
+        className="relative size-full max-h-[inherit] rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-1 [&>div]:block!"
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
