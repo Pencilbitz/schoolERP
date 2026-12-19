@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { PageHeader } from '@/components/shared/page-header';
-import { canEdit } from '@/lib/auth/permissions';
+import { canEdit, canView } from '@/lib/auth/permissions';
 import { requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { getAcademicYear } from '@/lib/academic-year';
 import { inTransportYear } from '@/features/transport/year-scope';
 import { loadStudentFeeCard } from '@/features/fees/student-fee-data';
+import { ApplicantTransport } from './applicant-transport';
 import { StaffAssignDetail, type StaffRide } from './staff-assign-detail';
 import { StudentAssignDetail } from './student-assign-detail';
 
@@ -152,7 +153,51 @@ export default async function StudentTransportDetailPage({
         </>
       );
     }
-    notFound();
+
+    // Nor staff: the list's Applicants tab links here too, with an enquiry's id.
+    const { data: applicant } = await supabase
+      .from('admission_enquiries')
+      .select('id, student_name, status, outcome, student_id, transport_stop_id')
+      .eq('id', studentId)
+      .maybeSingle();
+
+    if (!applicant) notFound();
+
+    // Admitted since, so the bus is on the student's own page now.
+    if (applicant.student_id) redirect(`/transport/assign/${applicant.student_id}`);
+
+    const { data: chosenStop } = applicant.transport_stop_id
+      ? await supabase
+          .from('transport_stops')
+          .select('name')
+          .eq('id', applicant.transport_stop_id)
+          .maybeSingle()
+      : { data: null };
+
+    return (
+      <>
+        <PageHeader
+          title={applicant.student_name}
+          description="Admission applicant. The bus stop is part of the admission record until the child is admitted."
+          breadcrumbs={[
+            { label: 'Transport Yard', href: '/transport' },
+            { label: 'Assign Service', href: '/transport/assign' },
+            { label: applicant.student_name },
+          ]}
+        />
+
+        <ApplicantTransport
+          enquiryId={applicant.id}
+          stage={applicant.status}
+          outcome={applicant.outcome}
+          stopName={chosenStop?.name ?? null}
+          canOpenAdmission={canView(
+            { role: session.role, permissions: session.permissions },
+            'admissions',
+          )}
+        />
+      </>
+    );
   }
 
   // 2. Every ride this child has had, newest first. The whole history, because

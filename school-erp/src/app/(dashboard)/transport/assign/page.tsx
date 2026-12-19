@@ -265,7 +265,9 @@ export default async function AssignTransportPage({
   } else if (currentTab === 'admission') {
     let query = supabase
       .from('admission_enquiries')
-      .select('id, student_name, parent_name, enquiry_no, status, phone', { count: 'exact' });
+      .select('id, student_name, parent_name, enquiry_no, status, phone, student_id', {
+        count: 'exact',
+      });
 
     if (searchQuery) {
       query = query.ilike('student_name', `%${searchQuery}%`);
@@ -275,8 +277,26 @@ export default async function AssignTransportPage({
       .order('student_name')
       .range((page - 1) * size, page * size - 1);
 
+    // An applicant already admitted is a student, and may be on a bus. The rest
+    // have no student row for a ride to hang off.
+    const admittedIds = (data ?? []).flatMap((ad) => (ad.student_id ? [ad.student_id] : []));
+    const { data: admittedRides } = admittedIds.length
+      ? await supabase
+          .from('transport_assignments')
+          .select('student_id, direction, starts_on, ends_on, stop:transport_stops(*)')
+          .in('student_id', admittedIds)
+      : { data: [] };
+
+    const ridesToday = new Date().toLocaleDateString('en-CA');
+    const liveByStudent = new Map(
+      (admittedRides ?? [])
+        .filter((r) => !r.ends_on || r.ends_on >= ridesToday)
+        .map((r) => [r.student_id, r]),
+    );
+
     studentsList = (data ?? []).map((ad) => ({
       id: ad.id,
+      student_id: ad.student_id,
       first_name: ad.student_name,
       last_name: '',
       admission_no: ad.enquiry_no || 'ENQ',
@@ -285,7 +305,7 @@ export default async function AssignTransportPage({
       phone: ad.phone || '',
       father_name: ad.parent_name || '',
       status: ad.status,
-      assignment: null,
+      assignment: (ad.student_id && liveByStudent.get(ad.student_id)) || null,
     }));
     totalCount = count ?? 0;
   }

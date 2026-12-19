@@ -514,6 +514,10 @@ interface Stop {
 /** One person as both layouts draw them, so the table and the cards agree. */
 interface AssignRow {
   id: string;
+  /** Whose bus page the button opens: an admitted applicant's is the student's. */
+  personId: string;
+  /** Applied, and not on the roll yet, so there is no ride to assign. */
+  isPending: boolean;
   name: string;
   initials: string;
   photoUrl: string | null;
@@ -540,6 +544,8 @@ function toRow(student: AssignServiceManagerProps['students'][number]): AssignRo
 
   return {
     id: student.id,
+    personId: student.student_id ?? student.id,
+    isPending: student.class_name === 'Applicant' && !student.student_id,
     name,
     initials: name
       .split(/\s+/)
@@ -697,7 +703,9 @@ function AssignButton({ row, className }: { row: AssignRow; className?: string }
       size="sm"
       className={cn('h-8 px-3 text-xs font-semibold', className)}
     >
-      <Link href={`/transport/assign/${row.id}`}>{row.isAssigned ? 'Manage' : 'Assign'}</Link>
+      <Link href={`/transport/assign/${row.personId}`}>
+        {row.isAssigned ? 'Manage' : row.isPending ? 'View' : 'Assign'}
+      </Link>
     </Button>
   );
 }
