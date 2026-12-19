@@ -16,6 +16,7 @@ import { requirePage } from '@/lib/auth/session';
 import { fullName } from '@/lib/format';
 import { applyStudentOrder, buildClassRanks, compareStudents } from '@/lib/students/order';
 import { signOn } from '@/lib/storage/signed';
+import { classNamesOnce } from '@/lib/class-choices';
 import { createClient } from '@/lib/supabase/server';
 import { cn } from '@/lib/utils';
 
@@ -284,9 +285,9 @@ export default async function IdCardsPage({
                 className="h-9 rounded-md border border-input bg-background px-3 text-sm"
               >
                 <option value="">Pick a class…</option>
-                {(classRows ?? []).map((row) => (
-                  <option key={row.id} value={row.name}>
-                    {row.name}
+                {classNamesOnce(classRows ?? []).map((name) => (
+                  <option key={name} value={name}>
+                    {name}
                   </option>
                 ))}
               </select>

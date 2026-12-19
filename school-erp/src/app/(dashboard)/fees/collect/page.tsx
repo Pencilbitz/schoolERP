@@ -21,6 +21,7 @@ import { LedgerScreen, LedgerStatement } from '@/features/fees/ui';
 import { getAcademicYear } from '@/lib/academic-year';
 import { canEdit } from '@/lib/auth/permissions';
 import { requirePage } from '@/lib/auth/session';
+import { classChoices } from '@/lib/class-choices';
 import { formatCurrency, fullName } from '@/lib/format';
 import { getClassRanks } from '@/lib/students/class-ranks';
 import { applyStudentOrder, sortStudents } from '@/lib/students/order';
@@ -314,17 +315,22 @@ export default async function CollectFeePage({
   /**
    * The classes the bulk uploader offers.
    *
-   * Narrowed to the list's own year, unlike the filter bar above, which is a
-   * directory and may legitimately span years. A promotion leaves a child in
-   * two classes at once, so a picker showing every year lists "UKG" twice and
-   * the whole-school template would carry the same admission number under both
-   * — see `loadBulkCollectWorkspace`.
+   * Narrowed to the list's own year. A promotion leaves a child in two classes
+   * at once, so a picker showing every year lists "UKG" twice and the
+   * whole-school template would carry the same admission number under both —
+   * see `loadBulkCollectWorkspace`.
    */
   const bulkClasses = (classRows ?? [])
     .filter((row) => listYearId === 'all' || row.academic_session_id === listYearId)
     .map((row) => ({ id: row.id, name: row.name }));
 
-  const classes: ClassOption[] = (classRows ?? []).map((row) => ({
+  // The filter bar follows the roll's year too. Across every year, each class
+  // is named with its own.
+  const classes: ClassOption[] = classChoices(classRows ?? [], {
+    yearId: listYearId === 'all' ? null : listYearId,
+    years: sessionRows ?? [],
+    keep: [params.class],
+  }).map((row) => ({
     id: row.id,
     name: row.name,
     sections: (sectionRows ?? [])

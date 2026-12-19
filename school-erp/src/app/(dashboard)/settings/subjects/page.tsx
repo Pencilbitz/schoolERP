@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { getAcademicYear } from '@/lib/academic-year';
 import { canEdit } from '@/lib/auth/permissions';
 import { requirePage } from '@/lib/auth/session';
 import {
@@ -38,8 +39,18 @@ export default async function SubjectsPage({
   const session = await requirePage('subjects');
   const { tab } = await searchParams;
 
-  const [subjects, groups, streams, classes, sections, mappings, teachers, sessions, electives] =
-    await Promise.all([
+  const [
+    subjects,
+    groups,
+    streams,
+    allClasses,
+    sections,
+    mappings,
+    teachers,
+    sessions,
+    electives,
+    year,
+  ] = await Promise.all([
       listSubjects(),
       listSubjectGroups(),
       listStreams(),
@@ -49,7 +60,20 @@ export default async function SubjectsPage({
       listTeachers(),
       listSessions(),
       listElectiveRolls(),
+      getAcademicYear(),
     ]);
+
+  /*
+   * The selected year's classes: `listClasses()` is every year's, which listed
+   * each class once per year. `mappings` stays whole on purpose — saving a
+   * subject deletes it from any class left out of the list it sends, so the
+   * list screen has to know about the other years' to send them back.
+   */
+  const yearId = year.selected?.id ?? null;
+  const classes = yearId
+    ? allClasses.filter((row) => row.academic_session_id === yearId)
+    : allClasses;
+  const classIds = new Set(classes.map((row) => row.id));
 
   return (
     <SubjectsWorkspace
@@ -60,7 +84,7 @@ export default async function SubjectsPage({
       sections={sections}
       mappings={mappings}
       teachers={teachers}
-      electives={electives.allocations}
+      electives={electives.allocations.filter((row) => classIds.has(row.classId))}
       electiveStudents={electives.students}
       activeSessionId={sessions.find((row) => row.is_active)?.id ?? null}
       canEdit={canEdit({ role: session.role, permissions: session.permissions }, 'subjects')}

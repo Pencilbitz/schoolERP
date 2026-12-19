@@ -61,7 +61,14 @@ export default async function ChallanRegisterPage({
   const page = Math.max(1, Number(params.page) || 1);
   const today = schoolToday();
 
-  const { data: classes } = await supabase.from('classes').select('id, name').order('sort_order');
+  const yearId = (await getAcademicYear()).selected?.id ?? null;
+
+  // The same year as the challans below, so each class is offered once and
+  // picking it can match a challan in the list.
+  const { data: classes } = await inFeeYear(
+    supabase.from('classes').select('id, name'),
+    yearId,
+  ).order('sort_order');
 
   /* The selected year's challans (0405 audit). `fee_challans` has carried
      `academic_session_id` since it was created; the register simply never
@@ -74,7 +81,7 @@ export default async function ChallanRegisterPage({
         'id, challan_no, amount, valid_till, status, created_at, close_reason, student_id, settled_receipt_id',
         { count: 'exact' },
       ),
-    (await getAcademicYear()).selected?.id ?? null,
+    yearId,
   );
 
   if (status) query = query.eq('status', status);

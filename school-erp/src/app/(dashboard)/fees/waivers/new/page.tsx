@@ -12,7 +12,9 @@ import { loadClassDues, type DuesRow } from '@/features/fees/student-fee-data';
 import { LedgerScreen, LedgerStatement } from '@/features/fees/ui';
 import { WaiverRoll, type WaiverRollStudent } from '@/features/fees/waiver-roll';
 import { WaiverTabs } from '@/features/fees/waiver-tabs';
+import { getAcademicYear } from '@/lib/academic-year';
 import { canEditNow, requirePage } from '@/lib/auth/session';
+import { classChoices } from '@/lib/class-choices';
 import { formatCurrency, fullName } from '@/lib/format';
 import { getClassRanks } from '@/lib/students/class-ranks';
 import { applyStudentOrder, sortStudents } from '@/lib/students/order';
@@ -94,17 +96,27 @@ export default async function NewWaiverPage({
     { data: sectionRows },
     canEdit,
     approvers,
+    year,
   ] = await Promise.all([
     supabase.from('academic_sessions').select('id, name').order('start_date', { ascending: false }),
-    supabase.from('classes').select('id, name, sort_order').order('sort_order'),
+    supabase
+      .from('classes')
+      .select('id, name, sort_order, academic_session_id')
+      .order('sort_order'),
     supabase.from('sections').select('id, name, class_id, sort_order').order('sort_order'),
     canEditNow(session, 'fees'),
     // Names for the dialog's preview. The bands themselves come with the
     // student's lines (`writeOffTargets`), from the student's own year (0706).
     loadBandCandidates(session.schoolId),
+    getAcademicYear(),
   ]);
 
-  const classes: ClassOption[] = (classRows ?? []).map((row) => ({
+  // The classes of the year picked in the bar, or the app's year when none is.
+  const classes: ClassOption[] = classChoices(classRows ?? [], {
+    yearId: params.session ?? year.selected?.id ?? null,
+    years: sessionRows ?? [],
+    keep: [params.class],
+  }).map((row) => ({
     id: row.id,
     name: row.name,
     sections: (sectionRows ?? [])

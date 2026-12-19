@@ -25,7 +25,7 @@ export function BooksList({
   categories,
   bookTypes,
   languages,
-  classes,
+  classNames,
   publishers,
   subjects,
   canEdit,
@@ -34,7 +34,8 @@ export function BooksList({
   categories: Option[];
   bookTypes: Option[];
   languages: Option[];
-  classes: Option[];
+  /** By name: a book outlives the year its class row was filed under. */
+  classNames: string[];
   publishers: Option[];
   subjects: Option[];
   canEdit: boolean;
@@ -55,7 +56,7 @@ export function BooksList({
       if (category !== ALL && book.category_id !== category) return false;
       if (bookType !== ALL && book.book_type_id !== bookType) return false;
       if (language !== ALL && book.primary_language_id !== language) return false;
-      if (klass !== ALL && book.class_id !== klass) return false;
+      if (klass !== ALL && book.class_name !== klass) return false;
       if (status !== ALL && book.status !== status) return false;
       if (publisher !== ALL && book.publisher_id !== publisher) return false;
       if (subject !== ALL && !(book.subject_ids ?? []).includes(subject)) return false;
@@ -178,7 +179,12 @@ export function BooksList({
           <FilterSelect label="Book type" value={bookType} onChange={setBookType} options={bookTypes} />
           <FilterSelect label="Subject" value={subject} onChange={setSubject} options={subjects} />
           <FilterSelect label="Language" value={language} onChange={setLanguage} options={languages} />
-          <FilterSelect label="Class" value={klass} onChange={setKlass} options={classes} />
+          <FilterSelect
+            label="Class"
+            value={klass}
+            onChange={setKlass}
+            options={classNames.map((name) => ({ id: name, name }))}
+          />
           <FilterSelect label="Publisher" value={publisher} onChange={setPublisher} options={publishers} />
           <FilterSelect
             label="Acquisition"

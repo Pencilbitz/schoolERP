@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';
+import { getAcademicYear } from '@/lib/academic-year';
 import { canEditNow, requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { DigitalManager } from './digital-manager';
@@ -16,7 +17,7 @@ export default async function LibraryDigitalPage() {
   const session = await requirePage('library');
   const supabase = await createClient();
 
-  const [{ data: resources }, { data: books }, { data: classes }] = await Promise.all([
+  const [{ data: resources }, { data: books }, { data: classes }, year] = await Promise.all([
     supabase
       .from('library_digital_resources')
       .select('*')
@@ -30,9 +31,10 @@ export default async function LibraryDigitalPage() {
       .order('title'),
     supabase
       .from('classes')
-      .select('id, name')
+      .select('id, name, academic_session_id')
       .eq('school_id', session.schoolId)
       .order('sort_order'),
+    getAcademicYear(),
   ]);
 
   return (
@@ -47,6 +49,8 @@ export default async function LibraryDigitalPage() {
         resources={resources ?? []}
         books={books ?? []}
         classes={classes ?? []}
+        years={year.years.map((row) => ({ id: row.id, name: row.name }))}
+        yearId={year.selected?.id ?? null}
         schoolId={session.schoolId}
         canEdit={await canEditNow(session, 'library')}
       />

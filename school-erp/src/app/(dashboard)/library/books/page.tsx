@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shared/page-header';
 import { canEditNow, requirePage } from '@/lib/auth/session';
+import { classNamesOnce } from '@/lib/class-choices';
 import { createClient } from '@/lib/supabase/server';
 import { BooksList } from './books-list';
 
@@ -44,7 +45,7 @@ export default async function BooksPage() {
       .eq('school_id', session.schoolId)
       .is('archived_at', null)
       .order('name'),
-    supabase.from('classes').select('id, name').eq('school_id', session.schoolId).order('sort_order'),
+    supabase.from('classes').select('name').eq('school_id', session.schoolId).order('sort_order'),
     supabase
       .from('library_publishers')
       .select('id, name')
@@ -67,7 +68,7 @@ export default async function BooksPage() {
         categories={categories ?? []}
         bookTypes={bookTypes ?? []}
         languages={languages ?? []}
-        classes={classes ?? []}
+        classNames={classNamesOnce(classes ?? [])}
         publishers={publishers ?? []}
         subjects={subjects ?? []}
         canEdit={await canEditNow(session, 'library')}
