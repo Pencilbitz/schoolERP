@@ -449,7 +449,7 @@ export function StaffAssignDetail({
                 <th className="px-5 py-3.5">Route</th>
                 <th className="px-5 py-3.5 w-32">From</th>
                 <th className="px-5 py-3.5 w-32">To</th>
-                <th className="px-5 py-3.5">Reason / Notes</th>
+                <th className="min-w-56 px-5 py-3.5">Reason / Notes</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
@@ -474,10 +474,10 @@ export function StaffAssignDetail({
                   <td className="px-5 py-3.5 text-foreground">
                     {activeAssignment.stop?.route?.name || '—'}
                   </td>
-                  <td className="px-5 py-3.5 font-mono text-muted-foreground">
+                  <td className="px-5 py-3.5 font-mono whitespace-nowrap text-muted-foreground">
                     {activeAssignment.starts_on}
                   </td>
-                  <td className="px-5 py-3.5 font-mono text-muted-foreground">—</td>
+                  <td className="px-5 py-3.5 font-mono whitespace-nowrap text-muted-foreground">—</td>
                   <td className="px-5 py-3.5 text-muted-foreground">
                     {activeAssignment.change_reason || activeAssignment.notes || '—'}
                   </td>
@@ -497,8 +497,8 @@ export function StaffAssignDetail({
                   <td className="px-5 py-3.5 text-muted-foreground">
                     {row.stop?.route?.name || '—'}
                   </td>
-                  <td className="px-5 py-3.5 font-mono text-muted-foreground">{row.starts_on}</td>
-                  <td className="px-5 py-3.5 font-mono text-muted-foreground">
+                  <td className="px-5 py-3.5 font-mono whitespace-nowrap text-muted-foreground">{row.starts_on}</td>
+                  <td className="px-5 py-3.5 font-mono whitespace-nowrap text-muted-foreground">
                     {row.ends_on || '—'}
                   </td>
                   <td className="px-5 py-3.5 text-muted-foreground">

@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { notifyUsers } from '@/features/notifications/actions';
-import { sendEmail, sendSms, sendWhatsapp, type SendOutcome } from '@/lib/messaging/send';
+import { sendEmail, type SendOutcome } from '@/lib/messaging/send';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -14,16 +14,16 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
  * escalation off a major nurse visit (`saveNurseVisit`'s DB trigger). Neither
  * caller waits for a human to press a "notify" button first.
  *
- * Every reachable channel is attempted — SMS, WhatsApp, email, and now the
- * parent portal's own notification bell — the same way `deliverDuesReminder`
+ * Every reachable channel is attempted — email and the parent portal's own
+ * notification bell — the same way `deliverDuesReminder`
  * fires more than one channel without asking. A channel with nothing
  * configured (or nobody to send to) reports 'skipped', not an error, exactly
  * as `lib/messaging/send.ts` already handles. There is still no automatable
  * phone call — that one is inherently a human action.
  *
- * ── Why the portal bell, not just SMS/email ─────────────────────────────────
- * A parent's number can be wrong, unreachable, or on a network with no
- * SMS/WhatsApp integration configured; the ONE channel this product fully
+ * ── Why the portal bell, not just email ─────────────────────────────────────
+ * A parent's address can be wrong, unreachable, or the school may have no
+ * email integration configured; the ONE channel this product fully
  * controls end-to-end is its own portal, which a guardian who has activated
  * their login can always open. `parent-header.tsx` left the bell out because
  * "nothing writes portal notifications yet" — this is the first writer.
@@ -33,7 +33,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
  * dashboard's bell already uses — no new infrastructure, one more recipient
  * list.
  *
- * The manual "Notify via …" buttons in `incident-escalation-panel.tsx` stay:
+ * The manual "Notify by email" button in `incident-escalation-panel.tsx` stays:
  * this covers first contact, they cover a deliberate re-send or a
  * lower-severity incident somebody decides to escalate anyway.
  */
@@ -50,7 +50,7 @@ export async function autoNotifyIncidentParent(
 ): Promise<SendOutcome[]> {
   const { data: student } = await supabase
     .from('students')
-    .select('first_name, last_name, phone, guardian_phone, email')
+    .select('first_name, last_name, email')
     .eq('id', params.studentId)
     .maybeSingle();
 
@@ -58,7 +58,6 @@ export async function autoNotifyIncidentParent(
 
   const name = [student.first_name, student.last_name].filter(Boolean).join(' ');
   const body = `${name} was involved in a ${params.category} incident at school: ${params.description}. Please contact the school office.`;
-  const phone = student.guardian_phone || student.phone || null;
 
   const target = {
     schoolId: params.schoolId,
@@ -68,14 +67,12 @@ export async function autoNotifyIncidentParent(
     entityId: params.incidentId,
   };
 
-  const [smsOutcome, whatsappOutcome, emailOutcome] = await Promise.all([
-    sendSms(target, phone, body),
-    sendWhatsapp(target, phone, body),
+  const [emailOutcome] = await Promise.all([
     sendEmail(target, student.email, 'Incident notification', `<p>${body}</p>`, body),
     notifyGuardianPortal(params.schoolId, params.studentId, name, body, params.incidentId),
   ]);
 
-  const outcomes = [smsOutcome, whatsappOutcome, emailOutcome];
+  const outcomes = [emailOutcome];
 
   if (outcomes.some((outcome) => outcome.status === 'sent')) {
     await supabase
@@ -91,9 +88,9 @@ export async function autoNotifyIncidentParent(
 /**
  * The "app" leg. Every guardian record linked to this student whose portal
  * login is activated gets a bell notification — not only the primary
- * guardian, unlike the single-recipient SMS/email above: an in-app
- * notification costs nothing extra per recipient, so there is no reason to
- * pick one parent over the other the way a phone number forces you to.
+ * guardian, unlike the single-recipient email above: an in-app notification
+ * costs nothing extra per recipient, so there is no reason to pick one parent
+ * over the other the way a single address forces you to.
  *
  * Reads `guardians`/`guardian_students` with the admin client, not the
  * caller's own. Both tables are gated on the `'accounts'` page (0133) — the

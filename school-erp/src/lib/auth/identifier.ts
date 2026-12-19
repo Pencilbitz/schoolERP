@@ -79,9 +79,8 @@ export interface ParsedIdentifier {
  * An `@` settles it — an address is the only identifier that can contain one,
  * and a malformed one is better refused as a bad address than silently treated
  * as a username nobody has. Otherwise the phone rule above decides, and what is
- * left is `unknown`: an employee id, a blank, a name. The recovery screen
- * refuses those rather than guessing, because there is nowhere to send a code
- * for an employee id — the school issued it, no carrier knows it.
+ * left is `unknown`: an employee id, an admission-number login, a blank. Those
+ * are read as usernames, exactly as the password form reads them.
  */
 export function parseIdentifier(raw: string): ParsedIdentifier {
   const trimmed = raw.trim();
@@ -94,10 +93,10 @@ export function parseIdentifier(raw: string): ParsedIdentifier {
  * Whether a code that went out on `channel` to `destination` is the one
  * somebody means when they type `identifier` (2026-12-05).
  *
- * A number is compared on its last ten digits, because the stored one and the
- * typed one disagree about `+91` as often as not; an address on its whole,
- * case-folded. A number never matches a mailed code, nor an address a texted
- * one — "Resend" goes back to where the person said they read it.
+ * An address is compared on its whole, case-folded, and matches only a mailed
+ * code. Every code is mailed since 2026-12-18; a number still matches a code
+ * texted before then, on its last ten digits, because the stored one and the
+ * typed one disagree about `+91` as often as not.
  */
 export function codeWentTo(
   sent: { channel: string; destination: string },

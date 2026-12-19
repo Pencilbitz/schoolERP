@@ -40,7 +40,7 @@ export default async function ParentFormBuilderPage({
             : 'This form has been sent. You can still change its name, instructions and dates. The questions are locked.'
         }
         breadcrumbs={[
-          { label: 'SMS & Notices', href: '/communication' },
+          { label: 'Communication', href: '/communication' },
           { label: 'Forms', href: '/communication/forms' },
           { label: form.title || 'Form' },
         ]}

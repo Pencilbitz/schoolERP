@@ -380,8 +380,13 @@ export async function mobileSignIn(input: {
 /** What the app is told after it has asked for a code. */
 export interface MobileAuthCode {
   challengeId: string;
-  channel: 'sms' | 'email';
-  /** The destination, masked: enough to recognise, not enough to learn. */
+  /**
+   * Always 'email' since 2026-12-18. Still sent: app builds from before then
+   * read it to choose their wording ('sms' added "by SMS"), and every one of
+   * them already handles 'email'.
+   */
+  channel: 'email';
+  /** The address it went to, masked: enough to recognise, not enough to learn. */
   hint: string;
   expiresInMinutes: number;
 }
@@ -404,14 +409,14 @@ export type MobileCodeRequest =
  * were handed to an email OTP and both got a reassuring screen and no code.
  *
  * So the app asks for a code the same way the browser does, through
- * `openAuthChallenge` — the school's own gateway, by SMS to a number and by
- * mail to an address — and the only thing that differs is the transport the
- * answer travels back on.
+ * `openAuthChallenge` — which takes a number, an address or a username and
+ * mails the code to the real address on that person's record — and the only
+ * thing that differs is the transport the answer travels back on.
  *
  * ── Why `hostSchoolId` is null ────────────────────────────────────────────
  * A phone has no Host header to be a tenant, exactly as in `mobileSignIn`. The
- * school whose gateway carries the message is then the person's own membership,
- * which for all but a handful of people is their only one.
+ * school the message goes out from is then the person's own membership, which
+ * for all but a handful of people is their only one.
  */
 export async function mobileRequestSignInCode(input: {
   identifier: string;
@@ -426,7 +431,7 @@ export async function mobileRequestSignInCode(input: {
 }): Promise<MobileCodeRequest> {
   const identifier = input.identifier.trim();
   if (!identifier) {
-    return { ok: false, message: 'Enter your email address or mobile number.' };
+    return { ok: false, message: 'Enter your mobile number, email or username.' };
   }
 
   const outcome = await openAuthChallenge({
@@ -436,7 +441,7 @@ export async function mobileRequestSignInCode(input: {
     hostPortal: parseSchoolChoice(input.schoolId)?.portal ?? null,
     offerSchools: input.offerSchools === true,
     // A login the school has just created gets the OTP the school already
-    // sent, not a second SMS — that OTP is how it signs in the first time.
+    // sent, not a second email — that OTP is how it signs in the first time.
     reuseSchoolCode: true,
   });
 
@@ -444,7 +449,8 @@ export async function mobileRequestSignInCode(input: {
   if (outcome.status === 'choose-school') return { ok: true, chooseSchool: outcome.schools };
 
   /*
-   * No school, no gateway, and — unlike a password reset — no fallback.
+   * No school, nothing to send from, and — unlike a password reset — no
+   * fallback.
    *
    * A reset can drop back to Supabase's own mailer and a recovery link, because
    * a link that lands on the website still does the job. There is no equivalent
@@ -556,8 +562,8 @@ async function signInWithProvedCode(input: {
   const { deviceId } = input;
   const admin = createAdminClient();
 
-  // The school sent one code to the mobile AND the email, as two rows. Spent
-  // through one, the other must not stay usable — as in `completePasswordReset`.
+  // Any other reset code still live for this login must not stay usable once
+  // one has been spent — as in `completePasswordReset`.
   if (input.firstPassword) {
     const nowIso = new Date().toISOString();
     await admin

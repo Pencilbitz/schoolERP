@@ -37,7 +37,7 @@ export default async function ParentFormResponsesPage({
         title={form.title}
         description="See one row for each child who got the form. Families who have not replied are on the list too. Use the list to see who needs a reminder."
         breadcrumbs={[
-          { label: 'SMS & Notices', href: '/communication' },
+          { label: 'Communication', href: '/communication' },
           { label: 'Forms', href: '/communication/forms' },
           { label: 'Responses' },
         ]}

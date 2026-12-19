@@ -373,7 +373,7 @@ export default async function FeeDuesPage({
                     classId={activeClass.id}
                     rows={shown}
                     canRemind={canRemind}
-                    live={{ ...live, chat: canChat }}
+                    live={{ email: live.email, chat: canChat }}
                     reach={reach}
                     schoolName={session.school?.name ?? 'your school'}
                   />

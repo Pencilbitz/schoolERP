@@ -263,7 +263,6 @@ function PlanCard({
     ['Students', plan.maxStudents === null ? 'Unlimited' : formatNumber(plan.maxStudents)],
     ['Staff', plan.maxStaff === null ? 'Unlimited' : formatNumber(plan.maxStaff)],
     ['Storage', `${formatNumber(plan.storageQuotaMb)} MB`],
-    ['SMS', `${formatNumber(plan.smsQuota)}/mo`],
     ['Email', `${formatNumber(plan.emailQuota)}/mo`],
   ];
 
@@ -439,7 +438,6 @@ const EMPTY_PLAN: CreatePlanInput = {
   maxStudents: null,
   maxStaff: null,
   storageQuotaMb: 1024,
-  smsQuota: 0,
   emailQuota: 0,
   modules: [PLAN_MODULE_WILDCARD],
   isActive: true,
@@ -475,7 +473,6 @@ function PlanFormDialog({
           maxStudents: plan.maxStudents,
           maxStaff: plan.maxStaff,
           storageQuotaMb: plan.storageQuotaMb,
-          smsQuota: plan.smsQuota,
           emailQuota: plan.emailQuota,
           modules: plan.modules,
           isActive: plan.isActive,
@@ -608,14 +605,6 @@ function PlanFormDialog({
                   control={form.control}
                   name="storageQuotaMb"
                   label="Storage (MB)"
-                  type="number"
-                  min={0}
-                  required
-                />
-                <TextField
-                  control={form.control}
-                  name="smsQuota"
-                  label="SMS credits per month"
                   type="number"
                   min={0}
                   required

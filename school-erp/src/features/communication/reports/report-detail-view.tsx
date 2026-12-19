@@ -64,8 +64,6 @@ interface Envelope {
 /* -------------------------------------------------------------------------- */
 
 const CHANNEL_OPTIONS = [
-  { value: 'sms', label: 'SMS' },
-  { value: 'whatsapp', label: 'WhatsApp' },
   { value: 'email', label: 'Email' },
   { value: 'push', label: 'Notification' },
   { value: 'notice', label: 'Notice board' },

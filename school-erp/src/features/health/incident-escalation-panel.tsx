@@ -128,26 +128,23 @@ export function IncidentEscalationPanel({
 
           {canEdit && (
             <div className="flex flex-wrap gap-2">
-              {(['sms', 'whatsapp', 'email'] as const).map((channel) => (
-                <Button
-                  key={channel}
-                  size="sm"
-                  variant="outline"
-                  disabled={pending}
-                  onClick={() =>
-                    startTransition(async () => {
-                      const result = await sendIncidentParentNotification({ incident_id: incident.id, channels: [channel] });
-                      toastResult(
-                        result,
-                        result.ok ? result.data.outcomes.map((o) => o.detail).join(' ') : undefined,
-                      );
-                      if (result.ok) router.refresh();
-                    })
-                  }
-                >
-                  Notify via {channel.toUpperCase()}
-                </Button>
-              ))}
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={pending}
+                onClick={() =>
+                  startTransition(async () => {
+                    const result = await sendIncidentParentNotification({ incident_id: incident.id, channels: ['email'] });
+                    toastResult(
+                      result,
+                      result.ok ? result.data.outcomes.map((o) => o.detail).join(' ') : undefined,
+                    );
+                    if (result.ok) router.refresh();
+                  })
+                }
+              >
+                Notify by email
+              </Button>
               {!incident.parents_informed && (
                 <Button
                   size="sm"

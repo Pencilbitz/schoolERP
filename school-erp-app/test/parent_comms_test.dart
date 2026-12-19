@@ -90,7 +90,10 @@ void main() {
     expect(find.text('Everything, on every channel'), findsWidgets);
     expect(find.text('Everything'), findsOneWidget);
     expect(find.text('Notification'), findsWidgets);
-    expect(find.text('SMS'), findsWidgets);
+    expect(find.text('Email'), findsWidgets);
+    // SMS and WhatsApp were withdrawn on 2026-12-18 and have no tab.
+    expect(find.text('SMS'), findsNothing);
+    expect(find.text('WhatsApp'), findsNothing);
   });
 
   testWidgets('a link written before the split still lands on the board',

@@ -5705,7 +5705,7 @@ export async function loadReceiptDetail(
  * The most families one action will message.
  *
  * Not a guess about volume — a bound on how long a request may sit there. Each
- * family now costs up to five channels times however many parents the school
+ * family now costs up to three channels times however many parents the school
  * ticked, and a clerk who selected a whole school would be watching a spinner
  * for minutes with no way to tell whether anything had gone out. Chasing dues
  * is done class by class anyway.
@@ -5718,7 +5718,7 @@ const REMINDER_LIMIT = 40;
  * Four rather than one because a family is now several gateway calls rather
  * than two, and forty families sent strictly one after another is a request a
  * proxy times out of. Four rather than forty because every one of those calls
- * writes a `message_log` row and hammering a school's SMS gateway with forty
+ * writes a `message_log` row and hammering a school's email gateway with forty
  * concurrent posts is how an account gets rate-limited mid-run — which would
  * report failures that are ours, not theirs.
  */
@@ -5738,7 +5738,7 @@ export type DuesReminderInput = z.input<typeof duesReminderSchema>;
  *
  * Sent synchronously and reported honestly. The alternative — queue it and let
  * the log tell you later — reads better on a screen and is worse in an office:
- * a clerk pressing Send wants to know, before they move on, whether the SMS
+ * a clerk pressing Send wants to know, before they move on, whether the email
  * gateway is configured at all.
  *
  * ── What is not taken from the browser ─────────────────────────────────────
@@ -5749,8 +5749,8 @@ export type DuesReminderInput = z.input<typeof duesReminderSchema>;
  *
  * The recipients ARE taken from the browser, and that is the point: which of a
  * child's parents to trouble is a decision only the office can make. What the
- * browser cannot do is invent an address — every phone number and email below
- * is read from the record on the server.
+ * browser cannot do is invent an address — every email below is read from the
+ * record on the server.
  */
 export async function sendDuesReminders(
   input: DuesReminderInput,

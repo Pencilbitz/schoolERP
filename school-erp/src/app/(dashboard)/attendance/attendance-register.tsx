@@ -866,7 +866,14 @@ export function AttendanceRegister({
       {/* Which roll, and how to fill it in                                   */}
       {/* ------------------------------------------------------------------ */}
       <Card>
-        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {/*
+          Columns no narrower than the day picker, which cannot shrink below
+          about 15.5rem (two arrows and a date). Five equal columns squeezed it
+          to ~12rem on a laptop and its "next day" arrow lay over Class; this
+          fits as many full-width columns as the card has room for and wraps
+          the rest to the next line instead.
+        */}
+        <CardContent className="grid grid-cols-[repeat(auto-fit,minmax(min(15.5rem,100%),1fr))] gap-4">
           {/*
             The day sits first, and it is a calendar rather than a bare date
             field: its dots say which days of the month already have a register

@@ -76,7 +76,7 @@ export default async function CommunicationReportsPage({ searchParams }: {
       <PageHeader
         title="Communication reports"
         description="Find a report by name or topic. Each card shows what records the report uses."
-        breadcrumbs={[{ label: 'SMS & Notices', href: '/communication' }, { label: 'Reports' }]}
+        breadcrumbs={[{ label: 'Communication', href: '/communication' }, { label: 'Reports' }]}
         badge={
           <Badge variant="secondary" className="tabular-nums">
             {reportIndexTotal(groups)} reports

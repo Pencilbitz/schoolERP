@@ -31,6 +31,7 @@ import {
   SERVICE_KIND_HINTS,
   SERVICE_KIND_LABELS,
   SERVICE_METRIC_LABELS,
+  isWithdrawnMetric,
   type ServiceRate,
 } from '@/features/platform/settings/types';
 import { useTransition } from '@/hooks/use-transition';
@@ -42,8 +43,8 @@ import { formatNumber } from '@/lib/format';
  *
  * ── The GST column is the reason this screen exists ───────────────────────
  * Before 0620 there was one rate for everything, on `billing_settings`, applied
- * to the only line an invoice could hold. Software and resold SMS are different
- * supplies under different SAC codes, and an invoice that taxes them
+ * to the only line an invoice could hold. Software and resold services are
+ * different supplies under different SAC codes, and an invoice that taxes them
  * identically because the schema could not hold two numbers is wrong in a way
  * no amount of care at the keyboard could fix. Each row here answers for its
  * own tax.
@@ -62,14 +63,15 @@ import { formatNumber } from '@/lib/format';
  * instead of guessing.
  */
 
-const METRICS = ['sms', 'whatsapp', 'email', 'push', 'storage_gb'] as const;
+/** The meters a new service may count. Older services keep their own label. */
+const METRICS = ['email', 'push', 'storage_gb'] as const;
 
 function rateLabel(rate: number): string {
   /*
     Four decimals, trailing zeros trimmed. ₹0.20 and ₹0.2000 are the same
     money, but a column of ₹0.2000 / ₹0.0500 / ₹12.0000 is harder to read than
     ₹0.20 / ₹0.05 / ₹12 — and rounding to two would hide ₹0.1450, which is a
-    real SMS rate and the whole reason the column is numeric(12,4).
+    real per-message rate and the whole reason the column is numeric(12,4).
   */
   const fixed = rate.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
   return `₹${fixed}`;
@@ -132,6 +134,9 @@ export function ServiceRatesPanel({
                       <Badge variant="secondary">{SERVICE_KIND_LABELS[rate.kind]}</Badge>
                       {rate.billByDefault && <Badge variant="outline">Default</Badge>}
                       {!rate.isActive && <Badge variant="outline">Off</Badge>}
+                      {isWithdrawnMetric(rate.usageMetric) && (
+                        <Badge variant="outline">No longer sold</Badge>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
@@ -271,7 +276,7 @@ function EditServiceDialog({
                 description={
                   rate.kind === 'subscription'
                     ? 'The per-student price lives on each purchase order, not here.'
-                    : 'Four decimal places, because bulk SMS is priced in fractions of a paisa.'
+                    : 'Up to four decimal places, for prices in fractions of a paisa.'
                 }
               />
               <TextField
@@ -429,7 +434,7 @@ function AddServiceDialog({ onClose }: { onClose: () => void }) {
                 options={METRICS.map((m) => ({ value: m, label: SERVICE_METRIC_LABELS[m] }))}
                 description={
                   kind === 'usage'
-                    ? 'The meter that answers "how many". Only these five are recorded.'
+                    ? 'The meter that answers "how many". Only these are recorded.'
                     : 'A one-off charge is not metered.'
                 }
               />

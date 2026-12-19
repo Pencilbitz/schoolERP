@@ -14,7 +14,7 @@ import {
   updatePlatformSettingsSchema,
   updateServiceRateSchema,
 } from '@/features/platform/settings/schema';
-import type { ServiceUsage } from '@/features/platform/settings/types';
+import { isWithdrawnMetric, type ServiceUsage } from '@/features/platform/settings/types';
 
 /**
  * Platform settings and rate-card mutations.
@@ -127,6 +127,22 @@ export async function updateServiceRate(input: unknown): Promise<ActionResult<nu
   const v = parsed.data;
   const admin = createAdminClient();
 
+  // A withdrawn service may be edited and switched off, never switched on.
+  if (v.isActive || v.billByDefault) {
+    const { data: current } = await admin
+      .from('platform_service_rates')
+      .select('usage_metric, is_active, bill_by_default')
+      .eq('id', v.id)
+      .maybeSingle();
+    if (
+      current &&
+      isWithdrawnMetric(current.usage_metric) &&
+      ((v.isActive && !current.is_active) || (v.billByDefault && !current.bill_by_default))
+    ) {
+      return fail('This service is no longer offered, so it cannot be switched on or billed by default.');
+    }
+  }
+
   const { error } = await admin
     .from('platform_service_rates')
     .update({
@@ -225,6 +241,15 @@ export async function addOrderService(input: unknown): Promise<ActionResult<{ id
 
   const v = parsed.data;
   const admin = createAdminClient();
+
+  const { data: offered } = await admin
+    .from('platform_service_rates')
+    .select('usage_metric')
+    .eq('code', v.serviceCode)
+    .maybeSingle();
+  if (isWithdrawnMetric(offered?.usage_metric)) {
+    return fail('This service is no longer offered, so it cannot be added to an order.');
+  }
 
   const { data, error } = await admin
     .from('platform_purchase_order_services')

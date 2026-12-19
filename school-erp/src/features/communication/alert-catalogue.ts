@@ -16,17 +16,16 @@ import {
   type AppIcon,
 } from '@/components/icons';
 
-import { COMMUNICATION_CHANNELS } from '@/features/communication/schema';
+import type { OfferedChannel } from '@/features/communication/schema';
 import type { CommunicationAudience } from '@/types/database';
 
 /**
  * Every message this product can send without a person pressing send.
  *
  * ── Why a catalogue in code, and not rows in a table ──────────────────────
- * Same decision as `features/fees/sms-template.ts`, and for the same two
- * reasons. First, the settings screens have to PRINT these sentences: a school
- * registers the exact text with its operator, and a screen that retypes what
- * the sender says is how the published text and the sent text drift apart. A
+ * Two reasons. First, the settings screens have to PRINT these sentences, and
+ * a screen that retypes what the sender says is how the published text and the
+ * sent text drift apart. A
  * `server-only` module cannot be read by a client screen, and a database table
  * cannot be read by one either without a round trip that will one day be
  * skipped. Second, an event this build has never heard of must not delete a
@@ -35,10 +34,8 @@ import type { CommunicationAudience } from '@/types/database';
  *
  * ── What `status` means, and why it is not decoration ─────────────────────
  * `live` means this build genuinely fires it today, and `firesFrom` names the
- * module that does. `planned` means the event is catalogued, its default text
- * is written and a school may register it with its operator — which takes
- * weeks, so having the text early is worth something — but nothing in this
- * build sends it yet.
+ * module that does. `planned` means the event is catalogued and its default
+ * text is written, but nothing in this build sends it yet.
  *
  * Every screen that shows these MUST show that difference. The settings hub
  * next door greys its unbuilt tiles rather than hiding them for exactly this
@@ -48,12 +45,10 @@ import type { CommunicationAudience } from '@/types/database';
  * version of that mistake — a school would switch on the absence alert, tell
  * four hundred parents to expect it, and hear nothing.
  *
- * ── Why one body serves email, WhatsApp, push and the notice board ────────
- * Because they are the same message. What separates SMS is not tone, it is a
- * hard 160-character meter and a registration that must match word for word;
- * that is a different sentence and gets its own field. Splitting the other four
- * would produce four copies of one paragraph that drift the first time somebody
- * corrects a date in one of them.
+ * ── Why one body serves email, push and the notice board ──────────────────
+ * Because they are the same message. Splitting them would produce three copies
+ * of one paragraph that drift the first time somebody corrects a date in one
+ * of them.
  */
 
 /* -------------------------------------------------------------------------- */
@@ -107,7 +102,12 @@ export const ALERT_MODULE_LABELS: Record<
   },
 };
 
-export type AlertChannel = (typeof COMMUNICATION_CHANNELS)[number];
+/**
+ * A channel an alert may be sent on: an offered one only. A rule saved before
+ * SMS and WhatsApp were withdrawn may still list them, so every reader of a
+ * saved rule filters with `isOfferedChannel`.
+ */
+export type AlertChannel = OfferedChannel;
 
 export interface AlertEvent {
   /** Stored on the school's rows. Never renamed — it is the join. */
@@ -128,9 +128,7 @@ export interface AlertEvent {
   variables: string[];
   /** The subject line, and the notice-board heading. */
   subject: string;
-  /** Under 160 characters, because that is one SMS and two cost twice. */
-  sms: string;
-  /** Email, WhatsApp, push and the notice board. */
+  /** Email, push and the notice board. */
   body: string;
 }
 
@@ -268,7 +266,7 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Fee due reminder',
     trigger: 'A family has an unpaid instalment and its due date is approaching.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push', 'whatsapp'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'Fees → Reminders',
     variables: ['student_name', 'amount', 'due_date'],
@@ -280,7 +278,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
      * the school spends the morning on the phone; with it, nobody who has paid
      * is being accused of anything.
      */
-    sms: 'Dear Parent, {{amount}} is due for {{student_name}} as on {{due_date}}. Please pay at the school office. Ignore if already paid.',
     body:
       'Dear Parent,\n\n' +
       '{{amount}} is outstanding for {{student_name}} as on {{due_date}}.\n\n' +
@@ -294,13 +291,12 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Fee overdue notice',
     trigger: 'An instalment’s due date has passed and it is still unpaid.',
     audience: 'parents',
-    channels: ['sms', 'email', 'whatsapp'],
+    channels: ['email'],
     status: 'live',
     firesFrom:
       'The hourly alert sweep — /api/communication/alerts-dispatch finds the overdue families',
     variables: ['student_name', 'amount', 'due_date'],
     subject: 'Overdue fee for {{student_name}}',
-    sms: 'Dear Parent, {{amount}} for {{student_name}} was due on {{due_date}} and is still pending. Please pay at the school office. Ignore if already paid.',
     body:
       'Dear Parent,\n\n' +
       '{{amount}} for {{student_name}} was due on {{due_date}} and has not yet reached us.\n\n' +
@@ -314,12 +310,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Payment received',
     trigger: 'A receipt is issued at the counter or a portal payment succeeds.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push', 'whatsapp'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'Fees → Collect',
     variables: ['student_name', 'amount', 'receipt_no', 'payment_date'],
     subject: 'Receipt {{receipt_no}} for {{student_name}}',
-    sms: 'Dear Parent, we have received {{amount}} for {{student_name}} on {{payment_date}}. Receipt {{receipt_no}}. Thank you.',
     body:
       'Dear Parent,\n\n' +
       'We have received {{amount}} towards the fees of {{student_name}} on {{payment_date}}.\n' +
@@ -332,7 +327,7 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Online payment failed',
     trigger: 'A portal payment is refused or abandoned at the gateway.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'planned',
     variables: ['student_name', 'amount', 'payment_date'],
     subject: 'Your payment for {{student_name}} did not go through',
@@ -341,7 +336,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
      * often DOES leave the money debited for a day or two, and a parent who is
      * told to try again without being told that will pay twice.
      */
-    sms: 'Dear Parent, the payment of {{amount}} for {{student_name}} on {{payment_date}} did not go through. If your account was debited it will be refunded automatically.',
     body:
       'Dear Parent,\n\n' +
       'The payment of {{amount}} for {{student_name}} attempted on {{payment_date}} was not completed.\n\n' +
@@ -355,12 +349,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Cheque returned',
     trigger: 'A cheque is marked bounced during bank reconciliation.',
     audience: 'parents',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Fees → Receipts',
     variables: ['student_name', 'amount', 'reference'],
     subject: 'Cheque returned for {{student_name}}',
-    sms: 'Dear Parent, the cheque {{reference}} for {{amount}} towards {{student_name}} has been returned unpaid by the bank. Please contact the fee office.',
     body:
       'Dear Parent,\n\n' +
       'Cheque {{reference}} for {{amount}}, presented towards the fees of {{student_name}}, has been ' +
@@ -373,13 +366,12 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Next instalment opens',
     trigger: 'A term or instalment becomes payable on the fee schedule.',
     audience: 'parents',
-    channels: ['sms', 'email', 'notice', 'whatsapp'],
+    channels: ['email', 'notice'],
     status: 'live',
     firesFrom:
       'The hourly alert sweep — /api/communication/alerts-dispatch finds the instalments coming due',
     variables: ['student_name', 'amount', 'due_date', 'fee_for'],
     subject: '{{fee_for}} fees are now due',
-    sms: 'Dear Parent, {{fee_for}} fees of {{amount}} for {{student_name}} are payable by {{due_date}}. Please pay at the school office.',
     body:
       'Dear Parent,\n\n' +
       '{{fee_for}} fees for {{student_name}} come to {{amount}} and are payable by {{due_date}}.\n\n' +
@@ -391,11 +383,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Late fee applied',
     trigger: 'A late-payment fine is added to a student’s account.',
     audience: 'parents',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'planned',
     variables: ['student_name', 'amount', 'due_date'],
     subject: 'Late fee added for {{student_name}}',
-    sms: 'Dear Parent, a late fee of {{amount}} has been added for {{student_name}} as the dues of {{due_date}} are still pending.',
     body:
       'Dear Parent,\n\n' +
       'A late fee of {{amount}} has been added to the account of {{student_name}}, as the amount ' +
@@ -409,12 +400,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Concession approved',
     trigger: 'A waiver or concession is approved on a student’s account.',
     audience: 'parents',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Fees → Concessions',
     variables: ['student_name', 'amount', 'fee_for'],
     subject: 'Fee concession approved for {{student_name}}',
-    sms: 'Dear Parent, a concession of {{amount}} has been approved on the {{fee_for}} fees of {{student_name}}. The revised amount is shown in the portal.',
     body:
       'Dear Parent,\n\n' +
       'A concession of {{amount}} has been approved on the {{fee_for}} fees of {{student_name}}.\n\n' +
@@ -426,13 +416,12 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Refund processed',
     trigger: 'A refund or cancellation is approved and paid out.',
     audience: 'parents',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'live',
     firesFrom:
       'The refund desk — features/fees/actions.ts, on the FINAL approval only, never on a partial signature',
     variables: ['student_name', 'amount', 'reference'],
     subject: 'Refund processed for {{student_name}}',
-    sms: 'Dear Parent, a refund of {{amount}} for {{student_name}} has been processed. Reference {{reference}}.',
     body:
       'Dear Parent,\n\n' +
       'A refund of {{amount}} against the account of {{student_name}} has been processed under ' +
@@ -445,11 +434,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Deposit added to wallet',
     trigger: 'Money is deposited into a student’s fee wallet.',
     audience: 'parents',
-    channels: ['sms', 'push', 'email'],
+    channels: ['push', 'email'],
     status: 'planned',
     variables: ['student_name', 'amount', 'balance'],
     subject: 'Wallet deposit for {{student_name}}',
-    sms: 'Dear Parent, {{amount}} has been added to the wallet of {{student_name}}. Balance {{balance}}.',
     body:
       'Dear Parent,\n\n' +
       '{{amount}} has been credited to the fee wallet of {{student_name}}. The balance held is now ' +
@@ -461,11 +449,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Wallet balance low',
     trigger: 'A wallet balance falls below the school’s threshold.',
     audience: 'parents',
-    channels: ['sms', 'push'],
+    channels: ['push'],
     status: 'planned',
     variables: ['student_name', 'balance'],
     subject: 'Wallet balance low for {{student_name}}',
-    sms: 'Dear Parent, the wallet balance for {{student_name}} is down to {{balance}}. Please top it up at the school office.',
     body:
       'Dear Parent,\n\n' +
       'The fee wallet of {{student_name}} is down to {{balance}}. Please top it up at the school ' +
@@ -477,13 +464,12 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Fee challan ready',
     trigger: 'A bank challan is generated for a student.',
     audience: 'parents',
-    channels: ['sms', 'email', 'whatsapp'],
+    channels: ['email'],
     status: 'live',
     firesFrom:
       'The challan desk — features/fees/challan-print.ts, on commit only, never on a reprint',
     variables: ['student_name', 'amount', 'challan_no', 'due_date'],
     subject: 'Fee challan {{challan_no}} for {{student_name}}',
-    sms: 'Dear Parent, challan {{challan_no}} for {{amount}} towards {{student_name}} is ready. Pay at the bank before {{due_date}}.',
     body:
       'Dear Parent,\n\n' +
       'Challan {{challan_no}} for {{amount}} towards the fees of {{student_name}} is ready and may ' +
@@ -498,12 +484,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Admission confirmed — welcome',
     trigger: 'An applicant becomes a student on the roll.',
     audience: 'parents',
-    channels: ['sms', 'email', 'whatsapp'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Students → New student',
     variables: ['student_name', 'admission_no', 'class', 'school_name'],
     subject: 'Welcome to {{school_name}}',
-    sms: 'Dear Parent, {{student_name}} is now enrolled in {{class}} at {{school_name}}. Admission number {{admission_no}}.',
     body:
       'Dear Parent,\n\n' +
       'We are glad to confirm that {{student_name}} has been enrolled in {{class}}.\n' +
@@ -523,12 +508,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
       it listed, and have the channel silently intersected away at send time.
       The content was always email-shaped; only the permission was absent.
     */
-    channels: ['sms', 'email', 'push', 'whatsapp'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'The nightly sweep',
     variables: ['student_name', 'school_name'],
     subject: 'Happy birthday, {{student_name}}',
-    sms: 'Wishing {{student_name}} a very happy birthday. — {{school_name}}',
     body:
       'Dear Parent,\n\n' +
       'Everyone at {{school_name}} wishes {{student_name}} a very happy birthday and a wonderful ' +
@@ -540,12 +524,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Student leave approved',
     trigger: 'A leave request for a student is approved.',
     audience: 'parents',
-    channels: ['sms', 'push', 'email'],
+    channels: ['push', 'email'],
     status: 'live',
     firesFrom: 'Students → Leave',
     variables: ['student_name', 'from_date', 'to_date'],
     subject: 'Leave approved for {{student_name}}',
-    sms: 'Dear Parent, leave for {{student_name}} from {{from_date}} to {{to_date}} has been approved.',
     body:
       'Dear Parent,\n\n' +
       'The leave requested for {{student_name}} from {{from_date}} to {{to_date}} has been ' +
@@ -557,12 +540,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Student leave declined',
     trigger: 'A leave request for a student is declined.',
     audience: 'parents',
-    channels: ['sms', 'push', 'email'],
+    channels: ['push', 'email'],
     status: 'live',
     firesFrom: 'Students → Leave',
     variables: ['student_name', 'from_date', 'to_date'],
     subject: 'Leave request for {{student_name}}',
-    sms: 'Dear Parent, the leave requested for {{student_name}} from {{from_date}} to {{to_date}} could not be approved. Please contact the class teacher.',
     body:
       'Dear Parent,\n\n' +
       'The leave requested for {{student_name}} from {{from_date}} to {{to_date}} could not be ' +
@@ -581,7 +563,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Parent portal → Leave',
     variables: ['student_name', 'from_date', 'to_date'],
     subject: 'Leave cancelled for {{student_name}}',
-    sms: 'The approved leave for {{student_name}} from {{from_date}} to {{to_date}} has been cancelled by the family. Please mark attendance as usual.',
     body:
       'The approved leave for {{student_name}} from {{from_date}} to {{to_date}} has been ' +
       'cancelled by the family.\n\n' +
@@ -594,13 +575,12 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Promoted to the next class',
     trigger: 'A student is promoted during the year-end roll-over.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom:
       'The promotion run — features/promotion/actions.ts, once per run rather than once per child',
     variables: ['student_name', 'class', 'academic_year'],
     subject: '{{student_name}} moves up to {{class}}',
-    sms: 'Dear Parent, {{student_name}} has been promoted to {{class}} for {{academic_year}}. Congratulations.',
     body:
       'Dear Parent,\n\n' +
       '{{student_name}} has been promoted to {{class}} for the academic year {{academic_year}}.\n\n' +
@@ -612,12 +592,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Transfer certificate issued',
     trigger: 'A leaving certificate is issued for a student.',
     audience: 'parents',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Students → Exits',
     variables: ['student_name', 'tc_no', 'date'],
     subject: 'Transfer certificate for {{student_name}}',
-    sms: 'Dear Parent, the transfer certificate {{tc_no}} for {{student_name}} was issued on {{date}}. Please collect it from the office.',
     body:
       'Dear Parent,\n\n' +
       'The transfer certificate for {{student_name}}, numbered {{tc_no}}, was issued on {{date}} ' +
@@ -630,12 +609,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Document still outstanding',
     trigger: 'A required document is missing from a student’s file.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'Scheduled sweep → Communication → Alerts',
     variables: ['student_name', 'document_name'],
     subject: 'Document pending for {{student_name}}',
-    sms: 'Dear Parent, the {{document_name}} for {{student_name}} is still awaited. Please submit it at the school office.',
     body:
       'Dear Parent,\n\n' +
       'Our records show that the {{document_name}} for {{student_name}} has not yet reached us.\n\n' +
@@ -648,11 +626,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'ID card ready',
     trigger: 'An identity card is printed for a student.',
     audience: 'parents',
-    channels: ['sms', 'push'],
+    channels: ['push'],
     status: 'planned',
     variables: ['student_name'],
     subject: 'ID card ready for {{student_name}}',
-    sms: 'Dear Parent, the school ID card for {{student_name}} is ready and may be collected from the class teacher.',
     body:
       'Dear Parent,\n\n' +
       'The school identity card for {{student_name}} has been printed and may be collected from ' +
@@ -666,7 +643,7 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Absent today',
     trigger: 'A student is marked absent in the day’s register.',
     audience: 'parents',
-    channels: ['sms', 'push', 'whatsapp'],
+    channels: ['push'],
     status: 'live',
     firesFrom: 'Attendance → Register',
     variables: ['student_name', 'date'],
@@ -676,7 +653,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
      * home this morning actually arrived.
      */
     subject: '{{student_name}} was marked absent',
-    sms: 'Dear Parent, {{student_name}} was marked absent on {{date}}. If this is unexpected, please contact the school office.',
     body:
       'Dear Parent,\n\n' +
       '{{student_name}} was marked absent on {{date}}.\n\n' +
@@ -688,12 +664,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Absent several days running',
     trigger: 'A student passes the school’s consecutive-absence threshold.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'The nightly sweep',
     variables: ['student_name', 'days', 'date'],
     subject: '{{student_name}} has been absent for {{days}} days',
-    sms: 'Dear Parent, {{student_name}} has been absent for {{days}} days up to {{date}}. Please contact the class teacher.',
     body:
       'Dear Parent,\n\n' +
       '{{student_name}} has now been absent for {{days}} consecutive days, up to {{date}}.\n\n' +
@@ -706,7 +681,7 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Late arrival',
     trigger: 'A student is marked late at the gate or in the register.',
     audience: 'parents',
-    channels: ['sms', 'push'],
+    channels: ['push'],
     status: 'live',
     firesFrom: 'Attendance → Register',
     variables: ['student_name', 'date', 'time'],
@@ -716,7 +691,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
       there is one, and otherwise the moment the register was saved, which is
       when the school marked it and not necessarily when the child walked in.
     */
-    sms: 'Dear Parent, {{student_name}} was marked late at {{time}} on {{date}}. If this is unexpected, please contact the school office.',
     body:
       'Dear Parent,\n\n' +
       '{{student_name}} was marked late at {{time}} on {{date}}.\n\n' +
@@ -728,12 +702,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Monthly attendance summary',
     trigger: 'The month closes.',
     audience: 'parents',
-    channels: ['email', 'push', 'whatsapp'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'Scheduled sweep → Communication → Alerts',
     variables: ['student_name', 'month', 'present_days', 'total_days', 'percentage'],
     subject: 'Attendance for {{student_name}} — {{month}}',
-    sms: 'Dear Parent, {{student_name}} attended {{present_days}} of {{total_days}} days in {{month}} ({{percentage}}).',
     body:
       'Dear Parent,\n\n' +
       'In {{month}}, {{student_name}} was present on {{present_days}} of {{total_days}} school ' +
@@ -753,7 +726,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Staff → Leave',
     variables: ['staff_name', 'from_date', 'to_date', 'leave_type'],
     subject: 'Leave request from {{staff_name}}',
-    sms: '{{staff_name}} has applied for {{leave_type}} from {{from_date}} to {{to_date}}. Please review it.',
     body:
       '{{staff_name}} has applied for {{leave_type}} from {{from_date}} to {{to_date}}.\n\n' +
       'It is waiting for your approval in Staff → Leave.',
@@ -764,12 +736,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Leave approved',
     trigger: 'A staff leave request is approved.',
     audience: 'staff',
-    channels: ['push', 'email', 'sms'],
+    channels: ['push', 'email'],
     status: 'live',
     firesFrom: 'Staff → Leave',
     variables: ['staff_name', 'from_date', 'to_date', 'leave_type'],
     subject: 'Your leave has been approved',
-    sms: 'Dear {{staff_name}}, your {{leave_type}} from {{from_date}} to {{to_date}} has been approved.',
     body:
       'Dear {{staff_name}},\n\n' +
       'Your {{leave_type}} from {{from_date}} to {{to_date}} has been approved.\n\n' +
@@ -786,7 +757,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Staff → Leave',
     variables: ['staff_name', 'from_date', 'to_date', 'leave_type'],
     subject: 'Your leave request',
-    sms: 'Dear {{staff_name}}, your {{leave_type}} from {{from_date}} to {{to_date}} could not be approved. Please speak to your head of department.',
     body:
       'Dear {{staff_name}},\n\n' +
       'Your {{leave_type}} from {{from_date}} to {{to_date}} could not be approved.\n\n' +
@@ -803,7 +773,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Staff → Leave',
     variables: ['staff_name', 'from_date', 'to_date', 'leave_type'],
     subject: 'Leave cancelled: {{staff_name}}',
-    sms: '{{staff_name}} has cancelled the approved {{leave_type}} from {{from_date}} to {{to_date}} and will be at work.',
     body:
       '{{staff_name}} has cancelled the approved {{leave_type}} from {{from_date}} to {{to_date}}.\n\n' +
       'They will be at work on those days, so any cover arranged for them can be released. ' +
@@ -819,7 +788,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     status: 'planned',
     variables: ['staff_name', 'date'],
     subject: 'Attendance incomplete for {{date}}',
-    sms: 'Dear {{staff_name}}, your attendance for {{date}} has no closing punch. Please regularise it.',
     body:
       'Dear {{staff_name}},\n\n' +
       'Your attendance record for {{date}} has an arrival but no departure.\n\n' +
@@ -832,12 +800,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Staff birthday',
     trigger: 'A staff member’s date of birth matches today.',
     audience: 'staff',
-    channels: ['push', 'sms'],
+    channels: ['push'],
     status: 'live',
     firesFrom: 'The nightly sweep',
     variables: ['staff_name', 'school_name'],
     subject: 'Happy birthday, {{staff_name}}',
-    sms: 'Wishing {{staff_name}} a very happy birthday. — {{school_name}}',
     body: 'Everyone at {{school_name}} wishes {{staff_name}} a very happy birthday.',
   },
   {
@@ -850,7 +817,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     status: 'planned',
     variables: ['staff_name', 'document_name', 'expiry_date'],
     subject: '{{document_name}} expires on {{expiry_date}}',
-    sms: 'Dear {{staff_name}}, your {{document_name}} expires on {{expiry_date}}. Please submit a renewal to the office.',
     body:
       'Dear {{staff_name}},\n\n' +
       'Your {{document_name}} on file expires on {{expiry_date}}.\n\n' +
@@ -863,11 +829,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'New joiner welcome',
     trigger: 'A staff record is created with a joining date.',
     audience: 'staff',
-    channels: ['email', 'sms'],
+    channels: ['email'],
     status: 'planned',
     variables: ['staff_name', 'employee_no', 'school_name', 'date'],
     subject: 'Welcome to {{school_name}}',
-    sms: 'Dear {{staff_name}}, welcome to {{school_name}}. Your employee number is {{employee_no}}. Please report to the office on {{date}}.',
     body:
       'Dear {{staff_name}},\n\n' +
       'Welcome to {{school_name}}. Your employee number is {{employee_no}}.\n\n' +
@@ -882,12 +847,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Visitor checked in',
     trigger: 'A visitor is registered at the gate.',
     audience: 'staff',
-    channels: ['push', 'sms'],
+    channels: ['push'],
     status: 'live',
     firesFrom: 'Front office → Visitors',
     variables: ['visitor_name', 'host_name', 'purpose', 'time'],
     subject: '{{visitor_name}} is at reception',
-    sms: '{{visitor_name}} has arrived at reception at {{time}} to see {{host_name}} regarding {{purpose}}.',
     body:
       '{{visitor_name}} checked in at reception at {{time}}.\n\n' +
       'To see: {{host_name}}\nPurpose: {{purpose}}\n\n' +
@@ -904,7 +868,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Front office → Visitors',
     variables: ['visitor_name', 'time'],
     subject: '{{visitor_name}} has left',
-    sms: '{{visitor_name}} checked out at {{time}}.',
     body: '{{visitor_name}} checked out of the premises at {{time}} and the pass has been closed.',
   },
   {
@@ -913,7 +876,7 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Student collected during school hours',
     trigger: 'A student is signed out at the gate before the end of the day.',
     audience: 'parents',
-    channels: ['sms', 'push', 'whatsapp'],
+    channels: ['push'],
     status: 'planned',
     variables: ['student_name', 'visitor_name', 'time', 'date'],
     /**
@@ -923,7 +886,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
      * while there is still time to say "that was not arranged".
      */
     subject: '{{student_name}} was collected from school',
-    sms: 'Dear Parent, {{student_name}} was collected from school by {{visitor_name}} at {{time}} on {{date}}. Contact the office at once if this was not arranged.',
     body:
       'Dear Parent,\n\n' +
       '{{student_name}} was signed out of school by {{visitor_name}} at {{time}} on {{date}}.\n\n' +
@@ -936,11 +898,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Appointment reminder',
     trigger: 'A booked appointment is approaching.',
     audience: 'all',
-    channels: ['sms', 'email', 'whatsapp'],
+    channels: ['email'],
     status: 'planned',
     variables: ['visitor_name', 'host_name', 'date', 'time'],
     subject: 'Your appointment at {{school_name}}',
-    sms: 'Dear {{visitor_name}}, your appointment with {{host_name}} is on {{date}} at {{time}}. Please report to reception.',
     body:
       'Dear {{visitor_name}},\n\n' +
       'This is a reminder of your appointment with {{host_name}} on {{date}} at {{time}}.\n\n' +
@@ -952,11 +913,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Gate pass issued',
     trigger: 'A gate pass is issued for a visitor or a vehicle.',
     audience: 'all',
-    channels: ['sms', 'whatsapp'],
+    channels: ['email'],
     status: 'planned',
     variables: ['visitor_name', 'reference', 'date'],
     subject: 'Gate pass {{reference}}',
-    sms: 'Dear {{visitor_name}}, your gate pass {{reference}} for {{date}} is ready. Please show this message at the gate.',
     body:
       'Dear {{visitor_name}},\n\n' +
       'Gate pass {{reference}} has been issued for {{date}}. Please show this message and a photo ' +
@@ -968,12 +928,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Enquiry acknowledged',
     trigger: 'A walk-in or telephone enquiry is recorded.',
     audience: 'all',
-    channels: ['sms', 'email', 'whatsapp'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Front office → Enquiries',
     variables: ['contact_name', 'reference', 'school_name'],
     subject: 'We have your enquiry',
-    sms: 'Dear {{contact_name}}, thank you for your enquiry. Reference {{reference}}. We will call you back shortly. — {{school_name}}',
     body:
       'Dear {{contact_name}},\n\n' +
       'Thank you for your enquiry, which we have recorded under reference {{reference}}.\n\n' +
@@ -991,7 +950,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Scheduled sweep → Communication → Alerts',
     variables: ['contact_name', 'reference', 'date'],
     subject: 'Call {{contact_name}} back today',
-    sms: 'Follow-up call due today for {{contact_name}}, reference {{reference}}.',
     body:
       'A follow-up call is due today for {{contact_name}} (reference {{reference}}), promised on ' +
       '{{date}}.\n\nOpen Front Office → Calls to record the outcome.',
@@ -1002,12 +960,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Complaint registered',
     trigger: 'A complaint is recorded at the front desk.',
     audience: 'all',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Front office → Enquiries',
     variables: ['contact_name', 'reference'],
     subject: 'Your complaint has been registered',
-    sms: 'Dear {{contact_name}}, your complaint has been registered under reference {{reference}}. We will revert after looking into it.',
     body:
       'Dear {{contact_name}},\n\n' +
       'Your complaint has been registered under reference {{reference}}.\n\n' +
@@ -1020,11 +977,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Complaint closed',
     trigger: 'A complaint is marked resolved.',
     audience: 'all',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'planned',
     variables: ['contact_name', 'reference'],
     subject: 'Your complaint {{reference}} has been closed',
-    sms: 'Dear {{contact_name}}, your complaint {{reference}} has been resolved and closed. Please contact us if anything remains.',
     body:
       'Dear {{contact_name}},\n\n' +
       'Your complaint under reference {{reference}} has been looked into and closed.\n\n' +
@@ -1041,7 +997,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     status: 'planned',
     variables: ['recipient_name', 'reference', 'date'],
     subject: 'Post waiting at reception',
-    sms: 'Dear {{recipient_name}}, an item ({{reference}}) received on {{date}} is waiting for you at reception.',
     body:
       'Dear {{recipient_name}},\n\n' +
       'An item logged as {{reference}} was received on {{date}} and is waiting for you at ' +
@@ -1055,12 +1010,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Application received',
     trigger: 'An admission application is submitted.',
     audience: 'all',
-    channels: ['sms', 'email', 'whatsapp'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Admissions → Enquiries',
     variables: ['contact_name', 'student_name', 'application_no'],
     subject: 'Application {{application_no}} received',
-    sms: 'Dear {{contact_name}}, the application for {{student_name}} has been received. Number {{application_no}}. We will contact you shortly.',
     body:
       'Dear {{contact_name}},\n\n' +
       'We have received the admission application for {{student_name}}, numbered ' +
@@ -1074,12 +1028,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Documents still needed',
     trigger: 'A mandatory admission document has not been uploaded.',
     audience: 'all',
-    channels: ['sms', 'email', 'whatsapp'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Scheduled sweep → Communication → Alerts',
     variables: ['contact_name', 'student_name', 'document_name', 'application_no'],
     subject: 'Documents pending for {{application_no}}',
-    sms: 'Dear {{contact_name}}, the {{document_name}} for {{student_name}} is still awaited against application {{application_no}}.',
     body:
       'Dear {{contact_name}},\n\n' +
       'The application {{application_no}} for {{student_name}} cannot move forward until we have ' +
@@ -1093,11 +1046,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Interview scheduled',
     trigger: 'An interview or interaction slot is booked.',
     audience: 'all',
-    channels: ['sms', 'email', 'whatsapp'],
+    channels: ['email'],
     status: 'planned',
     variables: ['contact_name', 'student_name', 'date', 'time'],
     subject: 'Interaction scheduled for {{student_name}}',
-    sms: 'Dear {{contact_name}}, the interaction for {{student_name}} is on {{date}} at {{time}}. Please reach the school 15 minutes early.',
     body:
       'Dear {{contact_name}},\n\n' +
       'The admission interaction for {{student_name}} has been scheduled on {{date}} at ' +
@@ -1111,10 +1063,9 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Seat offered',
     trigger: 'An application is approved and a seat is offered.',
     audience: 'all',
-    channels: ['sms', 'email', 'whatsapp'],
+    channels: ['email'],
     status: 'planned',
     variables: ['contact_name', 'student_name', 'class', 'due_date'],
-    sms: 'Dear {{contact_name}}, we are pleased to offer {{student_name}} a seat in {{class}}. Please confirm by {{due_date}}.',
     subject: 'A seat for {{student_name}} in {{class}}',
     body:
       'Dear {{contact_name}},\n\n' +
@@ -1128,12 +1079,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Application not successful',
     trigger: 'An application is rejected or the waiting list closes.',
     audience: 'all',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Admissions → Outcome',
     variables: ['contact_name', 'student_name', 'academic_year'],
     subject: 'About the application for {{student_name}}',
-    sms: 'Dear {{contact_name}}, we are unable to offer {{student_name}} a seat for {{academic_year}}. Thank you for your interest.',
     body:
       'Dear {{contact_name}},\n\n' +
       'Thank you for considering us for {{student_name}}. We are sorry to say that we are not ' +
@@ -1147,11 +1097,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Admission fee payable',
     trigger: 'An admission fee becomes payable on an offered seat.',
     audience: 'all',
-    channels: ['sms', 'email', 'whatsapp'],
+    channels: ['email'],
     status: 'planned',
     variables: ['contact_name', 'student_name', 'amount', 'due_date'],
     subject: 'Admission fee for {{student_name}}',
-    sms: 'Dear {{contact_name}}, the admission fee of {{amount}} for {{student_name}} is payable by {{due_date}} to confirm the seat.',
     body:
       'Dear {{contact_name}},\n\n' +
       'The admission fee of {{amount}} for {{student_name}} is payable by {{due_date}} to confirm ' +
@@ -1166,11 +1115,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Exam timetable published',
     trigger: 'An examination timetable is published to classes.',
     audience: 'parents',
-    channels: ['notice', 'push', 'sms', 'email'],
+    channels: ['notice', 'push', 'email'],
     status: 'planned',
     variables: ['exam_name', 'class', 'from_date'],
     subject: '{{exam_name}} timetable is out',
-    sms: 'Dear Parent, the {{exam_name}} timetable for {{class}} is published. Exams begin on {{from_date}}.',
     body:
       'Dear Parent,\n\n' +
       'The timetable for {{exam_name}} ({{class}}) has been published. The examinations begin on ' +
@@ -1184,11 +1132,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Hall ticket ready',
     trigger: 'Hall tickets are generated for an examination.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'planned',
     variables: ['student_name', 'exam_name'],
     subject: 'Hall ticket for {{exam_name}}',
-    sms: 'Dear Parent, the {{exam_name}} hall ticket for {{student_name}} is ready in the parent portal. Please carry a printout.',
     body:
       'Dear Parent,\n\n' +
       'The hall ticket for {{student_name}} for {{exam_name}} is available in the parent portal.\n\n' +
@@ -1201,12 +1148,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Result published',
     trigger: 'Results are published for an examination.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'Exams → Publish results',
     variables: ['student_name', 'exam_name'],
     subject: '{{exam_name}} result for {{student_name}}',
-    sms: 'Dear Parent, the {{exam_name}} result for {{student_name}} has been published. Please check the parent portal.',
     body:
       'Dear Parent,\n\n' +
       'The result of {{exam_name}} for {{student_name}} has been published and may be viewed in ' +
@@ -1224,7 +1170,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Scheduled sweep → Communication → Alerts',
     variables: ['staff_name', 'exam_name', 'due_date'],
     subject: 'Marks entry pending for {{exam_name}}',
-    sms: 'Dear {{staff_name}}, marks for {{exam_name}} are due by {{due_date}} and your entry is incomplete.',
     body:
       'Dear {{staff_name}},\n\n' +
       'Marks for {{exam_name}} are due by {{due_date}}, and some of your subjects are still ' +
@@ -1238,12 +1183,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Bus route assigned',
     trigger: 'A student is assigned to a route and stop.',
     audience: 'parents',
-    channels: ['sms', 'email', 'whatsapp'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Transport → Assign',
     variables: ['student_name', 'route_name', 'stop_name', 'from_date'],
     subject: 'Transport for {{student_name}}',
-    sms: 'Dear Parent, {{student_name}} is assigned to route {{route_name}}, stop {{stop_name}}, from {{from_date}}.',
     body:
       'Dear Parent,\n\n' +
       '{{student_name}} has been assigned to route {{route_name}}, boarding at {{stop_name}}, with ' +
@@ -1257,11 +1201,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Stop or route changed',
     trigger: 'A student’s route or stop is changed.',
     audience: 'parents',
-    channels: ['sms', 'push', 'whatsapp'],
+    channels: ['push'],
     status: 'planned',
     variables: ['student_name', 'route_name', 'stop_name', 'from_date'],
     subject: 'Transport change for {{student_name}}',
-    sms: 'Dear Parent, from {{from_date}} {{student_name}} will travel on route {{route_name}} and board at {{stop_name}}.',
     body:
       'Dear Parent,\n\n' +
       'With effect from {{from_date}}, {{student_name}} will travel on route {{route_name}} and ' +
@@ -1275,11 +1218,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Bus running late',
     trigger: 'A trip is marked delayed by the transport desk.',
     audience: 'parents',
-    channels: ['sms', 'push', 'whatsapp'],
+    channels: ['push'],
     status: 'planned',
     variables: ['route_name', 'minutes', 'date'],
     subject: 'Route {{route_name}} is running late',
-    sms: 'Dear Parent, route {{route_name}} is running about {{minutes}} minutes late today. Please wait at the stop.',
     body:
       'Dear Parent,\n\n' +
       'Route {{route_name}} is running approximately {{minutes}} minutes behind schedule on ' +
@@ -1293,11 +1235,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Boarded / alighted',
     trigger: 'A student is scanned onto or off the bus.',
     audience: 'parents',
-    channels: ['push', 'sms'],
+    channels: ['push'],
     status: 'planned',
     variables: ['student_name', 'stop_name', 'time'],
     subject: '{{student_name}} boarded the bus',
-    sms: 'Dear Parent, {{student_name}} boarded at {{stop_name}} at {{time}}.',
     body: 'Dear Parent,\n\n{{student_name}} boarded the school bus at {{stop_name}} at {{time}}.\n\n— {{school_name}}',
   },
   {
@@ -1311,7 +1252,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'The nightly sweep',
     variables: ['vehicle_number', 'document_name', 'expiry_date'],
     subject: '{{document_name}} for {{vehicle_number}} expires on {{expiry_date}}',
-    sms: '{{document_name}} for vehicle {{vehicle_number}} expires on {{expiry_date}}. Please arrange the renewal.',
     body:
       'The {{document_name}} for vehicle {{vehicle_number}} expires on {{expiry_date}}.\n\n' +
       'A bus running on an expired document is off the road the moment it is stopped — please ' +
@@ -1325,12 +1265,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Book issued',
     trigger: 'A book is issued to a member.',
     audience: 'students',
-    channels: ['push', 'sms'],
+    channels: ['push'],
     status: 'live',
     firesFrom: 'Library → Circulation',
     variables: ['member_name', 'book_title', 'due_date'],
     subject: '{{book_title}} issued',
-    sms: 'Dear {{member_name}}, "{{book_title}}" has been issued to you and is due back on {{due_date}}.',
     body:
       'Dear {{member_name}},\n\n' +
       '“{{book_title}}” has been issued to you from the school library and is due back on ' +
@@ -1342,13 +1281,12 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Book due back',
     trigger: 'A loan is approaching its return date.',
     audience: 'students',
-    channels: ['push', 'sms'],
+    channels: ['push'],
     status: 'live',
     firesFrom:
       'The library sweeper — /api/library/notifications-dispatch, deduped by library_notification_log',
     variables: ['member_name', 'book_title', 'due_date'],
     subject: '“{{book_title}}” is due on {{due_date}}',
-    sms: 'Dear {{member_name}}, "{{book_title}}" is due back on {{due_date}}. Please return or renew it.',
     body:
       'Dear {{member_name}},\n\n' +
       '“{{book_title}}” is due back at the library on {{due_date}}.\n\n' +
@@ -1360,13 +1298,12 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Book overdue',
     trigger: 'A loan passes its return date.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom:
       'The library sweeper — /api/library/notifications-dispatch, deduped by library_notification_log',
     variables: ['member_name', 'book_title', 'due_date', 'amount'],
     subject: '“{{book_title}}” is overdue',
-    sms: 'Dear Parent, "{{book_title}}" issued to {{member_name}} was due on {{due_date}}. A fine of {{amount}} applies.',
     body:
       'Dear Parent,\n\n' +
       '“{{book_title}}”, issued to {{member_name}}, was due back on {{due_date}} and is still ' +
@@ -1384,7 +1321,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Library → Circulation',
     variables: ['member_name', 'book_title', 'date'],
     subject: '“{{book_title}}” returned',
-    sms: 'Dear {{member_name}}, "{{book_title}}" was returned on {{date}}. Thank you.',
     body: 'Dear {{member_name}},\n\n“{{book_title}}” was returned on {{date}} and your account is clear for it.\n\n— {{school_name}}',
   },
   {
@@ -1393,11 +1329,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Reserved book available',
     trigger: 'A reserved title comes back on the shelf.',
     audience: 'students',
-    channels: ['push', 'sms'],
+    channels: ['push'],
     status: 'planned',
     variables: ['member_name', 'book_title', 'due_date'],
     subject: '“{{book_title}}” is waiting for you',
-    sms: 'Dear {{member_name}}, "{{book_title}}" that you reserved is now available. Please collect it by {{due_date}}.',
     body:
       'Dear {{member_name}},\n\n' +
       '“{{book_title}}”, which you reserved, is now available at the library counter.\n\n' +
@@ -1412,7 +1347,7 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Health incident',
     trigger: 'A major or serious incident is recorded for a student.',
     audience: 'parents',
-    channels: ['sms', 'whatsapp', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'Health → Incidents',
     variables: ['student_name', 'date', 'time'],
@@ -1422,7 +1357,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
      * to get them on the telephone within the minute, not to inform them.
      */
     subject: 'Please contact the school about {{student_name}}',
-    sms: 'Dear Parent, {{student_name}} needed attention at the school clinic at {{time}} on {{date}}. Please call the school office immediately.',
     body:
       'Dear Parent,\n\n' +
       '{{student_name}} was attended to at the school clinic at {{time}} on {{date}}.\n\n' +
@@ -1435,12 +1369,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Immunisation due',
     trigger: 'A vaccination on the student’s schedule falls due.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'Scheduled sweep → Communication → Alerts',
     variables: ['student_name', 'vaccine_name', 'due_date'],
     subject: 'Immunisation due for {{student_name}}',
-    sms: 'Dear Parent, the {{vaccine_name}} for {{student_name}} is due on {{due_date}}. Please share the record with the school clinic.',
     body:
       'Dear Parent,\n\n' +
       'Our records show that the {{vaccine_name}} for {{student_name}} is due on {{due_date}}.\n\n' +
@@ -1453,11 +1386,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Medical check-up scheduled',
     trigger: 'A school health check-up is scheduled for a class.',
     audience: 'parents',
-    channels: ['notice', 'sms', 'email'],
+    channels: ['notice', 'email'],
     status: 'planned',
     variables: ['class', 'date'],
     subject: 'Health check-up on {{date}}',
-    sms: 'Dear Parent, a health check-up for {{class}} is scheduled on {{date}} at school. No action is needed from you.',
     body:
       'Dear Parent,\n\n' +
       'A routine health check-up for {{class}} will be held in school on {{date}}.\n\n' +
@@ -1471,11 +1403,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Medicine administered',
     trigger: 'The clinic administers medication to a student.',
     audience: 'parents',
-    channels: ['sms', 'push'],
+    channels: ['push'],
     status: 'planned',
     variables: ['student_name', 'time', 'date'],
     subject: 'Medicine given to {{student_name}}',
-    sms: 'Dear Parent, {{student_name}} was given the medicine you left with the clinic at {{time}} on {{date}}.',
     body:
       'Dear Parent,\n\n' +
       'The medicine you left with the school clinic was given to {{student_name}} at {{time}} on ' +
@@ -1489,12 +1420,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Discipline incident recorded',
     trigger: 'An incident is recorded against a student.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'Discipline → Incidents',
     variables: ['student_name', 'date'],
     subject: 'About {{student_name}}',
-    sms: 'Dear Parent, an incident involving {{student_name}} was recorded on {{date}}. Please contact the class teacher.',
     body:
       'Dear Parent,\n\n' +
       'An incident involving {{student_name}} was recorded on {{date}}.\n\n' +
@@ -1507,12 +1437,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Disciplinary action taken',
     trigger: 'An action is recorded against an incident.',
     audience: 'parents',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Discipline → Incidents',
     variables: ['student_name', 'date'],
     subject: 'Action recorded for {{student_name}}',
-    sms: 'Dear Parent, the school has recorded an action regarding {{student_name}} on {{date}}. Please contact the office for details.',
     body:
       'Dear Parent,\n\n' +
       'Following the incident involving {{student_name}}, the school has recorded its decision on ' +
@@ -1526,11 +1455,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Counselling session scheduled',
     trigger: 'A counselling session is booked for a student.',
     audience: 'parents',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'planned',
     variables: ['student_name', 'date', 'time'],
     subject: 'Counselling session for {{student_name}}',
-    sms: 'Dear Parent, a counselling session for {{student_name}} is scheduled on {{date}} at {{time}}.',
     body:
       'Dear Parent,\n\n' +
       'A session with the school counsellor has been arranged for {{student_name}} on {{date}} at ' +
@@ -1549,7 +1477,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     status: 'planned',
     variables: ['class', 'subject', 'due_date'],
     subject: 'Homework for {{class}}',
-    sms: 'Dear Parent, {{subject}} homework has been posted for {{class}}, to be submitted by {{due_date}}.',
     body:
       'Dear Parent,\n\n' +
       '{{subject}} homework has been posted for {{class}} and is to be submitted by {{due_date}}.\n\n' +
@@ -1561,11 +1488,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Timetable changed',
     trigger: 'A class timetable is republished.',
     audience: 'parents',
-    channels: ['push', 'notice', 'sms'],
+    channels: ['push', 'notice'],
     status: 'planned',
     variables: ['class', 'from_date'],
     subject: 'Timetable change for {{class}}',
-    sms: 'Dear Parent, the timetable for {{class}} changes from {{from_date}}. Please check the parent portal.',
     body:
       'Dear Parent,\n\n' +
       'The timetable for {{class}} has been revised with effect from {{from_date}}.\n\n' +
@@ -1578,13 +1504,12 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Holiday announced',
     trigger: 'A holiday is added to the school calendar.',
     audience: 'all',
-    channels: ['notice', 'push', 'sms', 'whatsapp'],
+    channels: ['notice', 'push'],
     status: 'live',
     firesFrom:
       'The school calendar — features/calendar/actions.ts, when an event is marked as closing the school',
     variables: ['date', 'reason', 'school_name'],
     subject: 'School closed on {{date}}',
-    sms: 'Dear Parent, the school will remain closed on {{date}} on account of {{reason}}. — {{school_name}}',
     body:
       'Dear Parent,\n\n' +
       'The school will remain closed on {{date}} on account of {{reason}}.\n\n' +
@@ -1596,11 +1521,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Parent-teacher meeting',
     trigger: 'A parent-teacher meeting is scheduled for a class.',
     audience: 'parents',
-    channels: ['sms', 'email', 'notice', 'whatsapp'],
+    channels: ['email', 'notice'],
     status: 'planned',
     variables: ['class', 'date', 'time'],
     subject: 'Parent-teacher meeting on {{date}}',
-    sms: 'Dear Parent, the parent-teacher meeting for {{class}} is on {{date}} at {{time}}. Your presence is requested.',
     body:
       'Dear Parent,\n\n' +
       'The parent-teacher meeting for {{class}} will be held on {{date}} at {{time}} in school.\n\n' +
@@ -1617,7 +1541,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     status: 'planned',
     variables: ['class', 'academic_year'],
     subject: 'Syllabus for {{class}}',
-    sms: 'Dear Parent, the syllabus for {{class}} for {{academic_year}} has been published in the parent portal.',
     body:
       'Dear Parent,\n\n' +
       'The syllabus for {{class}} for the year {{academic_year}} has been published and is ' +
@@ -1631,7 +1554,7 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Parent portal login',
     trigger: 'A parent portal account is created or its password is reset.',
     audience: 'parents',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Settings → Parents & portal logins',
     variables: ['school_code', 'username', 'password'],
@@ -1641,7 +1564,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
      * the code costs one variable.
      */
     subject: 'Your {{school_name}} parent portal login',
-    sms: 'Dear Parent, your school portal login for {{school_code}} is {{username}} and password is {{password}}. Sign in and change it. Do not share this message.',
     body:
       'Dear Parent,\n\n' +
       '{{school_name}} has created a parent portal account for you.\n\n' +
@@ -1654,11 +1576,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Student portal login',
     trigger: 'A student portal account is created.',
     audience: 'students',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'planned',
     variables: ['school_code', 'username', 'password', 'student_name'],
     subject: 'Your {{school_name}} student login',
-    sms: 'Dear Student, your school portal login for {{school_code}} is {{username}} and password is {{password}}. Sign in and change it. Do not share this message.',
     body:
       'Dear {{student_name}},\n\n' +
       'A student portal account has been created for you.\n\n' +
@@ -1671,11 +1592,10 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Password reset',
     trigger: 'A portal password is reset by the office or by the holder.',
     audience: 'all',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'planned',
     variables: ['username', 'password', 'school_code'],
     subject: 'Your password has been reset',
-    sms: 'Your {{school_code}} portal password for {{username}} has been reset to {{password}}. Sign in and change it. Do not share this message.',
     body:
       'Your portal password has been reset.\n\n' +
       'School code: {{school_code}}\nUsername: {{username}}\nNew password: {{password}}\n\n' +
@@ -1688,7 +1608,7 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Sign-in OTP',
     trigger: 'A one-time sign-in code is requested on the portal or the mobile app.',
     audience: 'all',
-    channels: ['sms', 'email'],
+    channels: ['email'],
     status: 'live',
     firesFrom: 'Sign in with a code — lib/auth/auth-challenge.ts',
     /**
@@ -1697,25 +1617,15 @@ export const ALERT_EVENTS: AlertEvent[] = [
      * module for now". It cannot move here, and the text below is printed so a
      * school can READ what it sends — not so it can change it.
      *
-     * The SMS body is matched by the carrier against a DLT registration,
-     * character for character outside the variables, and under `authKey` that
-     * registration is the PLATFORM's (0492) — precisely so somebody locked out
-     * of a school that has registered nothing still receives a code. A body
-     * edited here and sent under the platform's template id is accepted by the
-     * gateway, dropped by the carrier, and logged `sent`: the exact failure
-     * `lib/messaging/send.ts` is written to make unspellable, aimed at the one
-     * message whose silence locks a person out of the product.
-     *
-     * Nor could it travel through `fireAlert`. That resolves an AUDIENCE out of
+     * It cannot travel through `fireAlert`. That resolves an AUDIENCE out of
      * the roll and sends to their stored contacts; a challenge goes to the one
      * destination somebody typed, which has been matched against the account —
      * and it queues, where `enqueue`'s own kick is throttled to one in three
      * seconds and falls back to a five-minute schedule. A code that arrives
      * after the person gives up is a broken login, not a late notice.
      *
-     * So the text lives in `features/auth/otp-template.ts`, beside the DLT
-     * template a school pastes into the operator's portal, and the two are
-     * written as one thing. Keep these strings in step with it by hand.
+     * So the text lives in `features/auth/otp-template.ts`. Keep these strings
+     * in step with it by hand.
      *
      * ── What the text may say ──────────────────────────────────────────────
      * The code and its lifetime, nothing else. An OTP message that names the
@@ -1724,7 +1634,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
      */
     variables: ['otp_code', 'valid_minutes'],
     subject: '{{otp_code}} is your sign-in code',
-    sms: '{{otp_code}} is your {{school_name}} sign-in code. It expires in {{valid_minutes}} minutes. If you are not signing in, ignore this message and tell the office.',
     body:
       'Somebody asked for a code to sign in to your {{school_name}} account.\n\n' +
       'Your code is: {{otp_code}}\n\n' +
@@ -1746,7 +1655,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Inventory → Stock',
     variables: ['item_name', 'quantity', 'reorder_level'],
     subject: '{{item_name}} is running low',
-    sms: '{{item_name}} is down to {{quantity}}, below the reorder level of {{reorder_level}}.',
     body:
       '{{item_name}} is down to {{quantity}}, below its reorder level of {{reorder_level}}.\n\n' +
       'Open Inventory → Items to raise an indent before it runs out.',
@@ -1761,7 +1669,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     status: 'planned',
     variables: ['item_name', 'quantity', 'recipient_name', 'date'],
     subject: '{{item_name}} issued to {{recipient_name}}',
-    sms: '{{quantity}} of {{item_name}} was issued to {{recipient_name}} on {{date}}.',
     body: '{{quantity}} of {{item_name}} was issued to {{recipient_name}} on {{date}} and booked out of stores.',
   },
   {
@@ -1774,7 +1681,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     status: 'planned',
     variables: ['reference', 'amount', 'supplier_name'],
     subject: 'Purchase order {{reference}} approved',
-    sms: 'Purchase order {{reference}} for {{amount}} to {{supplier_name}} has been approved.',
     body:
       'Purchase order {{reference}} for {{amount}}, placed with {{supplier_name}}, has been ' +
       'approved and may now be sent to the supplier.',
@@ -1792,7 +1698,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Payroll → Runs',
     variables: ['staff_name', 'month'],
     subject: 'Payslip for {{month}}',
-    sms: 'Dear {{staff_name}}, your payslip for {{month}} is available in the staff portal.',
     body:
       'Dear {{staff_name}},\n\n' +
       'Your payslip for {{month}} has been generated and is available in the staff portal.\n\n' +
@@ -1805,12 +1710,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Salary credited',
     trigger: 'A payroll run is marked paid.',
     audience: 'staff',
-    channels: ['sms', 'push'],
+    channels: ['push'],
     status: 'live',
     firesFrom: 'Payroll → Runs',
     variables: ['staff_name', 'month', 'amount'],
     subject: 'Salary for {{month}} credited',
-    sms: 'Dear {{staff_name}}, your salary of {{amount}} for {{month}} has been credited to your account.',
     body:
       'Dear {{staff_name}},\n\n' +
       'Your salary of {{amount}} for {{month}} has been released to your bank account. The payslip ' +
@@ -1826,10 +1730,8 @@ export const ALERT_EVENTS: AlertEvent[] = [
   /* is told it arrived, told when somebody answered, and told when it was done. */
   /*                                                                            */
   /* `helpdesk.ticket_raised` is deliberately NOT fired for a ticket a staff     */
-  /* member raises about themselves. A colleague does not need an SMS saying     */
-  /* their own request exists; the in-app bell already carries it, and a school  */
-  /* that pays per message should not be billed for telling somebody what they   */
-  /* just did.                                                                  */
+  /* member raises about themselves. A colleague does not need a message saying  */
+  /* their own request exists; the in-app bell already carries it.              */
   /* -------------------------------------------------------------------------- */
 
   {
@@ -1838,14 +1740,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Request received',
     trigger: 'A family raises a request on the help desk.',
     audience: 'parents',
-    // No SMS by default. An acknowledgement is the least urgent message the desk
-    // sends, and a school paying per message should opt INTO paying for it.
     channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'Help Desk → parent portal',
     variables: ['ticket_no', 'subject', 'queue_name', 'school_name'],
     subject: 'We have your request ({{ticket_no}})',
-    sms: 'We have received your request {{ticket_no}} about {{subject}}. We will come back to you. — {{school_name}}',
     body:
       'Dear Parent,\n\n' +
       'We have your request and given it the reference {{ticket_no}}.\n\n' +
@@ -1859,12 +1758,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'The school answered',
     trigger: 'Somebody at the school replies on a family’s request.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'Help Desk → a reply',
     variables: ['ticket_no', 'subject', 'school_name'],
     subject: 'A reply on {{ticket_no}}',
-    sms: 'There is a reply on your request {{ticket_no}}. Please check the parent portal. — {{school_name}}',
     body:
       'Dear Parent,\n\n' +
       'Somebody at the school has replied on your request {{ticket_no}} — {{subject}}.\n\n' +
@@ -1876,12 +1774,11 @@ export const ALERT_EVENTS: AlertEvent[] = [
     title: 'Request closed',
     trigger: 'A request is moved to a status the school counts as finished.',
     audience: 'parents',
-    channels: ['sms', 'email', 'push'],
+    channels: ['email', 'push'],
     status: 'live',
     firesFrom: 'Help Desk → status change',
     variables: ['ticket_no', 'subject', 'status_name', 'school_name'],
     subject: '{{ticket_no}} is {{status_name}}',
-    sms: 'Your request {{ticket_no}} is now {{status_name}}. If it is not settled, reply in the portal. — {{school_name}}',
     body:
       'Dear Parent,\n\n' +
       'Your request {{ticket_no}} — {{subject}} — has been marked {{status_name}}.\n\n' +
@@ -1901,7 +1798,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Help Desk → assign',
     variables: ['ticket_no', 'subject', 'priority', 'queue_name', 'school_name'],
     subject: '{{ticket_no}} is yours',
-    sms: '{{ticket_no}} ({{priority}}) has been assigned to you: {{subject}}. — {{school_name}}',
     body:
       'Dear Colleague,\n\n' +
       '{{ticket_no}} has been assigned to you.\n\n' +
@@ -1921,7 +1817,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'Help Desk → a requester’s reply',
     variables: ['ticket_no', 'subject', 'queue_name', 'school_name'],
     subject: '{{ticket_no}} has been reopened',
-    sms: '{{ticket_no}} was reopened by the person who raised it: {{subject}}. — {{school_name}}',
     body:
       'Dear Colleague,\n\n' +
       '{{ticket_no}} had been marked finished, and the person who raised it has ' +
@@ -1944,7 +1839,6 @@ export const ALERT_EVENTS: AlertEvent[] = [
     firesFrom: 'The alert sweep',
     variables: ['ticket_no', 'subject', 'queue_name', 'overdue_by', 'school_name'],
     subject: '{{ticket_no}} is past its date',
-    sms: '{{ticket_no}} is {{overdue_by}} past its promised date: {{subject}}. — {{school_name}}',
     body:
       'Dear Colleague,\n\n' +
       '{{ticket_no}} is {{overdue_by}} past the date this school promised for it.\n\n' +
@@ -2029,20 +1923,17 @@ export function alertModules(): AlertModule[] {
 }
 
 /**
- * The default text for one event on one channel.
+ * The default text for one event, the same on every channel for the reason
+ * given at the top of this file.
  *
- * SMS gets its own sentence; the other four share the body, for the reason
- * given at the top of this file. Returned rather than stored so that a build
- * which improves a sentence improves it for every school that has not edited
- * it — a school that HAS edited it holds its own row and is untouched.
+ * Returned rather than stored so that a build which improves a sentence
+ * improves it for every school that has not edited it — a school that HAS
+ * edited it holds its own row and is untouched.
  */
-export function defaultContent(
-  event: AlertEvent,
-  channel: AlertChannel,
-): { title: string; body: string } {
+export function defaultContent(event: AlertEvent): { title: string; body: string } {
   return {
     title: event.subject,
-    body: channel === 'sms' ? event.sms : event.body,
+    body: event.body,
   };
 }
 
@@ -2056,27 +1947,7 @@ export function defaultContent(
  * picker.
  */
 export function defaultTemplateName(event: AlertEvent, channel: AlertChannel): string {
-  const channelLabel = channel === 'sms' ? 'SMS' : channel === 'whatsapp' ? 'WhatsApp' : channel;
-  return `${ALERT_MODULE_LABELS[event.module].label} · ${event.title} (${channelLabel})`;
-}
-
-/**
- * The body as it must be REGISTERED, rather than as it is sent.
- *
- * An Indian operator does not store `{{amount}}`; it stores `{#var#}` and
- * matches everything around it character for character. A school pasting our
- * sent-form text into the DLT portal registers a template that can never match
- * a real message — the registration is accepted, the messages are dropped, and
- * nothing anywhere says why. So the screen prints this instead, and the
- * conversion happens once, here.
- */
-export function dltForm(text: string): string {
-  return text.replace(/\{\{\s*[\w.]+\s*\}\}/g, '{#var#}');
-}
-
-/** SMS is metered in 160-character units; a school should see when it spills. */
-export function smsSegments(text: string): number {
-  return Math.max(1, Math.ceil(text.length / 160));
+  return `${ALERT_MODULE_LABELS[event.module].label} · ${event.title} (${channel})`;
 }
 
 /** How many of the catalogue this build actually fires. Printed on the screen. */

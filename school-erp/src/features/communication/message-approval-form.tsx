@@ -7,8 +7,6 @@ import {
   ClipboardList,
   Loader2,
   Mail,
-  MessageCircle,
-  MessageSquare,
   Pencil,
   ShieldCheck,
   ShieldOff,
@@ -37,30 +35,27 @@ import { toastResult } from '@/lib/forms';
 import { cn } from '@/lib/utils';
 
 /**
- * The five channels, as tiles rather than a checkbox column.
+ * The three channels, as tiles rather than a checkbox column.
  *
  * The question "which messages need signing off" is answered by looking, not by
- * reading: a school ticks SMS and WhatsApp because they cost money, and wants
- * to see at a glance that the notice board is not among them. `cost` is the
- * only fact that changes the answer, so it is the only fact on the tile.
+ * reading: a school ticks the channels that cannot be unsent, and wants to see
+ * at a glance that the notice board is not among them. `note` is the only fact
+ * that changes the answer, so it is the only fact on the tile.
  */
 const CHANNEL_TILES: {
   value: CommunicationChannel;
   label: string;
   icon: AppIcon;
-  cost: string;
+  note: string;
   hue: string;
 }[] = [
-  { value: 'sms', label: 'SMS', icon: MessageSquare, cost: 'Costs money · cannot be unsent', hue: '38' },
-  { value: 'whatsapp', label: 'WhatsApp', icon: MessageCircle, cost: 'Costs money · cannot be unsent', hue: '152' },
-  { value: 'email', label: 'Email', icon: Mail, cost: 'Free · cannot be unsent', hue: '228' },
-  { value: 'push', label: 'Notification', icon: Bell, cost: 'Free · app only', hue: '292' },
-  { value: 'notice', label: 'Notice board', icon: StickyNote, cost: 'Free · can be taken down', hue: '336' },
+  { value: 'email', label: 'Email', icon: Mail, note: 'Cannot be unsent', hue: '228' },
+  { value: 'push', label: 'Notification', icon: Bell, note: 'App only · cannot be unsent', hue: '292' },
+  { value: 'notice', label: 'Notice board', icon: StickyNote, note: 'Can be taken down', hue: '336' },
 ];
 
 /** Tailwind reads this file as text, so every hue is written out in full. */
 const HUE_CHIP: Record<string, string> = {
-  '38': 'nav-chip [--nav-h:38]',
   '152': 'nav-chip [--nav-h:152]',
   '228': 'nav-chip [--nav-h:228]',
   '292': 'nav-chip [--nav-h:292]',
@@ -247,7 +242,7 @@ export function MessageApprovalForm({
         {/* ── Which messages ──────────────────────────────────────────── */}
         <Section
           title="Which messages need it"
-          hint="A school will happily let a teacher pin a notice and still want a second pair of eyes on an SMS."
+          hint="A school will happily let a teacher pin a notice and still want a second pair of eyes on an email."
         >
           <div className="grid gap-2 sm:grid-cols-2">
             {CHANNEL_TILES.map((tile) => {
@@ -283,7 +278,7 @@ export function MessageApprovalForm({
                   <span className="min-w-0 flex-1">
                     <span className="block text-xs font-bold">{tile.label}</span>
                     <span className="block truncate text-[10.5px] text-muted-foreground">
-                      {tile.cost}
+                      {tile.note}
                     </span>
                   </span>
                   <span

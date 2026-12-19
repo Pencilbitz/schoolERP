@@ -45,7 +45,7 @@ export default async function ParentFormsPage() {
       <PageHeader
         title="Forms"
         description="Send forms to families in the parent app or website. Ask for consent, details or documents. Each reply and file is saved under the child&apos;s admission number."
-        breadcrumbs={[{ label: 'SMS & Notices', href: '/communication' }, { label: 'Forms' }]}
+        breadcrumbs={[{ label: 'Communication', href: '/communication' }, { label: 'Forms' }]}
       />
 
       <FormsList

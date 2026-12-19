@@ -20,9 +20,8 @@ import type { MessageLogRow } from '@/types/database';
  * `'use client'`, so this ships as part of that tree. The list itself is
  * still inert — every row is something that already happened — and the one
  * button on it writes nothing here. It carries this applicant to the message
- * composer, which is the screen that can schedule a message, attach a
- * circular to it, or route it down the SMS→WhatsApp cascade. Reading what a
- * family was told is exactly where somebody decides to tell them something
+ * composer, which is the screen that can schedule a message or attach a
+ * circular to it. Reading what a family was told is exactly where somebody decides to tell them something
  * else, so that is where the door belongs.
  */
 
@@ -32,8 +31,8 @@ const CHANNEL_LABEL: Record<MessageLogRow['channel'], string> = {
   // Joined the log with 0115, when campaigns started recording who they
   // reached. An enquiry has never been pushed to, but the map has to be total.
   push: 'Push',
-  // And WhatsApp with 0144. An enquiry could genuinely be messaged this way
-  // once a school configures it, so this one is not merely for totality.
+  // And WhatsApp with 0144. Neither SMS nor WhatsApp is offered any more, but
+  // a message sent on one before stays in the history under its own name.
   whatsapp: 'WhatsApp',
 };
 
@@ -189,7 +188,7 @@ export function MessagesTab({
       </ul>
 
       <p className="text-xs text-muted-foreground">
-        Message text is not kept. A passcode goes out by SMS, and a log row is a place a
+        Message text is not kept. A message can carry a passcode, and a log row is a place a
         secret would live forever — the line above each entry is a redacted preview.
       </p>
     </div>

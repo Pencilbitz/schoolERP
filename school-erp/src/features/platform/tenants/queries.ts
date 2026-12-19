@@ -97,10 +97,10 @@ export const listTenants = cache(async (): Promise<TenantRow[]> => {
       .select('school_id, plan_id, status, billing_cycle, amount, trial_ends_on, renews_on'),
     admin
       .from('subscription_plans')
-      .select('id, name, code, max_students, max_staff, storage_quota_mb, sms_quota, email_quota'),
+      .select('id, name, code, max_students, max_staff, storage_quota_mb, email_quota'),
     admin
       .from('tenant_usage')
-      .select('school_id, storage_mb, sms_count, email_count, push_count')
+      .select('school_id, storage_mb, email_count, push_count')
       .eq('period', periodStart),
     admin.from('profiles').select('school_id'),
     admin.from('students').select('school_id').eq('status', 'active'),
@@ -147,7 +147,6 @@ export const listTenants = cache(async (): Promise<TenantRow[]> => {
       userCount: userCounts.get(school.id) ?? 0,
       usage: {
         storageMb: Number(tenantUsage?.storage_mb ?? 0),
-        smsCount: tenantUsage?.sms_count ?? 0,
         emailCount: tenantUsage?.email_count ?? 0,
         pushCount: tenantUsage?.push_count ?? 0,
       },
@@ -156,7 +155,6 @@ export const listTenants = cache(async (): Promise<TenantRow[]> => {
             maxStudents: plan.max_students,
             maxStaff: plan.max_staff,
             storageQuotaMb: plan.storage_quota_mb,
-            smsQuota: plan.sms_quota,
             emailQuota: plan.email_quota,
           }
         : null,
@@ -172,7 +170,6 @@ export const getTenant = cache(async (id: string): Promise<TenantRow | null> => 
 export interface UsagePeriod {
   period: string;
   storageMb: number;
-  smsCount: number;
   emailCount: number;
   pushCount: number;
   activeUsers: number;
@@ -184,7 +181,7 @@ export const getTenantUsageHistory = cache(
     const admin = createAdminClient();
     const { data } = await admin
       .from('tenant_usage')
-      .select('period, storage_mb, sms_count, email_count, push_count, active_users')
+      .select('period, storage_mb, email_count, push_count, active_users')
       .eq('school_id', tenantId)
       .order('period', { ascending: false })
       .limit(months);
@@ -192,7 +189,6 @@ export const getTenantUsageHistory = cache(
     return (data ?? []).map((row) => ({
       period: row.period,
       storageMb: Number(row.storage_mb ?? 0),
-      smsCount: row.sms_count ?? 0,
       emailCount: row.email_count ?? 0,
       pushCount: row.push_count ?? 0,
       activeUsers: row.active_users ?? 0,

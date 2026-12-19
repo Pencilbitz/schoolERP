@@ -239,16 +239,8 @@ function useConsoleBreadcrumbs(): Crumb[] {
   }, [pathname]);
 }
 
-/** Segments whose title-cased form misspells them, which means acronyms. */
-const SEGMENT_LABELS: Record<string, string> = {
-  'sms-templates': 'SMS templates',
-};
-
 function titleise(segment: string): string {
-  return (
-    SEGMENT_LABELS[segment] ??
-    segment.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-  );
+  return segment.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {

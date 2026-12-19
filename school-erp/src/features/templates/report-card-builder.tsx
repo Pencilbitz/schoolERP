@@ -218,9 +218,17 @@ export function ReportCardBuilder({
    * so the search box can match on it without re-deriving the join.
    */
   const describe = (template: DocumentTemplateRow) => {
-    const classNames = [...(mappedClasses[template.id] ?? [])]
-      .sort((a, b) => (classRank.get(a) ?? 0) - (classRank.get(b) ?? 0))
-      .map((id) => classNameById.get(id) ?? 'Class');
+    /* Each name once. Classes are per academic year, so a card that serves
+       Nursery this year and next is mapped to two classes called "Nursery";
+       printing both read "Nursery, Nursery, LKG, LKG…" and gave two chips the
+       same React key. */
+    const classNames = [
+      ...new Set(
+        [...(mappedClasses[template.id] ?? [])]
+          .sort((a, b) => (classRank.get(a) ?? 0) - (classRank.get(b) ?? 0))
+          .map((id) => classNameById.get(id) ?? 'Class'),
+      ),
+    ];
 
     if (scope === 'class') {
       return { chips: classNames, text: classNames.join(', '), mapped: classNames.length > 0 };

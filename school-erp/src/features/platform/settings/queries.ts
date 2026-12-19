@@ -203,7 +203,7 @@ export async function getServiceUsage(
  * Surfaced on the settings screen because it is the one state that looks like
  * the feature is broken when it is working correctly: 0620 deliberately does
  * NOT backfill usage services onto live orders — charging a school for
- * messages it has already sent, because a migration decided it had bought SMS,
+ * messages it has already sent, because a migration decided it had bought them,
  * is not a thing a migration may do — so those orders bill only the
  * subscription until a person adds the service.
  */

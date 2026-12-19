@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, CheckCircle2, KeyRound, Loader2, MailCheck, MessageSquare, ShieldCheck } from '@/components/icon-set';
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2, MailCheck, ShieldCheck } from '@/components/icon-set';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createContext, useContext, useState } from 'react';
@@ -32,7 +32,8 @@ import { useTransition } from '@/hooks/use-transition';
 import { handleActionResult } from '@/lib/forms';
 
 /**
- * Recovering a password, in three steps, on whichever channel reaches you.
+ * Recovering a password, in three steps, with a code mailed to the address on
+ * the person's record.
  *
  * -- What this screen used to be ----------------------------------------------
  * One email field and a mailed link. That worked for the minority of accounts
@@ -42,8 +43,9 @@ import { handleActionResult } from '@/lib/forms';
  * and no link, because their address is a synthetic `.staff.local` string that
  * exists only so the auth server has something unique to key a user on.
  *
- * So the first field is now the SAME field sign-in asks for, and the code goes
- * to whichever of the two it turns out to be.
+ * So the first field is now the SAME field sign-in asks for — a mobile number,
+ * an email or a username — and the code goes to the real address on that
+ * person's staff, guardian or student record (2026-12-18).
  *
  * -- Why all three steps live in one component --------------------------------
  * Because the thing being carried between them is a challenge id and a ticket,
@@ -181,7 +183,7 @@ function ActivateStep({
 
   function onSubmit(values: ActivationVerifyInput) {
     startTransition(async () => {
-      // A refused code is the person's typo or an old SMS, not a rule of the
+      // A refused code is the person's typo or an old email, not a rule of the
       // school's: "Cannot be done yet" (the generic refusal title) reads as if
       // the account were not ready.
       const data = handleActionResult(form, await verifyActivationCode(values), {
@@ -195,7 +197,7 @@ function ActivateStep({
     <div className="space-y-[var(--auth-gap)]">
       <Header
         title="Activate your account"
-        lead="Your school sent you a 6-digit OTP by SMS or email. Enter it here with your username, mobile number or email, then choose your password."
+        lead="Your school sent you a 6-digit OTP by email. Enter it here with your username, mobile number or email, then choose your password."
       />
 
       <Form {...form}>
@@ -266,7 +268,7 @@ function IdentifyStep({
     <div className="space-y-[var(--auth-gap)]">
       <Header
         title="Reset your password"
-        lead="Enter the email address or mobile number on your account. We will send a 6-digit code to it."
+        lead="Enter what you sign in with, and we will email a 6-digit code to the address on your record."
       />
 
       <Form {...form}>
@@ -274,11 +276,11 @@ function IdentifyStep({
           <TextField
             control={form.control}
             name="identifier"
-            label="Email address or mobile number"
+            label="Mobile number, email or username"
             required
             autoComplete="username"
-            placeholder="you@school.edu or 90000 00001"
-            description="Enter whichever of the two you sign in with. A username or employee ID cannot receive a code."
+            placeholder="90000 00001, you@school.edu or EMP001"
+            description="An employee ID or admission-number username works too."
           />
 
           <Button type="submit" size="lg" className="h-[var(--auth-field)] w-full" disabled={pending}>
@@ -342,8 +344,6 @@ function EnterCodeStep({
     }
   }
 
-  const sms = challenge.channel === 'sms';
-
   return (
     <div className="space-y-[var(--auth-gap)]">
       <Header
@@ -352,15 +352,16 @@ function EnterCodeStep({
       />
 
       <Notice
-        icon={sms ? MessageSquare : MailCheck}
-        title={sms ? 'Sent by SMS' : 'Sent by email'}
+        icon={MailCheck}
+        title="Sent by email"
         /*
-          The masked destination is the whole point of this panel: somebody who
-          has three addresses needs to know which one to go and look in, and
-          somebody who mistyped a digit finds out here rather than after two
-          minutes of waiting.
+          The masked address is the whole point of this panel: somebody who has
+          three addresses needs to know which one to go and look in, and
+          somebody who mistyped finds out here rather than after two minutes of
+          waiting. "If an account matches" because an identifier that matches
+          nobody is answered with this same screen.
         */
-        detail={`If an account matches, a 6-digit code is on its way to ${challenge.hint}.`}
+        detail={`If an account matches, we sent a 6-digit code to ${challenge.hint}.`}
       />
 
       <Form {...form}>

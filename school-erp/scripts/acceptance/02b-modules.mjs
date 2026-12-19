@@ -267,7 +267,9 @@ await both(async (key, school, cast) => {
   }
 
   const activated = await attempt(() => head.run(() =>
-    activateGuardianAccounts({ guardianIds: school.guardianIds })));
+    // Generated, not the default OTP: the OTP now goes only by email, and
+    // guardians built from the roll have none, so OTP mode refuses them.
+    activateGuardianAccounts({ guardianIds: school.guardianIds, passwordMode: 'generated' })));
   if (!activated.ok) {
     report.finding('major', `${school.code}: activateGuardianAccounts`,
       `${activated.error} ${JSON.stringify(activated.fieldErrors ?? {})}`);

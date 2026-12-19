@@ -10,11 +10,16 @@ import { activateUrl, loginUrl } from '@/lib/auth/activate-url';
 import { sendSetPasswordCode } from '@/lib/auth/auth-challenge';
 import { storeIssuedPasswords } from '@/lib/auth/issued-password';
 import { sendLoginNotice } from '@/features/accounts/login-notice';
-import { setAccountPasswordSchema, setLoginsEnabledSchema } from '@/features/accounts/schema';
+import {
+  NO_OTP_EMAIL,
+  otpEmailAddress,
+  setAccountPasswordSchema,
+  setLoginsEnabledSchema,
+} from '@/features/accounts/schema';
 import { requirePage } from '@/lib/auth/session';
 import { likeOperand } from '@/lib/db/filter-text';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
-import { sendEmail, sendSms } from '@/lib/messaging/send';
+import { sendEmail } from '@/lib/messaging/send';
 import { slugify } from '@/lib/format';
 import {
   activateGuardianAccountsSchema,
@@ -27,16 +32,12 @@ import {
 } from '@/features/parents/schema';
 import {
   PARENT_LOGIN_PURPOSE,
-  PARENT_LOGIN_TEMPLATE_KEY,
   PARENT_RESET_PURPOSE,
-  PARENT_RESET_TEMPLATE_KEY,
   parentLoginEmailBody,
   parentLoginEmailSubject,
-  parentLoginSms,
   parentResetEmailBody,
   parentResetEmailSubject,
-  parentResetSms,
-} from '@/features/parents/sms-template';
+} from '@/features/parents/login-email';
 
 const PATHS = ['/settings/accounts', '/students'];
 
@@ -49,7 +50,7 @@ function revalidate() {
 /* -------------------------------------------------------------------------- */
 
 /**
- * A password a parent can read off an SMS and type on a phone keypad.
+ * A password a parent can read off an email or a printed slip and type on a phone keypad.
  *
  * ── Why not a random base64 string ─────────────────────────────────────────
  * Because it has to survive being read aloud down a bad phone line by somebody
@@ -418,21 +419,12 @@ export interface GuardianCredentialResult {
    *
    * Since 0639 it is also kept sealed in `issued_passwords`, so an administrator
    * can reveal it again on the accounts screen until the parent changes it. The
-   * results table is still the fallback delivery channel: a school with no SMS
-   * gateway configured gets a list it can print and hand out, which is why the
+   * results table is still the fallback delivery channel: a school with no mail
+   * sender configured gets a list it can print and hand out, which is why the
    * batch does not refuse to run when sending is switched off.
    */
   password?: string;
-  smsStatus?: 'sent' | 'failed' | 'skipped';
-  smsDetail?: string;
-  /**
-   * Email is reported separately, and it is not a duplicate of the SMS line.
-   *
-   * The two gateways are configured separately and fail separately: a school
-   * whose DLT registration lapsed still gets every credential into an inbox,
-   * and the office needs to know that before it starts telephoning four hundred
-   * families. One combined "delivered" would hide exactly that.
-   */
+  /** The email carrying the password or the OTP. */
   emailStatus?: 'sent' | 'failed' | 'skipped';
   emailDetail?: string;
   /** The app notification (bell + push), when it was asked for. */
@@ -458,14 +450,14 @@ export interface GuardianCredentialResult {
   /** Set when this run linked them to an existing account rather than creating one. */
   linked?: boolean;
   /**
-   * Set when they were sent an OTP to choose their own password (`otp` mode).
+   * Set when they were emailed an OTP to choose their own password (`otp` mode).
    * There is no `password` on such a row: nobody but them will ever know it.
    */
   otp?: boolean;
 }
 
 /**
- * Bulk-create parent portal logins, and text the credentials out.
+ * Bulk-create parent portal logins, and send the credentials out.
  *
  * ── The username is the parent's mobile number ─────────────────────────────
  * `{phone}@{school-code}.parent.local`. The synthetic domain is the same device
@@ -603,7 +595,7 @@ export async function activateGuardianAccounts(
       }
 
       if (candidate) {
-        // Confirmed. No password and no SMS: the account already has one, and
+        // Confirmed. No password and no message: the account already has one, and
         // issuing a second would either overwrite the password they use
         // elsewhere or leave them with two. If they have forgotten it, the
         // login screen's reset is the way back — not a new account.
@@ -637,11 +629,17 @@ export async function activateGuardianAccounts(
           ok: true,
           linked: true,
           username: candidate.email ?? username,
-          smsStatus: 'skipped',
-          smsDetail: 'They sign in with the password they already use.',
           emailStatus: 'skipped',
           emailDetail: 'They sign in with the password they already use.',
         });
+        continue;
+      }
+
+      // The OTP goes by email only. Without an address it would reach nobody,
+      // and the login below would have a password nobody knows — so refuse
+      // before anything is created.
+      if (parsed.data.passwordMode === 'otp' && !otpEmailAddress(guardian.email)) {
+        results.push({ ...base, ok: false, error: NO_OTP_EMAIL });
         continue;
       }
 
@@ -700,10 +698,7 @@ export async function activateGuardianAccounts(
           userId: created.user.id,
           schoolId: session.schoolId,
           schoolName: session.school?.name ?? 'School',
-          portal: 'parent',
-          phone: guardian.phone,
           email: guardian.email,
-          channels: { sms: true, email: true },
           activateUrl: await activateUrl(),
         });
 
@@ -725,10 +720,8 @@ export async function activateGuardianAccounts(
           ok: true,
           otp: true,
           username,
-          smsStatus: sent.sms.status,
-          smsDetail: sent.sms.detail,
-          emailStatus: sent.email.status,
-          emailDetail: sent.email.detail,
+          emailStatus: sent.status,
+          emailDetail: sent.detail,
         });
         continue;
       }
@@ -756,13 +749,12 @@ export async function activateGuardianAccounts(
           id: guardian.id,
           profileId: created.user.id,
           name: guardian.full_name,
-          phone: guardian.phone,
           email: guardian.email,
         },
         username,
         password,
         children.get(guardian.id)?.names ?? [],
-        { sms: parsed.data.sendSms, email: parsed.data.sendEmail, push: parsed.data.sendPush },
+        { email: parsed.data.sendEmail, push: parsed.data.sendPush },
         'login',
         parsed.data.forceChange,
       );
@@ -773,8 +765,6 @@ export async function activateGuardianAccounts(
         username,
         password,
         mustChange: parsed.data.forceChange,
-        smsStatus: delivery.sms.status,
-        smsDetail: delivery.sms.detail,
         emailStatus: delivery.email.status,
         emailDetail: delivery.email.detail,
         pushStatus: delivery.push?.status,
@@ -837,16 +827,19 @@ export async function resendGuardianCredentials(
       }
 
       if (parsed.data.passwordMode === 'otp') {
+        // The OTP goes by email only; without an address there is nothing to send.
+        if (!otpEmailAddress(guardian.email)) {
+          results.push({ ...base, ok: false, error: NO_OTP_EMAIL });
+          continue;
+        }
+
         // The password is NOT changed. The one they have keeps working until
         // they choose a new one with this OTP.
         const sent = await sendSetPasswordCode({
           userId: guardian.profile_id,
           schoolId: session.schoolId,
           schoolName: session.school?.name ?? 'School',
-          portal: 'parent',
-          phone: guardian.phone,
           email: guardian.email,
-          channels: { sms: true, email: true },
           activateUrl: await activateUrl(),
         });
 
@@ -855,10 +848,8 @@ export async function resendGuardianCredentials(
           ok: true,
           otp: true,
           username: guardian.username,
-          smsStatus: sent.sms.status,
-          smsDetail: sent.sms.detail,
-          emailStatus: sent.email.status,
-          emailDetail: sent.email.detail,
+          emailStatus: sent.status,
+          emailDetail: sent.detail,
         });
         continue;
       }
@@ -899,13 +890,12 @@ export async function resendGuardianCredentials(
           id: guardian.id,
           profileId: guardian.profile_id,
           name: guardian.full_name,
-          phone: guardian.phone,
           email: guardian.email,
         },
         guardian.username,
         password,
         children.get(guardian.id)?.names ?? [],
-        { sms: parsed.data.sendSms, email: parsed.data.sendEmail, push: parsed.data.sendPush },
+        { email: parsed.data.sendEmail, push: parsed.data.sendPush },
         'reset',
         parsed.data.forceChange,
       );
@@ -916,8 +906,6 @@ export async function resendGuardianCredentials(
         username: guardian.username,
         password,
         mustChange: parsed.data.forceChange,
-        smsStatus: delivery.sms.status,
-        smsDetail: delivery.sms.detail,
         emailStatus: delivery.email.status,
         emailDetail: delivery.email.detail,
         pushStatus: delivery.push?.status,
@@ -1077,13 +1065,12 @@ export async function setGuardianPassword(
         id: guardian.id,
         profileId: guardian.profile_id,
         name: guardian.full_name,
-        phone: guardian.phone,
         email: guardian.email,
       },
       guardian.username,
       password,
       children.get(guardian.id)?.names ?? [],
-      { sms: parsed.data.sendSms, email: parsed.data.sendEmail, push: parsed.data.sendPush },
+      { email: parsed.data.sendEmail, push: parsed.data.sendPush },
       'reset',
       parsed.data.forceChange,
     );
@@ -1097,8 +1084,6 @@ export async function setGuardianPassword(
       username: guardian.username,
       password,
       mustChange: parsed.data.forceChange,
-      smsStatus: delivery.sms.status,
-      smsDetail: delivery.sms.detail,
       emailStatus: delivery.email.status,
       emailDetail: delivery.email.detail,
       pushStatus: delivery.push?.status,
@@ -1354,20 +1339,15 @@ async function resolveParentRoleId(
 }
 
 /**
- * Send one parent their credentials, by every channel the school has switched
- * on.
+ * Send one parent their credentials, by every channel the administrator asked
+ * for: email to a parent with a real address, and the app notification.
  *
- * SMS is the channel that matters and the one the school code, the username and
- * the password are shaped for; email goes out alongside it when the parent has
- * a real address, because a message a person can search their inbox for six
- * months later is worth the extra call.
+ * Both channels are the CALLER's choice. A school with no mail sender runs with
+ * both off and prints the results table, which is why neither flag being set
+ * is a legitimate run rather than an error.
  *
- * Both channels are the CALLER's choice. A school with no gateway at all runs
- * with both off and prints the results table, which is why neither flag being
- * set is a legitimate run rather than an error.
- *
- * Nothing throws. A gateway that is down must not undo the account that was just
- * created — the administrator can see the delivery status per row and per
+ * Nothing throws. A mail server that is down must not undo the account that was
+ * just created — the administrator can see the delivery status per row and per
  * channel and re-send, and every attempt is in `message_log` either way.
  */
 async function deliverCredentials(
@@ -1379,17 +1359,15 @@ async function deliverCredentials(
     /** The sign-in page the message points at. */
     link: string;
   },
-  guardian: { id: string; profileId: string; name: string; phone: string; email: string | null },
+  guardian: { id: string; profileId: string; name: string; email: string | null },
   username: string,
   password: string,
   children: string[],
-  channels: { sms: boolean; email: boolean; push?: boolean },
+  channels: { email: boolean; push?: boolean },
   /**
    * Which of the two messages this is.
    *
-   * Not cosmetic: they are two DLT registrations, and sending a reset under the
-   * login id is accepted by the gateway, dropped by the carrier and logged as
-   * `sent` — see `PARENT_RESET_SMS_DLT_TEMPLATE`. It also decides the
+   * It picks the wording — a reset must not read like an invitation — and the
    * `message_log.purpose`, which is how "we reset four hundred passwords on
    * Tuesday" stays answerable.
    */
@@ -1397,18 +1375,10 @@ async function deliverCredentials(
   /** Named in the app notification, so they are not surprised at sign-in. */
   mustChange = false,
 ): Promise<{
-  sms: { status: 'sent' | 'failed' | 'skipped'; detail: string };
   email: { status: 'sent' | 'failed' | 'skipped'; detail: string };
   push?: { status: 'sent' | 'failed' | 'skipped'; detail: string };
 }> {
   const reset = kind === 'reset';
-  const smsFields = {
-    name: guardian.name,
-    schoolCode: school.schoolCode,
-    username,
-    password,
-    link: school.link,
-  };
 
   const target = {
     schoolId: school.schoolId,
@@ -1441,17 +1411,6 @@ async function deliverCredentials(
     secret: true,
   };
 
-  const sms = channels.sms
-    ? await sendSms(
-        target,
-        guardian.phone,
-        reset ? parentResetSms(smsFields) : parentLoginSms(smsFields),
-        // A login credential, so the platform's DLT unless this school
-        // registered its own — see `SmsRegistration` and 0492.
-        { authKey: reset ? PARENT_RESET_TEMPLATE_KEY : PARENT_LOGIN_TEMPLATE_KEY },
-      )
-    : { status: 'skipped' as const, detail: 'Not sent — SMS was switched off for this run.' };
-
   let email: { status: 'sent' | 'failed' | 'skipped'; detail: string } = {
     status: 'skipped',
     detail: channels.email
@@ -1481,12 +1440,9 @@ async function deliverCredentials(
     email = { status: outcome.status, detail: outcome.detail };
   }
 
-  /*
-    Stamped when EITHER channel landed. The question the office asks this column
-    is "did this family ever receive their password", and an email that arrived
-    answers it as well as a text that did.
-  */
-  if (sms.status === 'sent' || email.status === 'sent') {
+  // Stamped when the email landed: the question the office asks this column is
+  // "did this family ever receive their password".
+  if (email.status === 'sent') {
     const admin = createAdminClient();
     await admin
       .from('guardians')
@@ -1501,17 +1457,14 @@ async function deliverCredentials(
         profileId: guardian.profileId,
         kind,
         username,
-        carriedBy: [
-          ...(sms.status === 'sent' ? ['SMS'] : []),
-          ...(email.status === 'sent' ? ['email'] : []),
-        ],
+        carriedBy: email.status === 'sent' ? ['email'] : [],
         mustChange,
         entityType: 'guardian',
         entityId: guardian.id,
       })
     : undefined;
 
-  return { sms: { status: sms.status, detail: sms.detail }, email, push };
+  return { email, push };
 }
 
 function escapeHtml(value: string): string {

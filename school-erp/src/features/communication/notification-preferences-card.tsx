@@ -49,8 +49,6 @@ import { useTransition } from '@/hooks/use-transition';
 const CHANNELS = [
   { key: 'push' as const, label: 'App' },
   { key: 'email' as const, label: 'Email' },
-  { key: 'sms' as const, label: 'SMS' },
-  { key: 'whatsapp' as const, label: 'WhatsApp' },
 ];
 
 /** Modules this build can actually send something for. */
@@ -107,7 +105,7 @@ export function NotificationPreferencesCard({ initial }: { initial: PreferenceSt
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-1">
-        <div className="hidden grid-cols-[1fr_repeat(4,5rem)] gap-2 px-3 pb-2 sm:grid">
+        <div className="hidden grid-cols-[1fr_repeat(2,5rem)] gap-2 px-3 pb-2 sm:grid">
           <span />
           {CHANNELS.map((channel) => (
             <span key={channel.key} className="eyebrow text-center">
@@ -121,7 +119,7 @@ export function NotificationPreferencesCard({ initial }: { initial: PreferenceSt
           return (
             <div
               key={module}
-              className="grid grid-cols-2 items-center gap-2 rounded-lg px-3 py-2.5 transition-colors hover:bg-accent/20 sm:grid-cols-[1fr_repeat(4,5rem)]"
+              className="grid grid-cols-2 items-center gap-2 rounded-lg px-3 py-2.5 transition-colors hover:bg-accent/20 sm:grid-cols-[1fr_repeat(2,5rem)]"
             >
               <div className="col-span-2 flex items-start gap-2.5 sm:col-span-1">
                 <meta.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />

@@ -7,7 +7,7 @@ import { SEGMENT_KINDS, type SegmentKind } from './schema';
  * A screen with rows and tick boxes — the admissions pipeline, and any list
  * after it — is where a school decides WHO a message is for. The composer is
  * where it decides what the message says, and it is the only place that can
- * schedule one, attach a circular to it, route it down the SMS→WhatsApp
+ * schedule one, attach a circular to it, route it down the app→email
  * cascade, or put it through approval. The two were unreachable from each
  * other: having ticked eleven applicants, the only way to reach the real
  * composer was to open it from the menu and find those eleven people again by

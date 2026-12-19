@@ -34,7 +34,13 @@ import {
   unmatchableHash,
 } from '@/lib/auth/reset-code';
 import { maskSecrets, smsCredits } from '@/lib/messaging/preview';
-import { authCodeSms } from '@/features/auth/otp-template';
+import { authCodeEmailBody, authCodeEmailSubject } from '@/features/auth/otp-template';
+import {
+  emailOnRecord,
+  findCodeAccounts,
+  unmatchedHint,
+  type RecipientLookup,
+} from '@/lib/auth/code-recipient';
 
 const root = (relative: string) => fileURLToPath(new URL(`../../../${relative}`, import.meta.url));
 
@@ -58,12 +64,11 @@ describe('the identifier a recovery starts from', () => {
     }
   });
 
-  test('an employee id is neither, so nothing is sent to it', () => {
+  test('an employee id is neither, so it is read as a username', () => {
     /*
-     * The case this exists for. `T-2291` is a perfectly good LOGIN and a
-     * hopeless destination — no carrier and no mail server has heard of it. It
-     * must not be mistaken for a phone number (the punctuation makes that a
-     * live risk) or the screen would claim to have sent a code to it.
+     * `T-2291` is a perfectly good LOGIN. It must not be mistaken for a phone
+     * number (the punctuation makes that a live risk), or it would be looked up
+     * as one and the login it names would never be found.
      */
     for (const typed of ['T-2291', 'admin', '12345', '']) {
       assert.equal(parseIdentifier(typed).kind, 'unknown', typed);
@@ -264,13 +269,14 @@ describe('the code never reaches a place somebody can read it', () => {
     );
   });
 
-  test('a masked OTP says which message it was and never the code', () => {
-    for (const portal of ['staff', 'parent'] as const) {
-      const body = authCodeSms(portal, '481920', 'Greenwood High');
-      const kept = maskSecrets(body);
-      assert.ok(!kept.includes('481920'), `${portal}: the code survived masking`);
-      assert.match(kept, /Your OTP to log in to SchoolRadar/);
-      assert.match(kept, /valid for 60 minutes/);
+  test('a masked code email says which message it was and never the code', () => {
+    for (const purpose of ['sign_in', 'password_reset'] as const) {
+      // What `sendEmail` logs is the subject and the text together.
+      const logged = `${authCodeEmailSubject(purpose, '481920')}\n${authCodeEmailBody(purpose, '481920', 'Greenwood High', 60)}`;
+      const kept = maskSecrets(logged);
+      assert.ok(!kept.includes('481920'), `${purpose}: the code survived masking`);
+      assert.match(kept, /Your code is:/);
+      assert.match(kept, /expires in 60 minutes/);
       assert.match(kept, /Greenwood High/);
     }
   });
@@ -303,8 +309,6 @@ describe('the code never reaches a place somebody can read it', () => {
     // The extension table costs two places: 80 braces are 160.
     assert.equal(smsCredits('{'.repeat(80)), 1);
     assert.equal(smsCredits('{'.repeat(81)), 2);
-    // The platform's own OTP is two credits — what Spring Edge charged on 2 December.
-    assert.equal(smsCredits(authCodeSms('staff', '481920', 'Demo School')), 2);
   });
 
   test('redaction alone would NOT have covered a six-digit code', () => {
@@ -352,39 +356,6 @@ describe('the attempt counter cannot be raced', () => {
 
 describe('login and OTP messages do not wait for a school to register a DLT', () => {
   const SEND = readFileSync(root('src/lib/messaging/send.ts'), 'utf8');
-
-  test('every auth message asks for the platform registration, not a plain key', () => {
-    /*
-     * The deadlock this pins. Under the pre-0492 rule the sender header was the
-     * school's own, so a school provisioned this morning — no DLT registration,
-     * no header — was SKIPPED with "This school has no SMS sender ID" on
-     * exactly the messages that get somebody into the system. The only people
-     * who could fix that were the people who could not sign in.
-     *
-     * `{ key: … }` on any of these five is that deadlock coming back.
-     */
-    const callers = [
-      ['src/lib/auth/auth-challenge.ts', 'authCodeTemplateKey(school.portal)'],
-      ['src/features/staff/actions.ts', 'STAFF_RESET_TEMPLATE_KEY'],
-      ['src/features/staff/actions.ts', 'STAFF_LOGIN_TEMPLATE_KEY'],
-      ['src/features/parents/actions.ts', 'PARENT_RESET_TEMPLATE_KEY'],
-      ['src/features/parents/actions.ts', 'PARENT_LOGIN_TEMPLATE_KEY'],
-    ] as const;
-
-    for (const [file, key] of callers) {
-      const source = readFileSync(root(file), 'utf8');
-      const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const registration = new RegExp(`\\{\\s*(authKey|key):[^}]*${escaped}`);
-      const match = source.match(registration);
-
-      assert.ok(match, `${key} is no longer passed as an SMS registration in ${file}`);
-      assert.equal(
-        match[1],
-        'authKey',
-        `${key} in ${file} went back to { key } — a school with no DLT cannot send it`,
-      );
-    }
-  });
 
   test('the header and the template id are resolved together, never separately', () => {
     /*
@@ -590,7 +561,7 @@ describe("a new login signs in on the app's code screen with the school's OTP", 
   const WEB = readFileSync(root('src/features/auth/actions.ts'), 'utf8');
   const RESET = readFileSync(root('src/features/auth/password-reset-actions.ts'), 'utf8');
 
-  test('the school texted the number they typed, however either was written', () => {
+  test('a code texted before 2026-12-18 still matches the number typed, however written', () => {
     const sms = { channel: 'sms', destination: '919840022317' };
     for (const typed of ['9840022317', '+91 98400 22317', '919840022317', '098400-22317']) {
       assert.ok(codeWentTo(sms, parseIdentifier(typed)), typed);
@@ -695,5 +666,219 @@ describe("a new login signs in on the app's code screen with the school's OTP", 
 
   test('the session it mints is held on "Set your password"', () => {
     assert.match(MOBILE, /mustChangePassword: hold !== null,\s*firstPassword: hold === 'first'/);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* Where a code goes: the address on the person's record (2026-12-18)         */
+/* -------------------------------------------------------------------------- */
+
+describe("a code goes to the email address on the person's own record", () => {
+  const CHALLENGE = readFileSync(root('src/lib/auth/auth-challenge.ts'), 'utf8');
+
+  /**
+   * An in-memory stand-in for the four tables, read through the same seam the
+   * database answers. Each login is a profile plus the staff, guardian and
+   * student rows linked to it; `calls` records what was asked.
+   */
+  function fakeLookup(world: {
+    profiles: { id: string; email: string | null; phone: string | null; is_active?: boolean }[];
+    staff?: { profile_id: string; email: string | null }[];
+    guardians?: { profile_id: string; email: string | null; phone?: string | null }[];
+    students?: { profile_id: string; email: string | null }[];
+  }) {
+    const staff = world.staff ?? [];
+    const guardians = world.guardians ?? [];
+    const students = world.students ?? [];
+    const calls: string[] = [];
+    const lookup: RecipientLookup = {
+      async idsByLoginEmail(email) {
+        calls.push(`login:${email}`);
+        return world.profiles.filter((p) => p.email?.toLowerCase() === email).map((p) => p.id);
+      },
+      async idsByRecordEmail(email) {
+        calls.push(`record:${email}`);
+        return [...staff, ...guardians, ...students]
+          .filter((row) => row.email?.toLowerCase() === email)
+          .map((row) => row.profile_id);
+      },
+      async idsByPhone(digits) {
+        calls.push(`phone:${digits}`);
+        return [
+          ...world.profiles.filter((p) => samePhone(p.phone, digits)).map((p) => p.id),
+          ...guardians.filter((g) => samePhone(g.phone, digits)).map((g) => g.profile_id),
+        ];
+      },
+      async idsBySyntheticName(slug, schoolId) {
+        calls.push(`synthetic:${slug}:${schoolId ?? '*'}`);
+        return world.profiles
+          .filter((p) => isSyntheticAddress(p.email) && p.email?.startsWith(`${slug}@`))
+          .map((p) => p.id);
+      },
+      async profiles(ids) {
+        return world.profiles
+          .filter((p) => ids.includes(p.id))
+          .map((p) => ({ ...p, is_active: p.is_active ?? true }));
+      },
+      async linkedRows(ids) {
+        const mine = <T extends { profile_id: string }>(rows: T[]) =>
+          rows.filter((row) => ids.includes(row.profile_id));
+        return {
+          staff: mine(staff),
+          guardians: mine(guardians).map(({ profile_id, email }) => ({ profile_id, email })),
+          students: mine(students),
+        };
+      },
+    };
+    return { lookup, calls };
+  }
+
+  test('the order is the profile, then the staff row, then the guardian row', () => {
+    assert.equal(
+      emailOnRecord({ profile: 'Head@School.edu', staff: ['other@school.edu'], guardian: [], student: [] }),
+      'head@school.edu',
+    );
+    assert.equal(
+      emailOnRecord({ profile: 't001@demo.staff.local', staff: [null, 'Asha@School.edu'], guardian: [], student: [] }),
+      'asha@school.edu',
+    );
+    assert.equal(
+      emailOnRecord({ profile: '9840022317@demo.parent.local', staff: [], guardian: ['ravi@example.com'], student: [] }),
+      'ravi@example.com',
+    );
+  });
+
+  test('a synthetic address is never somewhere a code can go', () => {
+    assert.equal(
+      emailOnRecord({ profile: 'adm1041@demo.student.local', staff: ['x@demo.staff.local'], guardian: [], student: [] }),
+      null,
+    );
+  });
+
+  test("a parent's code never goes to the child's address", () => {
+    // A parent login is often linked from the child's row too. With no address
+    // of their own the parent gets no code, not one sent to the child.
+    assert.equal(
+      emailOnRecord({
+        profile: '9840022317@demo.parent.local',
+        staff: [],
+        guardian: [null],
+        student: ['child@example.com'],
+      }),
+      null,
+    );
+  });
+
+  test("a login only a student row claims uses that student's own address", () => {
+    assert.equal(
+      emailOnRecord({ profile: 'adm1041@demo.student.local', staff: [], guardian: [], student: ['Kavya@Example.com'] }),
+      'kavya@example.com',
+    );
+  });
+
+  test('a mobile number finds a staff login, and the code goes to the staff address', async () => {
+    const { lookup, calls } = fakeLookup({
+      profiles: [{ id: 'u-staff', email: '9840022317@demo.staff.local', phone: '9840022317' }],
+      staff: [{ profile_id: 'u-staff', email: 'Asha@School.edu' }],
+    });
+    const found = await findCodeAccounts(lookup, parseIdentifier('98400 22317'), null);
+    assert.deepEqual(
+      found.map((a) => [a.userId, a.deliverTo]),
+      [['u-staff', 'asha@school.edu']],
+    );
+    // Both ways password sign-in reads a number: as a number, and as a username.
+    assert.ok(calls.includes('phone:9840022317'));
+    assert.ok(calls.includes('synthetic:9840022317:*'));
+  });
+
+  test('a username finds a parent login, and the code goes to the guardian address', async () => {
+    const { lookup } = fakeLookup({
+      profiles: [{ id: 'u-parent', email: 'adm1041@demo.parent.local', phone: null }],
+      guardians: [{ profile_id: 'u-parent', email: 'ravi@example.com', phone: '9000000001' }],
+    });
+    const found = await findCodeAccounts(lookup, parseIdentifier('ADM1041'), null);
+    assert.deepEqual(
+      found.map((a) => [a.userId, a.deliverTo]),
+      [['u-parent', 'ravi@example.com']],
+    );
+  });
+
+  test('on a school address a username is read at that school', async () => {
+    const { lookup, calls } = fakeLookup({ profiles: [] });
+    await findCodeAccounts(lookup, parseIdentifier('EMP001'), 'school-1');
+    assert.deepEqual(calls, ['synthetic:emp001:school-1']);
+  });
+
+  test('an address that is only on a staff row still finds that login', async () => {
+    const { lookup, calls } = fakeLookup({
+      profiles: [{ id: 'u-staff', email: 't001@demo.staff.local', phone: null }],
+      staff: [{ profile_id: 'u-staff', email: 'asha@school.edu' }],
+    });
+    const found = await findCodeAccounts(lookup, parseIdentifier('Asha@School.edu'), null);
+    assert.deepEqual(
+      found.map((a) => [a.userId, a.deliverTo]),
+      [['u-staff', 'asha@school.edu']],
+    );
+    assert.ok(calls.includes('login:asha@school.edu') && calls.includes('record:asha@school.edu'));
+  });
+
+  test('a typed synthetic address is a login, not a record address', async () => {
+    const { lookup, calls } = fakeLookup({
+      profiles: [{ id: 'u-staff', email: 't001@demo.staff.local', phone: null }],
+      staff: [{ profile_id: 'u-staff', email: 'asha@school.edu' }],
+    });
+    const found = await findCodeAccounts(lookup, parseIdentifier('t001@demo.staff.local'), null);
+    assert.equal(found[0]?.deliverTo, 'asha@school.edu');
+    assert.ok(!calls.some((call) => call.startsWith('record:')));
+  });
+
+  test('a login with no address on its record has nowhere for a code to go', async () => {
+    const { lookup } = fakeLookup({
+      profiles: [{ id: 'u-parent', email: '9840022317@demo.parent.local', phone: null }],
+      guardians: [{ profile_id: 'u-parent', email: null, phone: '9840022317' }],
+    });
+    const found = await findCodeAccounts(lookup, parseIdentifier('9840022317'), null);
+    assert.equal(found.length, 1);
+    assert.equal(found[0].deliverTo, null);
+  });
+
+  test('…and is refused in so many words, never sent anywhere else', () => {
+    assert.match(
+      CHALLENGE,
+      /NO_EMAIL_ON_RECORD =\s*"There's no email address on your record, so we can't send you a code\. " \+\s*'Ask your school office to reset your password\.'/,
+    );
+    assert.match(CHALLENGE, /if \(!deliverTo\) return \{ status: 'refused', error: NO_EMAIL_ON_RECORD \}/);
+    // The resend reads the record again and refuses the same way.
+    assert.match(CHALLENGE, /if \(!to\) return \{ ok: false, error: NO_EMAIL_ON_RECORD \}/);
+  });
+
+  test('an identifier that matches nobody finds nothing', async () => {
+    const { lookup } = fakeLookup({ profiles: [] });
+    assert.deepEqual(await findCodeAccounts(lookup, parseIdentifier('9123456789'), null), []);
+  });
+
+  test('…and is shown an address in the same shape, the same one every time', () => {
+    for (const typed of ['9123456789', 'EMP404', 'nobody@demo.staff.local']) {
+      const hint = unmatchedHint(parseIdentifier(typed));
+      assert.match(hint, /^[a-z]{2}•{3,}@[a-z.]+$/, typed);
+      assert.equal(hint, unmatchedHint(parseIdentifier(typed)), `${typed}: the decoy changed`);
+      assert.ok(!hint.includes('.local'), `${typed}: a synthetic domain was shown`);
+    }
+    // A real address typed is shown masked, exactly as a login's own would be.
+    assert.equal(unmatchedHint(parseIdentifier('Ravi@Example.com')), maskEmail('ravi@example.com'));
+  });
+
+  test('every code is mailed: nothing in the challenge sends an SMS', () => {
+    assert.ok(!/\bsendSms\b/.test(CHALLENGE), 'auth-challenge sends an SMS again');
+    assert.ok(!CHALLENGE.includes("'sms' : 'email'"), 'the channel is chosen by the identifier again');
+    assert.match(CHALLENGE, /const channel: ChallengeChannel = 'email';/);
+    // The challenge is filed under the address the code went to.
+    assert.match(CHALLENGE, /destination: deliverTo,\s*code_hash: hashResetSecret\(challengeId, code\)/);
+  });
+
+  test('a school OTP is handed back only when it went to that same address', () => {
+    const finder = CHALLENGE.slice(CHALLENGE.indexOf('async function liveSchoolCode'));
+    assert.match(finder.slice(0, 900), /const sentTo: ParsedIdentifier = \{ kind: 'email', value: deliverTo \}/);
+    assert.ok(codeWentTo({ channel: 'email', destination: 'ravi@example.com' }, { kind: 'email', value: 'ravi@example.com' }));
   });
 });

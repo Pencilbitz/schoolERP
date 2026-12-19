@@ -48,6 +48,7 @@ import { NoticeFeed, type FeedEngagement } from './notice-feed';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/states';
 import { CHANNEL_META, channelMeta } from './channel-style';
+import { isOfferedChannel } from './schema';
 import { dismissNotification, markRead } from '@/features/notifications/actions';
 import { classifyFailure } from './failure';
 import { describePurpose, describeReason, purposeModule } from './purpose';
@@ -812,7 +813,9 @@ export function Mailbox({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All channels</SelectItem>
-              {CHANNEL_META.map((entry) => (
+              {/* Offered channels only. A message sent by SMS or WhatsApp
+                  before they were withdrawn still shows its badge. */}
+              {CHANNEL_META.filter((entry) => isOfferedChannel(entry.value)).map((entry) => (
                 <SelectItem key={entry.value} value={entry.value}>
                   {entry.label}
                 </SelectItem>

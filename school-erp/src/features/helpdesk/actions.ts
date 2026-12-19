@@ -12,7 +12,6 @@ import {
   notifyTicketRaised,
   notifyTicketReply,
   notifyTicketStatus,
-  notifyTicketFile,
 } from '@/features/helpdesk/notify';
 import { getTicketStatuses } from '@/features/helpdesk/queries';
 import {
@@ -753,19 +752,6 @@ export async function recordTicketFile(input: {
       return refusal(error, 'The file was uploaded but could not be recorded, so it was removed.', {
         action: 'recordTicketFile',
         table: 'ticket_attachments',
-      });
-    }
-
-    // A school's file on a WhatsApp ticket reaches the parent there too (0680).
-    // Never an internal one.
-    if (!input.internal) {
-      await notifyTicketFile({
-        schoolId: ticket.school_id,
-        ticketId: ticket.id,
-        storagePath: input.storagePath,
-        label: input.label,
-        mimeType: input.mimeType,
-        sizeBytes: input.sizeBytes,
       });
     }
 

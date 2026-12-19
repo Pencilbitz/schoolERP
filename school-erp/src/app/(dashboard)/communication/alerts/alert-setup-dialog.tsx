@@ -3,7 +3,6 @@
 import {
   Check,
   ChevronsUpDown,
-  Info,
   Loader2,
   RotateCcw,
   Search,
@@ -11,7 +10,6 @@ import {
   X,
 } from '@/components/icon-set';
 import { useId, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -44,9 +42,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { resetAlertText, saveAlertText } from '@/features/communication/alert-actions';
 import {
   defaultContent,
-  dltForm,
   isScheduledAlert,
-  smsSegments,
   type AlertChannel,
   type AlertEvent,
 } from '@/features/communication/alert-catalogue';
@@ -54,8 +50,6 @@ import {
   COMMUNICATION_AUDIENCES,
   COMMUNICATION_AUDIENCE_LABELS,
   COMMUNICATION_CHANNEL_LABELS,
-  SMS_LIKE_CHANNELS,
-  TEMPLATE_APPROVAL_LABELS,
 } from '@/features/communication/schema';
 import { useTransition } from '@/hooks/use-transition';
 import { toastResult } from '@/lib/forms';
@@ -585,7 +579,7 @@ function DeliveryTab({
 
   return (
     <>
-      <Section title="Channels" hint="Every ticked channel costs its own message. SMS costs money.">
+      <Section title="Channels" hint="Every ticked channel sends its own message.">
         <div className="flex flex-wrap gap-1.5">
           {event.channels.map((channel) => {
             const held = templates.get(`${event.key}::${channel}`);
@@ -747,20 +741,17 @@ function MessageTab({
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   const held = templates.get(`${event.key}::${channel}`);
-  const fallback = defaultContent(event, channel);
+  const fallback = defaultContent(event);
 
   /**
    * Keyed by channel, so switching tabs does not carry one channel's half-typed
-   * sentence into another's box — which, on a screen where SMS is metered and
-   * email is not, is a way to send a paragraph as three text messages.
+   * sentence into another's box.
    */
   const [drafts, setDrafts] = useState<Record<string, { title: string; body: string }>>({});
   const draft = drafts[channel] ?? { title: held?.title ?? fallback.title, body: held?.body ?? fallback.body };
 
   const dirty = draft.title !== (held?.title ?? fallback.title) || draft.body !== (held?.body ?? fallback.body);
   const isDefault = draft.body.trim() === fallback.body.trim();
-  const needsApproval = SMS_LIKE_CHANNELS.includes(channel as (typeof SMS_LIKE_CHANNELS)[number]);
-  const segments = smsSegments(draft.body);
 
   function edit(patch: Partial<{ title: string; body: string }>) {
     setDrafts((current) => ({ ...current, [channel]: { ...draft, ...patch } }));
@@ -792,20 +783,7 @@ function MessageTab({
         title: draft.title,
         body: draft.body,
       });
-      const data = toastResult(result, 'Wording saved.');
-      if (data === undefined) return;
-      if (data.approvalReset) {
-        /**
-         * A second toast, and a long one, because this is the sentence that
-         * saves a week: the operator matches the registered text word for word,
-         * so an edited body is dropped downstream under the old approval and
-         * nothing anywhere says why.
-         */
-        toast.warning(
-          'The DLT approval no longer covers this text. Register the new wording and mark it approved under Communication, then Templates.',
-          { duration: 10_000 },
-        );
-      }
+      if (toastResult(result, 'Wording saved.') === undefined) return;
       setDrafts((current) => {
         const next = { ...current };
         delete next[channel];
@@ -838,12 +816,8 @@ function MessageTab({
         ))}
         <div className="ms-auto flex items-center gap-2">
           {held ? (
-            <Badge variant={needsApproval && held.approval_status === 'approved' ? 'success' : 'secondary'} className="text-[10px]">
-              {needsApproval
-                ? TEMPLATE_APPROVAL_LABELS[
-                    held.approval_status as keyof typeof TEMPLATE_APPROVAL_LABELS
-                  ] ?? held.approval_status
-                : 'On file'}
+            <Badge variant="secondary" className="text-[10px]">
+              On file
             </Badge>
           ) : (
             <Badge variant="outline" className="text-[10px]">
@@ -857,10 +831,8 @@ function MessageTab({
         The sentence that stops an edit from being a silent no-op.
 
         A `live` event is sent from inside its own module, from a body written
-        in that module's code — `features/fees/sms-template.ts` and its
-        neighbours — and matched, word for word, against a DLT registration the
-        school waited weeks for. Nothing yet reads the text stored here for
-        those four. A school that retypes the fee reminder on this screen and
+        in that module's code. Nothing yet reads the text stored here for
+        those. A school that retypes the fee reminder on this screen and
         watches the old wording go out all week would reasonably conclude the
         screen is broken; saying it up front costs one paragraph.
       */}
@@ -871,7 +843,7 @@ function MessageTab({
             <p className="text-[11px] text-warning-foreground">
               This one already sends, from{' '}
               <span className="font-semibold">{event.firesFrom ?? 'its own module'}</span>, using
-              wording held in that module and registered with your operator. Text saved here is
+              wording held in that module. Text saved here is
               kept and will be used once that sender is moved onto this screen — until then,
               editing it does not change the message that goes out.
             </p>
@@ -892,23 +864,14 @@ function MessageTab({
       </div>
 
       <div className="space-y-1.5">
-        <FieldLabel
-          hint={
-            channel === 'sms'
-              ? `${draft.body.length} characters · ${segments} ${segments === 1 ? 'message' : 'messages'} — every 160 costs again.`
-              : 'Line breaks are kept exactly as you type them.'
-          }
-        >
-          Message
-        </FieldLabel>
+        <FieldLabel hint="Line breaks are kept exactly as you type them.">Message</FieldLabel>
         <Textarea
           ref={bodyRef}
-          rows={channel === 'sms' ? 4 : 9}
+          rows={9}
           maxLength={2000}
           disabled={!canEdit}
           value={draft.body}
           onChange={(e) => edit({ body: e.target.value })}
-          className={cn(channel === 'sms' && segments > 1 && 'border-warning')}
         />
       </div>
 
@@ -930,28 +893,6 @@ function MessageTab({
           ))}
         </div>
       </div>
-
-      {needsApproval && (
-        <div className="rounded-xl border border-info/30 bg-info-subtle/40 p-3">
-          <div className="flex items-start gap-2">
-            <Info className="mt-0.5 size-3.5 shrink-0 text-info-strong" aria-hidden />
-            <div className="min-w-0 space-y-1.5">
-              <p className="text-[11px] font-bold text-info-strong">
-                Register THIS text with your operator, not the one above
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                An Indian operator stores <code className="font-mono">{'{#var#}'}</code>, not{' '}
-                <code className="font-mono">{'{{name}}'}</code>, and matches everything around it
-                character for character. Text registered in the wrong form is accepted and then
-                dropped silently.
-              </p>
-              <p className="rounded-xl border border-border/70 bg-card p-2.5 text-xs whitespace-pre-wrap">
-                {dltForm(draft.body)}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {canEdit && (
         <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-border/70 bg-background/95 pt-3 backdrop-blur">

@@ -30,20 +30,22 @@ import {
 } from '@/features/auth/schema';
 
 /**
- * Recovering a password with a code, to an address OR a mobile number (0491).
+ * Recovering a password with a code (0491), mailed to the address on the
+ * person's record (2026-12-18).
  *
  * -- Why this exists beside `requestPasswordReset` -----------------------------
- * The older action emails a Supabase recovery LINK, and a link needs a mailbox.
- * Most accounts in this system do not have one: bulk activation mints synthetic
- * `.staff.local` / `.student.local` / `.parent.local` addresses purely so the
- * auth server has something unique to key a user on. A parent signs in with
- * their mobile number and a teacher with an employee id, and both of them, on
- * the old screen, were told a link had been sent somewhere it had not.
+ * The older action emails a Supabase recovery LINK to the login address, and
+ * most logins in this system have no mailbox there: bulk activation mints
+ * synthetic `.staff.local` / `.student.local` / `.parent.local` addresses purely
+ * so the auth server has something unique to key a user on. A parent signs in
+ * with their mobile number and a teacher with an employee id, and both of them,
+ * on the old screen, were told a link had been sent somewhere it had not.
  *
- * So recovery starts from the same identifier sign-in starts from, and the code
- * goes wherever the account can actually be reached. `requestPasswordReset`
+ * So recovery starts from the same identifier sign-in starts from — a mobile
+ * number, an email or a username — and the code goes to the real address on
+ * that person's staff, guardian or student record. `requestPasswordReset`
  * survives underneath as the fallback for an account with no school, whose
- * messages no tenant gateway can carry; see `startPasswordReset` below.
+ * messages no school can send; see `startPasswordReset` below.
  *
  * -- Where the hard parts live -------------------------------------------------
  * Not here. The peppered hash, the attempt ceiling, the rate limit and the void
@@ -61,7 +63,7 @@ import {
  * password screen. The ticket opens one door, once. See migration 0491.
  */
 
-export type PasswordResetChannel = 'sms' | 'email' | 'link';
+export type PasswordResetChannel = 'email' | 'link';
 
 export interface PasswordResetChallenge {
   /**
@@ -114,14 +116,15 @@ export async function startPasswordReset(
   }
 
   /*
-   * No school, so no gateway: the old mailed link is the honest fallback.
+   * No school, so nothing to send from: the old mailed link is the honest
+   * fallback.
    *
-   * `sendSms` and `sendEmail` both resolve their credentials, their sender and
-   * their suppression list from a school, and write a `message_log` row that a
-   * school owns. A platform operator belongs to none, so there is nothing for
-   * either to send on. Supabase's own mailer has no such requirement, and a
-   * link is what it can produce — so that path stays, for the handful of
-   * accounts that are the reason it stays.
+   * `sendEmail` resolves its credentials, its sender and its suppression list
+   * from a school, and writes a `message_log` row that a school owns. A
+   * platform operator belongs to none, so there is nothing for it to send on.
+   * Supabase's own mailer has no such requirement, and a link is what it can
+   * produce — so that path stays, for the handful of accounts that are the
+   * reason it stays.
    */
   // Only callers that pass `offerSchools` get this; this one does not.
   if (outcome.status === 'choose-school') {
@@ -203,7 +206,7 @@ export async function verifyPasswordResetCode(
 /* -------------------------------------------------------------------------- */
 
 /**
- * Prove an OTP the school texted when it created this login (2026-12-02).
+ * Prove an OTP the school emailed when it created this login (2026-12-02).
  *
  * The person never asked for it, so they hold no challenge id: they hold six
  * digits and their username, mobile number or email. The challenge is found by
@@ -231,7 +234,7 @@ export async function verifyActivationCode(
  * Turn a proved code into the one-use right to set a password.
  *
  * Shared by both ways of proving a code, so the ticket rules cannot drift
- * between the screen that asked for its code and the one the school texted.
+ * between the screen that asked for its code and the one the school sent.
  */
 async function issueTicket(
   claim: ClaimOutcome,
@@ -341,9 +344,9 @@ export async function completePasswordReset(input: unknown): Promise<ActionResul
   if (!(await consumeAuthChallenge(challenge.id, 'password_reset'))) return fail(GONE);
 
   /*
-   * Its siblings die with it. A school-sent OTP goes to the mobile AND the
-   * email as two rows with one code (see `sendSetPasswordCode`), and a password
-   * chosen through one must not leave the other able to choose another.
+   * Its siblings die with it. Any other reset code still live for this login —
+   * the school's OTP, an earlier request — must not be left able to choose
+   * another password once this one has chosen one.
    */
   await admin
     .from('password_reset_challenges')

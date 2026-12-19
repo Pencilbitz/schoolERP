@@ -9,7 +9,7 @@ import { verifyActivationCode } from '@/features/auth/password-reset-actions';
  * ── Why this is not `code/verify` ─────────────────────────────────────────
  * That route proves a challenge the app OPENED, so it is posted a challenge id.
  * Somebody activating never asked for anything: the school created their login
- * and the code arrived by SMS or email on its own. What they hold is six digits
+ * and the code arrived by email on its own. What they hold is six digits
  * and whatever they sign in with, so the challenge is found by the identifier
  * instead — `claimAuthChallengeForIdentifier`, behind `verifyActivationCode`,
  * the same action the browser calls.

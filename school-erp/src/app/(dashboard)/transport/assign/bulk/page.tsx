@@ -9,6 +9,8 @@ import { can } from '@/lib/auth/permissions';
 import { requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 
+import { classOptionsByName } from '../class-options';
+
 export const metadata: Metadata = { title: 'Bulk Transport Assignment' };
 
 /**
@@ -68,32 +70,7 @@ export default async function BulkAssignPage({
       .eq('is_active', true),
   ]);
 
-  /*
-   * Keyed by NAME, not id. `students.class_name` and `students.section` are the
-   * columns the roll is filtered on, and the template's scope has to name the
-   * same thing the query does — the assign screen next door makes the same
-   * trade for the same reason.
-   *
-   * And DEDUPLICATED by that name, which is the half that is not obvious: a
-   * school can hold two `classes` rows both called UKG — the demo tenant does
-   * — and keying a list on a name that repeats renders two options a person
-   * cannot tell apart, filtering identically. Their sections are merged, since
-   * a filter on "UKG · A" means the same thing whichever row it came from.
-   */
-  const byName = new Map<string, { id: string; name: string; sections: Map<string, string> }>();
-  for (const row of classRows ?? []) {
-    const entry = byName.get(row.name) ?? { id: row.name, name: row.name, sections: new Map() };
-    for (const section of sectionRows ?? []) {
-      if (section.class_id === row.id) entry.sections.set(section.name, section.name);
-    }
-    byName.set(row.name, entry);
-  }
-
-  const classes = [...byName.values()].map((entry) => ({
-    id: entry.id,
-    name: entry.name,
-    sections: [...entry.sections.values()].map((name) => ({ id: name, name })),
-  }));
+  const classes = classOptionsByName(classRows, sectionRows);
 
   const canEdit = can(
     { role: session.role, permissions: session.permissions },

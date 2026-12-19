@@ -27,7 +27,6 @@ import {
   ListOrdered,
   Loader2,
   Megaphone,
-  MessageCircle,
   MessageSquare,
   Paperclip,
   Pencil,
@@ -37,10 +36,7 @@ import {
   Search,
   Send,
   Settings2,
-  ShieldCheck,
   Tag,
-  TriangleAlert,
-  Undo2,
   UserPlus,
   Users,
   X,
@@ -74,7 +70,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { DLT_BLANK_MAX, fillBlanks, findBlanks, matchesRegistered, type Blank } from './blanks';
+import { fillBlanks, findBlanks, type Blank } from './blanks';
 import {
   CHANNEL_META,
   COMMUNICATION_CHIP,
@@ -101,6 +97,8 @@ import {
   SEGMENT_LABELS,
   SMART_CASCADE,
   effectiveChannels,
+  isOfferedChannel,
+  type OfferedChannel,
   type SegmentKind,
 } from './schema';
 import { formatDateTime } from '@/lib/format';
@@ -193,7 +191,6 @@ interface AudienceReach {
   /** Of those, how many a push will wake while the app or browser is closed. */
   devices: number;
   email: ChannelReach;
-  sms: ChannelReach;
   unreachable: number;
   /** People per combination of channels held — see `audience.ts`. */
   combos: Record<string, number>;
@@ -201,10 +198,10 @@ interface AudienceReach {
    * What smart mode will actually buy, counted per person on the server with
    * the cascade's own tests. Never recomputed here from the per-channel
    * figures — those are independent counts over the same people, and
-   * subtracting one from another is how this screen came to promise "no text
-   * messages" for a send that bought five. See `audience.ts`.
+   * subtracting one from another miscounts anybody who holds both. See
+   * `audience.ts`.
    */
-  cascade: { push: number; email: number; sms: number; unreachable: number };
+  cascade: { push: number; email: number; unreachable: number };
 }
 
 const EMPTY_REACH: AudienceReach = {
@@ -212,23 +209,21 @@ const EMPTY_REACH: AudienceReach = {
   push: { reachable: 0, missing: 0, invalid: 0 },
   devices: 0,
   email: { reachable: 0, missing: 0, invalid: 0 },
-  sms: { reachable: 0, missing: 0, invalid: 0 },
   unreachable: 0,
   combos: {},
-  cascade: { push: 0, email: 0, sms: 0, unreachable: 0 },
+  cascade: { push: 0, email: 0, unreachable: 0 },
 };
 
 /**
  * How many people the CHOSEN channels reach between them.
  *
  * `reach.unreachable` answers a different question — reachable on nothing at
- * all — and using it once SMS has been dropped from the route reports a
- * hundred percent coverage for a campaign that will miss everybody who only
- * has a phone number. Summed off `combos`, so somebody holding two of the
- * chosen channels is counted once.
+ * all — and using it for an email-only campaign reports a hundred percent
+ * coverage that misses everybody who only has the app. Summed off `combos`, so
+ * somebody holding two of the chosen channels is counted once.
  */
 function reachableBy(reach: AudienceReach, channels: readonly string[]): number {
-  const wanted = new Set(channels.map((entry) => (entry === 'whatsapp' ? 'sms' : entry)));
+  const wanted = new Set(channels);
   if (wanted.size === 0) return 0;
 
   let total = 0;
@@ -247,23 +242,13 @@ function reachableBy(reach: AudienceReach, channels: readonly string[]): number 
  * The composer's green "reaches N of M" line, the review window's "how they
  * will get it" list and the toast after the send all answer the same question,
  * and they used to answer it in three different places with three different
- * sums. The review window's was wrong, in the direction that costs money:
- *
- *     let left = willReach;
- *     for (const step of [push, email, sms])
- *       left -= Math.min(left, reach[step].reachable);
- *
- * `reach.devices`, `reach.email.reachable` and `reach.sms.reachable` are
- * independent per-person counts over the SAME people, so the first rung
- * consumed people off `left` that it was not carrying. Ten recipients where
- * five hold a device and an email and five hold nothing but a phone: push took
- * 5, email took min(5,5) = 5, `left` hit zero and the "text message" line was
- * dropped altogether — for a send that buys five texts. `routeCascade` routes
- * 5 push and 5 SMS, which is what the school is billed for.
+ * sums. `reach.devices` and `reach.email.reachable` are independent
+ * per-person counts over the SAME people, so subtracting one rung's reach from
+ * a running total consumed people the later rung was for.
  *
  * So the cascade is no longer re-derived here at all: `reach.cascade` is
  * counted per person on the server, by `reachOf`, using the cascade's own
- * tests. This function only picks which of the three answers applies.
+ * tests. This function only picks which of the answers applies.
  */
 function sendPlan(
   reach: AudienceReach,
@@ -294,16 +279,7 @@ function sendPlan(
   }
 
   if (mode === 'smart') {
-    /*
-     * The cascade, as the sender will actually walk it.
-     *
-     * Every rung is gated on `carriers` rather than assumed, because smart
-     * mode's cascade is no longer invariably all three: a school with no DLT
-     * registration drops the SMS rung and keeps the cascade (see
-     * `effectiveChannels`). While that was impossible this listed
-     * `cascade.sms` unconditionally, so the review window would have quoted
-     * "47 by text message · costs money" for a send that buys none.
-     */
+    /* The cascade, as the sender will actually walk it. */
     const plan: { label: string; count: number; note: string }[] = [];
     if (carriers.includes('push') && reach.cascade.push > 0) {
       plan.push({ label: 'the school app', count: reach.cascade.push, note: 'free' });
@@ -311,64 +287,37 @@ function sendPlan(
     if (carriers.includes('email') && reach.cascade.email > 0) {
       plan.push({ label: 'email', count: reach.cascade.email, note: 'free' });
     }
-    if (carriers.includes('sms') && reach.cascade.sms > 0) {
-      plan.push({ label: 'text message', count: reach.cascade.sms, note: 'costs money' });
-    }
     /*
-     * The rungs this send actually walks, added up — not `total -
-     * cascade.unreachable`.
-     *
-     * Not `reachableBy` either: that counts anybody holding a login, and the
-     * cascade stops at the app only for a REGISTERED DEVICE. Somebody with a
-     * login, no device, no email and no number is reachable by nothing here,
-     * and `cascade.unreachable` is the only figure that knows it.
-     *
-     * The four cascade figures PARTITION the audience (`reachOf` routes each
-     * person to exactly one of them), so with all three rungs in play this is
-     * the same number the subtraction gave. With the SMS rung dropped it is
-     * not: the people only a text could have reached are not "unreachable" by
-     * the cascade's count, and subtracting alone would have promised the
-     * sender the whole school for a send covering the half of it that holds a
-     * device or an address.
+     * The rungs this send actually walks, added up — not `reachableBy`: that
+     * counts anybody holding a login, and the cascade stops at the app only
+     * for a REGISTERED DEVICE. Somebody with a login, no device and no email
+     * is reachable by nothing here, and `cascade.unreachable` is the figure
+     * that knows it.
      */
     const willReach =
       (carriers.includes('push') ? reach.cascade.push : 0) +
-      (carriers.includes('email') ? reach.cascade.email : 0) +
-      (carriers.includes('sms') ? reach.cascade.sms : 0);
+      (carriers.includes('email') ? reach.cascade.email : 0);
     return { plan, willReach };
   }
 
   /* ---- Normal mode: everyone, on every ticked channel ---------------- */
   const plan: { label: string; count: number; note: string }[] = [];
   for (const channel of carriers) {
-    if (channel === 'whatsapp') {
-      if (reach.sms.reachable > 0) {
-        plan.push({
-          label: 'WhatsApp',
-          count: reach.sms.reachable,
-          note: 'counted from mobile numbers',
-        });
-      }
-      continue;
-    }
-    if (channel !== 'push' && channel !== 'email' && channel !== 'sms') continue;
+    if (channel !== 'push' && channel !== 'email') continue;
     const stat = reach[channel];
     if (stat.reachable === 0) continue;
     plan.push({
-      label:
-        channel === 'push' ? 'the school app' : channel === 'email' ? 'email' : 'text message',
+      label: channel === 'push' ? 'the school app' : 'email',
       count: stat.reachable,
       note:
-        channel === 'sms'
-          ? 'costs money'
-          : channel === 'push'
-            ? // Said out loud, because the two halves reach differently: the
-              // in-app copy is waiting when they open it, and only a
-              // registered device is woken while the app is closed.
-              reach.devices > 0
-              ? `free · ${reach.devices} pushed while closed`
-              : 'free · in the app; no devices registered for push yet'
-            : 'free',
+        channel === 'push'
+          ? // Said out loud, because the two halves reach differently: the
+            // in-app copy is waiting when they open it, and only a
+            // registered device is woken while the app is closed.
+            reach.devices > 0
+            ? `free · ${reach.devices} pushed while closed`
+            : 'free · in the app; no devices registered for push yet'
+          : 'free',
     });
   }
 
@@ -384,20 +333,10 @@ const SEGMENT_ICONS: Record<SegmentKind, AppIcon> = {
 };
 
 /**
- * The channels the composer offers, and what each one is missing when it
- * cannot reach somebody.
- *
- * WhatsApp became real in 0144. Its reach is counted from mobile numbers,
- * because that is the honest thing available: this system knows a number and
- * cannot know whether WhatsApp is installed on it. Meta refuses the ones that
- * are not, explicitly, and the log records the refusal — a truthful "we tried
- * and it bounced" rather than a reach figure invented here.
- */
-/**
  * The board, as a tick of its own — and the composer's only door into it.
  *
  * ── What was missing ──────────────────────────────────────────────────────
- * `CHANNEL_META` holds the four CARRIERS (push, email, SMS, WhatsApp) because
+ * `CHANNEL_META` holds the CARRIERS (the app and email, here) because
  * that is what the mailbox's channel filter and the row badges are about. The
  * composer read its ticks straight off it, so the commonest free thing a
  * school does — putting something on the board — could not be composed in the
@@ -423,80 +362,43 @@ const NOTICE_TICK: Omit<ChannelMeta, 'value'> & { value: 'notice' } = {
   bar: 'bg-[oklch(0.62_0.115_96)]',
 };
 
-type TickMeta = Omit<ChannelMeta, 'value'> & { value: CommunicationChannel };
+type TickMeta = Omit<ChannelMeta, 'value'> & { value: OfferedChannel };
 
 /*
- * WhatsApp is not offered as a tick: the school chose not to send campaigns on
- * it from this screen. It stays in `CHANNEL_META`, which the mailbox's filter
- * and badges read, and the WhatsApp handling below is kept, so offering it
- * again is deleting this filter.
+ * The offered carriers only. `CHANNEL_META` still holds SMS and WhatsApp so
+ * the mailbox can label messages sent on them before they were withdrawn.
  */
 const CHANNELS: (TickMeta & { available: boolean })[] = [
-  ...CHANNEL_META.filter((entry) => entry.value !== 'whatsapp').map((entry) => ({
-    ...entry,
-    available: true,
-  })),
+  ...CHANNEL_META.flatMap((entry) =>
+    isOfferedChannel(entry.value) ? [{ ...entry, value: entry.value, available: true }] : [],
+  ),
   { ...NOTICE_TICK, available: true },
 ];
 
 /**
  * The label and glyph for one chosen channel, the board included.
  *
- * `channelMeta` knows the four carriers only, and returned `undefined` for a
+ * `channelMeta` knows the carriers only, and returned `undefined` for a
  * notice — which the summary strip rendered as the bare word "notice" under a
  * speech-bubble glyph.
  */
-function tickMeta(value: string): TickMeta | undefined {
+function tickMeta(value: string): Omit<ChannelMeta, 'value'> | undefined {
   return value === 'notice' ? NOTICE_TICK : channelMeta(value);
 }
 
-/**
- * What each channel IS, in the words a school office uses, and whether it
- * spends money.
- *
- * The picker used to offer four ticks labelled "Notification", "Email", "SMS"
- * and "WhatsApp" and nothing else — so the one fact that decides the choice,
- * that two of them are free and two are billed per message, was knowable only
- * by already knowing it. A clerk ticking all four to "be safe" was spending
- * the school's SMS balance on families who had the app open.
- */
-const CHANNEL_HELP: Record<
-  CommunicationChannel,
-  { free: boolean; price: string; blurb: string }
-> = {
-  notice: {
-    free: true,
-    price: 'Free',
-    // Said as what it IS, because this is the one tick that sends nothing:
-    // the campaign is published and the portal reads it. It also cannot
-    // bounce, and it can be taken down — neither is true of the other four.
-    blurb: 'Put up on the portal board for the people chosen above. Nothing is sent, and it can be taken down.',
-  },
-  push: {
-    free: true,
-    price: 'Free',
-    // Both halves, because they reach differently: everybody with a login
-    // finds it in the app, and a registered device is additionally woken
-    // while the app or the browser is closed. The old wording promised the
-    // second to everybody and was read as promising nothing to a school with
-    // no devices registered.
-    blurb: 'Waiting in the app for anyone with a login, and pushed to registered devices even when the app is closed.',
-  },
-  email: {
-    free: true,
-    price: 'Free',
-    blurb: 'The full message, and it is the only one that can carry a file.',
-  },
-  sms: {
-    free: false,
-    price: 'Costs money',
-    blurb: 'A plain text. Reaches a parent with no app and no email.',
-  },
-  whatsapp: {
-    free: false,
-    price: 'Costs money',
-    blurb: 'Needs wording Meta has already approved for your school.',
-  },
+/** What each channel IS, in the words a school office uses. */
+const CHANNEL_HELP: Record<OfferedChannel, string> = {
+  // Said as what it IS, because this is the one tick that sends nothing: the
+  // campaign is published and the portal reads it. It also cannot bounce, and
+  // it can be taken down — neither is true of the other two.
+  notice:
+    'Put up on the portal board for the people chosen above. Nothing is sent, and it can be taken down.',
+  // Both halves, because they reach differently: everybody with a login finds
+  // it in the app, and a registered device is additionally woken while the app
+  // or the browser is closed. The old wording promised the second to everybody
+  // and was read as promising nothing to a school with no devices registered.
+  push: 'Waiting in the app for anyone with a login, and pushed to registered devices even when the app is closed.',
+  email: 'The full message, and it is the only one that can carry a file.',
 };
 
 /**
@@ -524,7 +426,7 @@ interface PanelTone {
 }
 
 const TONES: Record<'route' | 'audience' | 'message' | 'send', PanelTone> = {
-  // Blue — the route, and the same hue the DLT notice and the reach bars use.
+  // Blue — the route, and the same hue the reach bars use.
   route: {
     chip: 'nav-chip [--nav-h:228]',
     crown: 'bg-[linear-gradient(90deg,oklch(0.62_0.15_228),oklch(0.62_0.13_228/0.35)_45%,transparent)]',
@@ -562,9 +464,9 @@ const TONES: Record<'route' | 'audience' | 'message' | 'send', PanelTone> = {
 const ROUTE_CHOICES = [
   {
     value: 'smart' as const,
-    label: 'Cheapest way that works',
+    label: 'One message each',
     icon: Zap,
-    blurb: 'Free ways first. Pays for a text only when it must.',
+    blurb: 'The app first. Email for anyone it cannot reach.',
     tag: 'Recommended',
   },
   {
@@ -575,58 +477,6 @@ const ROUTE_CHOICES = [
     tag: null,
   },
 ];
-
-/* -------------------------------------------------------------------------- */
-/* SMS arithmetic                                                             */
-/* -------------------------------------------------------------------------- */
-
-/**
- * The GSM 03.38 alphabet — the basic table plus the extension table.
- *
- * Written out rather than expressed as a character RANGE, which is how the
- * first version of this got it wrong: a range like `[^\x00-\x7F]` treats tab
- * and every control byte as sendable and, worse, embeds a literal NUL in the
- * source, which turns the file itself into something `grep` and `file` call
- * binary. Membership in an explicit set is both correct and greppable.
- */
-const GSM_ALPHABET = new Set(
-  '@\u00a3$\u00a5\u00e8\u00e9\u00f9\u00ec\u00f2\u00c7\n\u00d8\u00f8\r\u00c5\u00e5' +
-    '\u0394_\u03a6\u0393\u039b\u03a9\u03a0\u03a8\u03a3\u0398\u039e\u00c6\u00e6\u00df\u00c9' +
-    ' !"#\u00a4%&\'()*+,-./0123456789:;<=>?' +
-    '\u00a1ABCDEFGHIJKLMNOPQRSTUVWXYZ\u00c4\u00d6\u00d1\u00dc\u00a7' +
-    '\u00bfabcdefghijklmnopqrstuvwxyz\u00e4\u00f6\u00f1\u00fc\u00e0' +
-    // Extension table: each of these costs TWO characters on the wire, which
-    // the count below does not model — it is close enough to warn with, and a
-    // school pasting a euro sign has bigger problems than one character.
-    '\f^{}\\[~]|\u20ac',
-);
-
-function isGsmSafe(body: string): boolean {
-  for (const character of body) {
-    if (!GSM_ALPHABET.has(character)) return false;
-  }
-  return true;
-}
-
-/**
- * How many SMS one body costs.
- *
- * GSM 03.38 fits 160 characters in one message and 153 in each part of a
- * concatenated one; anything outside that alphabet forces UCS-2, where the
- * numbers are 70 and 67. A single rupee sign or a curly quote pasted from Word
- * therefore doubles the cost of a campaign, which is worth showing BEFORE the
- * send rather than explaining afterwards.
- */
-function smsCost(body: string): { parts: number; characters: number; unicode: boolean } {
-  const characters = body.length;
-  const unicode = !isGsmSafe(body);
-  const single = unicode ? 70 : 160;
-  const multi = unicode ? 67 : 153;
-
-  if (characters === 0) return { parts: 0, characters, unicode };
-  if (characters <= single) return { parts: 1, characters, unicode };
-  return { parts: Math.ceil(characters / multi), characters, unicode };
-}
 
 /**
  * The tags a school reaches for.
@@ -660,8 +510,7 @@ const TAG_PRESETS = [
  * actually answering — who is this to, who is it about, and what do they owe.
  *
  * Every token here must exist in `personalise`'s table. One that does not is
- * left in the text verbatim and BILLED for, because braces are characters an
- * SMS is charged by.
+ * left in the text verbatim, braces and all.
  */
 const VARIABLE_GROUPS: {
   label: string;
@@ -670,7 +519,7 @@ const VARIABLE_GROUPS: {
 }[] = [
   {
     label: 'Who it goes to',
-    hint: 'The person holding the phone.',
+    hint: 'The person it is addressed to.',
     items: [
       { token: '{{name}}', label: "Recipient's full name" },
       { token: '{{first_name}}', label: 'First name only' },
@@ -711,21 +560,12 @@ const VARIABLE_GROUPS: {
   },
 ];
 
-/**
- * A saved notice the composer can start from.
- *
- * `common` marks the company's wording on its default SMS header (0638),
- * offered only to a school that sends on that header. It is not a row of the
- * school's own, so a campaign started from one records no `template_id` and
- * carries the DLT id alone.
- */
+/** A saved notice the composer can start from. */
 export type ComposerTemplate = {
   id: string;
   name: string;
   title: string;
   body: string;
-  dlt_template_id: string | null;
-  common?: boolean;
 };
 
 /** The names `personalise` answers, bare — a `{{token}}` outside these is a blank to fill. */
@@ -741,7 +581,6 @@ export function ComposeWizard({
   catalogue,
   templates,
   initialTemplateId,
-  smsHeader,
   schoolId,
   carried,
   onDone,
@@ -756,8 +595,6 @@ export function ComposeWizard({
    * this list does not hold opens an empty composer.
    */
   initialTemplateId?: string | null;
-  /** The header this school's SMS goes out as, to say so beside the picker. */
-  smsHeader?: string | null;
   /**
    * A selection made on another screen and handed to this one.
    *
@@ -793,16 +630,7 @@ export function ComposeWizard({
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<'smart' | 'normal'>('smart');
-  const [channels, setChannels] = useState<CommunicationChannel[]>([]);
-  /**
-   * "Send it, but not by text message" — smart mode's one escape.
-   *
-   * Only ever read in smart mode (see `withoutSms` below), so a sender who
-   * uses it, switches to normal mode and ticks SMS deliberately is not
-   * quietly having that tick dropped. In normal mode ticking SMS IS the
-   * choice, and the DLT demand that follows it is correct.
-   */
-  const [dropSms, setDropSms] = useState(false);
+  const [channels, setChannels] = useState<OfferedChannel[]>([]);
 
   /* ── Who it goes to ─────────────────────────────────────────────────────
    *
@@ -925,9 +753,9 @@ export function ComposeWizard({
   /**
    * Recount whenever the audience changes.
    *
-   * The counts drive a spending decision — how many SMS credits this campaign
-   * will burn — so they are read from the same rows the send will iterate
-   * rather than estimated in the browser from a list it does not have.
+   * The counts decide whether this campaign reaches the people it is for, so
+   * they are read from the same rows the send will iterate rather than
+   * estimated in the browser from a list it does not have.
    */
   useEffect(() => {
     if (segments.length === 0) return;
@@ -949,30 +777,7 @@ export function ComposeWizard({
   // With no groups chosen there is nothing to count — derived rather than
   // written from the effect, so the zeroes cannot lag a step behind the chips.
   const reach = segments.length === 0 ? EMPTY_REACH : counted;
-  /**
-   * Would the SMS rung carry anybody at all?
-   *
-   * ── Why this decides the CARRIERS and not just a warning ────────────────
-   * Because the DLT demand hangs off `carriers.includes('sms')`, and a leg
-   * that reaches nobody must not be able to block a send. A school whose
-   * parents are all on the app was told "no text can legally go out" about a
-   * campaign that was never going to buy a text.
-   *
-   * ── Failing safe ─────────────────────────────────────────────────────────
-   * Answers YES while the count is in flight or absent. The registration rule
-   * exists because an operator ACCEPTS unregistered wording and then drops it
-   * silently, so the uncounted case keeps the leg — and the demand with it —
-   * rather than quietly deciding no SMS is needed. The phone's composer draws
-   * the line in the same place (`_smsCarriesAnyone`).
-   */
-  const smsCarriesAnyone =
-    counting || reach.total === 0 ? true : reach.cascade.sms > 0;
-  /* Smart mode only: see `dropSms`. */
-  const withoutSms = mode === 'smart' && (dropSms || !smsCarriesAnyone);
-  const carriers = useMemo(
-    () => effectiveChannels(mode, channels, { withoutSms }),
-    [mode, channels, withoutSms],
-  );
+  const carriers = useMemo(() => effectiveChannels(mode, channels), [mode, channels]);
 
   /**
    * Which folder this campaign has just landed in.
@@ -984,8 +789,8 @@ export function ComposeWizard({
    * the send path used to make with Sent.
    *
    * `isNoticeOnly` draws the same line `Mailbox.isNotice` and the phone's
-   * `Campaign.isNotice` draw: a campaign that is also texted is a message,
-   * because it cost money and cannot be recalled.
+   * `Campaign.isNotice` draw: a campaign that is also sent is a message,
+   * because it cannot be recalled.
    */
   const isNoticeOnly = carriers.length > 0 && carriers.every((c) => c === 'notice');
   const landsIn = (fallback: 'sent' | 'scheduled' | 'drafts') =>
@@ -1001,30 +806,12 @@ export function ComposeWizard({
    */
   const { willReach } = sendPlan(reach, carriers, mode);
 
-  const needsDlt = carriers.includes('sms');
   const chosenTemplate = templates.find((t) => t.id === templateId) ?? null;
-  /**
-   * Whether the words still say what the registration was approved to say.
-   *
-   * Only the blanks may change. A sender who rewords a registered template
-   * gets "sent" from the gateway and nothing on the phone, or Spring Edge's
-   * "Invalid Template Match". Compared on the text a phone receives, with the
-   * formatting marks stripped, because that is what the operator matches.
-   */
-  const reworded =
-    needsDlt &&
-    Boolean(chosenTemplate?.dlt_template_id) &&
-    !matchesRegistered(chosenTemplate!.body, renderPlainText(body));
-  /** Whether picking a template is even a way out of the DLT wall. */
-  const hasRegisteredTemplate = templates.some((t) => t.dlt_template_id);
-  // Counted on what a PHONE receives, not on what is typed: the markers are
-  // stripped before an SMS goes out, so counting them would quote a school a
-  // second message it is not going to be charged for.
-  const cost = smsCost(renderPlainText(body));
 
   /**
-   * What the chosen template left for the sender to fill — `{#var#}` and any
-   * `{{token}}` the send cannot answer. Read off the words themselves, not off
+   * What the chosen template left for the sender to fill — any `{{token}}` the
+   * send cannot answer, or a `{#var#}` left in older wording. Read off the
+   * words themselves, not off
    * the template, so typing over a blank by hand clears it just as well as the
    * Replace variables window does. Nothing goes out while one is left.
    */
@@ -1121,9 +908,8 @@ export function ComposeWizard({
     setTemplateId(id);
     const template = templates.find((t) => t.id === id);
     if (!template) return;
-    // The registered body is the whole point of a DLT template: operators match
-    // it character for character. Overwriting what was typed is the correct
-    // and surprising behaviour, so the panel below says so in words.
+    // Overwriting what was typed is what picking a template means, so the
+    // picker says so in words.
     setTitle(template.title);
     setBody(template.body);
   }
@@ -1154,7 +940,7 @@ export function ComposeWizard({
      * and render it through `signBoardAttachments`. The other half of the
      * contract is still worth knowing: a notice is PUBLISHED, not delivered,
      * so a file on one is reached by opening the portal — there is no email to
-     * carry the bytes and no SMS to carry a link.
+     * carry the bytes.
      */
 
     /*
@@ -1220,18 +1006,10 @@ export function ComposeWizard({
     return {
       mode,
       channels,
-      /* The dropped SMS rung travels as its own field: smart mode ignores
-         `channels`, so the server cannot infer it from them. */
-      skip_sms: withoutSms,
       segments,
       priority,
       tag: tag || null,
-      dlt_template_id: chosenTemplate?.dlt_template_id ?? null,
-      // A common template (0638) is not a row of this school's, and
-      // `communications.template_id` points at `communication_templates`. Its
-      // registration travels as `dlt_template_id` above, which is what the
-      // send path reads.
-      template_id: chosenTemplate && !chosenTemplate.common ? templateId : null,
+      template_id: chosenTemplate ? templateId : null,
       title,
       body,
       attachments: files,
@@ -1265,9 +1043,9 @@ export function ComposeWizard({
        * This branch used to return straight after creating the row, which
        * made it the one door out of the composer that consulted no approval
        * policy at all: `messageNeedsApproval` lives on the send path, and
-       * this path never reaches it. A school with approval switched on for
-       * SMS/WhatsApp could put an unapproved campaign out simply by giving
-       * it a time, and be told "Scheduled" while it did.
+       * this path never reaches it. A school with approval switched on could
+       * put an unapproved campaign out simply by giving it a time, and be
+       * told "Scheduled" while it did.
        *
        * `composeCommunication` asks the question now, because it is the act
        * that writes the date. All that is left here is to say which of the
@@ -1325,17 +1103,14 @@ export function ComposeWizard({
   const readyButBlanks =
     canAdvance &&
     title.trim().length >= 3 &&
-    body.trim().length >= 3 &&
-    Boolean(!needsDlt || chosenTemplate?.dlt_template_id);
-  // A reworded registered SMS is refused by the operator, so it is held back
-  // the same way an unfilled blank is (0638).
-  const canSend = readyButBlanks && blanks.length === 0 && !reworded;
+    body.trim().length >= 3;
+  const canSend = readyButBlanks && blanks.length === 0;
   /*
    * A draft may keep its blanks — it is not a send, and the send path refuses
    * it until they are filled. A DATED draft is a send (the sweeper puts it out
    * on the minute with nobody pressing anything), so that one may not.
    */
-  const canSaveDraft = readyButBlanks && ((blanks.length === 0 && !reworded) || !sendAt);
+  const canSaveDraft = readyButBlanks && (blanks.length === 0 || !sendAt);
 
   /* ---------------------------------------------------------------------- */
 
@@ -1440,15 +1215,7 @@ export function ComposeWizard({
    * `.current` is exactly what React asks components not to do. `resolve`
    * runs from the click instead.
    */
-  type Fix =
-    | 'audience'
-    | 'channel'
-    | 'subject'
-    | 'body'
-    | 'template'
-    | 'drop-sms'
-    | 'blanks'
-    | 'reworded';
+  type Fix = 'audience' | 'channel' | 'subject' | 'body' | 'blanks';
 
   const blocker: { message: string; cta: string; fix: Fix } | null = !canSend
     ? groups.length === 0
@@ -1459,44 +1226,14 @@ export function ComposeWizard({
           ? { message: 'The message has no subject.', cta: 'Write one', fix: 'subject' }
           : body.trim().length < 3
             ? { message: 'The message has no words in it.', cta: 'Write it', fix: 'body' }
-            : readyButBlanks
-              ? blanks.length > 0
-                ? {
-                    message:
-                      blanks.length === 1
-                        ? 'The message still has 1 variable to replace.'
-                        : `The message still has ${blanks.length} variables to replace.`,
-                    cta: 'Replace variables',
-                    fix: 'blanks',
-                  }
-                : {
-                    message:
-                      'The words no longer match the approved template, so the SMS would be refused.',
-                    cta: 'Put the approved words back',
-                    fix: 'reworded',
-                  }
-              : /*
-               * The DLT wall, and the two different situations behind it.
-               *
-               * A school that HAS registered notices simply has not picked
-               * one, so the fix is to open the picker. A school with none at
-               * all cannot be sent to step three and told to try harder — the
-               * honest way out is to stop routing this message through SMS,
-               * which is a decision it is entitled to make and which costs it
-               * nothing but the parents who have no app and no email.
-               */
-              hasRegisteredTemplate
-              ? {
-                  message: 'Text messages carry only wording approved on the DLT portal.',
-                  cta: 'Pick a registered notice',
-                  fix: 'template',
-                }
-              : {
-                  message:
-                    'Nothing here is registered on the DLT portal, so no text can legally go out.',
-                  cta: 'Send without SMS',
-                  fix: 'drop-sms',
-                }
+            : {
+                message:
+                  blanks.length === 1
+                    ? 'The message still has 1 variable to replace.'
+                    : `The message still has ${blanks.length} variables to replace.`,
+                cta: 'Replace variables',
+                fix: 'blanks',
+              }
     : null;
 
   function resolve(fix: Fix) {
@@ -1515,33 +1252,10 @@ export function ComposeWizard({
       case 'body':
         goTo('compose-message', () => bodyRef.current?.focus());
         return;
-      case 'template':
-        // The picker lives with the message on page two.
-        setPage(2);
-        setTimeout(() => goTo('compose-template'), 50);
-        return;
       case 'blanks':
         setPreview(false);
         setFilling(true);
         return;
-      case 'reworded':
-        if (chosenTemplate) {
-          setTitle(chosenTemplate.title);
-          setBody(chosenTemplate.body);
-        }
-        goTo('compose-message', () => bodyRef.current?.focus());
-        return;
-      case 'drop-sms':
-        /*
-         * Stay in the cascade and take out one rung.
-         *
-         * This used to be `setMode('normal'); setChannels(['push','email'])`,
-         * which is a DIFFERENT campaign: normal mode broadcasts, so everybody
-         * with both a login and an address got an in-app copy AND an email —
-         * two messages each where the cascade sends one. A school escaping the
-         * DLT wall was quietly doubling its own post.
-         */
-        setDropSms(true);
     }
   }
 
@@ -1760,9 +1474,9 @@ export function ComposeWizard({
           The page numbered its own steps 1 and 2 — "Who gets this?" and
           "What does it say?" — and put this unnumbered block above both of
           them. So the first thing a clerk met, before choosing anybody or
-          writing a word, was a routing decision with a cascade diagram and
-          a DLT warning attached: the most technical part of the screen, in
-          the position that reads as "start here".
+          writing a word, was a routing decision with a cascade diagram
+          attached: the most technical part of the screen, in the position
+          that reads as "start here".
 
           Audience, then words, then how it travels. That is the order a
           person composing a message already thinks in, and it is the order
@@ -1797,9 +1511,9 @@ export function ComposeWizard({
 
                   Not converted to `StepCard` itself: that wraps its children
                   in padding, and this section holds full-bleed strips — the
-                  DLT notice and the WhatsApp warning both run edge to edge
-                  under a `border-t`. Borrowing the marker is the part worth
-                  having; borrowing the padding would break the strips. */}
+                  cascade and the ticks both run edge to edge under a
+                  `border-t`. Borrowing the marker is the part worth having;
+                  borrowing the padding would break the strips. */}
               <span className="flex items-center gap-2">
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wide tabular-nums uppercase ${TONES.route.pill}`}
@@ -1808,11 +1522,11 @@ export function ComposeWizard({
                 </span>
                 <span className="text-sm font-semibold">How does this reach them?</span>
               </span>
-              {/* Not "free ways first" — the card directly beneath says that,
+              {/* Not "the app first" — the card directly beneath says that,
                   and a hint that repeats the control under it is a line the
                   eye has to read twice to learn nothing. */}
               <span className="block text-xs text-muted-foreground">
-                Notification, email or text.
+                Notification, email or the notice board.
               </span>
             </span>
           </span>
@@ -1909,24 +1623,16 @@ export function ComposeWizard({
 
         {mode === 'smart' ? (
           /* ── What "let it decide" actually does ──────────────────────
-              The cascade was already drawn here, as three chips joined by
-              arrows and a trailing half-sentence. Numbered steps with the
-              price on each say the same thing without the reader having to
-              know that an arrow means "otherwise". */
+              The cascade was already drawn here, as chips joined by arrows
+              and a trailing half-sentence. Numbered steps say the same thing
+              without the reader having to know that an arrow means
+              "otherwise". */
           <div className="border-t border-border/60 bg-surface/40 px-4 py-3">
             <p className="eyebrow mb-2">Each person is tried in this order</p>
             <ol className="flex flex-wrap items-center gap-1.5">
               {SMART_CASCADE.map((entry, index) => {
                 const meta = channelMeta(entry);
                 const Icon = meta?.icon ?? MessageSquare;
-                const help = CHANNEL_HELP[entry];
-                /* A rung this send is not walking. Drawn, struck through,
-                   rather than removed: a sender who pressed "Send without
-                   SMS" — or whose audience holds no number a text could
-                   reach — has to be able to SEE that the cascade now stops at
-                   two, and a rung that silently vanished from a numbered list
-                   says nothing at all. */
-                const left = !carriers.includes(entry);
                 return (
                   <li key={entry} className="flex items-center gap-1.5">
                     {index > 0 && (
@@ -1934,11 +1640,7 @@ export function ComposeWizard({
                         →
                       </span>
                     )}
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-card border border-card-border bg-card py-1 pr-2 pl-1 text-xs font-medium shadow-[var(--card-shadow)] ${
-                        left ? 'line-through opacity-50' : ''
-                      }`}
-                    >
+                    <span className="inline-flex items-center gap-1.5 rounded-card border border-card-border bg-card py-1 pr-2.5 pl-1 text-xs font-medium shadow-[var(--card-shadow)]">
                       <span
                         className={`flex size-6 items-center justify-center rounded-md ${meta?.chip ?? ''}`}
                       >
@@ -1946,15 +1648,6 @@ export function ComposeWizard({
                       </span>
                       <span className="text-muted-foreground tabular-nums">{index + 1}.</span>
                       {meta?.label ?? entry}
-                      <span
-                        className={`rounded-full px-1.5 py-0.5 text-[0.625rem] font-semibold ${
-                          help.free
-                            ? 'bg-success-subtle text-success-strong'
-                            : 'bg-warning-subtle text-warning-foreground'
-                        }`}
-                      >
-                        {help.price}
-                      </span>
                     </span>
                   </li>
                 );
@@ -1963,27 +1656,6 @@ export function ComposeWizard({
             <p className="mt-2 text-xs leading-snug text-muted-foreground">
               Stops at the first one that reaches them.
             </p>
-            {/* Said out loud, and with the way back, because leaving SMS out
-                is the sender's own decision and the only other sign of it is
-                a struck-through chip. */}
-            {withoutSms && (
-              <p className="mt-1 flex flex-wrap items-center gap-2 text-xs leading-snug text-warning-foreground">
-                <span>
-                  {dropSms
-                    ? 'No text messages: this one goes by app and email only.'
-                    : 'No text messages: nobody on the To line has a number a text could reach.'}
-                </span>
-                {dropSms && (
-                  <button
-                    type="button"
-                    onClick={() => setDropSms(false)}
-                    className="font-semibold underline underline-offset-4"
-                  >
-                    Put SMS back
-                  </button>
-                )}
-              </p>
-            )}
           </div>
         ) : (
           /* ── The ticks ───────────────────────────────────────────────
@@ -1993,25 +1665,19 @@ export function ComposeWizard({
               button that draws its own box.
 
               The count under each name is the thing the tick is actually
-              about: ticking SMS for a group where every parent is on the app
-              is money spent for nothing, and now the screen says so before
-              the send rather than in the delivery report after it. */
+              about: ticking email for a group where nobody has an address
+              reaches nobody, and now the screen says so before the send
+              rather than in the delivery report after it. */
           <div className="border-t border-border/60 bg-surface/40 px-4 py-3">
             <p className="eyebrow mb-2">Tick every way this must go out</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {CHANNELS.map((channel) => {
-                const value = channel.value as CommunicationChannel;
+                const value = channel.value;
                 const on = channels.includes(value);
                 const help = CHANNEL_HELP[channel.value];
-                // WhatsApp has no reach column of its own: it rides on the
-                // mobile number, which is the honest figure available. The
-                // board has none either, and for a different reason — it
-                // reaches everybody who can open the portal, so there is no
-                // address to be missing.
-                const stat =
-                  channel.value === 'notice'
-                    ? null
-                    : reach[channel.value === 'whatsapp' ? 'sms' : channel.value];
+                // The board has no reach column: it reaches everybody who can
+                // open the portal, so there is no address to be missing.
+                const stat = channel.value === 'notice' ? null : reach[channel.value];
                 return (
                   <Tickable
                     key={channel.value}
@@ -2025,10 +1691,10 @@ export function ComposeWizard({
                          * `Mailbox.isNotice` and the phone's
                          * `Campaign.isNotice` both read "carries only
                          * notice", and 0589's folder rests on it: a campaign
-                         * that is also texted is a MESSAGE, because it cost
-                         * money and cannot be recalled. Letting the two be
-                         * ticked together would file a paid campaign on the
-                         * board — and the board itself is read off the
+                         * that is also sent is a MESSAGE, because it cannot
+                         * be recalled. Letting the two be ticked together
+                         * would file a sent campaign on the board — and the
+                         * board itself is read off the
                          * legacy `channel` column, which takes the first of
                          * the list, so whether the notice appeared at all
                          * would depend on tick order.
@@ -2055,18 +1721,9 @@ export function ComposeWizard({
                           <channel.icon className="size-3" aria-hidden />
                         </span>
                         <span className="text-sm font-medium">{channel.label}</span>
-                        <span
-                          className={`rounded-full px-1.5 py-0.5 text-[0.625rem] font-semibold ${
-                            help.free
-                              ? 'bg-success-subtle text-success-strong'
-                              : 'bg-warning-subtle text-warning-foreground'
-                          }`}
-                        >
-                          {help.price}
-                        </span>
                       </span>
                       <span className="mt-1 block text-[0.6875rem] leading-snug text-muted-foreground">
-                        {help.blurb}
+                        {help}
                       </span>
                       {reach.total > 0 && (
                         <span className="mt-0.5 block text-[0.6875rem] font-medium tabular-nums text-muted-foreground">
@@ -2083,22 +1740,12 @@ export function ComposeWizard({
             <p className="mt-2 text-xs leading-snug text-muted-foreground">
               Everyone gets it by every way you tick. Two ticks means a parent on both is
               written to twice. The notice board is on its own — a notice is
-              put up, not sent, so it cannot be combined with the three that
+              put up, not sent, so it cannot be combined with the two that
               are.
             </p>
           </div>
         )}
 
-        {/* The two warnings that belong to the route, said where the route is
-            chosen rather than a screen away from it. */}
-        {carriers.includes('whatsapp') && (
-          <p className="flex items-start gap-2 border-t border-border/60 bg-info-subtle px-3 py-2 text-xs text-info-strong">
-            <MessageCircle className="mt-px size-3.5 shrink-0" aria-hidden />
-            WhatsApp only carries an approved template on a broadcast — Meta allows free
-            text only within 24 hours of a parent writing first. Your platform administrator sets the template name on the
-            WhatsApp account.
-          </p>
-        )}
       </section>
         </>
       )}
@@ -2135,15 +1782,14 @@ export function ComposeWizard({
         step={3}
         icon={Pencil}
         title="What does it say?"
-        hint="Email keeps the formatting. Text does not."
+        hint="Email keeps the formatting. A notification is plain text."
         done={title.trim().length >= 3 && body.trim().length >= 3}
         tone={TONES.message}
         action={
           /* ── Start from something already written ────────────────────
-             The saved notices existed, and the composer offered them in
-             exactly one place: inside the SMS registration box, which only
-             appears when SMS is in play. A school with a Half-day Friday
-             template on file was retyping it to send an email. */
+             The saved notices are offered here, beside the words they
+             replace, so a school with a Half-day Friday template on file
+             does not retype it to send an email. */
           templates.length > 0 ? (
             <Popover>
               <PopoverTrigger asChild>
@@ -2178,17 +1824,6 @@ export function ComposeWizard({
                         <span className="min-w-0 flex-1 truncate text-sm font-medium">
                           {template.name}
                         </span>
-                        {template.common && (
-                          <Badge variant="outline" className="shrink-0">
-                            Common
-                          </Badge>
-                        )}
-                        {template.dlt_template_id && (
-                          <Badge variant="secondary" className="shrink-0 gap-1">
-                            <ShieldCheck className="size-3" aria-hidden />
-                            SMS-safe
-                          </Badge>
-                        )}
                       </span>
                       <span className="line-clamp-2 text-xs text-muted-foreground">
                         {template.body}
@@ -2196,69 +1831,11 @@ export function ComposeWizard({
                     </button>
                   ))}
                 </div>
-                <footer className="shrink-0 border-t border-border bg-surface/60 px-3 py-2">
-                  <p className="text-xs text-muted-foreground">
-                    Only a notice marked SMS-safe carries a DLT registration. That is what an
-                    Indian operator checks before it will deliver a text.
-                  </p>
-                </footer>
               </PopoverContent>
             </Popover>
           ) : undefined
         }
       >
-      {/* ── The registered wording ────────────────────────────────────
-          Here, with the words it replaces, rather than on page one: picking
-          a notice overwrites the subject and the message, so the sender
-          should see that happen. The picker shows each notice exactly as
-          the phone will before it is chosen. */}
-      {needsDlt && (
-        <div
-          id="compose-template"
-          className={`scroll-mt-4 rounded-lg border px-3 py-2.5 ${
-            chosenTemplate?.dlt_template_id
-              ? 'border-success/30 bg-success-subtle/40'
-              : 'border-warning/30 bg-warning-subtle'
-          }`}
-        >
-          <p
-            className={`flex items-start gap-2 text-xs ${
-              chosenTemplate?.dlt_template_id ? 'text-success-strong' : 'text-warning-foreground'
-            }`}
-          >
-            <ShieldCheck className="mt-px size-3.5 shrink-0" aria-hidden />
-            <span>
-              {chosenTemplate?.dlt_template_id
-                ? `Going out as the registered notice "${chosenTemplate.name}".`
-                : 'A text can only carry wording registered on the DLT portal.'}
-            </span>
-          </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <RegisteredNoticePicker
-              templates={templates}
-              chosen={chosenTemplate}
-              smsHeader={smsHeader ?? null}
-              onPick={(id) => {
-                applyTemplate(id);
-                setPreview(false);
-              }}
-            />
-            {!hasRegisteredTemplate && (
-              <button
-                type="button"
-                onClick={() => resolve('drop-sms')}
-                className="text-xs font-semibold underline underline-offset-4"
-              >
-                Leave SMS out
-              </button>
-            )}
-            <span className="text-[0.6875rem] text-muted-foreground">
-              Replaces the subject and message.
-            </span>
-          </div>
-        </div>
-      )}
-
       <div className="glass-well flex items-center gap-2 px-2.5">
         <label
           htmlFor="compose-subject"
@@ -2404,40 +1981,10 @@ export function ComposeWizard({
           onChange={(event) => attach(event.target.files)}
         />
 
-        {/* ── Reworded outside the blanks (0638) ─────────────────────────
-            The registration covers the words around the blanks, exactly.
-            Said where the words are, with the way back, because the send
-            would otherwise look fine and arrive nowhere. */}
-        {reworded && chosenTemplate && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-destructive/30 bg-destructive-subtle px-3 py-2.5">
-            <p className="flex min-w-0 flex-1 items-start gap-2 text-sm text-destructive">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>
-                <span className="font-semibold">
-                  The words no longer match “{chosenTemplate.name}”.
-                </span>{' '}
-                The SMS company only carries the approved wording, so this SMS will be refused.
-                Change only the {'{#var#}'} parts.
-              </span>
-            </p>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setTitle(chosenTemplate.title);
-                setBody(chosenTemplate.body);
-              }}
-            >
-              <Undo2 className="size-4" aria-hidden />
-              Put the approved words back
-            </Button>
-          </div>
-        )}
-
         {/* ── What the template left blank ──────────────────────────────
-            Said where the blanks are, with the button that fills them. A
-            registered SMS keeps its wording and lets each blank carry the
-            part that changes; sent as picked, every parent reads the braces.
-            The Send button stays off until this strip has gone. */}
+            Said where the blanks are, with the button that fills them. Sent
+            as picked, every parent reads the braces. The Send button stays
+            off until this strip has gone. */}
         {blanks.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-warning/30 bg-warning-subtle px-3 py-2.5">
             <p className="flex min-w-0 flex-1 items-start gap-2 text-sm text-warning-foreground">
@@ -2491,32 +2038,8 @@ export function ComposeWizard({
               className="min-h-[14rem] rounded-none border-0 text-base focus-visible:ring-0"
             />
 
-            {/* ── What it costs, where it is typed ──────────────────────
-                The SMS arithmetic used to live in the settings panel, two
-                sections away from the words that decide it. A sender who
-                pastes a paragraph and turns one text message into four
-                learns about it here, while the paragraph is still selected. */}
-            <div
-              className={`flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 px-3 py-1.5 text-xs transition-colors ${
-                carriers.includes('sms') && cost.parts > 1
-                  ? 'bg-warning-subtle text-warning-foreground'
-                  : 'bg-surface/50 text-muted-foreground'
-              }`}
-            >
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 bg-surface/50 px-3 py-1.5 text-xs text-muted-foreground">
               <span className="tabular-nums">{body.length}/2000 characters</span>
-              {carriers.includes('sms') && body.trim() !== '' && (
-                <span
-                  className={`tabular-nums ${cost.parts > 1 ? 'font-medium text-warning-strong' : ''}`}
-                >
-                  · {cost.parts} text message{cost.parts === 1 ? '' : 's'} per person
-                  {cost.unicode ? ' (a special character shortened each to 70 characters)' : ''}
-                </span>
-              )}
-              {reach.total > 0 && carriers.includes('sms') && cost.parts > 0 && (
-                <span className="tabular-nums">
-                  · about {cost.parts * reach.sms.reachable} in total
-                </span>
-              )}
             </div>
           </>
         )}
@@ -2618,8 +2141,8 @@ export function ComposeWizard({
 
               {uploadError && <p className="text-xs text-destructive">{uploadError}</p>}
               <p className="text-[0.6875rem] text-muted-foreground">
-                These are attached to the email. A text message cannot carry a file, so a
-                link is added to the words instead.
+                These are attached to the email. A notification carries a link to them
+                instead.
               </p>
             </div>
           )}
@@ -2643,8 +2166,9 @@ export function ComposeWizard({
       {/* ── The rail ─────────────────────────────────────────────────────
           Reach and Send, pinned. On a page the figures can sit BESIDE the
           words instead of under them, which is the whole reason this stopped
-          being a dialog: a school deciding whether to spend four hundred SMS
-          should not have to scroll away from the message to see the number. */}
+          being a dialog: a school checking who four hundred families will
+          hear from should not have to scroll away from the message to see the
+          number. */}
       {/* The rail now carries the reach, the send, the time and the filing, so
           on a short laptop it can be taller than the window — and a sticky
           block taller than its viewport hides its own bottom, which would put
@@ -3008,7 +2532,6 @@ export function ComposeWizard({
         reach={reach}
         carriers={carriers}
         mode={mode}
-        smsParts={cost.parts}
         title={title}
         body={body}
         files={files}
@@ -3099,7 +2622,6 @@ function FillBlanksForm({
   );
   const filled = values.filter(Boolean).length;
   const total = snapshot.blanks.length;
-  const hasDlt = snapshot.blanks.some((blank) => blank.kind === 'dlt');
 
   function choose(index: number, next: { detail: string; words: string }) {
     setChoices((current) => current.map((choice, i) => (i === index ? next : choice)));
@@ -3133,8 +2655,6 @@ function FillBlanksForm({
           which changes for every person it goes to, or type{' '}
           <span className="font-medium text-foreground">your own words</span>, which are the
           same for everyone.
-          {hasDlt &&
-            ` On a registered SMS, keep each variable to ${DLT_BLANK_MAX} characters or the operator will not match it.`}
         </DialogDescription>
       </DialogHeader>
 
@@ -3204,7 +2724,7 @@ function FillBlanksForm({
                 <Input
                   value={choice.words}
                   onChange={(event) => choose(index, { detail: '', words: event.target.value })}
-                  maxLength={blank.kind === 'dlt' ? DLT_BLANK_MAX : 200}
+                  maxLength={200}
                   placeholder="Type the words…"
                   aria-label={`Variable ${index + 1}: your own words`}
                   className="h-9 text-sm"
@@ -3240,8 +2760,8 @@ function FillBlanksForm({
  * Written as sentences, not as a settings dump. The person about to send has
  * already made every one of these decisions in a form; what they need now is
  * to be told what those decisions ADD UP TO, in the words they would use
- * themselves — "36 will get a free app notification, 3 will get a text
- * message" rather than "push: 36, sms: 3".
+ * themselves — "36 will get a free app notification, 3 will get an email"
+ * rather than "push: 36, email: 3".
  */
 function SendReview({
   open,
@@ -3252,7 +2772,6 @@ function SendReview({
   reach,
   carriers,
   mode,
-  smsParts,
   title,
   body,
   files,
@@ -3268,7 +2787,6 @@ function SendReview({
   reach: AudienceReach;
   carriers: CommunicationChannel[];
   mode: 'smart' | 'normal';
-  smsParts: number;
   title: string;
   body: string;
   files: { path: string; name: string; size: number; type: string }[];
@@ -3282,13 +2800,11 @@ function SendReview({
    *
    * Both figures come from `sendPlan`, which the composer's own "reaches N of
    * M" line also uses — the review window used to work the cascade out again
-   * here, with arithmetic that could promise "no text messages" for a send
-   * that bought five. See `sendPlan`.
+   * here, with arithmetic that miscounted anybody holding both. See
+   * `sendPlan`.
    */
   const { plan, willReach } = sendPlan(reach, carriers, mode);
   const posting = carriers.length > 0 && carriers.every((entry) => entry === 'notice');
-
-  const texts = plan.find((entry) => entry.label === 'text message');
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -3328,7 +2844,7 @@ function SendReview({
               <p className="mt-1 text-destructive">
                 {reach.total - willReach} of them will not receive it —{' '}
                 {reach.total - willReach === reach.unreachable
-                  ? 'there is no phone number, email address or app on file for them.'
+                  ? 'there is no email address or app on file for them.'
                   : 'the only channel on file for them is not one this message is going out on.'}
               </p>
             )}
@@ -3350,13 +2866,6 @@ function SendReview({
                   </li>
                 ))}
               </ul>
-            )}
-            {texts && texts.count > 0 && smsParts > 0 && (
-              <p className="mt-1.5 text-muted-foreground">
-                That is about{' '}
-                <strong className="text-foreground tabular-nums">{texts.count * smsParts}</strong>{' '}
-                text messages in total, at {smsParts} per person.
-              </p>
             )}
           </ReviewRow>
 
@@ -3396,11 +2905,10 @@ function SendReview({
                 {posting
                   ? // Published, not delivered: a file on a notice is reached by
                     // opening the portal, because there is no email to carry the
-                    // bytes and no text message to carry a link. (It used to say
-                    // the board could not show one at all, which was true until
-                    // 0608 returned the manifest.)
+                    // bytes. (It used to say the board could not show one at
+                    // all, which was true until 0608 returned the manifest.)
                     'On the board with the notice. Families open it from the portal.'
-                  : 'Sent with the email. People reached by text message get a link instead.'}
+                  : 'Sent with the email. People reached by notification get a link instead.'}
               </p>
             </ReviewRow>
           )}
@@ -3841,16 +3349,13 @@ function AudiencePicker({
  *
  * ── Why one preview was not enough ────────────────────────────────────────
  * Preview used to render the EMAIL, and only the email — the one channel
- * where bold survives. So the thing on screen was the best-looking of the
- * three, shown to a sender whose message is mostly going out as a text: the
- * asterisks around `**Sports Day**` are stripped before an SMS leaves, the
- * bullets become plain lines, and a push notification is cut to a couple of
- * lines by the operating system, not by us. None of that was visible until a
- * parent had already received it.
+ * where bold survives. A notification gets the markers stripped and is cut to
+ * a couple of lines by the operating system, not by us. None of that was
+ * visible until a parent had already received it.
  *
  * So there is a frame per channel, each drawn the way that channel is read —
- * an inbox row, a phone bubble, a lock-screen card — and only for the
- * channels this campaign is actually using.
+ * an inbox row, a lock-screen card — and only for the channels this campaign
+ * is actually using.
  */
 function MessagePreview({
   title,
@@ -3863,17 +3368,14 @@ function MessagePreview({
   carriers: CommunicationChannel[];
   files: { path: string; name: string; size: number; type: string }[];
 }) {
-  // WhatsApp reads as plain text like SMS does, and shares its frame; notice
-  // board postings are rendered by the portal from the same email markup.
-  const tabs = (['push', 'email', 'sms', 'whatsapp'] as const).filter((entry) =>
-    carriers.includes(entry),
-  );
+  // Notice board postings are rendered by the portal from the same email
+  // markup.
+  const tabs = (['push', 'email'] as const).filter((entry) => carriers.includes(entry));
   const [tab, setTab] = useState<CommunicationChannel>(tabs[0] ?? 'email');
   const active = tabs.includes(tab as (typeof tabs)[number]) ? tab : (tabs[0] ?? 'email');
 
   const plain = renderPlainText(body);
   const subject = title.trim() || 'No subject yet';
-  const cost = smsCost(plain);
 
   if (body.trim() === '') {
     return (
@@ -3953,23 +3455,6 @@ function MessagePreview({
         </div>
       )}
 
-      {(active === 'sms' || active === 'whatsapp') && (
-        <div className="mx-auto max-w-sm">
-          <div className="rounded-xl rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm whitespace-pre-wrap shadow-xs">
-            {plain}
-          </div>
-          <p className="mt-2 text-center text-xs text-muted-foreground tabular-nums">
-            {active === 'sms'
-              ? `${cost.parts} text message${cost.parts === 1 ? '' : 's'} · ${cost.characters} characters`
-              : 'Delivered against an approved WhatsApp template'}
-            {files.length > 0 ? ' · files become a link' : ''}
-          </p>
-          <p className="mt-1 text-center text-xs text-muted-foreground">
-            Bold, bullets and headings are stripped before this leaves.
-          </p>
-        </div>
-      )}
-
       {active === 'push' && (
         <div className="mx-auto max-w-sm">
           <div className="flex gap-2.5 rounded-xl border border-border bg-card p-3 shadow-xs">
@@ -3993,169 +3478,6 @@ function MessagePreview({
         </div>
       )}
     </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Registered notice picker                                                   */
-/* -------------------------------------------------------------------------- */
-
-/**
- * The DLT notices, each previewed the way a phone receives it.
- *
- * A dropdown of names asked the sender to choose wording they could not see;
- * picking one then overwrote whatever they had typed. Here the list sits
- * beside a live preview — hover or arrow through the names and the bubble
- * changes — and nothing is replaced until "Use this notice" is pressed.
- */
-function RegisteredNoticePicker({
-  templates,
-  chosen,
-  smsHeader,
-  onPick,
-}: {
-  templates: ComposerTemplate[];
-  chosen: ComposerTemplate | null;
-  smsHeader: string | null;
-  onPick: (id: string) => void;
-}) {
-  const registered = templates.filter((t) => t.dlt_template_id);
-  const [open, setOpen] = useState(false);
-  const [focusId, setFocusId] = useState<string | null>(null);
-  const shown =
-    registered.find((t) => t.id === focusId) ??
-    (chosen?.dlt_template_id ? chosen : null) ??
-    registered[0] ??
-    null;
-
-  const plain = shown ? renderPlainText(shown.body) : '';
-  const cost = smsCost(plain);
-  // Split on the blanks so they can be marked in the bubble.
-  const parts = plain.split(/(\{#[^{}#\n]{0,40}#\}|\{\{\s*[a-z_]+\s*\}\})/gi);
-
-  const groups = [
-    {
-      label: `Common templates${smsHeader ? ` · ${smsHeader}` : ''}`,
-      items: registered.filter((t) => t.common),
-    },
-    { label: 'Your school’s templates', items: registered.filter((t) => !t.common) },
-  ].filter((group) => group.items.length > 0);
-
-  return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (!next) setFocusId(null);
-      }}
-    >
-      <PopoverTrigger asChild>
-        <Button variant="outline" className="h-9 w-full justify-between bg-card text-sm font-normal sm:w-72">
-          <span className={`truncate ${chosen?.dlt_template_id ? '' : 'text-muted-foreground'}`}>
-            {chosen?.dlt_template_id ? chosen.name : 'Pick a registered notice…'}
-          </span>
-          <ChevronDown className="size-4 shrink-0 opacity-60" aria-hidden />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        className="w-[min(44rem,calc(100vw-2rem))] p-0"
-      >
-        {registered.length === 0 ? (
-          <p className="p-3 text-sm text-muted-foreground">
-            No notice carries a DLT id yet. Add one under Communication → Templates.
-          </p>
-        ) : (
-          <div className="grid max-h-[min(28rem,65dvh)] sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-            <div className="min-h-0 overflow-y-auto overscroll-contain border-b border-border p-1.5 sm:border-r sm:border-b-0">
-              {groups.map((group) => (
-                <div key={group.label} className="mb-2 last:mb-0">
-                  <p className="eyebrow px-2 py-1">{group.label}</p>
-                  {group.items.map((template) => {
-                    const on = shown?.id === template.id;
-                    return (
-                      <button
-                        key={template.id}
-                        type="button"
-                        onMouseEnter={() => setFocusId(template.id)}
-                        onFocus={() => setFocusId(template.id)}
-                        onClick={() => setFocusId(template.id)}
-                        onDoubleClick={() => {
-                          onPick(template.id);
-                          setOpen(false);
-                        }}
-                        className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors ${
-                          on ? 'bg-primary-subtle text-primary-subtle-foreground' : 'hover:bg-accent/40'
-                        }`}
-                      >
-                        <span className="min-w-0 flex-1 truncate">{template.name}</span>
-                        {chosen?.id === template.id && (
-                          <Check className="size-3.5 shrink-0" aria-hidden />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-
-            {shown && (
-              <div className="flex min-h-0 flex-col bg-surface/40">
-                <header className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
-                  <Eye className="size-4 text-muted-foreground" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                    {shown.name}
-                  </span>
-                  <Badge variant="secondary" className="shrink-0 gap-1">
-                    <ShieldCheck className="size-3" aria-hidden />
-                    DLT {shown.dlt_template_id}
-                  </Badge>
-                </header>
-                <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                  <p className="mb-1.5 text-xs text-muted-foreground">
-                    Subject: <span className="font-medium text-foreground">{shown.title}</span>
-                  </p>
-                  <div className="rounded-xl rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm whitespace-pre-wrap shadow-xs">
-                    {parts.map((part, index) =>
-                      index % 2 === 1 ? (
-                        <mark
-                          key={index}
-                          className="rounded bg-warning-subtle px-0.5 font-mono text-[0.8125rem] text-warning-strong"
-                        >
-                          {part}
-                        </mark>
-                      ) : (
-                        <span key={index}>{part}</span>
-                      ),
-                    )}
-                  </div>
-                  <p className="mt-2 text-xs text-muted-foreground tabular-nums">
-                    {cost.parts} text message{cost.parts === 1 ? '' : 's'} · {cost.characters}{' '}
-                    characters
-                    {parts.length > 1 &&
-                      ` · ${(parts.length - 1) / 2} variable${parts.length === 3 ? '' : 's'} to fill after picking`}
-                  </p>
-                </div>
-                <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-surface/60 px-3 py-2">
-                  <span className="mr-auto text-xs text-muted-foreground">
-                    Replaces the subject and message.
-                  </span>
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      onPick(shown.id);
-                      setOpen(false);
-                    }}
-                  >
-                    {chosen?.id === shown.id ? 'Use again' : 'Use this notice'}
-                  </Button>
-                </footer>
-              </div>
-            )}
-          </div>
-        )}
-      </PopoverContent>
-    </Popover>
   );
 }
 
@@ -4351,7 +3673,7 @@ function PickerRow({
 }
 
 /**
- * The three channel reaches this system can actually count.
+ * The channel reaches this system can actually count.
  *
  * The tones come from the channel table rather than from raw Tailwind colours,
  * so a chip here is the same pink/violet/amber the mailbox draws that channel
@@ -4360,7 +3682,6 @@ function PickerRow({
 const REACH_CARDS = [
   { key: 'push' as const, ...CHANNEL_META[0] },
   { key: 'email' as const, ...CHANNEL_META[1] },
-  { key: 'sms' as const, ...CHANNEL_META[2] },
 ];
 
 /**
@@ -4372,8 +3693,8 @@ const REACH_CARDS = [
  * sized for a 20rem rail and pinned beside whatever is being edited.
  *
  * `carriers` dims the channels this campaign will not use, so a school looking
- * at "16 reachable by SMS" on an email-only campaign is not misled into
- * thinking sixteen texts are about to go out.
+ * at "16 reachable by email" on an app-only campaign is not misled into
+ * thinking sixteen emails are about to go out.
  */
 function ReachPanel({
   reach,
@@ -4392,13 +3713,12 @@ function ReachPanel({
   error?: string | null;
 }) {
   // Reachable by SOMETHING. `unreachable` is the figure the server already
-  // worked out — nobody on file for any channel — so this is not three
-  // percentages added together, which would count everyone holding both an
-  // email and a number twice.
+  // worked out — nobody on file for any channel — so this is not
+  // percentages added together, which would count everyone holding both a
+  // login and an email twice.
   // Counted against the chosen route, not against every channel that exists:
-  // a campaign that no longer goes by SMS does not reach the parents who
-  // only have a phone number, and saying "100%" there is a lie the sender
-  // acts on.
+  // a campaign that goes by email alone does not reach the parents who only
+  // have the app, and saying "100%" there is a lie the sender acts on.
   // Through `sendPlan`, so this panel's percentage is the same arithmetic the
   // review window and the Send button use. `reachableBy` alone counts anybody
   // holding a LOGIN as reached, which smart mode does not — its app rung needs
@@ -4465,7 +3785,7 @@ function ReachPanel({
 
       <div className="space-y-4 p-4">
         {/* ── What the whole audience adds up to ─────────────────────────
-            The channel rows answer "how many by SMS"; this answers the one
+            The channel rows answer "how many by email"; this answers the one
             actually asked before a send — how many of the people just picked
             will hear about this at all. */}
         <div>
@@ -4500,7 +3820,7 @@ function ReachPanel({
                     task, somebody skipped because their only channel was left
                     out of the route is a decision made two inches away. */}
                 {missed === reach.unreachable
-                  ? `${missed} have no phone, email or app`
+                  ? `${missed} have no email or app`
                   : `${missed} are not on a channel this route uses`}
               </span>
             )}
@@ -4528,7 +3848,7 @@ function ReachPanel({
                   </span>
                 );
               })}
-              {mode === 'smart' && <Badge variant="info">Cheapest first</Badge>}
+              {mode === 'smart' && <Badge variant="info">App first</Badge>}
             </div>
           </div>
         )}

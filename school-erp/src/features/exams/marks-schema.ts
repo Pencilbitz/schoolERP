@@ -403,21 +403,20 @@ export const notifyResultsSchema = z.object({
    * How to tell them. At least one, because a send with no channel is a button
    * that reports success and does nothing.
    *
-   *   sms   — the number the school dials
    *   email — the address on the guardian record
    *   app   — the bell inside the parent portal, which costs nothing and is
    *           the only one that cannot be undelivered
    */
   channels: z
-    .array(z.enum(['sms', 'email', 'app']))
+    .array(z.enum(['email', 'app']))
     .min(1, 'Choose at least one way to send this')
-    .default(['sms', 'app']),
+    .default(['email', 'app']),
 
   /**
    * Whether the message carries the numbers or only the news.
    *
    * Off by default, and that default is a position rather than an oversight: a
-   * phone is not always the parent's, and an SMS is not a private channel. A
+   * phone is not always the parent's, and a message on it is not private. A
    * school that wants the marks in the message can say so, and 0140 records
    * which way each run went out so the choice is answerable later.
    */

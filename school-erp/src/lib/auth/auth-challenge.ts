@@ -4,14 +4,16 @@ import { randomUUID } from 'node:crypto';
 
 import {
   codeWentTo,
-  isSyntheticAddress,
   maskEmail,
-  maskPhone,
   parseIdentifier,
-  phoneLikePattern,
-  samePhone,
   type ParsedIdentifier,
 } from '@/lib/auth/identifier';
+import {
+  deliverableEmail,
+  findCodeAccounts,
+  supabaseRecipientLookup,
+  unmatchedHint,
+} from '@/lib/auth/code-recipient';
 import { passwordHold } from '@/lib/auth/issued-password';
 import {
   RESET_CODE_TTL_MINUTES,
@@ -25,15 +27,14 @@ import {
   unmatchableHash,
 } from '@/lib/auth/reset-code';
 import { candidateEmails } from '@/lib/auth/candidates';
-import { sendEmail, sendSms } from '@/lib/messaging/send';
+import { otpEmailAddress } from '@/features/accounts/schema';
+import { sendEmail } from '@/lib/messaging/send';
 import { createAdminClient } from '@/lib/supabase/server';
-import { selectAll } from '@/lib/supabase/select-all';
+import type { Database } from '@/types/database';
 import {
   AUTH_CODE_PURPOSE,
   authCodeEmailBody,
   authCodeEmailSubject,
-  authCodeSms,
-  authCodeTemplateKey,
   activationEmailBody,
   activationEmailSubject,
   type AuthCodePortal,
@@ -49,7 +50,7 @@ import {
  * has to live somewhere else or be written twice.
  *
  * Written twice is the thing to avoid. What is actually in here is not "send an
- * SMS" — it is the peppered hash, the five-attempt ceiling taken with a
+ * email" — it is the peppered hash, the five-attempt ceiling taken with a
  * compare-and-set so parallel guesses are not free, the three-per-quarter-hour
  * limit counted on the DESTINATION rather than the account, and the void
  * challenge that makes an identifier matching nobody indistinguishable from one
@@ -59,26 +60,38 @@ import {
  * What the callers keep is what differs — what a proved code BUYS. A password
  * reset gets a single-use ticket; a sign-in gets a session. That is a decision
  * about authority, and it belongs beside the code that grants it.
+ *
+ * -- Where a code goes (2026-12-18) ------------------------------------------
+ * Always to the email address on the person's own record, never by SMS, and
+ * whatever they typed to name themselves — see `@/lib/auth/code-recipient`.
  */
 
 export type ChallengePurpose = 'password_reset' | 'sign_in';
-export type ChallengeChannel = 'sms' | 'email';
+/** Every code is mailed. Rows written before 2026-12-18 may still say 'sms'. */
+export type ChallengeChannel = 'email';
 
 export interface OpenedChallenge {
   challengeId: string;
   channel: ChallengeChannel;
-  /** The destination, masked: enough to recognise, not enough to learn. */
+  /** The address it went to, masked: enough to recognise, not enough to learn. */
   hint: string;
   expiresInMinutes: number;
 }
 
 export interface ResolvedAccount {
   userId: string;
+  /** The login address — synthetic `.local` for most accounts. */
   email: string | null;
-  /** As stored, so the school's own formatting is what the gateway is given. */
   phone: string | null;
   isActive: boolean;
+  /** The real address on the record a code goes to, or null when there is none. */
+  deliverTo: string | null;
 }
+
+/** The refusal for a login whose record holds no address a code can go to. */
+export const NO_EMAIL_ON_RECORD =
+  "There's no email address on your record, so we can't send you a code. " +
+  'Ask your school office to reset your password.';
 
 export type OpenOutcome =
   /** A code is on its way — or the identifier matched nobody and it is not. */
@@ -116,19 +129,13 @@ export const WRONG_CODE = 'That code is incorrect or has expired.';
 type Resolution =
   | { kind: 'found'; account: ResolvedAccount }
   | { kind: 'none' }
-  /** Several people answer to this number. Refused rather than guessed. */
+  /** Several logins answer to this, none with an address a code can go to. */
+  | { kind: 'unreachable' }
+  /** Several people answer to this. Refused rather than guessed. */
   | { kind: 'ambiguous'; userIds: string[] };
 
 type Admin = ReturnType<typeof createAdminClient>;
 
-/**
- * The account an address belongs to.
- *
- * Matched with `ilike` and then re-checked exactly in JavaScript, because `_`
- * is a legal character in an address AND a single-character wildcard in a
- * Postgres pattern: `a_b@x.com` would otherwise match `axb@x.com` and hand
- * somebody a code for an account that is not theirs.
- */
 /**
  * On a school's subdomain, only that school's people count (2026-12-10).
  *
@@ -167,143 +174,46 @@ async function membersOfSchool(
   return new Set((data ?? []).map((row) => row.user_id as string));
 }
 
-async function accountByEmail(
+/**
+ * The login the typed identifier names, and the address a code for it goes to.
+ *
+ * Found the way password sign-in finds it — an address, a mobile number, or a
+ * username — by `findCodeAccounts`, then narrowed to the school the address
+ * names. A number belongs to the PERSON, not to a tenant, so with no school
+ * named the search is platform-wide and the answer must be unique.
+ *
+ * -- Several matches -----------------------------------------------------------
+ * A login whose record holds no address is set aside when another match has
+ * one: nothing could reach it anyway, and a code only ever goes to the matched
+ * login's own mailbox, so setting it aside opens nothing for anybody. What is
+ * left and is still more than one is refused, or offered as a choice of school,
+ * rather than guessed: 0316 mints one login per relation, so it is rare — a
+ * landline typed onto two guardians years ago — and choosing wrongly signs
+ * somebody into a login that is not the one they meant.
+ */
+async function resolveAccount(
   admin: Admin,
-  email: string,
+  identifier: ParsedIdentifier,
   hostSchoolId: string | null,
   portal: AuthCodePortal | null,
 ): Promise<Resolution> {
-  const { data } = await admin
-    .from('profiles')
-    .select('id, email, phone, is_active')
-    .ilike('email', email)
-    .limit(10);
+  let accounts = await findCodeAccounts(supabaseRecipientLookup(admin), identifier, hostSchoolId);
 
-  let matches = (data ?? []).filter((row) => row.email?.toLowerCase() === email);
   const inSchool = await membersOfSchool(
     admin,
-    matches.map((row) => row.id),
+    accounts.map((account) => account.userId),
     hostSchoolId,
     portal,
   );
-  if (inSchool) matches = matches.filter((row) => inSchool.has(row.id));
-  if (matches.length === 0) return { kind: 'none' };
-  if (matches.length > 1) return { kind: 'ambiguous', userIds: matches.map((row) => row.id) };
+  if (inSchool) accounts = accounts.filter((account) => inSchool.has(account.userId));
+  if (accounts.length === 0) return { kind: 'none' };
 
-  const row = matches[0];
-  return {
-    kind: 'found',
-    account: { userId: row.id, email: row.email, phone: row.phone, isActive: row.is_active },
-  };
-}
+  const reachable = accounts.filter((account) => account.deliverTo);
+  if (reachable.length === 0 && accounts.length > 1) return { kind: 'unreachable' };
 
-/**
- * The account a mobile number belongs to, across every school.
- *
- * -- Why the whole platform and not one school --------------------------------
- * A number belongs to the PERSON, not to a tenant, and somebody who has typed
- * it has not told us which school they mean — the sign-in screen stopped asking
- * for a school code for exactly this reason. So the search is global and the
- * answer must be unique.
- *
- * -- Why both tables ----------------------------------------------------------
- * A parent's number very often lives only on their `guardians` row, because
- * that is where the school typed it; the profile may carry nothing. Looking
- * only at profiles would leave the single largest group of users unable to get
- * a code at all.
- *
- * -- Why a LIKE superset -------------------------------------------------------
- * `samePhone` is exact equality of digit strings, so any row that could match
- * contains exactly those digits in that order with separators anywhere between.
- * `%9%8%7%` matches every one of those and some that cannot match; Postgres
- * narrows, `samePhone` decides. The alternative — reading every profile with a
- * phone — silently stops at PostgREST's 1,000-row maximum, which would fail for
- * whoever fell outside the first thousand rows and fail in a way nobody could
- * report. The technique is proved in `signIn`.
- *
- * -- Why more than one is a refusal -------------------------------------------
- * 0316 mints one login per relation, so one number is one login and a clash is
- * rare. When it happens — a landline typed onto two guardians years ago — there
- * is no honest way to choose, and choosing wrongly sends somebody a code that
- * opens a stranger's account.
- */
-async function accountByPhone(
-  admin: Admin,
-  digits: string,
-  hostSchoolId: string | null,
-  portal: AuthCodePortal | null,
-): Promise<Resolution> {
-  const pattern = phoneLikePattern(digits);
-
-  const [profiles, guardians] = await Promise.all([
-    selectAll<{ id: string; email: string | null; phone: string | null; is_active: boolean }>(
-      () =>
-        admin
-          .from('profiles')
-          .select('id, email, phone, is_active')
-          .not('phone', 'is', null)
-          .like('phone', pattern),
-      { orderBy: 'id', label: 'authCode.profilesByPhone' },
-    ),
-    selectAll<{ profile_id: string | null; phone: string | null }>(
-      () =>
-        admin
-          .from('guardians')
-          .select('profile_id, phone')
-          .not('profile_id', 'is', null)
-          .like('phone', pattern),
-      { orderBy: 'profile_id', label: 'authCode.guardiansByPhone' },
-    ),
-  ]);
-
-  const byGuardian = new Set(
-    guardians
-      .filter((guardian) => samePhone(guardian.phone, digits))
-      .map((guardian) => guardian.profile_id as string),
-  );
-
-  const found = new Map<string, ResolvedAccount>();
-
-  for (const profile of profiles) {
-    if (samePhone(profile.phone, digits) || byGuardian.has(profile.id)) {
-      found.set(profile.id, {
-        userId: profile.id,
-        email: profile.email,
-        phone: profile.phone,
-        isActive: profile.is_active,
-      });
-    }
-  }
-
-  // The ones whose number is only ever on a guardian row: they never appeared
-  // in the profile scan above, because their own `phone` column is empty.
-  const missing = Array.from(byGuardian).filter((id) => !found.has(id));
-  if (missing.length > 0) {
-    const { data: linked } = await admin
-      .from('profiles')
-      .select('id, email, phone, is_active')
-      .in('id', missing);
-
-    for (const profile of linked ?? []) {
-      found.set(profile.id, {
-        userId: profile.id,
-        email: profile.email,
-        phone: profile.phone,
-        isActive: profile.is_active,
-      });
-    }
-  }
-
-  const inSchool = await membersOfSchool(admin, Array.from(found.keys()), hostSchoolId, portal);
-  if (inSchool) {
-    for (const id of Array.from(found.keys())) {
-      if (!inSchool.has(id)) found.delete(id);
-    }
-  }
-
-  if (found.size === 0) return { kind: 'none' };
-  if (found.size > 1) return { kind: 'ambiguous', userIds: Array.from(found.keys()) };
-  return { kind: 'found', account: Array.from(found.values())[0] };
+  const pool = reachable.length > 0 ? reachable : accounts;
+  if (pool.length > 1) return { kind: 'ambiguous', userIds: pool.map((account) => account.userId) };
+  return { kind: 'found', account: pool[0] };
 }
 
 /**
@@ -378,7 +288,7 @@ export function parseSchoolChoice(
 }
 
 /**
- * Which school's gateway carries the message.
+ * Which school the message goes out from.
  *
  * The school in the ADDRESS wins when the person belongs to it, because that is
  * the school they were looking at when they asked; otherwise their oldest
@@ -424,12 +334,12 @@ async function schoolForUser(
 }
 
 /**
- * Which approved OTP template this membership is sent under.
+ * Which side of the school this membership is: the Parent Portal for a parent,
+ * the Staff Portal for admin and staff. It names the chooser's options and who
+ * the message log says a code was for.
  *
- * A parent's membership is the Parent Portal; admin and staff are the Staff
- * Portal. Read off the membership in the school the code is for, not off the
- * profile, because one person can be a teacher in one school and a parent in
- * another — and the message should name the door they are standing at.
+ * Read off the membership in the school the code is for, not off the profile,
+ * because one person can be a teacher in one school and a parent in another.
  */
 function portalFor(coarseRole: string | null | undefined): AuthCodePortal {
   return coarseRole === 'parent' ? 'parent' : 'staff';
@@ -452,24 +362,23 @@ async function portalForMember(
 }
 
 /**
- * The OTP the school sent a login it has just created, if it is still usable —
- * found for the place the person says they received it (2026-12-05).
+ * The OTP the school sent a login it has just created, if it is still usable
+ * (2026-12-05).
  *
  * Only for a login still waiting for its first password (`passwordHold` is
  * 'first'): once its owner has chosen one, the school's code is an ordinary
- * reset code and stays out of the sign-in screen. Matched on the destination
- * that was typed — the last ten digits of a number, because the stored one and
- * the typed one disagree about `+91` as often as not — so "Resend" goes back to
- * the same place. A code whose five guesses are spent is passed over, and the
- * caller sends a fresh sign-in code instead.
+ * reset code and stays out of the sign-in screen. Matched on the address a
+ * code for this login goes to now — `sendSetPasswordCode` mails the school's
+ * code to that same address on the record — so "Resend" goes back to the same
+ * place. A code whose five guesses are spent is passed over, and the caller
+ * sends a fresh sign-in code instead.
  */
 async function liveSchoolCode(
   admin: Admin,
   userId: string,
-  identifier: ParsedIdentifier,
+  deliverTo: string,
   now: Date,
-): Promise<{ id: string; channel: ChallengeChannel } | null> {
-  if (identifier.kind === 'unknown') return null;
+): Promise<{ id: string } | null> {
   if ((await passwordHold(userId)) !== 'first') return null;
 
   const { data } = await admin
@@ -482,11 +391,12 @@ async function liveSchoolCode(
     .order('created_at', { ascending: false })
     .limit(5);
 
+  const sentTo: ParsedIdentifier = { kind: 'email', value: deliverTo };
   const match = (data ?? []).find(
-    (row) => row.attempts < RESET_MAX_ATTEMPTS && codeWentTo(row, identifier),
+    (row) => row.attempts < RESET_MAX_ATTEMPTS && codeWentTo(row, sentTo),
   );
 
-  return match ? { id: match.id, channel: match.channel as ChallengeChannel } : null;
+  return match ? { id: match.id } : null;
 }
 
 /**
@@ -523,15 +433,11 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * Put one code on the wire, on whichever channel it was asked for.
+ * Mail one code to the address on the person's record.
  *
  * `secret: true` is the important argument: without it the body — which IS the
  * code — lands in `message_log.preview`, where every member of the school with
  * the communication module can read it. See the note on `Target.secret`.
- *
- * `authKey` rather than `key`: these are the messages somebody locked out
- * receives, so they must not depend on the school having completed a DLT
- * registration of its own. 0492 has the reasoning.
  *
  * -- Why this one sends inline, against SCALE-PLAN rule 2 --------------------
  * Every other sender in this product queues: `enqueue` writes the row, the
@@ -573,7 +479,6 @@ async function deliverCode(
     userId: string | null;
   },
   purpose: ChallengePurpose,
-  channel: ChallengeChannel,
   destination: string,
   code: string,
 ): Promise<{ status: 'sent' | 'failed' | 'skipped'; detail: string }> {
@@ -585,18 +490,6 @@ async function deliverCode(
     // serves students, so it names no kind rather than guess the wrong one.
     recipientKind: school.portal === 'parent' ? ('guardian' as const) : null,
   };
-
-  if (channel === 'sms') {
-    // The same words for a sign-in and a reset: the approved templates are
-    // per PORTAL, and there is no reset template. See `otp-template.ts`.
-    const outcome = await sendSms(
-      target,
-      destination,
-      authCodeSms(school.portal, code, school.schoolName),
-      { authKey: authCodeTemplateKey(school.portal) },
-    );
-    return { status: outcome.status, detail: outcome.detail };
-  }
 
   const body = authCodeEmailBody(purpose, code, school.schoolName, RESET_CODE_TTL_MINUTES);
   const outcome = await sendEmail(
@@ -614,19 +507,26 @@ async function deliverCode(
 /* -------------------------------------------------------------------------- */
 
 /**
- * Resolve an identifier, mint a code, store it hashed, and send it.
+ * Resolve an identifier, mint a code, store it hashed, and mail it to the
+ * address on that person's record.
  *
  * Every refusal this can produce is a sentence somebody can act on, EXCEPT the
  * one it deliberately never produces: whether the identifier matched an
  * account. An unknown one gets a challenge row with `user_id` null, a real
- * challenge id, and a screen identical to the real thing — so neither of these
+ * challenge id, and a screen identical to the real thing — down to a masked
+ * address in the shape a real one has (`unmatchedHint`) — so neither of these
  * pages can be used to test ten thousand mobile numbers for which of them
  * belong to a family at a school.
  *
+ * Two refusals do say that a login exists, and are given anyway because the
+ * person reading them is owed a way forward: a deactivated login, and one whose
+ * record holds no email address (2026-12-18: there is nowhere else a code can
+ * go, so the answer is the school office).
+ *
  * Delivery failures ARE reported, which is a considered exception rather than
- * an oversight: a school whose SMS gateway is switched off otherwise leaves
- * somebody at a code box that will never accept anything, with no error
- * anywhere that an administrator could act on.
+ * an oversight: a school whose mail is not working otherwise leaves somebody
+ * at a code box that will never accept anything, with no error anywhere that an
+ * administrator could act on.
  */
 export async function openAuthChallenge(options: {
   purpose: ChallengePurpose;
@@ -652,49 +552,27 @@ export async function openAuthChallenge(options: {
   const hostPortal = hostSchoolId ? (options.hostPortal ?? null) : null;
   const identifier = parseIdentifier(rawIdentifier);
 
-  /*
-   * An employee id is not a destination.
-   *
-   * It identifies somebody perfectly well — it is what they sign in with — and
-   * no carrier or mail server has ever heard of it, so there is nowhere to send
-   * a code. Saying so beats a screen that appears to send one: the person is
-   * holding the only thing they know, and the useful answer is which OTHER
-   * thing to type.
-   */
-  if (identifier.kind === 'unknown') {
+  if (!identifier.value) {
     return {
       status: 'refused',
       field: 'identifier',
-      error:
-        'Enter the email address or mobile number on your account. ' +
-        'A username or employee ID cannot receive a code.',
-    };
-  }
-
-  if (identifier.kind === 'email' && isSyntheticAddress(identifier.value)) {
-    return {
-      status: 'refused',
-      field: 'identifier',
-      error:
-        'That address was created by the school and cannot receive mail. ' +
-        'Enter the mobile number on your account instead.',
+      error: 'Enter your mobile number, email or username.',
     };
   }
 
   const admin = createAdminClient();
   const now = new Date();
-  const channel: ChallengeChannel = identifier.kind === 'phone' ? 'sms' : 'email';
-  const hint =
-    identifier.kind === 'email' ? maskEmail(identifier.value) : maskPhone(identifier.value);
+  const channel: ChallengeChannel = 'email';
 
   /*
    * The rate limit, before anything is looked up.
    *
-   * Keyed on the DESTINATION rather than the account, and counted before the
+   * Keyed on what was TYPED rather than on the account, and counted before the
    * account is resolved, so it costs the same and behaves the same whether or
    * not anybody is there. Keying it on the account would leave the case it most
-   * needs to stop wide open: somebody aiming at a stranger's mobile number to
-   * make it ring all afternoon does not need that account to exist.
+   * needs to stop wide open: somebody aiming at a stranger's number or address
+   * to fill their inbox all afternoon does not need that account to exist. The
+   * address a code actually goes to is counted too, further down.
    *
    * Counted across BOTH purposes (0493) — alternating between the two screens
    * must not buy a second allowance.
@@ -710,15 +588,12 @@ export async function openAuthChallenge(options: {
       status: 'refused',
       error:
         'Too many codes have been requested for that ' +
-        (identifier.kind === 'phone' ? 'number' : 'address') +
+        (identifier.kind === 'phone' ? 'number' : identifier.kind === 'email' ? 'address' : 'username') +
         ' just now. Wait fifteen minutes and try again.',
     };
   }
 
-  const resolution =
-    identifier.kind === 'email'
-      ? await accountByEmail(admin, identifier.value, hostSchoolId, hostPortal)
-      : await accountByPhone(admin, identifier.value, hostSchoolId, hostPortal);
+  const resolution = await resolveAccount(admin, identifier, hostSchoolId, hostPortal);
 
   /*
    * Nobody there: a VOID challenge, and a screen that cannot be told apart.
@@ -753,10 +628,14 @@ export async function openAuthChallenge(options: {
       challenge: {
         challengeId: voidId,
         channel,
-        hint,
+        hint: unmatchedHint(identifier),
         expiresInMinutes: RESET_CODE_TTL_MINUTES,
       },
     };
+  }
+
+  if (resolution.kind === 'unreachable') {
+    return { status: 'refused', error: NO_EMAIL_ON_RECORD };
   }
 
   /*
@@ -805,8 +684,10 @@ export async function openAuthChallenge(options: {
       error:
         identifier.kind === 'phone'
           ? 'That mobile number is on more than one account, so there is no way to tell ' +
-            'which you mean. Use the email address on the account, or ask the school office.'
-          : 'That address is on more than one account. Ask the school office for help.',
+            'which you mean. Use your username instead, or ask the school office.'
+          : identifier.kind === 'email'
+            ? 'That address is on more than one account. Use your username instead, or ask the school office.'
+            : 'That username is on more than one account. Ask the school office for help.',
     };
   }
 
@@ -822,15 +703,20 @@ export async function openAuthChallenge(options: {
   const school = await schoolForUser(admin, account.userId, hostSchoolId, hostPortal);
   if (!school) return { status: 'no-school', account };
 
+  const deliverTo = account.deliverTo;
+  if (!deliverTo) return { status: 'refused', error: NO_EMAIL_ON_RECORD };
+  const hint = maskEmail(deliverTo);
+
   /*
    * A login the school has just created already holds a code (2026-12-05).
    *
-   * `sendSetPasswordCode` texted it when the account was made, in the same
-   * words a sign-in code uses, so to the parent it is simply "the OTP". The
-   * app's sign-in screen takes it: asked for a code, it answers with the
-   * school's challenge instead of sending a second SMS, and `../verify` turns
-   * it into a session that is held on "Set your password" until one is chosen
-   * — see `mobileSignInWithCode`. No separate activation screen is needed.
+   * `sendSetPasswordCode` mailed it when the account was made, to the same
+   * address on the record a code goes to now, so to the person it is simply
+   * "the OTP". The app's sign-in screen takes it: asked for a code, it answers
+   * with the school's challenge instead of sending a second one, and
+   * `../verify` turns it into a session that is held on "Set your password"
+   * until one is chosen — see `mobileSignInWithCode`. No separate activation
+   * screen is needed.
    *
    * The answer looks exactly like a fresh send, on purpose: same hint, same
    * minutes (the code's life is topped up to a full window, which also makes
@@ -840,7 +726,7 @@ export async function openAuthChallenge(options: {
    * there to keep quiet.
    */
   if (purpose === 'sign_in' && options.reuseSchoolCode) {
-    const reused = await liveSchoolCode(admin, account.userId, identifier, now);
+    const reused = await liveSchoolCode(admin, account.userId, deliverTo, now);
 
     if (reused) {
       const { error: ledgerError } = await admin.from('password_reset_challenges').insert({
@@ -865,7 +751,7 @@ export async function openAuthChallenge(options: {
         status: 'sent',
         challenge: {
           challengeId: reused.id,
-          channel: reused.channel,
+          channel,
           hint,
           expiresInMinutes: RESET_CODE_TTL_MINUTES,
         },
@@ -874,10 +760,35 @@ export async function openAuthChallenge(options: {
   }
 
   /*
+   * The mailbox has a limit of its own.
+   *
+   * One address can be named by several identifiers — a number, a username,
+   * the address itself — and the limit above counts each of them separately.
+   * Counted again on where the code actually goes, so naming the same person
+   * three ways does not buy three times the mail.
+   */
+  if (deliverTo !== identifier.value) {
+    const { count: mailed } = await admin
+      .from('password_reset_challenges')
+      .select('id', { count: 'exact', head: true })
+      .eq('destination', deliverTo)
+      .gte('created_at', resetWindowStart(now).toISOString());
+
+    if ((mailed ?? 0) >= RESET_MAX_REQUESTS_PER_WINDOW) {
+      return {
+        status: 'refused',
+        error:
+          'Too many codes have been sent to the email address on your record just now. ' +
+          'Wait fifteen minutes and try again.',
+      };
+    }
+  }
+
+  /*
    * Everything this person has outstanding for THIS purpose stops working now.
    *
    * Asking for a new code is how somebody says the last one did not arrive, and
-   * leaving the old one live means a code read off a phone twenty minutes ago
+   * leaving the old one live means a code read off a screen twenty minutes ago
    * still opens the account. Expiring rather than deleting keeps the attempt
    * counted against the rate limit, which is the half that matters.
    *
@@ -901,28 +812,47 @@ export async function openAuthChallenge(options: {
   const challengeId = randomUUID();
   const code = mintResetCode();
 
-  const { error: insertError } = await admin.from('password_reset_challenges').insert({
-    id: challengeId,
-    user_id: account.userId,
-    school_id: school.id,
-    purpose,
-    channel,
-    // What was typed is where it goes. A number matched EITHER the profile or a
-    // guardian row, and in the second case the profile's own column is empty,
-    // so there is no stored number to prefer. It is also what the rate limit
-    // counted, which has to be the same string or the count is on another key.
-    destination: identifier.value,
-    code_hash: hashResetSecret(challengeId, code),
-    expires_at: resetExpiryFrom(now).toISOString(),
-  });
+  /*
+   * The challenge is filed under the address it goes to, which is where a
+   * resend goes and what the mailbox limit counts. When that is not what was
+   * typed, a ledger row is filed under what was typed as well — the same row
+   * the void branch writes — so the first limit counts this request exactly as
+   * it counts one that matched nobody. Without it the limit would bite only for
+   * strangers, and three presses would tell the two apart.
+   */
+  const rows: Database['public']['Tables']['password_reset_challenges']['Insert'][] = [
+    {
+      id: challengeId,
+      user_id: account.userId,
+      school_id: school.id,
+      purpose,
+      channel,
+      destination: deliverTo,
+      code_hash: hashResetSecret(challengeId, code),
+      expires_at: resetExpiryFrom(now).toISOString(),
+    },
+  ];
+  if (deliverTo !== identifier.value) {
+    rows.push({
+      id: randomUUID(),
+      user_id: null,
+      school_id: null,
+      purpose,
+      channel,
+      destination: identifier.value,
+      code_hash: unmatchableHash(),
+      expires_at: resetExpiryFrom(now).toISOString(),
+    });
+  }
+
+  const { error: insertError } = await admin.from('password_reset_challenges').insert(rows);
 
   if (insertError) return { status: 'refused', error: 'That could not be sent. Please try again.' };
 
   const outcome = await deliverCode(
     { schoolId: school.id, schoolName: school.name, portal: school.portal, userId: account.userId },
     purpose,
-    channel,
-    identifier.value,
+    deliverTo,
     code,
   );
 
@@ -930,9 +860,9 @@ export async function openAuthChallenge(options: {
    * A failed send keeps its row on purpose.
    *
    * Deleting it would take the attempt back out of the rate-limit count, and a
-   * gateway that refuses every message would then be an unlimited number of
-   * gateway calls — each of which may still be billed. The row is dead weight
-   * until its code's lifetime runs out, and then expires.
+   * mail service that refuses every message would then be an unlimited number
+   * of provider calls — each of which may still be billed. The row is dead
+   * weight until its code's lifetime runs out, and then expires.
    */
   if (outcome.status !== 'sent') return { status: 'refused', error: outcome.detail };
 
@@ -1052,6 +982,17 @@ export async function resendAuthCode(
   if (!school) return { ok: false, error: 'That code can no longer be sent. Start again.' };
 
   /*
+   * Where it goes is read off the record again, by the rule the first send
+   * used, so a code opened before 2026-12-18 — filed under the number it was
+   * texted to — goes by email now like every other. The address it was filed
+   * under is the fallback for a record that has since lost its own.
+   */
+  const to =
+    (await deliverableEmail(supabaseRecipientLookup(admin), challenge.user_id)) ??
+    otpEmailAddress(challenge.destination);
+  if (!to) return { ok: false, error: NO_EMAIL_ON_RECORD };
+
+  /*
    * A new code on the same row, and the attempt counter back to zero.
    *
    * Reusing the row rather than minting another keeps the id the screen is
@@ -1074,6 +1015,8 @@ export async function resendAuthCode(
       verified_at: null,
       ticket_hash: null,
       expires_at: resetExpiryFrom(now).toISOString(),
+      channel: 'email',
+      destination: to,
     })
     .eq('id', challenge.id);
 
@@ -1084,8 +1027,7 @@ export async function resendAuthCode(
   const outcome = await deliverCode(
     { schoolId: school.id, schoolName: school.name, portal, userId: challenge.user_id },
     purpose,
-    challenge.channel as ChallengeChannel,
-    challenge.destination,
+    to,
     code,
   );
 
@@ -1098,15 +1040,14 @@ export async function resendAuthCode(
 /* -------------------------------------------------------------------------- */
 
 /**
- * Text a set-password code to an account the school has just created, or to one
- * whose owner needs a new password (2026-12-02).
+ * Email a set-password code to an account the school has just created, or to one
+ * whose owner needs a new password (2026-12-02; email only since 2026-12-18).
  *
- * -- Why this replaced texting a password ---------------------------------------
- * Account creation used to mint a password and text it, and no approved DLT
- * template carries a password, so the gateway refused every one of those. What
- * IS approved is the OTP wording. So the school sends a code instead; the person
- * opens `/activate`, types the mobile number it reached and the code, and
- * chooses their own password. Nobody at the school ever sees it.
+ * The person opens `/activate` from the email, types the address it reached (or
+ * their username) and the code, and chooses their own password. Nobody at the
+ * school ever sees it. A person with no real address cannot be sent one: the
+ * desks refuse OTP mode for them before any login is created or changed (see
+ * `otpEmailAddress`), and this answers `skipped` if one slips through.
  *
  * -- What it is, underneath ------------------------------------------------------
  * A `password_reset` challenge, opened for a KNOWN account rather than one found
@@ -1116,7 +1057,7 @@ export async function resendAuthCode(
  * screen and the same `completePasswordReset` spend it.
  *
  * Never throws, like every sender: account creation has already happened, and
- * a gateway being down must not undo it. The outcome is reported per person.
+ * a mail server being down must not undo it. The outcome is reported per person.
  */
 export interface SetPasswordDelivery {
   status: 'sent' | 'failed' | 'skipped';
@@ -1127,76 +1068,36 @@ export async function sendSetPasswordCode(options: {
   userId: string;
   schoolId: string;
   schoolName: string;
-  portal: AuthCodePortal;
-  /** Texted when it is a usable number. */
-  phone: string | null;
   /** Mailed when it is a real address — a synthetic `.local` one is skipped. */
   email: string | null;
-  /** Which channels the administrator asked for. */
-  channels: { sms: boolean; email: boolean };
-  /** The absolute `/activate` address, for the email. The SMS template has no room for it. */
+  /** The absolute `/activate` address, for the email. */
   activateUrl: string;
-}): Promise<{ sms: SetPasswordDelivery; email: SetPasswordDelivery }> {
-  const phone = options.phone ? parseIdentifier(options.phone) : null;
-  const email = options.email ? parseIdentifier(options.email) : null;
-
-  const usablePhone = phone?.kind === 'phone' ? phone.value : null;
-  const usableEmail =
-    email?.kind === 'email' && !isSyntheticAddress(email.value) ? email.value : null;
-
-  const notAsked: SetPasswordDelivery = { status: 'skipped', detail: 'Not selected.' };
-  const result = {
-    sms: options.channels.sms
-      ? usablePhone
-        ? null
-        : ({ status: 'skipped', detail: 'No usable mobile number on file.' } as SetPasswordDelivery)
-      : notAsked,
-    email: options.channels.email
-      ? usableEmail
-        ? null
-        : ({ status: 'skipped', detail: 'No email address on file.' } as SetPasswordDelivery)
-      : notAsked,
-  };
-
-  const targets: { channel: ChallengeChannel; destination: string }[] = [];
-  if (result.sms === null && usablePhone) targets.push({ channel: 'sms', destination: usablePhone });
-  if (result.email === null && usableEmail) targets.push({ channel: 'email', destination: usableEmail });
-
-  if (targets.length === 0) {
-    return { sms: result.sms ?? notAsked, email: result.email ?? notAsked };
-  }
+}): Promise<SetPasswordDelivery> {
+  const destination = otpEmailAddress(options.email);
+  if (!destination) return { status: 'skipped', detail: 'No email address on file.' };
 
   const admin = createAdminClient();
   const now = new Date();
 
   /*
-   * The limit is checked BEFORE the last code is retired. Checked inside the
-   * send loop, as it first was, a refused resend still expired the code the
-   * person already held, leaving them with none at all (seen 2026-12-02).
+   * The limit is checked BEFORE the last code is retired. Checked after, as it
+   * first was, a refused resend still expired the code the person already held,
+   * leaving them with none at all (seen 2026-12-02).
    *
    * The same limit a stranger at the forgot-password screen is held to, on the
    * same key: three codes to one destination per quarter hour.
    */
-  const allowed: typeof targets = [];
-  for (const target of targets) {
-    const { count } = await admin
-      .from('password_reset_challenges')
-      .select('id', { count: 'exact', head: true })
-      .eq('destination', target.destination)
-      .gte('created_at', resetWindowStart(now).toISOString());
+  const { count } = await admin
+    .from('password_reset_challenges')
+    .select('id', { count: 'exact', head: true })
+    .eq('destination', destination)
+    .gte('created_at', resetWindowStart(now).toISOString());
 
-    if ((count ?? 0) >= RESET_MAX_REQUESTS_PER_WINDOW) {
-      result[target.channel === 'sms' ? 'sms' : 'email'] = {
-        status: 'failed',
-        detail: 'Three codes have already gone here in the last 15 minutes. Try again later.',
-      };
-    } else {
-      allowed.push(target);
-    }
-  }
-
-  if (allowed.length === 0) {
-    return { sms: result.sms ?? notAsked, email: result.email ?? notAsked };
+  if ((count ?? 0) >= RESET_MAX_REQUESTS_PER_WINDOW) {
+    return {
+      status: 'failed',
+      detail: 'Three codes have already gone here in the last 15 minutes. Try again later.',
+    };
   }
 
   // A new code retires the last one, as on the forgot-password screen.
@@ -1208,82 +1109,44 @@ export async function sendSetPasswordCode(options: {
     .is('consumed_at', null)
     .gt('expires_at', now.toISOString());
 
-  /*
-   * ONE code, sent everywhere the person can be reached, so "use the code from
-   * the SMS or the email, whichever you see first" is true. Each destination
-   * gets its own challenge row, because the row is what the person names it by
-   * on `/activate` — and spending either retires the other (see
-   * `completePasswordReset`).
-   */
   const code = mintResetCode();
+  const challengeId = randomUUID();
+  const { error } = await admin.from('password_reset_challenges').insert({
+    id: challengeId,
+    user_id: options.userId,
+    school_id: options.schoolId,
+    purpose: 'password_reset',
+    channel: 'email',
+    destination,
+    code_hash: hashResetSecret(challengeId, code),
+    expires_at: resetExpiryFrom(now).toISOString(),
+  });
 
-  for (const target of allowed) {
-    const challengeId = randomUUID();
-    const { error } = await admin.from('password_reset_challenges').insert({
-      id: challengeId,
-      user_id: options.userId,
-      school_id: options.schoolId,
-      purpose: 'password_reset',
-      channel: target.channel,
-      destination: target.destination,
-      code_hash: hashResetSecret(challengeId, code),
-      expires_at: resetExpiryFrom(now).toISOString(),
-    });
+  if (error) return { status: 'failed', detail: 'The OTP could not be prepared. Try again.' };
 
-    if (error) {
-      result[target.channel === 'sms' ? 'sms' : 'email'] = {
-        status: 'failed',
-        detail: 'The OTP could not be prepared. Try again.',
-      };
-      continue;
-    }
+  const body = activationEmailBody(
+    code,
+    options.schoolName,
+    destination,
+    options.activateUrl,
+    RESET_CODE_TTL_MINUTES,
+  );
+  const outcome = await sendEmail(
+    {
+      schoolId: options.schoolId,
+      purpose: AUTH_CODE_PURPOSE.password_reset,
+      secret: true,
+      recipientProfileId: options.userId,
+    },
+    destination,
+    activationEmailSubject(code, options.schoolName),
+    `<pre style="font-family:inherit;white-space:pre-wrap">${escapeHtml(body)}</pre>`,
+    body,
+  );
 
-    if (target.channel === 'sms') {
-      const outcome = await deliverCode(
-        {
-          schoolId: options.schoolId,
-          schoolName: options.schoolName,
-          portal: options.portal,
-          userId: options.userId,
-        },
-        'password_reset',
-        'sms',
-        target.destination,
-        code,
-      );
-      result.sms =
-        outcome.status === 'sent'
-          ? { status: 'sent', detail: `OTP sent. It works for ${RESET_CODE_TTL_MINUTES} minutes.` }
-          : outcome;
-      continue;
-    }
-
-    const body = activationEmailBody(
-      code,
-      options.schoolName,
-      target.destination,
-      options.activateUrl,
-      RESET_CODE_TTL_MINUTES,
-    );
-    const outcome = await sendEmail(
-      {
-        schoolId: options.schoolId,
-        purpose: AUTH_CODE_PURPOSE.password_reset,
-        secret: true,
-        recipientProfileId: options.userId,
-      },
-      target.destination,
-      activationEmailSubject(code, options.schoolName),
-      `<pre style="font-family:inherit;white-space:pre-wrap">${escapeHtml(body)}</pre>`,
-      body,
-    );
-    result.email =
-      outcome.status === 'sent'
-        ? { status: 'sent', detail: `OTP emailed. It works for ${RESET_CODE_TTL_MINUTES} minutes.` }
-        : { status: outcome.status, detail: outcome.detail };
-  }
-
-  return { sms: result.sms ?? notAsked, email: result.email ?? notAsked };
+  return outcome.status === 'sent'
+    ? { status: 'sent', detail: `OTP emailed. It works for ${RESET_CODE_TTL_MINUTES} minutes.` }
+    : { status: outcome.status, detail: outcome.detail };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1394,17 +1257,16 @@ export async function claimAuthChallenge(
  *
  * A code the SCHOOL sent — `sendSetPasswordCode` — reaches somebody who never
  * stood at a screen that asked for it, so they hold no challenge id. What they
- * hold is six digits and one of: the mobile number it reached, the email it
- * reached, or their username (an employee ID, an admission-number login, the
- * number itself). This finds the newest live code for that and hands it to
+ * hold is six digits and one of: the email it reached, their mobile number, or
+ * their username (an employee ID, an admission-number login, the number
+ * itself). This finds the newest live code for that and hands it to
  * `claimAuthChallenge`, which does all of the actual deciding: the attempt is
  * spent first, atomically, and five wrong guesses end that code exactly as they
  * do on the other screens.
  *
  * Two lookups, in order:
- *  1. By DESTINATION — the number or address the code went to. A number is
- *     compared on its last ten digits, because the stored one and the typed one
- *     disagree about `+91` as often as not.
+ *  1. By DESTINATION — the address the code went to (or, for a code texted
+ *     before 2026-12-18, the number, compared on its last ten digits).
  *  2. By ACCOUNT — the identifier resolved the way sign-in resolves it
  *     (`candidateEmails`), and the newest live code of any account it names.
  *     This is what lets an employee ID or an admission-number username work.

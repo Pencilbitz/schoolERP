@@ -919,7 +919,7 @@ class Register {
        * register at 15:08 to add one child's remark re-submits the twelve
        * absences marked at 15:06, and announcing those again would be a
        * second "was marked absent" to the same twelve families, on the bell
-       * and on the SMS bill. [RollRow.changed] is this side's form of the
+       * and in their e-mail. [RollRow.changed] is this side's form of the
        * web's `previous.get(id) === status` test: a row the teacher never
        * moved is a row the school already answered for. A child moved to
        * present and back to absent is correctly NOT re-announced — the stored

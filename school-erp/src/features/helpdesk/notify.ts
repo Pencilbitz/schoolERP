@@ -3,12 +3,6 @@ import 'server-only';
 import { createAdminClient } from '@/lib/supabase/server';
 import { notifyAlert } from '@/features/communication/alert-dispatch';
 import { ringBell } from '@/features/notifications/ring';
-import { DESK_TEXT, ticketLink } from '@/lib/messaging/whatsapp-desk';
-import { schoolWhatsappVoice } from '@/lib/messaging/whatsapp-school-voice';
-import { sendWhatsapp } from '@/lib/messaging/send';
-import { whatsappMediaKind } from '@/lib/messaging/whatsapp';
-import { sendLink } from '@/lib/messaging/whatsapp-media';
-import { HELPDESK_BUCKET } from '@/features/helpdesk/storage';
 
 /**
  * Telling the right people a ticket moved.
@@ -36,7 +30,7 @@ import { HELPDESK_BUCKET } from '@/features/helpdesk/storage';
  * and it is how a queue learns it has something to do. `notifyAlert` is the
  * school's own configurable alert — off until an administrator arms it on
  * /communication/alerts, aimed by that rule's audience and classes, and billed
- * per SMS. So every function here does both, and the alert is the one that can
+ * per message. So every function here does both, and the alert is the one that can
  * decide to do nothing.
  *
  * `notifyAlert` defers through Next's `after()`, so the send happens once the
@@ -69,7 +63,7 @@ interface TicketNotice {
  * ── Why this delegates now ─────────────────────────────────────────────────
  * It used to insert the bell rows and stop, which meant a ticket landing in
  * somebody's queue reached their DEVICE only if an administrator had armed a
- * billed SMS alert for it. `ringBell` writes the same rows and then pushes
+ * billed alert for it. `ringBell` writes the same rows and then pushes
  * them, so the free channel — the one the person already has the app for —
  * carries the working notice it should always have carried.
  *
@@ -202,70 +196,6 @@ async function profileForStaff(schoolId: string, staffId: string | null): Promis
   return data?.profile_id ?? null;
 }
 
-/** WhatsApp allows plain text only this long after the parent's last message. */
-const WHATSAPP_WINDOW_MS = 24 * 60 * 60 * 1000 - 5 * 60 * 1000;
-
-/**
- * A ticket raised on WhatsApp (0665) hears its news on WhatsApp too.
- *
- * Only inside the 24 hours after the parent last wrote: past that WhatsApp
- * takes an approved template only, and a refused message helps nobody. The
- * bell and the school's alerts still reach them either way. Never for an
- * internal note: only what the portal would show the family is sent.
- */
-async function tellOnWhatsapp(
-  schoolId: string,
-  ticketId: string,
-  ticketNo: string,
-  what: string,
-  file?: { path: string; label: string; mime: string | null; size: number | null },
-): Promise<void> {
-  try {
-    const admin = createAdminClient();
-    const { data: ticket } = await admin
-      .from('tickets')
-      .select('whatsapp_number')
-      .eq('school_id', schoolId)
-      .eq('id', ticketId)
-      .maybeSingle();
-    const to = ticket?.whatsapp_number;
-    if (!to) return;
-
-    const since = new Date(Date.now() - WHATSAPP_WINDOW_MS).toISOString();
-    const [{ data: recent }, { data: school }] = await Promise.all([
-      admin
-        .from('whatsapp_inbound')
-        .select('id')
-        .eq('school_id', schoolId)
-        .eq('from_number', to)
-        .gte('received_at', since)
-        .limit(1),
-      admin.from('schools').select('subdomain').eq('id', schoolId).maybeSingle(),
-    ]);
-    if (!recent || recent.length === 0) return;
-
-    const text = DESK_TEXT.update(ticketNo, what, ticketLink(school?.subdomain, ticketId));
-    if (!file) {
-      await schoolWhatsappVoice(schoolId, to, 'helpdesk.whatsapp_update', { type: 'tickets', id: ticketId })(text);
-      return;
-    }
-    const link = await sendLink(admin, HELPDESK_BUCKET, file.path);
-    if (!link) return;
-    const outcome = await sendWhatsapp(
-      { schoolId, purpose: 'helpdesk.whatsapp_update', entityType: 'tickets', entityId: ticketId },
-      to,
-      text,
-      {
-        freeForm: true,
-        media: { kind: whatsappMediaKind(file.mime, file.size), link, filename: file.label, label: file.label },
-      },
-    );
-    if (outcome.status !== 'sent') console.error(`[helpdesk] WhatsApp file for ${ticketNo} not sent: ${outcome.detail}`);
-  } catch (error) {
-    console.error('[helpdesk] WhatsApp update threw:', error);
-  }
-}
-
 /**
  * A new ticket. Straight to the assignee when one was named at creation —
  * somebody already owns it, so the queue does not need waking up — and to the
@@ -376,14 +306,7 @@ export async function notifyTicketReply(input: {
     const fromRaiser = input.authorProfileId === input.raisedByProfileId;
 
     if (!fromRaiser) {
-      // An agent answered: tell whoever raised it, on the surface they use —
-      // and on WhatsApp, when that is where they raised it.
-      await tellOnWhatsapp(
-        input.schoolId,
-        input.ticketId,
-        input.ticketNo,
-        `The school replied:\n\n“${input.excerpt}”`,
-      );
+      // An agent answered: tell whoever raised it, on the surface they use.
       if (!input.raisedByProfileId) return;
       const familyDoor = input.raisedAs === 'parent' || input.raisedAs === 'student';
       await insertNotifications(input.schoolId, [input.raisedByProfileId], {
@@ -439,7 +362,7 @@ export async function notifyTicketReply(input: {
       notifyAlert('helpdesk.ticket_reopened', {
         // The assignee, or nobody. An empty array is "nobody", not "everybody" —
         // an unassigned reopen reaches the queue through the bell above, and
-        // resolving the staff audience in full would SMS the whole school.
+        // resolving the staff audience in full would alert the whole school.
         staffIds: input.assignedStaffId ? [input.assignedStaffId] : [],
         entity: { type: 'tickets', id: input.ticketId },
         link: `/helpdesk/${input.ticketId}`,
@@ -470,14 +393,6 @@ export async function notifyTicketStatus(input: {
   studentId?: string | null;
 }): Promise<void> {
   try {
-    if (input.raisedByProfileId !== input.actorProfileId) {
-      await tellOnWhatsapp(
-        input.schoolId,
-        input.ticketId,
-        input.ticketNo,
-        `Status is now *${input.statusName}*.${input.note ? `\n\n${input.note}` : ''}`,
-      );
-    }
     if (!input.raisedByProfileId || input.raisedByProfileId === input.actorProfileId) return;
     const familyDoor = input.raisedAs === 'parent' || input.raisedAs === 'student';
     await insertNotifications(input.schoolId, [input.raisedByProfileId], {
@@ -489,7 +404,7 @@ export async function notifyTicketStatus(input: {
     });
 
     // Only the ENDING is alerted, not every step through the middle. A family
-    // does not need an SMS for "Acknowledged" and then another for "In Progress".
+    // does not need an alert for "Acknowledged" and then another for "In Progress".
     if (input.settled && familyDoor && input.studentId) {
       notifyAlert('helpdesk.ticket_resolved', {
         studentIds: [input.studentId],
@@ -551,7 +466,7 @@ export async function notifyTicketAssigned(input: {
  *
  * The in-app bell only — deliberately no configurable alert behind it. A note is
  * internal working chatter, and a school that armed an alert for it would be
- * paying per SMS for "Anita added a note", several times a day. The bell is free
+ * paying per message for "Anita added a note", several times a day. The bell is free
  * and lands where the work already is.
  */
 export async function notifyTicketNote(input: {
@@ -589,34 +504,3 @@ export async function notifyTicketNote(input: {
 }
 
 export type { TicketNotice };
-
-/**
- * A file the school added to a ticket (not to an internal note). A ticket
- * raised on WhatsApp sends it to the parent there, inside the 24 hours
- * (0680); the portal and the app show it either way.
- */
-export async function notifyTicketFile(input: {
-  schoolId: string;
-  ticketId: string;
-  storagePath: string;
-  label: string;
-  mimeType: string | null;
-  sizeBytes: number | null;
-}): Promise<void> {
-  try {
-    const { data: ticket } = await createAdminClient()
-      .from('tickets')
-      .select('ticket_no')
-      .eq('id', input.ticketId)
-      .maybeSingle();
-    if (!ticket) return;
-    await tellOnWhatsapp(input.schoolId, input.ticketId, ticket.ticket_no, `The school shared a file: ${input.label}`, {
-      path: input.storagePath,
-      label: input.label,
-      mime: input.mimeType,
-      size: input.sizeBytes,
-    });
-  } catch (error) {
-    console.error('[helpdesk] notifyTicketFile threw:', error);
-  }
-}

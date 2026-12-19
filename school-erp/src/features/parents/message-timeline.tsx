@@ -45,12 +45,17 @@ import type {
  * ── Why the filtering is client-side ──────────────────────────────────────
  * The whole window is already in the page: a family's history is a few hundred
  * rows, not a register. Tabs that each cost a server round trip would make
- * switching between "did the SMS go" and "did the email go" — which is ONE
+ * switching between "did the app tell me" and "did the email go" — which is ONE
  * question a parent asks twice in four seconds — feel like navigation. Nothing
  * here is in the URL either, so a tap is never undone by an RSC transition
  * landing behind it.
  */
 
+/*
+ * Every channel a message to this family may have come by, so a row keeps its
+ * badge. SMS and WhatsApp stay for messages sent before they were withdrawn
+ * (2026-12-18); they are not offered as tabs — see `TABS`.
+ */
 const CHANNELS: {
   value: PortalMessageChannel | 'all';
   label: string;
@@ -108,6 +113,9 @@ const CHANNELS: {
     empty: 'No WhatsApp messages have been sent to you.',
   },
 ];
+
+/** The tabs: the channels still offered, and everything. */
+const TABS = CHANNELS.filter((entry) => entry.value !== 'sms' && entry.value !== 'whatsapp');
 
 /**
  * What became of a message, said to the person it was for.
@@ -390,7 +398,7 @@ export function MessageTimeline({
     return groups;
   }, [shown]);
 
-  const active = CHANNELS.find((entry) => entry.value === tab) ?? CHANNELS[0];
+  const active = TABS.find((entry) => entry.value === tab) ?? TABS[0];
 
   function clearUnread() {
     startTransition(async () => {
@@ -409,7 +417,7 @@ export function MessageTimeline({
         aria-label="Channel"
         className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto rounded-xl border border-card-border bg-card p-1.5 shadow-[var(--card-shadow)]"
       >
-        {CHANNELS.map((entry) => {
+        {TABS.map((entry) => {
           const selected = tab === entry.value;
           const count = counts[entry.value] ?? 0;
 
@@ -450,7 +458,7 @@ export function MessageTimeline({
 
       {/* The tag strip, drawn only where the school has filed anything under
           one. Composes with the channel strip above rather than replacing it:
-          "the fee messages that came by SMS" is a real question, and two
+          "the fee messages that came by email" is a real question, and two
           independent filters answer it without a third control. */}
       {tags.length > 0 && (
         <nav
@@ -531,7 +539,7 @@ export function MessageTimeline({
       >
         {shown.length === 0 ? (
           /* A tag can empty a tab that is not empty — "the fee messages, by
-             email" where every fee message came by SMS — and the channel's own
+             email" where every fee message came by app — and the channel's own
              sentence ("no emails yet") would then be false. Say which filter
              is doing it instead. */
           <PanelEmpty>

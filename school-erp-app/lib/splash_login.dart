@@ -426,13 +426,14 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Ask for a code, for whichever of the two reasons we are here.
   ///
   /// The identifier is the same field the password form uses, because the
-  /// server resolves an address OR a mobile number — which is the whole point:
-  /// most accounts here have no mailbox, and a parent only ever knows their
-  /// number.
+  /// server resolves a mobile number, an address OR a username, and mails the
+  /// code to the real address on that person's record — which is the whole
+  /// point: most logins here are not mailboxes, and a parent only ever knows
+  /// their number.
   Future<void> _sendCode({String? schoolId}) async {
     final who = email.text.trim();
     if (who.isEmpty) {
-      setState(() => error = 'Enter your email address or mobile number first.');
+      setState(() => error = 'Enter your mobile number, email or username first.');
       return;
     }
     setState(() {
@@ -460,7 +461,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
       /*
         The mailed-link ending, and only a reset can reach it: an account that
-        belongs to no school has no gateway to send an SMS on, so the server
+        belongs to no school has no school to send a code from, so the server
         falls back to Supabase's own mailer. There is no code to type, so the
         screen says where to go and looks and stops here.
       */
@@ -477,17 +478,18 @@ class _LoginScreenState extends State<LoginScreen> {
       mode = reset ? 4 : 2;
       // "The latest code", not "a code was just sent": for a login the school
       // has just created the server hands back the OTP the school already
-      // sent rather than texting a second one, and the answer is
+      // emailed rather than sending a second one, and the answer is
       // deliberately the same shape either way.
       notice = reset
-          ? '${result.bySms ? 'Code sent by SMS to' : 'Code sent to'} ${result.sentTo} — '
+          ? 'We emailed a code to ${result.sentTo} — '
               'it expires in ${result.expiresInMinutes} minutes.'
-          : 'Enter the latest code sent to ${result.sentTo}'
-              '${result.bySms ? ' by SMS' : ''} — it works for ${result.expiresInMinutes} minutes.';
+          : 'Enter the latest code emailed to ${result.sentTo} — '
+              'it works for ${result.expiresInMinutes} minutes.';
     });
   }
 
-  /// "Which school?" — for a number linked to several. Null if dismissed.
+  /// "Which school?" — for a number, address or username linked to several.
+  /// Null if dismissed.
   Future<LinkedSchool?> _pickSchool(List<LinkedSchool> schools) {
     return showModalBottomSheet<LinkedSchool>(
       context: context,
@@ -504,8 +506,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Text('Which school?',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                Text('This number is linked to more than one school. '
-                    'Choose one and we will send the code from it.',
+                Text('This is linked to more than one school. '
+                    'Choose one and we will email the code from it.',
                     style: TextStyle(fontSize: 12.5, color: c.muted)),
                 const SizedBox(height: 12),
                 Flexible(
@@ -730,7 +732,7 @@ class _LoginScreenState extends State<LoginScreen> {
       2 => ('Enter the code', 'Sent to $sentTo', 1),
       3 => (
           'Forgot your password?',
-          'We send a 6-digit code to the email or mobile number on your account.',
+          'We email a 6-digit code to the address on your record.',
           0
         ),
       4 => ('Enter the code', 'Sent to $sentTo', 3),
@@ -850,7 +852,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         Row(children: [
           half(0, 'Password', Icons.lock_outline),
-          half(1, 'One-time code', Icons.sms_outlined),
+          half(1, 'One-time code', Icons.mail_outline),
         ]),
       ]),
     );
@@ -918,7 +920,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Text(
             mode == 0
                 ? 'Access your $kBrandName account'
-                : 'We send a one-time code — no password needed.',
+                : 'We email you a one-time code — no password needed.',
             style: TextStyle(fontSize: 13.5, color: c.muted)),
         const SizedBox(height: 16),
         _modeToggle(),
@@ -927,34 +929,26 @@ class _LoginScreenState extends State<LoginScreen> {
       const SizedBox(height: 16),
       /*
        * The one field the password form asks, asked again by both code
-       * flows — because the server resolves an ADDRESS or a MOBILE NUMBER
-       * out of it, and a parent only ever knows the number.
+       * flows — because the server resolves a MOBILE NUMBER, an ADDRESS or a
+       * USERNAME out of it, the same way on all three, and a parent only
+       * ever knows the number.
        *
-       * Its LABEL cannot be the same on both, though, and saying "Email
-       * or mobile number" everywhere was wrong in both directions.
-       *
-       * On the password step a bare USERNAME works: `candidateEmails`
-       * slugifies whatever is typed and matches it against every tenant's
-       * synthetic `…@<code>.staff.local` / `.student.local` /
-       * `.parent.local` address, which is how a teacher signs in with her
-       * employee id. The label did not say so, so she tried her personal
-       * address, which is not her login. The web says "Email, username or
-       * mobile" here.
-       *
-       * On a CODE step a username is useless: nothing can be delivered to
-       * a synthetic domain, so a code requested with one silently goes
-       * nowhere. The web says so outright — "A username or employee ID
-       * cannot receive one" — and that sentence is the whole reason the
-       * two labels differ.
+       * A bare username works because `candidateEmails` slugifies whatever
+       * is typed and matches it against every tenant's synthetic
+       * `…@<code>.staff.local` / `.student.local` / `.parent.local`
+       * address, which is how a teacher signs in with her employee id. On
+       * a code step the code then goes to the real address on her record,
+       * never to what she typed (2026-12-18) — which is what the footnote
+       * says.
        */
       if (mode == 0 || mode == 1 || mode == 3) ...[
         _field(
           controller: email,
           focus: _emailFocus,
-          label: mode == 0 ? 'Email, username or mobile' : 'Email address or mobile number',
+          label: mode == 0 ? 'Email, username or mobile' : 'Mobile number, email or username',
           hint: mode == 0
               ? 'Enter your email, username or mobile'
-              : 'Enter your email or mobile number',
+              : 'Mobile number, email or username',
           icon: Icons.mail_outline,
           keyboard: TextInputType.emailAddress,
           onSubmitted: mode == 0 ? null : (_) => busy ? null : _sendCode(),
@@ -963,7 +957,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Text(
             switch (mode) {
               0 => 'Parents: use your mobile number.',
-              _ => 'The code goes to your email or mobile. A username or employee ID cannot receive one.',
+              _ => 'The code goes to the email address on your record.',
             },
             style: TextStyle(fontSize: 11.5, height: 1.35, color: c.faint)),
       ],
@@ -990,7 +984,7 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 9),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
-            child: Text('New account? Enter the OTP your school sent.',
+            child: Text('New account? Enter the OTP your school emailed you.',
                 style: TextStyle(fontSize: 11.5, height: 1.35, color: c.faint)),
           ),
           const SizedBox(width: 10),

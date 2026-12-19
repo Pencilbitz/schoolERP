@@ -1,14 +1,12 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { after } from 'next/server';
 import type { z } from 'zod';
 
 import { describeError, fail, failed, invalid, ok, type ActionResult, refusal } from '@/lib/actions/result';
 import { recordAudit } from '@/lib/audit';
 import { requireModule } from '@/lib/platform/auth';
-import { createAdminClient, createClient } from '@/lib/supabase/server';
-import { retryHeldMedia } from '@/lib/messaging/whatsapp-media';
+import { createClient } from '@/lib/supabase/server';
 import {
   bankAccountSchema,
   paymentGatewaySchema,
@@ -17,16 +15,12 @@ import {
 import { splitProfileFor } from '@/lib/payments/types';
 import {
   SECRET_KEYS,
-  messageTestSchema,
   paymentSchema,
-  smsSchema,
   smtpSchema,
   smtpTestSchema,
-  whatsappSchema,
 } from '@/features/integrations/schema';
 import { sendKaleyraEmail, type ProviderResult } from '@/lib/messaging/kaleyra';
-import {
-  forgetIntegration, sendSms, sendWhatsapp } from '@/lib/messaging/send';
+import { forgetIntegration } from '@/lib/messaging/send';
 import { sendSmtpEmail, verifySmtp } from '@/lib/messaging/smtp';
 import type {
   IntegrationKind,
@@ -87,55 +81,20 @@ export interface IntegrationView {
 
 export interface TenantIntegrations {
   smtp: IntegrationView | null;
-  sms: IntegrationView | null;
   payment: IntegrationView | null;
-  whatsapp: IntegrationView | null;
   /**
-   * Which channels this school would send on WITHOUT a row of its own (0309).
+   * Who this school's mail comes from, as the school itself states it.
    *
-   * A blank SMS panel means two completely different things now — "this school
-   * cannot send" and "this school sends on the platform's account" — and the
-   * screen has no way to tell them apart from the row alone, because in the
-   * second case there is no row. So the answer is computed here, where the
-   * fallback is visible, rather than guessed at in the component.
-   */
-  sharedFallback: { sms: boolean; whatsapp: boolean };
-  /**
-   * Who this school's messages come from, as the school itself states it.
-   *
-   * Straight off Settings → School profile. One mail server and one SMS gateway
-   * serve every tenant, so the credentials are the platform's and these are the
-   * only per-school part of sending — which is why the panels show them and do
-   * not ask for them. `lib/messaging/send.ts` reads the same three fields at
-   * send time, so a screen and a sent message cannot disagree. None of it is a
+   * Straight off Settings → School profile. One mail server serves every
+   * tenant, so the credentials are the platform's and these are the only
+   * per-school part of sending — which is why the panel shows them and does
+   * not ask for them. `lib/messaging/send.ts` reads the same fields at send
+   * time, so a screen and a sent message cannot disagree. None of it is a
    * secret: it is on the school's own prospectus.
    */
   schoolMail: {
     email: string | null;
     name: string;
-    smsSenderId: string | null;
-    /**
-     * True when `smsSenderId` is the company's default header from the shared
-     * account rather than one the school stated on its own profile.
-     */
-    smsSenderIsDefault: boolean;
-  };
-  /**
-   * The facts the operator's sender choice needs (0638).
-   *
-   * Which header the school is on decides which templates fit it: the common
-   * ones registered on the company header, or the school's own. So the choice
-   * is shown with the number of templates on each side, and an operator about
-   * to move a school onto its own header can see it has none registered yet.
-   */
-  smsSender: {
-    companyHeader: string | null;
-    ownHeader: string | null;
-    ownAccount: boolean;
-    /** Active common templates, offered to every school on the company header. */
-    commonTemplates: number;
-    /** This school's own SMS templates that are approved with a DLT id. */
-    ownTemplates: number;
   };
 }
 
@@ -153,14 +112,13 @@ async function requireTenant(
   code: string;
   name: string;
   email: string | null;
-  sms_sender_id: string | null;
 }> {
   await requireModule('integrations', 'edit');
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('schools')
-    .select('id, code, name, email, sms_sender_id')
+    .select('id, code, name, email')
     .eq('id', schoolId)
     .maybeSingle();
 
@@ -202,17 +160,7 @@ export async function readIntegrations(
     const tenant = await requireTenant(schoolId);
     const supabase = await createClient();
 
-    // Counted with the service role: the operator has no tenant, and the
-    // template tables are scoped to one. Counts only, nothing else leaves.
-    const admin = createAdminClient();
-
-    const [
-      { data: rows, error },
-      { data: gateway, error: gatewayError },
-      { data: sharedRows },
-      { count: commonCount },
-      { count: ownCount },
-    ] = await Promise.all([
+    const [{ data: rows, error }, { data: gateway, error: gatewayError }] = await Promise.all([
       supabase.from('school_integrations').select('*').eq('school_id', schoolId),
       supabase
         .from('payment_gateways')
@@ -223,22 +171,6 @@ export async function readIntegrations(
         .order('created_at')
         .limit(1)
         .maybeSingle(),
-      supabase
-        .from('platform_integrations')
-        .select('kind, is_enabled, config')
-        .in('kind', ['sms', 'whatsapp']),
-      admin
-        .from('platform_sms_templates')
-        .select('id', { count: 'exact', head: true })
-        .eq('is_active', true),
-      admin
-        .from('communication_templates')
-        .select('id', { count: 'exact', head: true })
-        .eq('school_id', schoolId)
-        .eq('channel', 'sms')
-        .eq('is_active', true)
-        .eq('approval_status', 'approved')
-        .not('dlt_template_id', 'is', null),
     ]);
 
     if (error) return failed(error, { action: 'readIntegrations' });
@@ -249,50 +181,12 @@ export async function readIntegrations(
       byKind.set(row.kind, toView(row));
     }
 
-    // Only a channel the school has NOT taken over is actually falling back —
-    // a school row wins whole, including a disabled one. Same rule as
-    // `loadIntegration`, and it has to be, or the screen would promise a
-    // fallback the send path will not use.
-    const sharedLive = new Set(
-      (sharedRows ?? []).filter((row) => row.is_enabled).map((row) => row.kind),
-    );
-
-    // The header this school's SMS actually goes out under: its own, or — when
-    // it is on the shared account — the company default. The same order as
-    // `smsSenderId` in `lib/messaging/send.ts`.
-    const ownSender = tenant.sms_sender_id?.trim() || null;
-    const sharedSmsConfig = (sharedRows ?? []).find((row) => row.kind === 'sms')?.config as
-      | Record<string, Json | undefined>
-      | undefined;
-    const defaultSender =
-      !byKind.has('sms') && typeof sharedSmsConfig?.sender_id === 'string'
-        ? sharedSmsConfig.sender_id.trim() || null
-        : null;
-
     return ok({
       schoolMail: {
         email: tenant.email?.trim() || null,
         name: tenant.name,
-        smsSenderId: ownSender ?? defaultSender,
-        smsSenderIsDefault: !ownSender && Boolean(defaultSender),
-      },
-      smsSender: {
-        companyHeader:
-          typeof sharedSmsConfig?.sender_id === 'string'
-            ? sharedSmsConfig.sender_id.trim() || null
-            : null,
-        ownHeader: ownSender,
-        ownAccount: byKind.has('sms'),
-        commonTemplates: commonCount ?? 0,
-        ownTemplates: ownCount ?? 0,
-      },
-      sharedFallback: {
-        sms: !byKind.has('sms') && sharedLive.has('sms'),
-        whatsapp: !byKind.has('whatsapp') && sharedLive.has('whatsapp'),
       },
       smtp: byKind.get('smtp') ?? null,
-      sms: byKind.get('sms') ?? null,
-      whatsapp: byKind.get('whatsapp') ?? null,
       payment: gateway
         ? {
             kind: 'payment',
@@ -323,7 +217,7 @@ function revalidateTenant(schoolId: string): void {
 }
 
 /**
- * The shared save path for SMTP, SMS and WhatsApp.
+ * The save path for a school's own mail account.
  *
  * Splits the validated values into config and secrets by the kind's secret-key
  * list, drops blank secrets so they fall back to the stored value, and clears
@@ -637,22 +531,6 @@ function str(bag: Record<string, Json | undefined>, key: string): string | null 
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
 }
 
-export async function saveSms(schoolId: string, input: unknown): Promise<ActionResult<null>> {
-  return saveIntegration(schoolId, 'sms', smsSchema, input, 'SMS gateway');
-}
-
-export async function saveWhatsapp(schoolId: string, input: unknown): Promise<ActionResult<null>> {
-  const result = await saveIntegration(schoolId, 'whatsapp', whatsappSchema, input, 'WhatsApp');
-  if (result.ok && newMediaToken(input)) after(() => retryHeldMedia(createAdminClient(), schoolId).then(() => undefined));
-  return result;
-}
-
-/** A Meta token for files was typed in (0700): fetch the files that waited for it. */
-function newMediaToken(input: unknown): boolean {
-  const token = (input as { meta_media_token?: unknown } | null)?.meta_media_token;
-  return typeof token === 'string' && token.trim() !== '';
-}
-
 /* -------------------------------------------------------------------------- */
 /* The account every school shares (0309)                                     */
 /* -------------------------------------------------------------------------- */
@@ -676,8 +554,6 @@ function newMediaToken(input: unknown): boolean {
  * arriving, which is precisely when somebody has to.
  */
 export interface SharedIntegrations {
-  sms: IntegrationView | null;
-  whatsapp: IntegrationView | null;
   /**
    * The shared mail account — 0412.
    *
@@ -696,8 +572,6 @@ export interface SharedIntegrations {
    * should be told how many that is before they make it.
    */
   reach: {
-    sharing: number;
-    ownAccount: number;
     /** Schools still holding their own `smtp` row — i.e. still on the old Gmail. */
     ownMail: number;
     total: number;
@@ -727,19 +601,12 @@ export async function readSharedIntegrations(): Promise<ActionResult<SharedInteg
     const supabase = await createClient();
 
     const [{ data: rows, error }, { count: total }, { data: owners }] = await Promise.all([
-      supabase
-        .from('platform_integrations')
-        .select('*')
-        .in('kind', ['sms', 'whatsapp', 'smtp']),
+      supabase.from('platform_integrations').select('*').eq('kind', 'smtp'),
       supabase.from('schools').select('id', { count: 'exact', head: true }),
-      // Distinct schools holding a gateway row of their own, on any channel.
-      // Those are the tenants a shared-key edit does NOT reach — and on email
-      // that is currently every one of them, which is the number the panel
-      // shows on the button that offers to move them.
-      supabase
-        .from('school_integrations')
-        .select('school_id, kind')
-        .in('kind', ['sms', 'whatsapp', 'smtp']),
+      // Distinct schools holding a mail row of their own. Those are the tenants
+      // a shared-key edit does NOT reach, which is the number the panel shows
+      // on the button that offers to move them.
+      supabase.from('school_integrations').select('school_id').eq('kind', 'smtp'),
     ]);
 
     if (error) return failed(error, { action: 'readSharedIntegrations' });
@@ -749,26 +616,16 @@ export async function readSharedIntegrations(): Promise<ActionResult<SharedInteg
       byKind.set(row.kind, toSharedView(row));
     }
 
-    const ownAccount = new Set((owners ?? []).map((row) => row.school_id)).size;
-    const tenants = total ?? 0;
-
-    // Counted apart from `ownAccount`, which folds all three channels together.
-    // The mail panel's question is narrower and sharper: how many schools still
-    // hold a copy of the old Gmail credentials, and would therefore not notice
-    // if the shared SES account were switched on tomorrow.
-    const ownMail = new Set(
-      (owners ?? []).filter((row) => row.kind === 'smtp').map((row) => row.school_id),
-    ).size;
+    // How many schools still hold a copy of the old Gmail credentials, and
+    // would therefore not notice if the shared SES account were switched on
+    // tomorrow.
+    const ownMail = new Set((owners ?? []).map((row) => row.school_id)).size;
 
     return ok({
-      sms: byKind.get('sms') ?? null,
-      whatsapp: byKind.get('whatsapp') ?? null,
       email: byKind.get('smtp') ?? null,
       reach: {
-        total: tenants,
-        ownAccount,
+        total: total ?? 0,
         ownMail,
-        sharing: Math.max(0, tenants - ownAccount),
       },
     });
   } catch (error) {
@@ -787,7 +644,7 @@ export async function readSharedIntegrations(): Promise<ActionResult<SharedInteg
  * the wrong one.
  */
 async function saveShared<TSchema extends z.ZodType>(
-  kind: 'sms' | 'whatsapp' | 'smtp',
+  kind: 'smtp',
   schema: TSchema,
   input: unknown,
   label: string,
@@ -874,20 +731,10 @@ async function saveShared<TSchema extends z.ZodType>(
   }
 }
 
-export async function saveSharedSms(input: unknown): Promise<ActionResult<null>> {
-  return saveShared('sms', smsSchema, input, 'SMS gateway');
-}
-
-export async function saveSharedWhatsapp(input: unknown): Promise<ActionResult<null>> {
-  const result = await saveShared('whatsapp', whatsappSchema, input, 'WhatsApp');
-  if (result.ok && newMediaToken(input)) after(() => retryHeldMedia(createAdminClient()).then(() => undefined));
-  return result;
-}
-
 /**
  * The shared mail account.
  *
- * Same writer as the other two, and that is the point: the shape of a shared
+ * The shared writer above, and that is the point: the shape of a shared
  * credential does not change because the channel does. What the SES provider
  * adds is in the schema — a region, a verified domain and an access key instead
  * of a host and a port — and in `resolveMailSender`, which decides what each
@@ -898,14 +745,13 @@ export async function saveSharedEmail(input: unknown): Promise<ActionResult<null
 }
 
 /**
- * Remove the shared account.
+ * Remove the shared mail account.
  *
- * Every school without its own row stops sending on this channel the moment
- * this returns — which is why the dialog that calls it names the number.
+ * Every school without its own row stops sending mail the moment this
+ * returns — which is why the dialog that calls it names the number.
  */
-export async function deleteSharedIntegration(
-  kind: 'sms' | 'whatsapp' | 'smtp',
-): Promise<ActionResult<null>> {
+export async function deleteSharedIntegration(): Promise<ActionResult<null>> {
+  const kind = 'smtp';
   try {
     await requireModule('integrations', 'edit');
     const supabase = await createClient();
@@ -923,8 +769,8 @@ export async function deleteSharedIntegration(
       action: 'delete',
       entityType: 'platform_integration',
       entityId: existing?.id ?? null,
-      entityLabel: kind === 'sms' ? 'SMS gateway' : 'WhatsApp',
-      summary: `Shared ${kind === 'sms' ? 'SMS gateway' : 'WhatsApp'} removed — every school without its own account stops sending`,
+      entityLabel: 'mail account',
+      summary: 'Shared mail account removed — every school without its own account stops sending',
     });
 
     revalidatePath('/master/integrations');
@@ -932,175 +778,6 @@ export async function deleteSharedIntegration(
   } catch (error) {
     return failed(error, { action: 'deleteSharedIntegration' });
   }
-}
-
-/* -------------------------------------------------------------------------- */
-/* Proving the gateways work                                                  */
-/* -------------------------------------------------------------------------- */
-
-/**
- * Send one real message through a school's SMS gateway or WhatsApp account.
- *
- * ── Why this goes through `lib/messaging` rather than the adapter ──────────
- * The mail tester calls `sendSmtpEmail` directly, because it has to test a
- * credential the operator has just typed and may not have saved. These two have
- * the opposite problem: what needs proving is the whole path — the row is
- * enabled, the provider has an adapter, the key is there, the school's sender
- * header resolved, the number normalised. Reaching past `sendSms` would test a
- * shorter path than the one every real message takes, and a tick against the
- * wrong path is worse than no tick.
- *
- * The side effect is the point as well: the test lands in `message_log` beside
- * the real traffic, with its own purpose, so "we tested it on Tuesday" is a row
- * rather than a memory.
- *
- * ── What a pass means, and what it does not ────────────────────────────────
- * See `messageTestSchema`. WhatsApp refuses what it will not carry; an Indian
- * SMS gateway accepts unregistered text and the carrier drops it silently. So
- * the summary below says which channel was proved, and the sentence returned to
- * the operator does not overclaim for SMS.
- */
-async function testChannel(
-  schoolId: string,
-  channel: 'sms' | 'whatsapp',
-  input: unknown,
-): Promise<ActionResult<{ detail: string }>> {
-  const parsed = messageTestSchema.safeParse(input);
-  if (!parsed.success) return invalid(parsed.error);
-
-  const to = parsed.data.to;
-
-  try {
-    const tenant = await requireTenant(schoolId);
-    const supabase = await createClient();
-
-    /**
-     * Which row this school actually sends on — its own, or the platform's.
-     *
-     * The same order `loadIntegration` resolves in, and it must stay that way:
-     * a tester that proved a different account from the one real messages use
-     * would be worse than no tester, because it would print a tick.
-     */
-    const kind: IntegrationKind = channel;
-    const [{ data: own, error }, { data: shared }] = await Promise.all([
-      supabase
-        .from('school_integrations')
-        .select('id, is_enabled')
-        .eq('school_id', schoolId)
-        .eq('kind', kind)
-        .maybeSingle(),
-      supabase
-        .from('platform_integrations')
-        .select('id, is_enabled')
-        .eq('kind', kind)
-        .maybeSingle(),
-    ]);
-
-    if (error) return failed(error, { action: 'testChannel' });
-
-    const row = own ?? shared;
-    if (!row) {
-      return fail(
-        `Nothing to test — this school has no ${
-          channel === 'sms' ? 'SMS gateway' : 'WhatsApp account'
-        } of its own, and no shared account is configured on Master → Integrations.`,
-      );
-    }
-    // A disabled row returns a SKIP from the send path, not a failure, and a
-    // skip rendered as a red toast would read as a broken key. Saying it
-    // plainly is the difference between "wrong password" and "switched off".
-    if (!row.is_enabled) {
-      return fail(
-        own
-          ? 'This channel is switched off for this school. Turn it on and save, then test again.'
-          : 'The shared account is switched off. Turn it on under Master → Integrations.',
-      );
-    }
-
-    const target = {
-      schoolId,
-      actorId: null,
-      purpose: `integration.test.${channel}`,
-      entityType: own ? 'school_integrations' : 'platform_integrations',
-      entityId: row.id,
-    };
-
-    /**
-     * Deliberately unregistered.
-     *
-     * There is no DLT template for "this is a test", and inventing one would
-     * mean sending under a registration whose text does not match — the exact
-     * silent drop this tester exists to catch. WhatsApp falls back to the
-     * school's configured template, which is itself worth proving: a school
-     * whose default template name is wrong finds out here rather than during a
-     * campaign to four hundred families.
-     */
-    const body =
-      `Test message from ${tenant.name}. ` +
-      'If you are reading this, the gateway is set up correctly.';
-
-    const outcome =
-      channel === 'sms'
-        ? await sendSms(target, to, body)
-        : await sendWhatsapp(target, to, body);
-
-    const passed = outcome.status === 'sent';
-    const label = channel === 'sms' ? 'SMS gateway' : 'WhatsApp';
-
-    // Stamped on the row that was actually used. A failure against the shared
-    // account is a fact about the shared account, and putting it on the school
-    // would send the next operator to fix the wrong thing.
-    const stamp = {
-      is_verified: passed,
-      verified_at: passed ? new Date().toISOString() : null,
-      last_error: passed ? null : outcome.detail,
-    };
-
-    if (own) {
-      await supabase.from('school_integrations').update(stamp).eq('id', row.id);
-    } else {
-      await supabase.from('platform_integrations').update(stamp).eq('id', row.id);
-    }
-
-    await recordAudit({
-      action: 'update',
-      entityType: own ? 'school_integration' : 'platform_integration',
-      entityId: row.id,
-      entityLabel: label,
-      summary: `${label} test message to ${to} via ${
-        own ? "this school's account" : 'the shared account'
-      } — ${passed ? 'accepted' : 'refused'} · by platform`,
-      schoolId: tenant.id,
-    });
-
-    revalidateTenant(tenant.id);
-    if (!own) revalidatePath('/master/integrations');
-
-    if (!passed) return fail(outcome.detail);
-
-    return ok({
-      detail:
-        channel === 'sms'
-          ? `The gateway accepted a message for ${to}. It cannot confirm the carrier delivered it — check the handset.`
-          : `WhatsApp accepted a message for ${to}.`,
-    });
-  } catch (caught) {
-    return failed(caught, { action: 'testChannel' });
-  }
-}
-
-export async function testSms(
-  schoolId: string,
-  input: unknown,
-): Promise<ActionResult<{ detail: string }>> {
-  return testChannel(schoolId, 'sms', input);
-}
-
-export async function testWhatsapp(
-  schoolId: string,
-  input: unknown,
-): Promise<ActionResult<{ detail: string }>> {
-  return testChannel(schoolId, 'whatsapp', input);
 }
 
 /**

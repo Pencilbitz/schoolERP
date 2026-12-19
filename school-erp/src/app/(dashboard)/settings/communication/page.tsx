@@ -19,7 +19,7 @@ export default async function CommunicationSettingsPage() {
     entries: section.entries.filter((entry) => canView(access, entry.page)),
   })).filter((section) => section.entries.length > 0);
   const visibleKeys = sections.flatMap((section) => section.entries.map((entry) => entry.key));
-  const status = visibleKeys.some((key) => key === 'routing' || key === 'chat')
+  const status = visibleKeys.includes('chat')
     ? await communicationSettingsStatus(await createClient(), session.schoolId)
     : {};
   const needsAttention = visibleKeys.filter((key) => status[key]?.tone === 'attention').length;
@@ -28,7 +28,7 @@ export default async function CommunicationSettingsPage() {
     <>
       <PageHeader
         title="Communication Settings"
-        description="Manage sender settings, channel policy and chat moderation."
+        description="Manage sender settings and chat moderation."
         breadcrumbs={[{ label: 'Settings', href: '/settings' }, { label: 'Communication' }]}
         badge={needsAttention > 0 && (
           <span className="rounded-md bg-warning-subtle px-2 py-0.5 text-xs font-medium text-warning-strong">

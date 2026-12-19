@@ -13,6 +13,7 @@ import {
   type StopInstallmentPricing,
 } from '@/features/transport/fee-reallocation';
 import { AssignServiceManager } from './assign-service-manager';
+import { classOptionsByName } from './class-options';
 
 import { applyStudentOrder, sortStudents } from '@/lib/students/order';
 import { getClassRanks } from '@/lib/students/class-ranks';
@@ -53,13 +54,7 @@ export default async function AssignTransportPage({
     supabase.from('sections').select('id, name, class_id').order('sort_order'),
   ]);
 
-  const classes = (classRows ?? []).map((c) => ({
-    id: c.name, // Class name is used as filter value to match student.class_name
-    name: c.name,
-    sections: (sectionRows ?? [])
-      .filter((s) => s.class_id === c.id)
-      .map((s) => ({ id: s.name, name: s.name })), // Section name to match student.section
-  }));
+  const classes = classOptionsByName(classRows, sectionRows);
 
   let studentsList: any[] = [];
   let totalCount = 0;

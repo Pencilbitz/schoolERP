@@ -118,9 +118,9 @@ export type StaffUsernameSource = (typeof STAFF_USERNAME_SOURCES)[number];
  */
 /**
  * `otp` (2026-12-02, the default): no password is issued. The account gets a
- * random one nobody sees, and the staff member is sent an OTP by SMS and email,
- * then chooses their own password on `/activate`. See `PASSWORD_MODES` in
- * `@/features/parents/schema` for why it is the default.
+ * random one nobody sees, and the staff member is emailed an OTP, then chooses
+ * their own password on `/activate`. Only for staff with an email address on
+ * file — the actions refuse it for anyone else (see `otpEmailAddress`).
  */
 export const STAFF_PASSWORD_MODES = ['otp', 'generated', 'shared'] as const;
 export type StaffPasswordMode = (typeof STAFF_PASSWORD_MODES)[number];
@@ -132,15 +132,10 @@ export const activateAccountsSchema = z
     passwordMode: z.enum(STAFF_PASSWORD_MODES).default('otp'),
     /** Required only when `passwordMode` is `shared`. */
     password: z.string().optional().default(''),
-    /** Send the credentials by SMS as each account is created. */
-    sendSms: z.boolean().default(true),
     /**
-     * And by email, to the staff who have an address on file.
-     *
-     * Its own flag rather than a rider on `sendSms`, because the two channels
-     * fail independently and a school with no SMS gateway but a working SMTP
-     * sender is the common case. Both off is legitimate: the run still creates
-     * the logins and the results table is the handout.
+     * Email the credentials, to the staff who have an address on file, as each
+     * account is created. Off is legitimate: the run still creates the logins
+     * and the results table is the handout.
      */
     sendEmail: z.boolean().default(true),
     /**
@@ -183,7 +178,6 @@ export const resetStaffCredentialsSchema = z
     staffIds: z.array(z.uuid()).min(1, 'Select at least one staff member'),
     passwordMode: z.enum(STAFF_PASSWORD_MODES).default('otp'),
     password: z.string().optional().default(''),
-    sendSms: z.boolean().default(true),
     sendEmail: z.boolean().default(true),
     /**
      * Ask them to choose their own password the next time they sign in (0639).

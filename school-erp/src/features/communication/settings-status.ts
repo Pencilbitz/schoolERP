@@ -1,14 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { CHAT_SETTING_KEYS, getChatSettings } from '@/features/chat/settings';
-import {
-  CHANNEL_LABELS,
-  getRoutingSettings,
-} from '@/features/communication/routing-settings';
 import type { CommunicationSettingKey } from './settings-catalogue';
 
 export interface CommunicationSettingStatus {
-  /** The shortest true sentence about this tile — "On · SMS, WhatsApp". */
+  /** The shortest true sentence about this tile — "3 of 5 allowed". */
   label: string;
   /**
    * `on` is configured and working, `off` is a legitimate nothing, and
@@ -26,23 +22,9 @@ export async function communicationSettingsStatus(
   supabase: SupabaseClient,
   schoolId: string,
 ): Promise<CommunicationSettingsStatus> {
-  const [chat, routing] = await Promise.all([
-    getChatSettings(supabase, schoolId),
-    getRoutingSettings(supabase, schoolId),
-  ]);
+  const chat = await getChatSettings(supabase, schoolId);
 
   const status: CommunicationSettingsStatus = {};
-
-  /* ── Channel policy ────────────────────────────────────────────────────── */
-  //
-  // `off` rather than `attention` when it has never been set. Every school on
-  // this platform is in that state and none of them is misconfigured — it is
-  // the behaviour they have always had. A hub that flagged five hundred schools
-  // amber for not having taken a commercial decision would teach everybody to
-  // ignore amber.
-  status.routing = routing.settings.is_enabled
-    ? { label: `${CHANNEL_LABELS[routing.settings.preferred_channel]} first`, tone: 'on' }
-    : { label: 'Every ticked channel sends', tone: 'off' };
 
   const onFlags = CHAT_SETTING_KEYS.filter((key) => chat.flags[key]).length;
   status.chat = !chat.configured

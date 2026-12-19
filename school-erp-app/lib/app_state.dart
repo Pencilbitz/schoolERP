@@ -5999,14 +5999,15 @@ class AppState extends ChangeNotifier {
   /// identifier is a mobile number could not use the screen at all. The code
   /// never arrived, and nothing said why.
   ///
-  /// The school's own server resolves the identifier across every tenant and
-  /// sends the code on that school's gateway: SMS to a number, mail to an
-  /// address. There is no Supabase fallback here on purpose — falling back to
-  /// the thing that could not reach these people is how the silence came back.
+  /// The school's own server resolves the identifier — a mobile number, an
+  /// address or a username — across every tenant and mails the code to the
+  /// real address on that person's record. There is no Supabase fallback here
+  /// on purpose — falling back to the thing that could not reach these people
+  /// is how the silence came back.
   ///
-  /// When the number is linked to several schools the server sends nothing and
-  /// answers with the list (`AuthCode.needsSchool`); asked again with
-  /// [schoolId], it searches that school alone and sends through its gateway.
+  /// When what was typed is linked to several schools the server sends nothing
+  /// and answers with the list (`AuthCode.needsSchool`); asked again with
+  /// [schoolId], it searches that school alone and sends from it.
   Future<AuthCode> requestSignInCode(String identifier, {String? schoolId}) =>
       DoorsApi.requestCode(
           purpose: 'sign_in',
@@ -6419,9 +6420,9 @@ class AppState extends ChangeNotifier {
   //
   // Two things happen on a toggle now. It is written to the device, so it
   // survives a restart. And where the bucket names a module the alert
-  // catalogue knows, it is written to `notification_preferences` for all four
+  // catalogue knows, it is written to `notification_preferences` for both
   // declinable channels — which the sender honours (`preferences.ts`), so the
-  // SMS really does stop. `notification_preferences_own` is
+  // email really does stop. `notification_preferences_own` is
   // `profile_id = auth.uid() and school_id = current_school_id()`, so this
   // reaches nothing but the signed-in person's own rows in their own school.
 
@@ -6451,11 +6452,15 @@ class AppState extends ChangeNotifier {
   bool alertPrefReachesSchool(String bucket) =>
       alertPrefModule(bucket) != null && !isShowroom;
 
-  /// The four channels a person may decline (0525). `notice` is deliberately
-  /// not one of them: the bell is the RECORD of what a school sent, and
-  /// switching it off would leave somebody with no way to find a message they
-  /// were told about.
-  static const _declinableChannels = ['sms', 'email', 'whatsapp', 'push'];
+  /// The channels a person may decline (0525). `notice` is deliberately not
+  /// one of them: the bell is the RECORD of what a school sent, and switching
+  /// it off would leave somebody with no way to find a message they were told
+  /// about.
+  ///
+  /// SMS and WhatsApp were declinable too until both were withdrawn on
+  /// 2026-12-18. Rows a person saved for them before then are left where they
+  /// are and read past: nothing is sent on either, so they decide nothing.
+  static const _declinableChannels = ['email', 'push'];
 
   /// Set one switch — the only way either map should be written.
   Future<void> setAlertPref(String bucket, bool on, {bool staff = false}) async {
@@ -6522,14 +6527,14 @@ class AppState extends ChangeNotifier {
   /// (`src/features/communication/preferences.ts`), so the phone and the
   /// sender are reading one question.
   ///
-  /// ── Why ALL four channels have to be off ──────────────────────────────
-  /// One switch here stands for four rows, and the web can write them
-  /// individually. Somebody who has declined only SMS has not declined the
-  /// bell, the push or the mail, and drawing that as "off" would both silence
-  /// this phone on their behalf and make the screen's footnote — which
-  /// promises the switch stops the SMS, the e-mail AND the WhatsApp — untrue.
-  /// A partial decline is a state one switch cannot express, so it reads as
-  /// on, which is the half that is true of it.
+  /// ── Why BOTH channels have to be off ──────────────────────────────────
+  /// One switch here stands for two rows, and the web can write them
+  /// individually. Somebody who has declined only the email has not declined
+  /// the bell or the push, and drawing that as "off" would both silence this
+  /// phone on their behalf and make the screen's footnote — which promises
+  /// the switch stops the push AND the e-mail — untrue. A partial decline is
+  /// a state one switch cannot express, so it reads as on, which is the half
+  /// that is true of it. An old SMS or WhatsApp row counts for nothing here.
   ///
   /// The server wins where the two disagree, and the device copy is rewritten
   /// to match. That is not arbitrary: the table is what the SENDER reads, so a

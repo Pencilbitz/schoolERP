@@ -3,11 +3,11 @@ import 'server-only';
 import { configuredChannels } from '@/lib/messaging/send';
 import { enqueue, type OutboxMessage } from '@/features/communication/outbox';
 import {
-  isDialable,
   isMailable,
   type Recipient as SegmentRecipient,
   RECIPIENT_KIND,
 } from '@/features/communication/audience';
+import { isOfferedChannel } from '@/features/communication/schema';
 import {
   linkFor,
   type Attachment,
@@ -31,20 +31,19 @@ type SupabaseLike = Awaited<ReturnType<typeof createClient>>;
  * Sending a campaign to the people it was addressed to.
  *
  * ── What was wrong before ─────────────────────────────────────────────────
- * `communications.channel` offers push, sms, email and notice, and every one of
- * them was handed to `supabase/functions/send-notification` — which is Firebase
- * Cloud Messaging and nothing else. A school composing an SMS to four hundred
- * parents got a push to whoever had the app open and no SMS at all, and nothing
- * reported a problem, because from the sender's side nothing went wrong.
+ * Every channel a campaign offered was handed to
+ * `supabase/functions/send-notification` — which is Firebase Cloud Messaging
+ * and nothing else. A school composing an email to four hundred parents got a
+ * push to whoever had the app open and no email at all, and nothing reported a
+ * problem, because from the sender's side nothing went wrong.
  *
- * `lib/messaging` has sent real SMS and email since 0051; the fee reminders and
- * the admission credentials both use it. This module is the seam that knows a
- * campaign has an audience, and that each channel has a transport that can
- * carry it.
+ * This module is the seam that knows a campaign has an audience, and that each
+ * channel has a transport that can carry it. Messages go by app notification,
+ * the notice board and email; SMS and WhatsApp were withdrawn on 2026-12-18.
  *
  * ── Why nothing here throws ───────────────────────────────────────────────
  * Same rule as `lib/messaging`: a campaign of four hundred where the ninth
- * number is malformed must send the other three hundred and ninety-nine. Every
+ * address is malformed must send the other three hundred and ninety-nine. Every
  * attempt returns an outcome and every outcome is written to `message_log`
  * against the campaign, so "which parents were not told" is a query rather
  * than a shrug.
@@ -56,9 +55,8 @@ type SupabaseLike = Awaited<ReturnType<typeof createClient>>;
  * The bell, for everyone the campaign was addressed to who has a login.
  *
  * ── Why a campaign needs this at all ──────────────────────────────────────
- * Every channel this module sends on leaves the building — an SMS, an email, a
- * push to a registered device. All three can miss: a phone with no signal, a
- * spam folder, and above all a browser that has never been granted notification
+ * Every channel this module sends on leaves the building — an email, a push to
+ * a registered device. Both can miss: a spam folder, and above all a browser that has never been granted notification
  * permission, which on this estate is every browser (`device_tokens` is empty
  * in all eight schools). A person who opens the app and looks has, until now,
  * found nothing, because a campaign wrote `message_log` and never a
@@ -149,7 +147,7 @@ export interface DeliveryTally {
   /** Could not even be written down — the queue refused the insert. */
   failed: number;
   /**
-   * Never attempted: no number, no address, or the channel is switched off for
+   * Never attempted: no device, no address, or the channel is switched off for
    * this school. Exactly what `lib/messaging` used to return as `skipped`.
    */
   skipped: number;
@@ -205,7 +203,7 @@ export async function audienceFor(
      * It was a single `await roll`, and PostgREST answers with at most
      * `db_max_rows` — 1,000 on this project — with no error, no warning and
      * no flag on the response. A school of 1,400 therefore sent its
-     * whole-school SMS to the first thousand students the planner happened to
+     * whole-school message to the first thousand students the planner happened to
      * return, marked the campaign `sent`, and reported a tally of 1,000 out
      * of 1,000: a truncated read is indistinguishable from a complete one,
      * and nothing downstream could possibly know the other 400 families were
@@ -306,17 +304,16 @@ export async function audienceFor(
  *
  * `notice` sends nothing: it is a board a family reads in the portal, and
  * pretending otherwise is what produced the bug this module exists to fix.
+ * Only email is carried on this legacy path; push needs the segment model.
  */
 export async function deliverCampaign(input: {
   schoolId: string;
   actorId: string | null;
   communicationId: string;
-  channel: 'sms' | 'email' | 'push' | 'notice';
+  channel: 'email' | 'push' | 'notice';
   title: string;
   body: string;
   recipients: Recipient[];
-  /** The template's DLT registration, when the campaign came from one. */
-  dltTemplateId?: string | null;
 }): Promise<DeliveryTally> {
   const tally: DeliveryTally = {
     recipients: input.recipients.length,
@@ -330,9 +327,9 @@ export async function deliverCampaign(input: {
   /**
    * Asked once, and asked at all for one reason: parity.
    *
-   * `sendSms` and `sendEmail` each returned `skipped` when the school could not
-   * use that channel, and the caller turns a campaign that skipped everybody
-   * into a sentence naming why — see `unsendableReason`, which distinguishes a
+   * `sendEmail` returned `skipped` when the school could not use the channel,
+   * and the caller turns a campaign that skipped everybody into a sentence
+   * naming why — see `unsendableReason`, which distinguishes a
    * channel switched off from one never set up from one with no sender identity.
    * Queue the rows without checking and that sentence disappears: the clerk is
    * told twelve hundred messages are on their way, the drain skips every one of
@@ -351,44 +348,18 @@ export async function deliverCampaign(input: {
       createdBy: input.actorId,
     } as const;
 
-    if (input.channel === 'sms') {
-      if (!person.phone || !channelsOn.sms) {
-        tally.skipped += 1;
-        continue;
-      }
-      /**
-       * ── The DLT key, when there is one ──────────────────────────────────
-       * An Indian gateway carries only text that matches a registration, word
-       * for word. A campaign typed into the box has none and is sent without
-       * one — the carrier decides, and the log records what it decided. A
-       * campaign composed from a template sends the template's registration,
-       * which is the difference between a message that arrives and one the
-       * gateway accepts and silently drops.
-       *
-       * It travels ON the queued row, so the worker sends under the same
-       * registration the composer chose rather than re-deciding later.
-       */
-      messages.push({
-        ...common,
-        channel: 'sms',
-        recipient: person.phone,
-        body: input.body,
-        dltId: input.dltTemplateId ?? null,
-      });
-    } else {
-      if (!person.email || !channelsOn.email) {
-        tally.skipped += 1;
-        continue;
-      }
-      messages.push({
-        ...common,
-        channel: 'email',
-        recipient: person.email,
-        subject: input.title,
-        body: input.body,
-        html: `<p>${escapeHtml(input.body).replace(/\n/g, '<br />')}</p>`,
-      });
+    if (!person.email || !channelsOn.email) {
+      tally.skipped += 1;
+      continue;
     }
+    messages.push({
+      ...common,
+      channel: 'email',
+      recipient: person.email,
+      subject: input.title,
+      body: input.body,
+      html: `<p>${escapeHtml(input.body).replace(/\n/g, '<br />')}</p>`,
+    });
   }
 
   if (messages.length === 0) return tally;
@@ -413,52 +384,6 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-/**
- * The DLT registration a campaign was composed under, if any.
- *
- * Read from the template rather than copied onto the campaign, because a school
- * that re-registers a template with the carrier changes one row and every
- * future send follows. The BODY is copied at compose time and the registration
- * is not, which is the right way round: the text is what was sent and must not
- * move, the registration is how to send it and may.
- */
-export interface TemplateRegistration {
-  /** The DLT id an SMS must carry, when the template holds one. */
-  sms: string | null;
-  /**
-   * The approved WhatsApp template's name.
-   *
-   * Only populated when the template IS a WhatsApp one. The two channels clear
-   * their text at different portals and get different artifacts back — DLT
-   * returns a numeric id, Meta approves a NAME — and `dlt_template_id` holds
-   * whichever the row's own channel called for. Handing an SMS registration to
-   * Meta as a template name would be refused as a template that does not
-   * exist, so the channel decides which half of this record is filled.
-   */
-  whatsapp: string | null;
-}
-
-export async function registrationFor(
-  templateId: string | null,
-  client?: SupabaseLike,
-): Promise<TemplateRegistration> {
-  if (!templateId) return { sms: null, whatsapp: null };
-  const supabase = client ?? (await createClient());
-
-  const { data } = await supabase
-    .from('communication_templates')
-    .select('channel, dlt_template_id')
-    .eq('id', templateId)
-    .maybeSingle();
-
-  const registration = data?.dlt_template_id ?? null;
-  if (!registration) return { sms: null, whatsapp: null };
-
-  return data?.channel === 'whatsapp'
-    ? { sms: null, whatsapp: registration }
-    : { sms: registration, whatsapp: null };
-}
-
 /* -------------------------------------------------------------------------- */
 /* The cascade (0143)                                                         */
 /* -------------------------------------------------------------------------- */
@@ -467,8 +392,8 @@ export async function registrationFor(
  * Which channel each person should be told on.
  *
  * ── Why routing is decided by reachability, not by failure ─────────────────
- * "Send via notification first, then fall back to email or SMS for those
- * without app access" is a statement about who CAN receive what, and it is
+ * "Send via notification first, then fall back to email for those without app
+ * access" is a statement about who CAN receive what, and it is
  * answerable before anything is sent. Deciding it by failure instead would mean
  * attempting a push to four hundred people to discover that three hundred of
  * them never installed the app — four hundred wasted calls to learn a fact the
@@ -480,38 +405,33 @@ export async function registrationFor(
  * reaches nobody must say so; that is the failure mode this whole module exists
  * to prevent.
  */
+/** A channel that carries a campaign to a person: the notice board carries nobody. */
+type Carrier = 'email' | 'push';
+
 export function routeCascade(
   people: SegmentRecipient[],
-  channels: ('sms' | 'email' | 'push' | 'whatsapp')[],
+  channels: Carrier[],
   pushable: Set<string>,
-): { byChannel: Map<'sms' | 'email' | 'push' | 'whatsapp', SegmentRecipient[]>; unreachable: SegmentRecipient[] } {
-  const byChannel = new Map<'sms' | 'email' | 'push' | 'whatsapp', SegmentRecipient[]>();
+): { byChannel: Map<Carrier, SegmentRecipient[]>; unreachable: SegmentRecipient[] } {
+  const byChannel = new Map<Carrier, SegmentRecipient[]>();
   const unreachable: SegmentRecipient[] = [];
 
-  const canCarry = (
-    channel: 'sms' | 'email' | 'push' | 'whatsapp',
-    person: SegmentRecipient,
-  ): boolean => {
+  const canCarry = (channel: Carrier, person: SegmentRecipient): boolean => {
     /**
      * A DEVICE here, not merely an account — unlike `routeBroadcast`.
      *
      * The cascade's question is not "may this person be notified" but "will
      * this channel ARRIVE, so the next one need not be paid for". An in-app
      * copy is there when somebody opens the app, which is not the same as
-     * arriving: counting it would let smart mode stop buying the email or SMS
-     * that is still the only thing reaching a parent who does not open the app
-     * that day. Cheaper, and quietly less delivered.
+     * arriving: counting it would let smart mode stop sending the email that is
+     * still the only thing reaching a parent who does not open the app that
+     * day.
      *
      * A push to a registered device does arrive while the app is closed, so a
      * device — and only a device — lets the cascade stop here.
      */
     if (channel === 'push') return person.profileId !== null && pushable.has(person.profileId);
-    if (channel === 'email') return isMailable(person.email);
-    // WhatsApp and SMS share a test, and it is the honest one available: this
-    // system knows a mobile number, and cannot know whether WhatsApp is
-    // installed on it. Meta refuses the ones that are not, explicitly, and the
-    // log records that — which is better than a reach figure invented here.
-    return isDialable(person.phone);
+    return isMailable(person.email);
   };
 
   for (const person of people) {
@@ -531,16 +451,16 @@ export function routeCascade(
 /**
  * Everyone on a channel who can actually be reached on it.
  *
- * `normal` mode's counterpart to `routeCascade`: a school that ticked SMS and
- * email means both, to everyone, and accepts paying for both. The filter still
- * applies — sending an SMS to a blank number is a guaranteed failed row in the
- * log and a wasted call to the gateway.
+ * `normal` mode's counterpart to `routeCascade`: a school that ticked the app
+ * and email means both, to everyone. The filter still applies — sending an
+ * email to a blank address is a guaranteed failed row in the log and a wasted
+ * call to the gateway.
  */
 export function routeBroadcast(
   people: SegmentRecipient[],
-  channels: ('sms' | 'email' | 'push' | 'whatsapp')[],
-): Map<'sms' | 'email' | 'push' | 'whatsapp', SegmentRecipient[]> {
-  const byChannel = new Map<'sms' | 'email' | 'push' | 'whatsapp', SegmentRecipient[]>();
+  channels: Carrier[],
+): Map<Carrier, SegmentRecipient[]> {
+  const byChannel = new Map<Carrier, SegmentRecipient[]>();
 
   for (const channel of channels) {
     const able = people.filter((person) => {
@@ -564,8 +484,7 @@ export function routeBroadcast(
        * `routeCascade` deliberately keeps the stricter test — see there.
        */
       if (channel === 'push') return person.profileId !== null;
-      if (channel === 'email') return isMailable(person.email);
-      return isDialable(person.phone);
+      return isMailable(person.email);
     });
     if (able.length > 0) byChannel.set(channel, able);
   }
@@ -616,8 +535,7 @@ function rupees(amount: number | undefined): string {
  * survives into the preview, where the sender can see what they typed wrong
  * before four hundred families do.
  *
- * The cost of surviving is real — braces are characters an SMS is billed by —
- * which is exactly why it must be visible in the preview rather than quietly
+ * Which is exactly why it must be visible in the preview rather than quietly
  * swallowed here.
  *
  * ── Why fee figures may still be blank ────────────────────────────────────
@@ -739,7 +657,7 @@ async function feeFactsFor(
 export interface CascadeTally extends DeliveryTally {
   /** What each channel actually carried, for the sentence shown to the sender. */
   perChannel: Record<string, number>;
-  /** Routed nowhere: no device, no address, no dialable number. */
+  /** Routed nowhere: no device and no address. */
   unreachable: number;
   /** Profiles the push channel should target, for the edge function. */
   pushProfileIds: string[];
@@ -758,20 +676,15 @@ export async function deliverSegmented(input: {
   actorId: string | null;
   communicationId: string;
   mode: 'smart' | 'normal';
-  channels: ('sms' | 'email' | 'push' | 'whatsapp' | 'notice')[];
+  /**
+   * As stored on the campaign. A draft saved before 2026-12-18 may still name
+   * SMS or WhatsApp; those are dropped here and the rest are sent.
+   */
+  channels: readonly string[];
   title: string;
   body: string;
   recipients: SegmentRecipient[];
   pushable: Set<string>;
-  dltTemplateId?: string | null;
-  /**
-   * The approved WhatsApp template this campaign goes out as.
-   *
-   * Blank falls back to the school's default on the integrations screen. See
-   * `WhatsappTemplate` — outside a 24-hour window the parent opened, a campaign
-   * without one is refused by Meta rather than delivered.
-   */
-  whatsappTemplate?: string | null;
   /** For `{{school}}`. The school's own name, not this product's. */
   schoolName?: string;
   /** The files this campaign carries, as stored on it. */
@@ -779,9 +692,9 @@ export async function deliverSegmented(input: {
 }): Promise<CascadeTally> {
   // A notice is a board the portal reads; it carries nobody and must not take
   // a place in the cascade, or everyone who reads notices would be counted as
-  // told and never get the SMS.
+  // told and never get the email.
   const carriers = input.channels.filter(
-    (channel): channel is 'sms' | 'email' | 'push' | 'whatsapp' => channel !== 'notice',
+    (channel): channel is Carrier => isOfferedChannel(channel) && channel !== 'notice',
   );
 
   const routed =
@@ -881,9 +794,8 @@ export async function deliverSegmented(input: {
        * The same body, twice, because the two are genuinely different.
        *
        * Email renders the markers — a bulleted list arrives as a list. A phone
-       * gets them STRIPPED: `**Sports Day**` costs four characters of a
-       * 160-character SMS to say what the plain word already says, and those
-       * four are what push a message into a second part the school pays for.
+       * notification gets them STRIPPED: `**Sports Day**` would show its
+       * asterisks.
        *
        * A channel that cannot carry a file gets the link appended. It is part
        * of the BODY, so `message_log.preview` records what the parent actually
@@ -893,14 +805,12 @@ export async function deliverSegmented(input: {
 
       /**
        * A recipient the cascade placed on a channel that cannot carry them —
-       * no number, no address, or the school has it switched off. `lib/messaging`
+       * no device, no address, or the school has it switched off. `lib/messaging`
        * answered `skipped` for each of these and it is counted the same way.
        *
        * The routing itself is left exactly as it was: an unconfigured channel
        * still takes its place in the cascade rather than handing its people to
-       * the next one. Changing that would mean somebody who got nothing before
-       * now gets an SMS the school pays for — a real improvement, and OI-14's to
-       * make deliberately, not a conversion's to smuggle in.
+       * the next one.
        */
       if (!channelsOn[channel]) {
         tally.skipped += 1;
@@ -908,17 +818,13 @@ export async function deliverSegmented(input: {
       }
       /**
        * What counts as "addressable" differs by channel, and push differs most:
-       * it needs no number and no address, only an account with a device
+       * it needs no address, only an account with a device
        * registered against it. `routeSegmented` has already checked the device
        * (that is what `pushable` is), so the only thing left to require is the
        * profile id the token will be resolved from.
        */
       const addressable =
-        channel === 'push'
-          ? Boolean(person.profileId)
-          : channel === 'email'
-            ? Boolean(person.email)
-            : Boolean(person.phone);
+        channel === 'push' ? Boolean(person.profileId) : Boolean(person.email);
       if (!addressable) {
         tally.skipped += 1;
         continue;
@@ -934,7 +840,7 @@ export async function deliverSegmented(input: {
          * Who this row is for — 0517.
          *
          * The person is in scope right here and was being dropped one line
-         * later: the queue kept the phone number and forgot whose it was, so
+         * later: the queue kept the address and forgot whose it was, so
          * the Inbox had nothing to match on but an address, and on this
          * database one address belongs to a staff member, a guardian and a
          * student at once.
@@ -948,7 +854,7 @@ export async function deliverSegmented(input: {
           ...common,
           channel: 'push',
           /**
-           * A PROFILE ID, where the other three put an address.
+           * A PROFILE ID, where email puts an address.
            *
            * Deliberate, and the drain relies on it: a device token does not keep
            * between the queue and the send, but a person does. See the push
@@ -960,23 +866,6 @@ export async function deliverSegmented(input: {
           // calls it. The drain reads it back as the notification title.
           subject,
           body: plain,
-        });
-      } else if (channel === 'sms') {
-        messages.push({
-          ...common,
-          channel: 'sms',
-          recipient: person.phone as string,
-          body: plain,
-          dltId: input.dltTemplateId ?? null,
-        });
-      } else if (channel === 'whatsapp') {
-        messages.push({
-          ...common,
-          channel: 'whatsapp',
-          recipient: person.phone as string,
-          body: plain,
-          // Meta approves a NAME, not a numeric id — see `TemplateRegistration`.
-          templateId: input.whatsappTemplate ?? null,
         });
       } else {
         messages.push({
@@ -1003,7 +892,7 @@ export async function deliverSegmented(input: {
 
   // A person the cascade could not place was never attempted, so they are
   // skipped rather than failed — the same distinction `lib/messaging` draws
-  // between "no number on file" and "the gateway refused it".
+  // between "no address on file" and "the gateway refused it".
   tally.skipped += routed.unreachable.length;
 
   /**
@@ -1011,8 +900,8 @@ export async function deliverSegmented(input: {
    *
    * `input.recipients`, not `routed` — everybody the campaign was ADDRESSED to,
    * including the people the cascade could place on no channel at all. Those
-   * are exactly the ones this helps: no number, no address, no registered
-   * device, and until now nothing anywhere to tell them they had been written
+   * are exactly the ones this helps: no address, no registered device, and
+   * until now nothing anywhere to tell them they had been written
    * to. If they hold a login they can open the app and read it.
    *
    * Which is also why it runs above `if (messages.length === 0)`: a campaign

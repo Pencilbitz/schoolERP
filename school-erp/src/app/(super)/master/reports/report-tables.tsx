@@ -249,8 +249,8 @@ export function GrowthTable({ rows }: { rows: GrowthPoint[] }) {
 }
 
 export function UsageTable({ rows }: { rows: UsagePoint[] }) {
-  const peak = Math.max(1, ...rows.map((r) => r.sms + r.email + r.push));
-  const anything = rows.some((r) => r.sms || r.email || r.push);
+  const peak = Math.max(1, ...rows.map((r) => r.email + r.push));
+  const anything = rows.some((r) => r.email || r.push);
 
   return (
     <ConsolePanel
@@ -264,7 +264,6 @@ export function UsageTable({ rows }: { rows: UsagePoint[] }) {
           subtitle="Only messages a provider accepted are counted."
           columns={[
             { key: 'label', label: 'Month' },
-            { key: 'sms', label: 'SMS', format: 'number', total: true },
             { key: 'email', label: 'Email', format: 'number', total: true },
             { key: 'push', label: 'Push', format: 'number', total: true },
             { key: 'storageMb', label: 'Storage MB', format: 'number' },
@@ -286,7 +285,6 @@ export function UsageTable({ rows }: { rows: UsagePoint[] }) {
               <TableRow>
                 <TableHead>Month</TableHead>
                 <TableHead className="w-[26%]">Messages</TableHead>
-                <TableHead className="text-right">SMS credits</TableHead>
                 <TableHead className="text-right">Email</TableHead>
                 <TableHead className="text-right">Push</TableHead>
                 <TableHead className="text-right">Storage</TableHead>
@@ -297,9 +295,8 @@ export function UsageTable({ rows }: { rows: UsagePoint[] }) {
                 <TableRow key={r.month}>
                   <TableCell className="font-medium">{r.label}</TableCell>
                   <TableCell>
-                    <Bar value={r.sms + r.email + r.push} peak={peak} />
+                    <Bar value={r.email + r.push} peak={peak} />
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{formatNumber(r.sms)}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatNumber(r.email)}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatNumber(r.push)}</TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">

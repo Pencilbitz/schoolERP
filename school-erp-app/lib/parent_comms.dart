@@ -31,9 +31,8 @@ enum CommsTab { notices, messages }
 ///   * A NOTICE is a page the school put up. It is addressed to a class or to
 ///     everybody, it costs nothing, nobody was individually told, and it stays
 ///     up to be re-read.
-///   * A MESSAGE was aimed at this family down a wire. It cost the school
-///     money on two of its channels, it may have failed, and whether it
-///     arrived is the whole point of the screen.
+///   * A MESSAGE was aimed at this family down a wire. It may have failed,
+///     and whether it arrived is the whole point of the screen.
 ///
 /// Two names on two tiles says that. One screen with a toggle does not.
 /// The staff shell carries the same split for the same reason — see
@@ -284,9 +283,13 @@ class _ParentMessagesHubState extends State<_ParentMessagesHub> {
     ];
     final unread = rows.where((x) => x.unread).length;
 
-    // Which channels this pile came by, biggest first.
+    // Which channels this pile came by, biggest first. Only the two the
+    // school still sends on: SMS and WhatsApp were withdrawn on 2026-12-18,
+    // and post that came by either before then is still in the pile, under
+    // "Everything", with its own icon on its row.
     final mix = <MsgChannel, int>{};
     for (final x in rows) {
+      if (x.channel == MsgChannel.sms || x.channel == MsgChannel.whatsapp) continue;
       mix.update(x.channel, (v) => v + 1, ifAbsent: () => 1);
     }
     final top = mix.entries.toList()

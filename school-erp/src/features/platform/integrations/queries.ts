@@ -10,7 +10,7 @@ import type { IntegrationKind } from '@/types/database';
  *
  * The per-tenant editor answers "what is this school's SMTP host". This answers
  * the question an operator asks first and cannot ask anywhere else: which of
- * the fifty schools we run has no working SMS gateway, and has therefore been
+ * the fifty schools we run has no working mail account, and has therefore been
  * quietly not sending fee reminders since the day it was provisioned.
  *
  * ── Why the service role ────────────────────────────────────────────────────
@@ -29,8 +29,6 @@ import type { IntegrationKind } from '@/types/database';
 /** The channels this screen reports on, in the order it shows them. */
 export const INTEGRATION_CHANNELS = [
   { kind: 'smtp' as const, label: 'Email' },
-  { kind: 'sms' as const, label: 'SMS' },
-  { kind: 'whatsapp' as const, label: 'WhatsApp' },
   { kind: 'payment' as const, label: 'Payments' },
 ];
 

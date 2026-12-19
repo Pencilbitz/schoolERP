@@ -88,18 +88,17 @@ export type LinkChildInput = z.infer<typeof linkChildSchema>;
  * How a batch of parent logins gets its passwords.
  *
  * `generated` is the default and the one to prefer: one password per parent,
- * random, shown once in the results table and sent by SMS. `shared` gives the
+ * random, shown once in the results table and sent by email. `shared` gives the
  * whole batch the same starting password, which is what a school does when it
  * intends to read it out at a parents' evening — occasionally the right answer,
  * never the safe one, so it is the option you have to choose.
  */
 /**
  * `otp` (2026-12-02, the default): no password is issued at all. The account is
- * created with a random one nobody sees, and the parent is sent an OTP by SMS
- * and by email. They open `/activate`, type their username, mobile number or
- * email and the OTP, and choose their own password. It is also the only mode
- * whose SMS can actually be delivered: the approved DLT templates are OTPs, and
- * none carries a password.
+ * created with a random one nobody sees, and the parent is emailed an OTP. They
+ * open `/activate`, type their username, mobile number or email and the OTP,
+ * and choose their own password. Only for parents with an email address on
+ * file — the actions refuse it for anyone else (see `otpEmailAddress`).
  */
 export const PASSWORD_MODES = ['otp', 'generated', 'shared'] as const;
 export type PasswordMode = (typeof PASSWORD_MODES)[number];
@@ -111,9 +110,9 @@ export type PasswordMode = (typeof PASSWORD_MODES)[number];
  * Schools disagree about what a family already knows by heart, and both
  * answers are right in their own building.
  *
- *  * `phone` — the parent's own mobile. The default, and the one the SMS is
- *    shaped for: it is unique inside a school, it is what the office asks for
- *    on the telephone, and the family has never had to be told it.
+ *  * `phone` — the parent's own mobile. The default: it is unique inside a
+ *    school, it is what the office asks for on the telephone, and the family
+ *    has never had to be told it.
  *  * `admission` — the child's admission number with a letter for who this is:
  *    `ADM0001` + `f`/`m`/`g`. Schools that print the admission number on the
  *    diary, the ID card and every circular use it as the family's index, and
@@ -158,15 +157,10 @@ export const activateGuardianAccountsSchema = z
     password: z.string().optional().default(''),
     /** Which string the family signs in with — see `USERNAME_SOURCES`. */
     usernameSource: z.enum(USERNAME_SOURCES).default('phone'),
-    /** Send the credentials by SMS as each account is created. */
-    sendSms: z.boolean().default(true),
     /**
-     * And by email, to the parents who have a real address on file.
-     *
-     * Its own flag rather than a rider on `sendSms`, because the two channels
-     * fail independently and a school with no SMS gateway but a working SMTP
-     * sender is the common case, not the exotic one. Both off is legitimate:
-     * the run still creates the logins and the results table is the handout.
+     * Email the credentials, to the parents who have a real address on file, as
+     * each account is created. Off is legitimate: the run still creates the
+     * logins and the results table is the handout.
      */
     sendEmail: z.boolean().default(true),
     /**
@@ -226,7 +220,6 @@ export const resendCredentialsSchema = z
       .max(200, 'Too many parents at once — the screen sends these 200 at a time'),
     passwordMode: z.enum(PASSWORD_MODES).default('otp'),
     password: z.string().optional().default(''),
-    sendSms: z.boolean().default(true),
     sendEmail: z.boolean().default(true),
     /**
      * Ask them to choose their own password the next time they sign in (0639).

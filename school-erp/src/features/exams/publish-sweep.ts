@@ -5,14 +5,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { signStoredManyOn } from '@/lib/storage/signed';
 
 import {
-  RESULT_MARKS_TEMPLATE_KEY,
   RESULT_PURPOSE,
-  RESULT_TEMPLATE_KEY,
   type ResultFigures,
   resultEmailBody,
   resultEmailSubject,
-  resultMarksSms,
-  resultSms,
 } from '@/features/exams/result-message';
 import {
   makeGrader,
@@ -24,7 +20,7 @@ import { parseGeneralSettings } from '@/features/fees/fee-policy';
 import { inFeeYear } from '@/features/fees/year-scope';
 import { renderTemplate } from '@/features/templates/merge';
 import { sanitizeTemplateHtml } from '@/lib/html/sanitize-template';
-import { sendEmail, sendSms } from '@/lib/messaging/send';
+import { sendEmail } from '@/lib/messaging/send';
 import { mapWithLimit } from '@/lib/db/map-with-limit';
 import { pushBell } from '@/features/notifications/ring';
 import { selectAll, selectAllIn } from '@/lib/supabase/select-all';
@@ -97,6 +93,7 @@ interface Batch {
   school_id: string;
   exam_id: string;
   exam_name: string;
+  /** A row queued before SMS was withdrawn may still list `sms`; it is not sent. */
   channels: ('sms' | 'email' | 'app')[];
   include_marks: boolean;
   attach_card: boolean;
@@ -157,8 +154,8 @@ export async function sweepResultNotifications(
    * Bounded by `limit`, not by the school: `exam_notifications_due` caps
    * `p_limit` at 100 (0142) and the only caller passes 25. So the reads inside
    * this loop are per QUEUED MESSAGE — at most a couple of dozen of them — and
-   * they stay sequential on purpose: each iteration sends real SMS and email and
-   * then writes the row that records what it sent.
+   * they stay sequential on purpose: each iteration sends real email and then
+   * writes the row that records what it sent.
    */
   for (const row of due) {
     try {
@@ -398,9 +395,8 @@ async function send(
    * That is the more consistent of the two: `sweepResultNotifications` catches a
    * throw from `send()` and closes the notification with `families: 0, sent: 0`,
    * so those part-written rows were never reflected in any count the school can
-   * see. Nothing in the loop is expected to throw in any case — `sendSms` and
-   * `sendEmail` return outcomes and never raise, by design (see
-   * `lib/messaging/send`).
+   * see. Nothing in the loop is expected to throw in any case — `sendEmail`
+   * returns an outcome and never raises, by design (see `lib/messaging/send`).
    */
   const appRows: Record<string, unknown>[] = [];
 
@@ -410,7 +406,7 @@ async function send(
    * The children's photographs, for a card designed with a photo block.
    *
    * Fetched here rather than added to `exam_notification_batch`: the RPC is
-   * shared with the SMS and app paths, which have no use for a photo, and one
+   * shared with the app path, which has no use for a photo, and one
    * query for the whole batch costs less than widening a payload every
    * recipient carries. Missing is fine — `reportCardValues` substitutes a
    * transparent pixel, so the frame prints empty rather than broken.
@@ -711,19 +707,6 @@ async function send(
       entityType: 'students',
       entityId: person.student_id,
     };
-
-    if (batch.channels.includes('sms')) {
-      const withMarks = batch.include_marks && figures;
-      const outcome = await sendSms(
-        target,
-        person.phone,
-        withMarks
-          ? resultMarksSms(batch.school.name, person.student_name, batch.exam_name, figures)
-          : resultSms(batch.school.name, person.student_name, batch.exam_name),
-        { key: withMarks ? RESULT_MARKS_TEMPLATE_KEY : RESULT_TEMPLATE_KEY },
-      );
-      tally(outcome.status);
-    }
 
     if (batch.channels.includes('email')) {
       const body = resultEmailBody(

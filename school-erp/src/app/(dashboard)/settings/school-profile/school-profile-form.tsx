@@ -34,7 +34,6 @@ import {
   updateSchoolProfile,
 } from '@/features/school/actions';
 import { schoolProfileSchema, type SchoolProfileInput } from '@/features/school/schema';
-import { SmsSenderChoice, type SmsSenderMode } from '@/features/communication/sms-sender-choice';
 import { useTransition } from '@/hooks/use-transition';
 import type { ActionResult } from '@/lib/actions/types';
 import { handleActionResult, toastResult } from '@/lib/forms';
@@ -53,17 +52,9 @@ const ACCEPTED_PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 export function SchoolProfileForm({
   school,
   domain,
-  smsSender,
   canEdit,
 }: {
   school: SchoolRow;
-  /** What the SMS sender choice shows beside each option (0638). */
-  smsSender: {
-    companyHeader: string | null;
-    ownAccount: boolean;
-    commonTemplates: number;
-    ownTemplates: number;
-  };
   /**
    * The school's sign-in address, already assembled — or null when no subdomain
    * has been set. Read-only, and not only on this screen: the address is issued
@@ -98,30 +89,10 @@ export function SchoolProfileForm({
       alternate_phone: school.alternate_phone ?? '',
       email: school.email ?? '',
       website: school.website ?? '',
-      sms_sender_id: school.sms_sender_id ?? '',
-      auth_sms_sender_id: school.auth_sms_sender_id ?? '',
     },
   });
 
-  /*
-   * Company sender or own, as a choice rather than a text box that means
-   * "company" when blank (0638). The column is still `sms_sender_id`, null for
-   * the company sender, so choosing the company option clears it.
-   */
-  const [senderMode, setSenderMode] = useState<SmsSenderMode>(
-    school.sms_sender_id?.trim() || smsSender.ownAccount ? 'own' : 'company',
-  );
-  const ownHeader = useWatch({ control: form.control, name: 'sms_sender_id' }) ?? '';
-
   function onSubmit(values: SchoolProfileInput) {
-    // An empty header is stored as "company sender", so "own" with nothing
-    // typed would save the opposite of what is on screen.
-    if (senderMode === 'own' && !values.sms_sender_id?.trim()) {
-      form.setError('sms_sender_id', {
-        message: 'Enter your own sender ID, or choose the company sender.',
-      });
-      return;
-    }
     startTransition(async () => {
       const result = await updateSchoolProfile(values);
       if (handleActionResult(form, result, { successMessage: 'School profile saved.' })) {
@@ -252,68 +223,6 @@ export function SchoolProfileForm({
                   label="Website"
                   placeholder="www.yourschool.edu.in"
                   description="Saved as a full address, so https:// is added if you leave it off."
-                  disabled={!canEdit}
-                />
-                {/*
-                  The other half of "who does a message come from".
-
-                  The description names the DLT portal on purpose. An
-                  unregistered header is not refused by the gateway — the
-                  CARRIER drops it and nobody is told — so a school that treats
-                  this as a free-text nickname gets silence rather than an
-                  error, and the only place to warn them is here.
-                */}
-                <div className="space-y-2 sm:col-span-2">
-                  <Label>SMS sender</Label>
-                  <p className="text-xs text-muted-foreground">
-                    The name parents see instead of a phone number. Choose your own only if
-                    your school has its own sender registered on the DLT portal. An unregistered
-                    one is refused.
-                  </p>
-                  <SmsSenderChoice
-                    companyHeader={smsSender.companyHeader}
-                    mode={senderMode}
-                    onModeChange={(next) => {
-                      setSenderMode(next);
-                      // The company sender is stored as no header at all.
-                      if (next === 'company') {
-                        form.setValue('sms_sender_id', '', { shouldDirty: true });
-                        form.clearErrors('sms_sender_id');
-                      }
-                    }}
-                    header={ownHeader}
-                    onHeaderChange={(value) =>
-                      form.setValue('sms_sender_id', value, {
-                        shouldDirty: true,
-                        shouldValidate: form.formState.isSubmitted,
-                      })
-                    }
-                    headerError={form.formState.errors.sms_sender_id?.message ?? null}
-                    disabled={!canEdit}
-                    ownAccount={smsSender.ownAccount}
-                    commonTemplates={smsSender.commonTemplates}
-                    ownTemplates={smsSender.ownTemplates}
-                  />
-                </div>
-                {/*
-                  The one field on this screen whose RIGHT answer is usually
-                  blank, which is why the description leads with that.
-
-                  Login credentials, password resets and OTPs go out on
-                  VisionBitz's own registered header by default (0492), so a
-                  school that has not been through the DLT process can still
-                  send somebody a way back into their account. Filling this in
-                  opts out of that — which is correct for a school with its own
-                  entity, and a silent outage for one without, because an
-                  unregistered header is dropped by the carrier with no error
-                  anywhere. Hence the warning rather than a bare label.
-                */}
-                <TextField
-                  control={form.control}
-                  name="auth_sms_sender_id"
-                  label="Own sender ID for login &amp; OTP"
-                  placeholder="Leave blank"
-                  description="Leave blank to use VisionBitz's sender for login, password reset and OTP. Enter your own sender only if it is registered for these messages on the DLT portal."
                   disabled={!canEdit}
                 />
               </FieldGroup>

@@ -53,7 +53,7 @@ function money(amount: number, currency = 'INR'): string {
 /**
  * A unit price, to four decimals, trailing zeros trimmed.
  *
- * `money()` would render an SMS rate of ₹0.1450 as ₹0.15 — which is not the
+ * `money()` would render a per-message rate of ₹0.1450 as ₹0.15 — which is not the
  * rate on the customer's order, and makes `quantity × rate` fail to equal the
  * line amount by up to 3%. An invoice whose own arithmetic does not check out
  * is the fastest way to lose an argument about it.
@@ -525,7 +525,7 @@ export function invoiceDocumentHtml(
           The usage window, when there is one. Subscription is billed in
           advance and usage in arrears (0620 §7), so an invoice dated December
           charges November's messages — and without this line the only honest
-          question a reader can ask ("why does December say 1,132 SMS") has no
+          question a reader can ask ("why does December say 1,132 emails") has no
           answer on the page.
         */
         invoice.usagePeriodStart && invoice.usagePeriodEnd

@@ -11,7 +11,8 @@ import { z } from 'zod';
 export const communicationSchema = z.object({
   title: z.string().trim().min(3, 'Give the message a title').max(120),
   body: z.string().trim().min(3, 'Write the message').max(2000),
-  channel: z.enum(['push', 'sms', 'email', 'notice']).default('push'),
+  // The offered channels (`OFFERED_CHANNELS`, declared below this schema).
+  channel: z.enum(['push', 'email', 'notice']).default('push'),
   audience: z.enum(['all', 'students', 'staff', 'parents', 'class']).default('all'),
   /**
    * The class as an ID (0115). `class_name` and `section` travel with it as the
@@ -35,7 +36,35 @@ export type CommunicationInput = z.input<typeof communicationSchema>;
 /* Templates                                                                  */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Every channel a message has ever been sent on.
+ *
+ * Kept whole because `communications`, `message_log` and the outbox still
+ * hold SMS and WhatsApp rows from before 2026-12-18, and a history screen must
+ * be able to name what it is showing. Nothing NEW may be sent on a channel
+ * outside `OFFERED_CHANNELS`: pick from that list, never from this one.
+ */
 export const COMMUNICATION_CHANNELS = ['notice', 'push', 'sms', 'email', 'whatsapp'] as const;
+
+/**
+ * The channels a school can send on: the app (notification and notice board)
+ * and email.
+ *
+ * SMS and WhatsApp were withdrawn on 2026-12-18 at the owner's decision, from
+ * every screen and from sign-in. `sendSms` and `sendWhatsapp` refuse as well,
+ * so an older app build or an alert rule saved before then cannot bring
+ * either back.
+ */
+export const OFFERED_CHANNELS = ['notice', 'push', 'email'] as const;
+
+export type OfferedChannel = (typeof OFFERED_CHANNELS)[number];
+
+/** The two that were withdrawn. For filtering saved settings, not for offering. */
+export const RETIRED_CHANNELS = ['sms', 'whatsapp'] as const;
+
+export function isOfferedChannel(channel: string): channel is OfferedChannel {
+  return (OFFERED_CHANNELS as readonly string[]).includes(channel);
+}
 
 export const COMMUNICATION_CHANNEL_LABELS: Record<
   (typeof COMMUNICATION_CHANNELS)[number],
@@ -100,61 +129,16 @@ export function audienceForSegments(
 }
 
 /**
- * The two channels whose text must be registered before it can carry.
- *
- * SMS goes through an Indian operator's DLT registration; WhatsApp goes through
- * a Meta template approval. Different portals, same consequence — unregistered
- * text is accepted and then dropped, so the sender sees success and the family
- * sees nothing. Every rule in this file that treats them alike does so for that
- * reason and no other.
- */
-export const SMS_LIKE_CHANNELS = ['sms', 'whatsapp'] as const;
-
-export const TEMPLATE_APPROVAL_STATUSES = [
-  'none',
-  'draft',
-  'submitted',
-  'approved',
-  'rejected',
-] as const;
-
-export const TEMPLATE_APPROVAL_LABELS: Record<
-  (typeof TEMPLATE_APPROVAL_STATUSES)[number],
-  string
-> = {
-  none: 'Not required',
-  draft: 'Draft',
-  submitted: 'Awaiting approval',
-  approved: 'Approved',
-  rejected: 'Rejected',
-};
-
-/**
  * A notice a school sends every year.
  *
- * `dlt_template_id` is asked for and not required. An Indian SMS gateway will
- * only carry text matching a registration, word for word — so for SMS it is the
- * difference between arriving and being accepted then silently dropped. A
- * notice and an email need none, and demanding one would make the feature
- * unusable for the two channels that do not.
+ * Offered channels only: a template on SMS or WhatsApp could no longer be sent.
  */
 export const communicationTemplateSchema = z.object({
   name: z.string().trim().min(2, 'Give the template a name').max(80),
   title: z.string().trim().min(3, 'Give the message a title').max(120),
   body: z.string().trim().min(3, 'Write the message').max(2000),
-  channel: z.enum(COMMUNICATION_CHANNELS).default('notice'),
+  channel: z.enum(OFFERED_CHANNELS).default('notice'),
   audience: z.enum(COMMUNICATION_AUDIENCES).default('all'),
-  dlt_template_id: z
-    .union([z.string().trim().max(60), z.literal(''), z.null()])
-    .optional()
-    .transform((value) => value || null),
-
-  /* ── The approval trail (0298) ─────────────────────────────────────────
-   *
-   * `dlt_template_id` records the happy ending and nothing about the weeks
-   * before it — which is exactly the period a school needs on a screen, since
-   * an SMS whose registration is still pending is accepted by the gateway and
-   * dropped downstream. These four make that period visible. */
 
   /** Which module this belongs to. Grouped in the picker, never validated. */
   category: z.string().trim().max(40).default('general'),
@@ -163,43 +147,9 @@ export const communicationTemplateSchema = z.object({
     .union([z.string().trim().max(80), z.literal(''), z.null()])
     .optional()
     .transform((value) => value || null),
-  /** The header this exact body was cleared under. Six characters on DLT. */
-  sender_id: z
-    .union([z.string().trim().max(20), z.literal(''), z.null()])
-    .optional()
-    .transform((value) => value || null),
-  approval_status: z.enum(TEMPLATE_APPROVAL_STATUSES).default('none'),
-  approval_date: z
-    .union([z.string().trim().max(20), z.literal(''), z.null()])
-    .optional()
-    .transform((value) => value || null),
-  /** Above all, why a refusal was a refusal. */
-  approval_note: z
-    .union([z.string().trim().max(400), z.literal(''), z.null()])
-    .optional()
-    .transform((value) => value || null),
-
   is_active: z.boolean().default(true),
   sort_order: z.coerce.number<number>().int().min(0).default(0),
-})
-  /**
-   * A template cannot claim to be approved with nothing to show for it.
-   *
-   * This is the one lie that costs money: a school marks the row approved, the
-   * composer sends under a registration that does not exist, the operator
-   * accepts and drops every message, and the screen says everything is fine.
-   * The id IS the approval — without it, "approved" is a note to self.
-   */
-  .refine(
-    (values) =>
-      values.approval_status !== 'approved' ||
-      !SMS_LIKE_CHANNELS.includes(values.channel as (typeof SMS_LIKE_CHANNELS)[number]) ||
-      Boolean(values.dlt_template_id),
-    {
-      message: 'An approved SMS or WhatsApp template must carry the id the operator returned.',
-      path: ['dlt_template_id'],
-    },
-  );
+});
 
 export type CommunicationTemplateInput = z.input<typeof communicationTemplateSchema>;
 
@@ -255,20 +205,10 @@ export const COMPOSE_PRIORITIES = ['low', 'normal', 'high'] as const;
  * What Smart Compose actually does, in order.
  *
  * Fixed rather than configurable: the point of the mode is that a school does
- * not have to think about it. Cheapest first, and SMS — the only one that costs
- * money per message — last.
+ * not have to think about it. The app first, then email. SMS was the last rung
+ * until it was withdrawn on 2026-12-18.
  */
-export const SMART_CASCADE = ['push', 'email', 'sms'] as const;
-
-/**
- * ── Why WhatsApp is not in the cascade ────────────────────────────────────
- * It costs money per conversation, like SMS, and unlike SMS it also needs a
- * template approved by Meta for the specific thing being said. Slipping a paid,
- * separately-approved channel between two free ones would mean a school that
- * ticked "Smart" started spending without choosing to — and would see most of
- * it refused for want of a template it never knew it needed. It is offered in
- * Normal mode, where ticking it IS the choice.
- */
+export const SMART_CASCADE = ['push', 'email'] as const;
 
 /**
  * `M` / `F`, because that is what the columns hold.
@@ -346,46 +286,19 @@ export const segmentSchema = z.object({
   children: z.array(z.string().trim().min(1).max(80)).max(500).default([]),
 });
 
-/**
- * A campaign as composed.
- *
- * ── Why SMS drags a DLT registration in with it ───────────────────────────
- * Indian operators refuse a transactional SMS whose body does not match a
- * template registered on the DLT portal, character for character outside the
- * variables. They do not refuse it loudly: the gateway accepts the request and
- * the message is dropped downstream, so the sender sees "sent" and the parent
- * sees nothing. Requiring the registration at compose time is the only place
- * this application can turn that silence into a form error somebody can act on.
- *
- * It is required only when SMS is actually in play. A notice or an email needs
- * none, and demanding one would make the composer unusable for the channels
- * that do not.
- */
+/** A campaign as composed. Offered channels only. */
 export const composeSchema = z
   .object({
     mode: z.enum(COMPOSE_MODES).default('smart'),
-    channels: z.array(z.enum(COMMUNICATION_CHANNELS)).default([]),
+    channels: z.array(z.enum(OFFERED_CHANNELS)).default([]),
     segments: z.array(segmentSchema).min(1, 'Choose who this is going to'),
     priority: z.enum(COMPOSE_PRIORITIES).default('normal'),
     tag: z.union([z.string().trim().max(60), z.literal(''), z.null()]).optional(),
-    dlt_template_id: z
-      .union([z.string().trim().max(60), z.literal(''), z.null()])
-      .optional()
-      .transform((value) => value || null),
     template_id: z.union([z.uuid(), z.literal(''), z.null()]).optional(),
     // 200, matching the subject cap the composer shows.
     title: z.string().trim().min(3, 'Give the message a subject').max(200),
     body: z.string().trim().min(3, 'Write the message').max(2000),
     scheduled_for: z.union([z.string().trim(), z.literal(''), z.null()]).optional(),
-    /**
-     * Smart mode, with the SMS rung deliberately left out.
-     *
-     * Carried as its own field rather than inferred from `channels`, because
-     * smart mode ignores `channels` entirely and a sender who ticked boxes in
-     * normal mode and then switched back would otherwise have those stale
-     * ticks silently narrow the cascade. See `effectiveChannels`.
-     */
-    skip_sms: z.boolean().default(false),
     /**
      * Uploaded before the campaign exists, so the composer holds paths.
      *
@@ -405,23 +318,11 @@ export const composeSchema = z
       .default([]),
   })
   .superRefine((values, ctx) => {
-    const carriers = effectiveChannels(values.mode, values.channels, {
-      withoutSms: values.skip_sms,
-    });
-
-    if (carriers.length === 0) {
+    if (effectiveChannels(values.mode, values.channels).length === 0) {
       ctx.addIssue({
         code: 'custom',
         path: ['channels'],
         message: 'Pick at least one way to send this.',
-      });
-    }
-
-    if (carriers.includes('sms') && !values.dlt_template_id) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['dlt_template_id'],
-        message: 'SMS needs a DLT-approved template, or operators will drop it silently.',
       });
     }
   });
@@ -438,33 +339,10 @@ export type ComposeInput = z.input<typeof composeSchema>;
 export function effectiveChannels(
   mode: (typeof COMPOSE_MODES)[number],
   channels: readonly (typeof COMMUNICATION_CHANNELS)[number][],
-  /**
-   * The one thing smart mode's sender may take OUT of the fixed cascade.
-   *
-   * ── Why it exists ────────────────────────────────────────────────────────
-   * Smart mode's cascade always contained SMS, so `carriers.includes('sms')`
-   * was permanently true and the composer demanded DLT-registered wording of
-   * every message written in the RECOMMENDED mode — at a school with no DLT
-   * registration (which is every school on this estate bar one trial
-   * template) that made the default mode unsendable. The escape offered
-   * instead was to switch to normal mode with push and email ticked, which is
-   * a DIFFERENT campaign: normal mode broadcasts, so every recipient got one
-   * message per channel — two each instead of one. The phone's composer has
-   * carried the right answer for a while (`comms_compose.dart` `_dropSms`):
-   * stay in the cascade, drop only the leg nobody needs.
-   *
-   * So this takes the SMS rung out and leaves the cascade a cascade. It never
-   * touches normal mode, where ticking SMS IS the choice and the registration
-   * demand is correct.
-   */
-  opts?: { withoutSms?: boolean },
-): (typeof COMMUNICATION_CHANNELS)[number][] {
-  if (mode === 'smart') {
-    return opts?.withoutSms
-      ? SMART_CASCADE.filter((channel) => channel !== 'sms')
-      : [...SMART_CASCADE];
-  }
-  return [...channels];
+): OfferedChannel[] {
+  if (mode === 'smart') return [...SMART_CASCADE];
+  // A draft saved before SMS and WhatsApp were withdrawn may still list them.
+  return channels.filter(isOfferedChannel);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -490,7 +368,9 @@ export function effectiveChannels(
 export const alertRuleSchema = z.object({
   event_key: z.string().trim().min(1).max(80),
   is_enabled: z.boolean().default(false),
-  channels: z.array(z.enum(COMMUNICATION_CHANNELS)).max(5).default([]),
+  // Offered channels only, so a screen loaded before SMS and WhatsApp were
+  // withdrawn cannot save either back onto a rule.
+  channels: z.array(z.enum(OFFERED_CHANNELS)).max(5).default([]),
   audience: z.enum(COMMUNICATION_AUDIENCES).default('parents'),
   lead_days: z.coerce.number<number>().int().min(0).max(60).default(0),
   /**
@@ -560,7 +440,7 @@ export type AlertRuleInput = z.input<typeof alertRuleSchema>;
  * ── Why this is not `communicationTemplateSchema` ─────────────────────────
  * That schema describes a template as the templates screen edits it: a name, a
  * channel, an audience, an approval trail, a sort order — fifteen fields, of
- * which a person fixing the wording of the absence SMS wants two. Handing the
+ * which a person fixing the wording of the absence message wants two. Handing the
  * alerts screen the full schema would mean it had to invent values for the
  * other thirteen on every save, and the first time one of those inventions
  * disagreed with what the templates screen holds, a school would find its
@@ -571,14 +451,11 @@ export type AlertRuleInput = z.input<typeof alertRuleSchema>;
  * update.
  *
  * ── The 2000-character cap ────────────────────────────────────────────────
- * Matches the column and the composer. SMS has its own, much harder, meter —
- * 160 characters is one message and the school pays per message — but that is
- * shown as a counter and not enforced: a school sending a three-part SMS on
- * purpose is making a decision about money, not a mistake.
+ * Matches the column and the composer.
  */
 export const alertTextSchema = z.object({
   event_key: z.string().trim().min(1).max(80),
-  channel: z.enum(COMMUNICATION_CHANNELS),
+  channel: z.enum(OFFERED_CHANNELS),
   title: z.string().trim().min(3, 'Give the message a subject').max(120),
   body: z.string().trim().min(3, 'Write the message').max(2000),
 });

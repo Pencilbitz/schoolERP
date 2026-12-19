@@ -1474,9 +1474,6 @@ export function renderWidget(id: string, scope: RenderContext): ReactNode | null
       const quota = data.communication?.quota ?? {};
       const meters = (
         [
-          quota.sms
-            ? { label: 'SMS', used: usage.sms ?? 0, cap: quota.sms }
-            : null,
           quota.email
             ? { label: 'Email', used: usage.email ?? 0, cap: quota.email }
             : null,
@@ -2541,7 +2538,6 @@ function renderFindings({ ctx, data, period }: RenderContext): ReactNode | null 
   const fees = can(ctx, 'fees') ? data.fees : null;
   const attendance = can(ctx, 'attendance') ? data.attendance : null;
   const admission = can(ctx, 'admissions') ? data.admission : null;
-  const comms = can(ctx, 'communication') ? data.communication : null;
 
   const feeCompare = fees ? comparePeriods(fees.by_month ?? [], period) : null;
   const challans = fees?.challans ?? {};
@@ -2555,9 +2551,6 @@ function renderFindings({ ctx, data, period }: RenderContext): ReactNode | null 
   const rateCompare = rateWindow ? compareAverages(rateTrend, rateWindow) : null;
 
   const seats = admission?.seats;
-  const quota = comms?.quota ?? {};
-  const usage = comms?.usage ?? {};
-  const smsBurn = quota.sms ? ((usage.sms ?? 0) / quota.sms) * 100 : null;
 
   const insights = sortInsights([
     feeCompare?.change != null && {
@@ -2614,13 +2607,6 @@ function renderFindings({ ctx, data, period }: RenderContext): ReactNode | null 
               : ('neutral' as const),
         text: `${formatNumber(seats.enrolled)} of ${formatNumber(seats.capacity)} seats are taken, with ${formatNumber(seats.in_pipeline)} still in the pipeline.`,
         href: '/admission/dashboard',
-      },
-    smsBurn !== null &&
-      smsBurn >= 70 && {
-        id: 'sms-quota',
-        tone: smsBurn >= 90 ? ('critical' as const) : ('warning' as const),
-        text: `${percent(smsBurn, 0)} of this month's SMS allowance has been used.`,
-        href: '/settings/integrations',
       },
   ]);
 

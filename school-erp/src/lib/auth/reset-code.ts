@@ -19,19 +19,17 @@ import { createHash, hkdfSync, randomBytes, randomInt, timingSafeEqual } from 'n
 /* -------------------------------------------------------------------------- */
 
 /**
- * Sixty minutes — because the approved SMS says so.
+ * Sixty minutes.
  *
  * This was ten, on the reasoning that a code read off a lock screen at lunch
- * should be useless by the afternoon. It is sixty since 2026-12-02 because the
- * DLT templates approved on the platform's header carry "This OTP is valid for
- * 60 minutes" as FIXED text (see `STAFF_OTP_SMS_DLT_TEMPLATE`), and Spring Edge
- * refuses a body that differs from its template. The choice was a code that
- * lasts as long as the message says, or a message that lies about it.
+ * should be useless by the afternoon. It became sixty on 2026-12-02 because the
+ * approved SMS templates carried "valid for 60 minutes" as fixed text. Codes
+ * are only emailed since 2026-12-18, and every email states the minutes from
+ * this constant, so it can now be changed on its own.
  *
  * What does not widen: the five-guess ceiling is per code, not per minute, and
  * the three-codes-per-quarter-hour limit is unchanged, so a guesser gets no more
- * tries. What does: a code that leaks stays usable for an hour. To go back to
- * ten, register templates with the minutes as a `{#var#}` first.
+ * tries. What does: a code that leaks stays usable for an hour.
  */
 export const RESET_CODE_TTL_MINUTES = 60;
 
@@ -48,12 +46,12 @@ export const RESET_MAX_ATTEMPTS = 5;
 /**
  * Three codes to one destination per quarter of an hour.
  *
- * Two different harms, one limit. An SMS costs the school money and a gateway
- * has a per-second ceiling it starts refusing at; and a stranger who knows
- * somebody's mobile number could otherwise use this screen to make that phone
- * buzz all afternoon. Three covers "it did not arrive, send it again" twice,
- * which is as far as anybody should get before the number is the problem rather
- * than the code.
+ * Two different harms, one limit. Every message costs something and a mail
+ * provider has a ceiling it starts refusing at; and a stranger who knows
+ * somebody's number or address could otherwise use this screen to fill that
+ * inbox all afternoon. Three covers "it did not arrive, send it again" twice,
+ * which is as far as anybody should get before the address is the problem
+ * rather than the code.
  */
 export const RESET_MAX_REQUESTS_PER_WINDOW = 3;
 export const RESET_REQUEST_WINDOW_MINUTES = 15;
@@ -192,7 +190,7 @@ export function resetExpiryFrom(now: Date): Date {
  * ── The defect this exists for ────────────────────────────────────────────
  * `verifyPasswordResetCode` used to write `ticket_hash` and `verified_at` and
  * leave `expires_at` alone, so the ticket inherited whatever was left of the
- * code's ten minutes. Somebody who found the SMS nine minutes and fifty
+ * code's ten minutes. Somebody who found the code nine minutes and fifty
  * seconds after asking for it proved the code, typed a new password twice —
  * and was told the reset was no longer valid, with nothing to say that the
  * clock had been the problem. They then start again, and the three-codes-per-

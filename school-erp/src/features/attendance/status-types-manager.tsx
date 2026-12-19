@@ -150,7 +150,7 @@ export function StatusTypesManager({
         type: 'select',
         required: true,
         wide: false,
-        description: 'What reports and percentages treat it as.',
+        description: 'What reports and percentages treat it as. Absent and Leave are worth 0% of a day.',
         options: COUNTS_AS_FOR[audience].map((value) => ({
           value,
           label: COUNTS_AS_LABEL[value],
@@ -165,13 +165,15 @@ export function StatusTypesManager({
         description:
           'How much of a present day it is worth in every percentage' +
           (audience === 'staff' ? ' and in payroll' : '') +
-          '. Only for statuses that count as Present' +
-          (audience === 'student' ? ' or Late' : '') +
-          ' — Absent and Leave are always 0%. Fixed once the status has been used.',
+          '. Fixed once the status has been used.',
         options: ATTENDANCE_VALUES.map((option) => ({
           value: String(option.value),
           label: option.label,
         })),
+        // Absent and Leave are worth 0% whatever is picked (the server stores
+        // 0 for them), so offering "100% — a full day present" there was a
+        // choice that did nothing and read as the opposite of the truth.
+        hidden: (values) => values.counts_as !== 'present' && values.counts_as !== 'late',
       },
       {
         name: 'description',

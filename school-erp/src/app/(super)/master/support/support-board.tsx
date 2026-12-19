@@ -74,7 +74,7 @@ export function SupportBoard({
   const [openId, setOpenId] = useState<string | null>(null);
   const open = openId ? (tickets.find((t) => t.id === openId) ?? null) : null;
 
-  // Chats from the app, the web and WhatsApp arrive while the team watches:
+  // Chats from the app and the web arrive while the team watches:
   // the queue (and an open ticket) refreshes itself every few seconds.
   useEffect(() => {
     const timer = setInterval(() => {
@@ -412,20 +412,6 @@ function TicketDialog({
                 {m.fromSchool && m.page && <span className="truncate">· on {m.page}</span>}
               </div>
               <p className="whitespace-pre-line text-sm">{m.body}</p>
-              {m.whatsappStatus && (
-                <p
-                  className={cn(
-                    'mt-1 text-xs',
-                    m.whatsappStatus === 'sent' ? 'text-success-strong' : 'text-warning-strong',
-                  )}
-                >
-                  {m.whatsappStatus === 'sent'
-                    ? '✓ Sent to their WhatsApp'
-                    : m.whatsappStatus === 'skipped'
-                      ? `Not sent yet: ${m.whatsappError ?? ''}`
-                      : `WhatsApp refused it: ${m.whatsappError ?? ''}`}
-                </p>
-              )}
             </li>
           ))}
         </ul>
@@ -441,11 +427,9 @@ function TicketDialog({
               placeholder={
                 internal
                   ? 'An internal note. The school never sees this.'
-                  : ticket.source === 'whatsapp'
-                    ? 'A reply — sent to the parent on WhatsApp.'
-                    : ticket.source === 'web' || ticket.source === 'app'
-                      ? 'A reply — appears in their chat straight away.'
-                      : 'A reply to the school.'
+                  : ticket.source === 'web' || ticket.source === 'app'
+                    ? 'A reply — appears in their chat straight away.'
+                    : 'A reply to the school.'
               }
               value={body}
               onChange={(e) => setBody(e.target.value)}

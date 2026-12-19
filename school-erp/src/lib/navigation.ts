@@ -1925,7 +1925,7 @@ const ALL_SETTINGS_GROUPS: SettingsGroup[] = [
   {
     slug: 'communication',
     title: 'Communication',
-    description: 'Sender settings, channel policy and chat moderation',
+    description: 'Sender settings and chat moderation',
     icon: Megaphone,
     tone: 'warning',
     entries: COMMUNICATION_SETTINGS.flatMap((section) =>
@@ -2141,7 +2141,7 @@ const ALL_SETTINGS_GROUPS: SettingsGroup[] = [
         href: '/settings/accounts',
         title: 'User Accounts',
         description:
-          'Staff and parent logins, passwords, OTP and SMS/email/app sending, and login on/off',
+          'Staff and parent logins, passwords, OTP by email, email/app sending, and login on/off',
         icon: KeyRound,
         page: 'accounts',
         tone: 'warning',

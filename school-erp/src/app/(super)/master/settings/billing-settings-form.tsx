@@ -259,7 +259,7 @@ export function BillingSettingsForm({ settings }: { settings: PlatformSettings }
                 control={form.control}
                 name="meterUsage"
                 label="Bill metered services"
-                description="Off means no SMS, WhatsApp, email, push or storage line is ever added, whatever an order has bought."
+                description="Off means no email, push or storage line is ever added, whatever an order has bought."
               />
               <SwitchField
                 control={form.control}

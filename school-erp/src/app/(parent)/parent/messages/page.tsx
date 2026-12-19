@@ -48,7 +48,7 @@ export default async function ParentMessagesPage() {
       <>
         <PageHeader
           title="Messages"
-          description="Read the SMS, emails, WhatsApp messages and app alerts the school sent your family."
+          description="Read the emails and app alerts the school sent your family."
         />
         <PreviewNotice what="the school's messages" />
       </>
@@ -67,7 +67,7 @@ export default async function ParentMessagesPage() {
     <>
       <PageHeader
         title="Messages"
-        description="Every SMS, email, WhatsApp message and app notification the school has sent you."
+        description="Every email and app notification the school has sent you."
       />
 
       {items.length === 0 ? (

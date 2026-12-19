@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Mail, MessageCircle, MessageSquare, Send } from '@/components/icon-set';
+import { Loader2, Mail, Send } from '@/components/icon-set';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -32,6 +32,7 @@ import {
 } from '@/features/admission/message-actions';
 import {
   ADMISSION_MESSAGE_CHANNEL_LABELS,
+  ADMISSION_MESSAGE_CHANNELS,
   ADMISSION_MESSAGE_TOKENS,
   MESSAGE_LIMIT,
   personaliseAdmission,
@@ -47,31 +48,26 @@ import type { EnquiryListItem } from './admission-pipeline';
  * ── What this deliberately is not ──────────────────────────────────────────
  * It is not a second message composer. There is one of those, it schedules and
  * attaches files and addresses segments, and duplicating it here would be two
- * screens to maintain and two ways for a school's DLT registration to be got
- * wrong. This is the short form: these people, this text, out now.
+ * screens to maintain. This is the short form: these people, this text, out now.
  *
  * Everything it does share with the composer it shares by CALLING it — the same
- * transports, the same log, the same DLT rule, the same `communications` row.
- * See `message-actions.ts`.
+ * transports, the same log, the same `communications` row. See
+ * `message-actions.ts`.
  *
  * ── Why an unconfigured channel is shown rather than hidden ───────────────
- * A school with no SMS gateway that sees only "Email" cannot tell whether SMS
- * is unavailable to them, unavailable to applicants, or simply not built. The
- * disabled tick box with a link to the settings screen answers all three in the
- * place the question occurs.
+ * A school with no email gateway that sees no way to send cannot tell whether
+ * email is unavailable to them, unavailable to applicants, or simply not
+ * built. The disabled tick box answers all three in the place the question
+ * occurs.
  */
 
 /** The glyph each channel is known by, matching the message log's. */
 const CHANNEL_ICON = {
-  sms: MessageSquare,
   email: Mail,
-  whatsapp: MessageCircle,
 } as const;
 
 export interface ChannelAvailability {
-  sms: boolean;
   email: boolean;
-  whatsapp: boolean;
 }
 
 export function SendMessageDialog({
@@ -107,30 +103,18 @@ export function SendMessageDialog({
   const [chosen, setChosen] = useState<AdmissionMessageChannel[] | null>(null);
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
-  const [dlt, setDlt] = useState('');
   const [templateId, setTemplateId] = useState('');
   const [templates, setTemplates] = useState<AdmissionMessageTemplate[]>([]);
   const [pending, startTransition] = useTransition();
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   /**
-   * The school's own channels, already ticked.
-   *
-   * A school that only has SMS has exactly one answer to "how", and making them
-   * give it every time is a click that carries no information. Where there is a
-   * genuine choice the free one is pre-ticked and the rest are not — an SMS
-   * costs money per message and must be chosen, not defaulted into.
+   * The school's own channels, already ticked. A school with one answer to
+   * "how" should not have to give it every time.
    */
   const fallback = useMemo<AdmissionMessageChannel[]>(
-    () =>
-      available.email
-        ? ['email']
-        : available.sms
-          ? ['sms']
-          : available.whatsapp
-            ? ['whatsapp']
-            : [],
-    [available.email, available.sms, available.whatsapp],
+    () => ADMISSION_MESSAGE_CHANNELS.filter((channel) => available[channel]),
+    [available],
   );
 
   const selected = chosen ?? fallback;
@@ -156,30 +140,26 @@ export function SendMessageDialog({
       setChosen(null);
       setSubject('');
       setBody('');
-      setDlt('');
       setTemplateId('');
     }
     onOpenChange(next);
   }
 
-  const nothingConfigured = !available.sms && !available.email && !available.whatsapp;
+  const nothingConfigured = !ADMISSION_MESSAGE_CHANNELS.some((channel) => available[channel]);
   const tooMany = rows.length > MESSAGE_LIMIT;
 
   // Counted from what is on file, and worded that way. Whether a number is
   // dialable and an address deliverable is the server's judgement and then the
   // gateway's; claiming "reachable" here would be this screen guessing.
-  const withPhone = rows.filter((row) => row.phone?.trim()).length;
   const withEmail = rows.filter((row) => row.email?.trim()).length;
 
   const needsSubject = selected.includes('email');
-  const needsDlt = selected.includes('sms');
 
   const ready =
     selected.length > 0 &&
     body.trim().length >= 3 &&
     !tooMany &&
-    (!needsSubject || subject.trim().length > 0) &&
-    (!needsDlt || dlt.trim().length > 0);
+    (!needsSubject || subject.trim().length > 0);
 
   function toggle(channel: AdmissionMessageChannel) {
     setChosen((current) => {
@@ -214,17 +194,7 @@ export function SendMessageDialog({
     if (!template) return;
     setSubject(template.title);
     setBody(template.body);
-    // The registration travels with the template. It is the whole reason a
-    // school keeps them: the text and the DLT id it was approved under are one
-    // thing, and separating them is how a message gets silently dropped.
-    if (template.dlt_template_id) setDlt(template.dlt_template_id);
-    if (
-      template.channel === 'sms' ||
-      template.channel === 'email' ||
-      template.channel === 'whatsapp'
-    ) {
-      if (available[template.channel]) setChosen([template.channel]);
-    }
+    if (available[template.channel]) setChosen([template.channel]);
   }
 
   function send() {
@@ -234,7 +204,6 @@ export function SendMessageDialog({
         channels: selected,
         subject: needsSubject ? subject : '',
         body,
-        dlt_template_id: needsDlt ? dlt : '',
         template_id: templateId || '',
       });
 
@@ -304,11 +273,11 @@ export function SendMessageDialog({
             <div className="space-y-1.5">
               <Label>Send by</Label>
               <div className="flex flex-wrap gap-2">
-                {(['sms', 'email', 'whatsapp'] as const).map((channel) => {
+                {ADMISSION_MESSAGE_CHANNELS.map((channel) => {
                   const Icon = CHANNEL_ICON[channel];
                   const enabled = available[channel];
                   const on = selected.includes(channel);
-                  const onFile = channel === 'email' ? withEmail : withPhone;
+                  const onFile = withEmail;
 
                   return (
                     <button
@@ -319,9 +288,7 @@ export function SendMessageDialog({
                       aria-pressed={on}
                       title={
                         enabled
-                          ? `${onFile} of ${rows.length} selected have ${
-                              channel === 'email' ? 'an email address' : 'a mobile number'
-                            } on file`
+                          ? `${onFile} of ${rows.length} selected have an email address on file`
                           : `${ADMISSION_MESSAGE_CHANNEL_LABELS[channel]} is not switched on for this school`
                       }
                       className={cn(
@@ -349,8 +316,8 @@ export function SendMessageDialog({
                 })}
               </div>
               <p className="text-xs text-muted-foreground">
-                The count is who has {selected.includes('email') ? 'an address or ' : ''}a number on
-                file. Anyone without one is reported back by name rather than quietly skipped.
+                The count is who has an email address on file. Anyone without one is reported
+                back by name rather than quietly skipped.
               </p>
             </div>
 
@@ -423,27 +390,6 @@ export function SendMessageDialog({
                 ))}
               </div>
             </div>
-
-            {needsDlt && (
-              <div className="space-y-1.5">
-                <Label htmlFor="message-dlt">DLT template ID</Label>
-                <Input
-                  id="message-dlt"
-                  value={dlt}
-                  onChange={(event) => setDlt(event.target.value)}
-                  placeholder="1207xxxxxxxxxxxxxx"
-                  maxLength={60}
-                />
-                {/* Not a formality. An Indian operator accepts an unregistered
-                    transactional SMS and drops it downstream, so the office sees
-                    "sent" and the parent sees nothing. */}
-                <p className="text-xs text-muted-foreground">
-                  Indian operators carry only text registered on the DLT portal, word for word.
-                  Without the ID the gateway accepts the message and the carrier discards it —
-                  silently.
-                </p>
-              </div>
-            )}
 
             {/* ---- Preview --------------------------------------------------- */}
             {body.trim() && sample && (

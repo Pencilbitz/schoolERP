@@ -31,11 +31,14 @@ import { z } from 'zod';
 export const SHEET_KINDS = ['parent', 'staff'] as const;
 export type SheetKind = (typeof SHEET_KINDS)[number];
 
-/** The columns every credential sheet ends with, whoever it is about. */
+/**
+ * The columns every credential sheet ends with, whoever it is about. A sheet
+ * of passwords has the Password column; a directory export has Login instead.
+ */
 const CREDENTIAL_TAIL = [
   { key: 'username', label: 'User Name', format: 'text' as const },
   { key: 'password', label: 'Password', format: 'text' as const },
-  { key: 'sms', label: 'SMS', format: 'text' as const },
+  { key: 'login_status', label: 'Login', format: 'text' as const },
   { key: 'email_status', label: 'Email sent', format: 'text' as const },
 ];
 
@@ -75,7 +78,8 @@ const IDENTITY: Record<SheetKind, { key: string; label: string; format: 'text' }
 
 export function sheetColumns(kind: SheetKind, withPasswords: boolean) {
   const columns = [...IDENTITY[kind], ...CREDENTIAL_TAIL];
-  return withPasswords ? columns : columns.filter((column) => column.key !== 'password');
+  const dropped = withPasswords ? 'login_status' : 'password';
+  return columns.filter((column) => column.key !== dropped);
 }
 
 const cell = z.string().max(200).optional().default('');
@@ -112,7 +116,7 @@ export const credentialSheetSchema = z.object({
         email: cell,
         username: cell,
         password: cell,
-        sms: cell,
+        login_status: cell,
         email_status: cell,
       }),
     )

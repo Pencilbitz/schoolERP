@@ -363,8 +363,8 @@ export function AdmissionPipeline({
    *
    * The other half of `Message`. That dialog is the short form — this text,
    * these families, out now — and this is the door to everything it
-   * deliberately refuses to duplicate: a send date, an attached circular, the
-   * SMS→WhatsApp cascade, approval before it leaves. Only the ids travel; the
+   * deliberately refuses to duplicate: a send date, an attached circular,
+   * approval before it leaves. Only the ids travel; the
    * composer's page resolves them to names under the sender's own session, and
    * `audience.ts` reads them again before a word goes out. See `handoff.ts`.
    */
@@ -823,7 +823,7 @@ export function AdmissionPipeline({
         cell: ({ row }) => (
           <RowActions
             row={row.original}
-            canMessage={canEdit && (channels.sms || channels.email || channels.whatsapp)}
+            canMessage={canEdit && channels.email}
             canCompose={canCompose}
             canPrint={canPrint}
             canConfirm={canEdit}
@@ -917,7 +917,7 @@ export function AdmissionPipeline({
             canEdit={canEdit}
             canPrint={canPrint && templates.length > 0}
             canExport={canExport}
-            canMessage={canEdit && (channels.sms || channels.email || channels.whatsapp)}
+            canMessage={canEdit && channels.email}
             canCompose={canCompose}
             onPrint={(templateId) => {
               setTarget(null);

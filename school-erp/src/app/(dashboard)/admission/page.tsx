@@ -131,11 +131,9 @@ export default async function AdmissionPage() {
    * had never registered a gateway at all.
    */
   const channels = {
-    sms: readiness.sms === 'on',
     email: readiness.email === 'on',
-    whatsapp: readiness.whatsapp === 'on',
   };
-  const channelsUnavailable = unsendableReason(readiness, ['sms', 'email', 'whatsapp']);
+  const channelsUnavailable = unsendableReason(readiness, ['email']);
 
   const today = schoolToday();
 
@@ -262,8 +260,8 @@ export default async function AdmissionPage() {
         documents={documents}
         templates={templates ?? []}
         portal={portal}
-        // Which of SMS, email and WhatsApp this school has switched on. The
-        // message button is offered only where one of them is.
+        // Whether this school has email switched on. The message button is
+        // offered only where it is.
         channels={channels}
         channelsUnavailable={channelsUnavailable}
         // For `{{school}}` in the message preview, so what the office reads

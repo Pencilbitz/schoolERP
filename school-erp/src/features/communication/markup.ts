@@ -16,10 +16,10 @@
  * tag this module did not write. That property is what the tests assert.
  *
  * ── Why the grammar is this small ─────────────────────────────────────────
- * A campaign body is also an SMS. Every marker has to read acceptably as PLAIN
- * TEXT, because that is exactly what a parent on SMS receives — `**Sports Day**`
- * is mildly noisy but legible, whereas a table or a colour is nonsense. The
- * grammar stops where legibility as plain text stops.
+ * A campaign body is also a notification. Every marker has to read acceptably
+ * as PLAIN TEXT, because that is exactly what a notification shows —
+ * `**Sports Day**` is mildly noisy but legible, whereas a table or a colour is
+ * nonsense. The grammar stops where legibility as plain text stops.
  *
  * This module is deliberately free of `server-only`: the composer previews with
  * it and the mailer sends with it, and a preview that disagreed with the sent
@@ -151,10 +151,9 @@ export function renderEmailHtml(body: string): string {
 /**
  * The body as it reaches a phone.
  *
- * Markers are STRIPPED rather than kept: `**Sports Day**` costs four characters
- * of a 160-character SMS to say something the plain word already says, and
- * those four characters are what pushes a message into a second part a school
- * pays for.
+ * Markers are STRIPPED rather than kept: a notification shows a couple of
+ * lines, and `**Sports Day**` spends four characters of them saying something
+ * the plain word already says.
  */
 export function renderPlainText(body: string): string {
   return body

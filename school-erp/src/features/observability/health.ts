@@ -195,7 +195,8 @@ export interface CredentialFault {
   /** Null for the platform's shared account, which belongs to no school. */
   schoolId: string | null;
   schoolName: string;
-  kind: 'sms' | 'smtp' | 'whatsapp';
+  /** Mail only: SMS and WhatsApp were withdrawn on 2026-12-18. */
+  kind: 'smtp';
   provider: string;
   enabled: boolean;
   /**
@@ -234,11 +235,11 @@ export const readCredentialFaults = cache(async (): Promise<CredentialFault[]> =
     supabase
       .from('school_integrations')
       .select('school_id, kind, provider, is_enabled, is_verified, last_error')
-      .in('kind', ['sms', 'smtp', 'whatsapp']),
+      .eq('kind', 'smtp'),
     supabase
       .from('platform_integrations')
       .select('kind, provider, is_enabled, is_verified, last_error')
-      .in('kind', ['sms', 'smtp', 'whatsapp']),
+      .eq('kind', 'smtp'),
     supabase.from('schools').select('id, name'),
   ]);
 

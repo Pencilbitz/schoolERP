@@ -144,7 +144,7 @@ export default async function MonitoringPage({ searchParams }: PageProps<'/maste
   // null per unselected tab, rather than a union that every reader downstream
   // would have to narrow: the unselected branches resolve immediately and cost
   // nothing, and the types stay honest without a cast.
-  const [faults, delivery, reasons, reputation, jobs, slow] = await Promise.all([
+  const [credentialFaults, delivery, reasons, reputation, jobs, slow] = await Promise.all([
     readCredentialFaults(),
     tab === 'delivery' ? readDelivery(hours) : null,
     tab === 'delivery' ? readFailureReasons(hours) : null,
@@ -155,6 +155,9 @@ export default async function MonitoringPage({ searchParams }: PageProps<'/maste
     tab === 'jobs' ? readJobHealth(hours) : null,
     tab === 'database' ? readSlowQueries(20) : null,
   ]);
+
+  // Mail only: `readCredentialFaults` no longer reads SMS or WhatsApp rows.
+  const faults = credentialFaults;
 
   return (
     <div className="space-y-6">
@@ -249,7 +252,7 @@ function CredentialBanner({ faults }: { faults: CredentialFault[] }) {
             <span className="font-medium">{fault.schoolName}</span>
             <span className="text-muted-foreground">
               {' '}
-              · {fault.kind === 'smtp' ? 'email' : fault.kind} · {fault.provider}
+              · email · {fault.provider}
               {!fault.enabled && ' · switched off'}
               {!fault.verified && ' · verification lost'}
             </span>
@@ -826,9 +829,8 @@ function DeliveryPanel({
       </section>
 
       <p className="text-xs text-muted-foreground">
-        “Sent” means a provider accepted the message. It is not proof that a phone
-        buzzed. An unregistered SMS sender header is accepted by the gateway
-        and dropped by the carrier, and nobody is told.
+        “Sent” means a provider accepted the message. It is not proof that it
+        reached the inbox or the phone.
       </p>
     </div>
   );

@@ -18,7 +18,7 @@ export default async function NewParentFormPage() {
         title="New form"
         description="Build the questions, then choose which children it goes to. Nothing reaches a family until you issue it."
         breadcrumbs={[
-          { label: 'SMS & Notices', href: '/communication' },
+          { label: 'Communication', href: '/communication' },
           { label: 'Forms', href: '/communication/forms' },
           { label: 'New' },
         ]}

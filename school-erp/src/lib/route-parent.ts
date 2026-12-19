@@ -103,7 +103,6 @@ const PORTAL_LABELS: Record<string, string> = {
 const WORDS_KEPT_SHORT: Record<string, string> = {
   id: 'ID',
   grn: 'GRN',
-  sms: 'SMS',
   tc: 'TC',
 };
 

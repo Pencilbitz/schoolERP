@@ -37,8 +37,6 @@ export function NotificationSettingsForm({
       reservation_ready_enabled: settings?.reservation_ready_enabled ?? true,
       fine_due_enabled: settings?.fine_due_enabled ?? true,
       stock_verification_enabled: settings?.stock_verification_enabled ?? true,
-      channel_sms: settings?.channel_sms ?? true,
-      channel_whatsapp: settings?.channel_whatsapp ?? true,
       channel_email: settings?.channel_email ?? true,
     },
   });
@@ -82,8 +80,6 @@ export function NotificationSettingsForm({
             </FieldGroup>
 
             <FieldGroup title="Channels" columns={3}>
-              <SwitchField control={form.control} name="channel_sms" label="SMS" disabled={!canEdit} />
-              <SwitchField control={form.control} name="channel_whatsapp" label="WhatsApp" disabled={!canEdit} />
               <SwitchField control={form.control} name="channel_email" label="Email" disabled={!canEdit} />
             </FieldGroup>
 

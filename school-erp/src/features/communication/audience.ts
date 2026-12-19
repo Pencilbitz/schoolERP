@@ -65,17 +65,17 @@ function normalise(segment: StoredSegment): Segment {
  * this one serves the new. Both read the same tables.
  *
  * ── Why reach is counted and not guessed ────────────────────────────────────
- * A school picking "all parents" is deciding whether to spend SMS credits. The
- * useful number is not how many parents there are, it is how many have a phone
- * this system can dial — and those differ by more than most schools expect.
- * Every count below comes from the same rows the send will iterate, so the
- * figure on the screen is the figure that will be attempted.
+ * A school picking "all parents" wants to know who will hear about it. The
+ * useful number is not how many parents there are, it is how many have a login
+ * or an address this system can use — and those differ by more than most
+ * schools expect. Every count below comes from the same rows the send will
+ * iterate, so the figure on the screen is the figure that will be attempted.
  *
- * ── Why a bad number is not the same as a missing one ───────────────────────
- * "No number on file" is an office task: somebody has to ring the family. "A
- * number that cannot be dialled" is a data-entry error: nine digits, or a
- * landline typed into the mobile box. Rolling them together hides the second,
- * which is the one a clerk can fix in a minute. They are counted apart.
+ * ── Why a bad address is not the same as a missing one ──────────────────────
+ * "No email on file" is an office task: somebody has to ask the family. "An
+ * address that cannot be used" is a data-entry error. Rolling them together
+ * hides the second, which is the one a clerk can fix in a minute. They are
+ * counted apart.
  */
 
 type SupabaseLike = Awaited<ReturnType<typeof createClient>>;
@@ -100,7 +100,7 @@ export interface Recipient {
    * hundred round trips for facts one join already answered. Every field is
    * optional: a vendor has no class, a guardian has no roll number, and a
    * token that cannot be filled is blanked rather than left as `{{class}}`
-   * in somebody's SMS.
+   * in somebody's message.
    */
   facts?: {
     /** For a guardian, the CHILD the message is about. */
@@ -161,57 +161,46 @@ export interface AudienceReach {
   /** Of `push.reachable`, how many carry a registered device. */
   devices: number;
   email: ChannelReach;
-  sms: ChannelReach;
   /** Reachable on no channel at all — this campaign cannot touch them. */
   unreachable: number;
   /**
    * How many people hold exactly each combination of channels.
    *
-   * ── Why the three counts above are not enough ─────────────────────────
-   * A composer that drops SMS from the cascade has to say how many people it
-   * can still reach, and the per-channel figures cannot answer that: 0 by
-   * app and 13 by email is somewhere between 13 and 13 people, but 15 by SMS
-   * and 13 by email is somewhere between 15 and 28 — the overlap is not
-   * recoverable from the totals. Adding them up over-counts anyone holding
-   * both, and taking the largest under-counts.
+   * ── Why the counts above are not enough ───────────────────────────────
+   * The per-channel figures cannot say how many people a set of channels
+   * reaches between them: 15 by app and 13 by email is somewhere between 15
+   * and 28 — the overlap is not recoverable from the totals. Adding them up
+   * over-counts anyone holding both, and taking the largest under-counts.
    *
    * So each person is tallied once against the sorted signature of what they
-   * hold — `''`, `'email'`, `'email,sms'` — which is at most eight numbers
-   * and lets any subset be summed exactly.
+   * hold — `''`, `'email'`, `'push,email'` — which lets any subset be
+   * summed exactly.
    */
   combos: Record<string, number>;
   /**
-   * What SMART mode will actually buy, person by person.
+   * What SMART mode will actually do, person by person.
    *
    * ── Why the composer could not work this out for itself ───────────────
-   * It tried, and it got it wrong in the one place that spends money. The
-   * send review walked the cascade by subtracting each rung's reach from a
-   * single running total — `left -= min(left, reach[rung].reachable)` — but
-   * the three per-channel figures are independent counts over the SAME
+   * The send review once walked the cascade by subtracting each rung's reach
+   * from a single running total — `left -= min(left, reach[rung].reachable)`
+   * — but the per-channel figures are independent counts over the SAME
    * people, so whoever came first consumed somebody the later rung was for.
-   * Ten recipients where five hold a device AND an email and five hold only
-   * a phone: push took 5, email took min(5,5)=5, nothing was left, and the
-   * screen omitted the text-message line entirely for a send that buys five
-   * texts. "This costs nothing" is the single most expensive thing this
-   * module can say wrongly.
    *
    * `combos` cannot answer it either: its `push` token means "holds a
    * login", and the cascade stops at push only for a REGISTERED DEVICE
    * (`routeCascade`), which the signature does not record.
    *
    * So it is counted here, where the people are, with the cascade's own
-   * tests in the cascade's own order (`SMART_CASCADE` = push → email → sms).
+   * tests in the cascade's own order (`SMART_CASCADE` = push → email).
    * One number per rung, each person in exactly one of them, and the sum of
-   * the four is always `total`.
+   * the three is always `total`.
    */
   cascade: {
-    /** Reached by a push to a registered device, so no email or SMS is bought. */
+    /** Reached by a push to a registered device, so no email is sent. */
     push: number;
     /** No device, but a usable email address. */
     email: number;
-    /** Neither — this is the rung that costs the school money. */
-    sms: number;
-    /** No device, no email, no number: the cascade cannot place them at all. */
+    /** No device and no email: the cascade cannot place them at all. */
     unreachable: number;
   };
 }
@@ -221,12 +210,11 @@ export interface AudienceReach {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Indian mobile numbers, the only kind the SMS adapters normalise.
+ * Indian mobile numbers.
  *
  * Ten digits, or twelve beginning 91. A ten-digit number starting 0-5 is a
- * landline or a typo — Indian mobiles begin 6, 7, 8 or 9 — and rejecting it
- * here is what turns it into a visible "invalid" count instead of a silent
- * gateway refusal at send time.
+ * landline or a typo — Indian mobiles begin 6, 7, 8 or 9. The fee reminders
+ * use it to tell a usable number from a typo.
  */
 export function isDialable(phone: string | null | undefined): boolean {
   if (!phone) return false;
@@ -917,10 +905,9 @@ export function reachOf(people: Recipient[], pushable: Set<string>): AudienceRea
     push: { reachable: 0, missing: 0, invalid: 0 },
     devices: 0,
     email: { reachable: 0, missing: 0, invalid: 0 },
-    sms: { reachable: 0, missing: 0, invalid: 0 },
     unreachable: 0,
     combos: {},
-    cascade: { push: 0, email: 0, sms: 0, unreachable: 0 },
+    cascade: { push: 0, email: 0, unreachable: 0 },
   };
 
   for (const person of people) {
@@ -937,15 +924,10 @@ export function reachOf(people: Recipient[], pushable: Set<string>): AudienceRea
     else if (person.email && person.email.trim() !== '') reach.email.invalid += 1;
     else reach.email.missing += 1;
 
-    const hasSms = isDialable(person.phone);
-    if (hasSms) reach.sms.reachable += 1;
-    else if (person.phone && person.phone.trim() !== '') reach.sms.invalid += 1;
-    else reach.sms.missing += 1;
-
-    if (!hasPush && !hasEmail && !hasSms) reach.unreachable += 1;
+    if (!hasPush && !hasEmail) reach.unreachable += 1;
 
     // The order is fixed so the same person always lands on the same key.
-    const signature = [hasPush && 'push', hasEmail && 'email', hasSms && 'sms']
+    const signature = [hasPush && 'push', hasEmail && 'email']
       .filter(Boolean)
       .join(',');
     reach.combos[signature] = (reach.combos[signature] ?? 0) + 1;
@@ -956,13 +938,12 @@ export function reachOf(people: Recipient[], pushable: Set<string>): AudienceRea
      * `hasDevice` and NOT `hasPush`, deliberately: `routeCascade`'s push arm
      * is `profileId !== null && pushable.has(profileId)`, because an in-app
      * copy is waiting when somebody opens the app rather than arriving on its
-     * own — stopping the cascade there is cheaper and quietly less delivered.
-     * The two tests must stay identical, or this figure promises a bill the
+     * own — stopping the cascade there would be quietly less delivered.
+     * The two tests must stay identical, or this figure promises a reach the
      * send does not match.
      */
     if (hasDevice) reach.cascade.push += 1;
     else if (hasEmail) reach.cascade.email += 1;
-    else if (hasSms) reach.cascade.sms += 1;
     else reach.cascade.unreachable += 1;
   }
 
@@ -977,13 +958,12 @@ export async function pushableProfiles(
   const supabase = elevated?.client ?? (await createClient());
 
   /**
-   * Paged, because this one decides the bill.
+   * Paged, because this one decides the route.
    *
    * A profile missing from this set is treated as having no app, and a parent
-   * with no app is sent an SMS. Truncated at a thousand device tokens, a
-   * school whose families have installed the app would have been charged for
-   * SMS to almost all of them — and the delivery report would have looked
-   * entirely normal, because every one of those messages really was sent.
+   * with no app is sent an email instead. Truncated at a thousand device
+   * tokens, a school whose families have installed the app would have had
+   * almost all of them routed past it.
    */
   const rows = await selectAll<{ profile_id: string }>(
     () => {

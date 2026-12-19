@@ -12,12 +12,12 @@ import { createAdminClient } from '@/lib/supabase/server';
  * the one whose link has rotted. So `communications.attachments` holds paths,
  * and a URL is minted at send time and never kept.
  *
- * ── Why email gets bytes and SMS gets a link ──────────────────────────────
+ * ── Why email gets bytes and a notification gets a link ───────────────────
  * They are not the same problem. Email can carry a file, so it carries it: a
  * parent gets the circular in the message, with no login, no tap-through, and
- * nothing to expire. SMS and WhatsApp cannot, so they get a link — and that
- * link has to outlive the moment, because a parent reads a text on the bus and
- * opens it that evening.
+ * nothing to expire. A notification cannot, so it gets a link — and that link
+ * has to outlive the moment, because a parent reads it on the bus and opens it
+ * that evening.
  */
 
 export const ATTACHMENT_BUCKET = 'communication-attachments';
@@ -27,7 +27,7 @@ export const ATTACHMENT_BUCKET = 'communication-attachments';
  *
  * Long, deliberately. The chat module signs for minutes because a chat
  * attachment is opened in the conversation that produced it; a campaign link
- * travels by SMS to four hundred people who read it whenever they read it. A
+ * travels to four hundred people who read it whenever they read it. A
  * short TTL here would produce "the link doesn't work" as the single most
  * common thing the office is called about — and the file behind it is a school
  * circular, not a bank statement.
@@ -129,8 +129,8 @@ export async function linkFor(attachments: Attachment[]): Promise<string> {
   }
 
   if (links.length === 0) return '';
-  // One link reads as a link; several read as a list, and an SMS has no room
-  // for a list — so more than one becomes a count and the first URL.
+  // One link reads as a link; several read as a list, and a notification has
+  // no room for a list — so more than one becomes a count and the first URL.
   return links.length === 1
     ? `\n\n${links[0]}`
     : `\n\n${attachments.length} attachments: ${links[0]}`;

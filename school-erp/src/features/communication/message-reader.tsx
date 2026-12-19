@@ -64,7 +64,6 @@ export interface ReaderMessage {
   delivered: number | null;
   failed: number | null;
   attachments: { path: string; name: string; size: number; type: string }[];
-  dltTemplateId: string | null;
   error: string | null;
   recipient: string | null;
   provider: string | null;
@@ -73,8 +72,8 @@ export interface ReaderMessage {
   unread: boolean;
   href: string | null;
   /**
-   * When this person actually read it. Notifications only — an SMS gives no
-   * such answer, and an email's open rate is a guess this product does not make.
+   * When this person actually read it. Notifications only — an email's open
+   * rate is a guess this product does not make.
    */
   readAt: string | null;
   /**
@@ -213,9 +212,9 @@ export function MessageReader({ message }: { message: ReaderMessage }) {
      * A read receipt with a TIME on it, and only where one exists.
      *
      * A notification is opened inside this application, so the moment is
-     * known exactly. An SMS gives no such answer and an email's "open" is a
-     * tracking pixel this product does not ship — inventing a receipt for
-     * either would be the one number on this page nobody could defend.
+     * known exactly. An email's "open" is a tracking pixel this product does
+     * not ship — inventing a receipt for it would be the one number on this
+     * page nobody could defend.
      */
     message.readAt && { label: 'Read', value: formatDateTime(message.readAt) },
     message.identity && {
@@ -257,10 +256,6 @@ export function MessageReader({ message }: { message: ReaderMessage }) {
       // provider's support desk asks for first, so it is selectable and
       // monospaced rather than prose.
       value: <span className="font-mono text-[11px]">{message.providerRef}</span>,
-    },
-    message.dltTemplateId && {
-      label: 'DLT registration',
-      value: <span className="font-mono text-[11px]">{message.dltTemplateId}</span>,
     },
     message.tag && { label: 'Tag', value: message.tag },
     message.scheduledFor && {
@@ -398,7 +393,7 @@ export function MessageReader({ message }: { message: ReaderMessage }) {
             <p className="text-sm text-muted-foreground italic">
               {message.status === 'skipped'
                 ? 'Nothing was sent, so no text was recorded — the reason is below.'
-                : 'The text of this one was not kept — only the fact that it was sent. SMS rows store a redacted preview, and anything that looked like a passcode was removed before it was written.'}
+                : 'The text of this one was not kept — only the fact that it was sent. Only a redacted preview is stored, and anything that looked like a passcode was removed before it was written.'}
             </p>
           )}
 

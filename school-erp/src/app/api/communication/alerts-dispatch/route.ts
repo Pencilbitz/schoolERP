@@ -35,7 +35,7 @@ import { createAdminClient } from '@/lib/supabase/server';
  *
  * ── Why a route and not pg_cron ───────────────────────────────────────────
  * Same reason as its two neighbours (`/api/communication/dispatch`,
- * `/api/library/notifications-dispatch`): sending an SMS means calling out
+ * `/api/library/notifications-dispatch`): sending an email means calling out
  * through `lib/messaging`, which lives in the Node process, and Postgres
  * cannot. What calls this is a scheduler outside the app, and the only thing
  * that matters is that a stranger cannot.
@@ -46,7 +46,7 @@ import { createAdminClient } from '@/lib/supabase/server';
  *
  * Without the secret set the endpoint refuses everything — a sweeper that
  * quietly accepted anonymous requests would be worse than one that never runs,
- * because this one can spend a school's SMS balance.
+ * because this one messages a school's families.
  *
  * ── Why `send_hour` is honoured here and nowhere else ─────────────────────
  * "At 09:00" is a promise only something that runs repeatedly can keep. An
@@ -410,7 +410,7 @@ async function openFeeLines(
  * One message per FAMILY, not one per fee head.
  *
  * A child with tuition, transport and a lab fee open on the same date owes one
- * sum on one date, and three SMS saying so is three times the cost and one
+ * sum on one date, and three messages saying so is three times the noise and one
  * annoyed parent. The lines are summed per student and the amount quoted is the
  * total — which is also the figure the office would read off the register.
  *
@@ -472,7 +472,7 @@ async function birthdaysOn(
  * A register is marked during the school day and often corrected during it. A
  * sweep at nine in the morning that read today's rows would announce a run
  * built on a register nobody has finished, and the correction an hour later
- * cannot unsend an SMS.
+ * cannot unsend a message.
  *
  * ── Why "every marked day" and not "every calendar day" ───────────────────
  * A weekend, a holiday and a day the register was never taken are all days

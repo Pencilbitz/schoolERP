@@ -128,7 +128,7 @@ export type IncidentFollowUpInput = z.input<typeof incidentFollowUpSchema>;
 
 export const notifyIncidentParentSchema = z.object({
   incident_id: z.uuid(),
-  channels: z.array(z.enum(['sms', 'whatsapp', 'email'])).min(1, 'Choose at least one channel'),
+  channels: z.array(z.enum(['email'])).min(1, 'Choose at least one channel'),
 });
 
 export const acknowledgeIncidentSchema = z.object({

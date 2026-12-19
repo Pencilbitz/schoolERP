@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment } from 'react';
-import type { Control, FieldValues, Path } from 'react-hook-form';
+import { useWatch, type Control, type FieldValues, type Path } from 'react-hook-form';
 
 import {
   SelectField,
@@ -56,6 +56,12 @@ export interface ManagedField<TValues extends FieldValues> {
    * every field that belongs together and leave it off the rest.
    */
   section?: string;
+  /**
+   * Leave the field out while the form's current answers say it does not
+   * apply — an attendance status's day value, say, once it counts as Absent.
+   * A hidden field keeps its value; the server decides what that means.
+   */
+  hidden?: (values: TValues) => boolean;
 }
 
 /**
@@ -73,6 +79,10 @@ export function ManagedFields<TValues extends FieldValues>({
   control: Control<TValues>;
   fields: ManagedField<TValues>[];
 }) {
+  // Read only by fields with a `hidden` rule; watching costs a re-render of
+  // this list per keystroke, which a dialog's handful of fields can afford.
+  const values = useWatch({ control }) as TValues;
+
   return (
     <>
       {fields.map((field, index) => {
@@ -90,6 +100,8 @@ export function ManagedFields<TValues extends FieldValues>({
               <span className="mt-2 block h-px bg-border" aria-hidden />
             </div>
           ) : null;
+
+        if (field.hidden?.(values)) return <Fragment key={field.name}>{heading}</Fragment>;
 
         const shared = {
           control,

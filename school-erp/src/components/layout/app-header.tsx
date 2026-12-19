@@ -214,7 +214,7 @@ export function AppHeader({
           side of the answer. It is cheap to answer permanently, so it is
           answered permanently, on every width.
         */}
-        <p className="truncate text-sm font-semibold tracking-tight">
+        <p className="truncate text-sm font-semibold tracking-tight max-[359px]:hidden">
           {schoolName}
         </p>
         {/*
@@ -254,8 +254,12 @@ export function AppHeader({
         related but not the same. `flex-1` mirrors the identity zone on the far
         side so the middle lands centred, and `justify-end` keeps this cluster
         pinned to the edge as the bar widens.
+
+        Only from `md`: on a narrower bar an equal share is less than these
+        buttons need, and they spilled left over the search. There the cluster
+        takes its own width and the school name gives way instead.
       */}
-      <div className="flex min-w-0 flex-1 items-center justify-end gap-0.5 sm:gap-1">
+      <div className="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1 md:min-w-0 md:flex-1">
         {/* Settings lives here rather than in the side menu: it is where you
             configure the school, not a module you work in. Shown only to a
             person whose menu would have offered it. */}

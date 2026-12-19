@@ -9,7 +9,6 @@ import {
   Loader2,
   Lock,
   Mail,
-  MessageSquare,
   Power,
   PowerOff,
   RefreshCw,
@@ -346,8 +345,6 @@ export interface SetPasswordOutcome {
   username?: string;
   password?: string;
   mustChange?: boolean;
-  smsStatus?: 'sent' | 'failed' | 'skipped';
-  smsDetail?: string;
   emailStatus?: 'sent' | 'failed' | 'skipped';
   emailDetail?: string;
   pushStatus?: 'sent' | 'failed' | 'skipped';
@@ -372,7 +369,6 @@ export function SetPasswordDialog({
 }) {
   const [password, setPassword] = useState(() => suggestPassword());
   const [forceChange, setForceChange] = useState(true);
-  const [sendSms, setSendSms] = useState(false);
   const [sendEmail, setSendEmail] = useState(false);
   const [sendPush, setSendPush] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -383,7 +379,7 @@ export function SetPasswordDialog({
   function run() {
     if (!target) return;
     startTransition(async () => {
-      const input = { id: target.id, password: trimmed, forceChange, sendSms, sendEmail, sendPush };
+      const input = { id: target.id, password: trimmed, forceChange, sendEmail, sendPush };
       // Both desks answer with the same delivery fields; only those are read here.
       const result: ActionResult<SetPasswordOutcome> =
         kind === 'staff' ? await setStaffPassword(input) : await setGuardianPassword(input);
@@ -446,30 +442,14 @@ export function SetPasswordDialog({
           <div className="space-y-2">
             <Label>Tell them</Label>
             <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-              <label htmlFor="set-password-sms" className="flex min-w-0 items-start gap-2.5 text-sm">
-                <MessageSquare className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span className="min-w-0">
-                  By SMS
-                  <span className="block text-xs text-muted-foreground">
-                    {target?.phone ? `To ${target.phone}` : 'No mobile number on file'} — with their
-                    name, username, password and the sign-in link.
-                  </span>
-                </span>
-              </label>
-              <Switch
-                id="set-password-sms"
-                checked={sendSms}
-                onCheckedChange={setSendSms}
-                disabled={!target?.phone}
-              />
-            </div>
-            <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
               <label htmlFor="set-password-email" className="flex min-w-0 items-start gap-2.5 text-sm">
                 <Mail className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="min-w-0">
                   By email
                   <span className="block text-xs text-muted-foreground">
-                    {target?.email ? `To ${target.email}` : 'No email address on file'}
+                    {target?.email
+                      ? `To ${target.email} — with their name, username, password and the sign-in link.`
+                      : 'No email address on file. Read the password out or hand it over in person.'}
                   </span>
                 </span>
               </label>
@@ -496,7 +476,7 @@ export function SetPasswordDialog({
           </Button>
           <Button onClick={run} disabled={!valid || pending}>
             {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-            {sendSms || sendEmail || sendPush ? 'Save & send' : 'Save password'}
+            {sendEmail || sendPush ? 'Save & send' : 'Save password'}
           </Button>
         </DialogFooter>
       </DialogContent>

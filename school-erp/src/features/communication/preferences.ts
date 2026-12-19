@@ -19,7 +19,7 @@ import { createAdminClient } from '@/lib/supabase/server';
  * ── Rung 1 is not negotiable ──────────────────────────────────────────────
  * `priority.ts` holds the list and states the test: is the message worthless
  * if it arrives an hour late? A passcode, a child taken ill, the school shut.
- * Somebody who has declined SMS has declined the fee reminder — not the
+ * Somebody who has declined email has declined the fee reminder — not the
  * sentence telling them their child is unwell. So an urgent event skips this
  * table entirely and `declined()` answers `false` for everyone.
  *
@@ -30,7 +30,7 @@ import { createAdminClient } from '@/lib/supabase/server';
  */
 
 /** Channels a person may switch off. `notice` is absent on purpose — see 0525. */
-export type PreferenceChannel = 'sms' | 'email' | 'whatsapp' | 'push';
+export type PreferenceChannel = 'email' | 'push';
 
 export interface PreferenceSet {
   /**
@@ -74,7 +74,7 @@ export async function loadPreferences(input: {
    * `alert.<key>` — that is the spelling the dispatcher queues under. Given a
    * bare `health.incident_alert` it matches nothing and returns rung 5, so
    * asking it the obvious way would have made NO event urgent and left an
-   * emergency suppressible by somebody who had switched SMS off months ago.
+   * emergency suppressible by somebody who had switched email off months ago.
    * A unit test caught it; nothing else would have, because the failure is a
    * message that does not arrive.
    */

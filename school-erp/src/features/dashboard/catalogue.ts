@@ -812,7 +812,7 @@ const ALL_WIDGETS: readonly WidgetDef[] = [
   {
     id: 'comm-channel',
     title: 'By channel',
-    blurb: 'SMS, email, WhatsApp and push, showing the mix the school actually uses.',
+    blurb: 'Email, notice board and app notifications, showing the mix the school actually uses.',
     family: 'communication',
     page: 'communication',
     source: ['communication'],
@@ -832,7 +832,7 @@ const ALL_WIDGETS: readonly WidgetDef[] = [
   {
     id: 'comm-quota',
     title: 'Allowance used',
-    blurb: 'How much of this month’s SMS and email allowance has gone.',
+    blurb: 'How much of this month’s email allowance has gone.',
     family: 'communication',
     page: 'communication',
     source: ['communication'],
@@ -1076,7 +1076,7 @@ const ALL_WIDGETS: readonly WidgetDef[] = [
     blurb: 'The arithmetic on your own panels, said out loud.',
     family: 'school',
     page: 'dashboard',
-    source: ['fees', 'attendance', 'admission', 'communication'],
+    source: ['fees', 'attendance', 'admission'],
     span: 8,
     icon: Sparkles,
     starter: true,

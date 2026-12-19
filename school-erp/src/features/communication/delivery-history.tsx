@@ -341,14 +341,14 @@ export function DeliveryHistoryView({ communicationId }: { communicationId: stri
           Portal opens, one row per person. This is a separate list from the one above
           on purpose. A delivery is recorded against an ADDRESS and an open
           against a LOGIN, and matching the two would mean guessing that the
-          number texted belongs to the account that read it.
+          address written to belongs to the account that read it.
         </p>
 
         {(history?.reads.length ?? 0) === 0 ? (
           <EmptyState
             icon={Eye}
             title="No one has opened it in the portal"
-            description="Only notices read in the parent or student portal are recorded here. This system cannot tell whether an SMS or email was opened."
+            description="Only notices read in the parent or student portal are recorded here. This system cannot tell whether an email was opened."
           />
         ) : (
           <div className="overflow-hidden rounded-lg border">

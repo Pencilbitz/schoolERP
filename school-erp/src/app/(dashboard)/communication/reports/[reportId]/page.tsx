@@ -48,7 +48,7 @@ export default async function CommunicationReportDetailPage({ params }: Props) {
         title={title}
         description={report?.description ?? 'Pick a report from the index.'}
         breadcrumbs={[
-          { label: 'SMS & Notices', href: '/communication' },
+          { label: 'Communication', href: '/communication' },
           { label: 'Reports', href: '/communication/reports' },
           { label: title },
         ]}

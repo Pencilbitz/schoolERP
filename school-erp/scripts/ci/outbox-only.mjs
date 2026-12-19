@@ -57,7 +57,6 @@ const ALLOWED = new Map([
   ['src/features/health/actions.ts', 'G — health incidents'],
   ['src/features/health/notify-incident.ts', 'G — health incidents'],
   ['src/features/parents/actions.ts', 'G — parent credentials'],
-  ['src/features/platform/integrations/actions.ts', 'G — the Test connection button, which must be inline'],
   ['src/features/staff/actions.ts', 'G — staff credentials'],
   // EXCEPTION, not debt. A sign-in code that waits for the drain is a broken
   // login, and the queue has no spelling for "do not keep the body" — a code in

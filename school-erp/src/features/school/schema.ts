@@ -111,59 +111,6 @@ export const schoolProfileSchema = z.object({
     .nullable()
     .transform((value) => value || null),
   website: websiteField,
-
-  /**
-   * The header this school's SMS goes out as.
-   *
-   * Only its SHAPE is checked, deliberately. Whether a header actually delivers
-   * is decided on the DLT portal, against the entity that owns the gateway
-   * account — and an unregistered one is dropped by the carrier with no error
-   * anywhere. A regex that pretended to validate that would be worse than this
-   * one, because it would look like the question had been answered.
-   *
-   * 3..11 rather than exactly 6: six is the Indian DLT norm, but non-Indian
-   * routes take alphanumeric headers up to eleven, and a school on one of those
-   * must not be refused by a rule written for a country it does not send in.
-   */
-  sms_sender_id: z
-    .union([
-      z
-        .string()
-        .trim()
-        .min(3, 'A sender ID is at least 3 characters')
-        .max(11, 'Most gateways cap the sender ID at 11 characters'),
-      z.literal(''),
-    ])
-    .optional()
-    .nullable()
-    .transform((value) => value || null),
-
-  /**
-   * This school's own header for login, OTP and password-reset SMS (0492).
-   *
-   * BLANK IS THE DEFAULT AND THE RIGHT ANSWER for almost every school: those
-   * messages then go out on the platform's own registered header, which is what
-   * lets a school that has not been through the DLT process at all still send
-   * somebody a way back into their account. A school that HAS its own entity
-   * fills this in and its own registration is used instead.
-   *
-   * The presence of the value is the switch, so there is no boolean to get out
-   * of step with it — a school cannot end up saying "use my own" while having
-   * no header to use, which is a state that sends nothing and reads as
-   * configured. Same shape rule as the field above, and for the same reasons.
-   */
-  auth_sms_sender_id: z
-    .union([
-      z
-        .string()
-        .trim()
-        .min(3, 'A sender ID is at least 3 characters')
-        .max(11, 'Most gateways cap the sender ID at 11 characters'),
-      z.literal(''),
-    ])
-    .optional()
-    .nullable()
-    .transform((value) => value || null),
 });
 
 export type SchoolProfileInput = z.input<typeof schoolProfileSchema>;

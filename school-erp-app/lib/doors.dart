@@ -171,11 +171,11 @@ class AuthCode {
         expiresInMinutes = 0,
         schools = const [];
 
-  /// Nothing was sent: the number is linked to several schools. Ask which,
-  /// then request again with that school's id.
+  /// Nothing was sent: what was typed is linked to several schools. Ask
+  /// which, then request again with that school's id.
   const AuthCode.chooseSchool(this.schools)
       : challengeId = null,
-        channel = 'sms',
+        channel = 'email',
         hint = '',
         expiresInMinutes = 0,
         message = null;
@@ -188,10 +188,12 @@ class AuthCode {
   /// code to type.
   final String? challengeId;
 
-  /// `sms`, `email`, or `link` for the fallback.
+  /// `email`, or `link` for the fallback. Every code is mailed since
+  /// 2026-12-18; whatever else a server says is read as `email`'s wording.
   final String channel;
 
-  /// The destination, masked by the server: `9•••••1234`, `d•••k@gmail.com`.
+  /// The address on the person's record, masked by the server:
+  /// `d•••k@gmail.com`.
   final String hint;
   final int expiresInMinutes;
 
@@ -200,7 +202,6 @@ class AuthCode {
 
   bool get ok => message == null;
   bool get isLink => channel == 'link';
-  bool get bySms => channel == 'sms';
 
   /// What the screen says about where to go and look. Masked, because until
   /// the code comes back nobody has proved they own the destination.
@@ -448,12 +449,12 @@ class DoorsApi {
   /// address at all. Both were handed to an email OTP and both got a
   /// reassuring screen and no code — for most of the people this app is for.
   ///
-  /// The route resolves the identifier across every tenant, picks the school
-  /// whose gateway carries the message, and sends by SMS to a number or by
-  /// mail to an address.
+  /// The route resolves the identifier — a mobile number, an address or a
+  /// username — across every tenant, picks the school the message goes out
+  /// from, and mails the code to the real address on that person's record.
   ///
   /// ── What `channel == 'link'` means ──────────────────────────────────────
-  /// An account that belongs to no school has no gateway to send on, so a
+  /// An account that belongs to no school has no school to send from, so a
   /// RESET falls back to a mailed recovery link and there is no code to type.
   /// `challengeId` is null in that case and the screen says so.
   static Future<AuthCode> requestCode({

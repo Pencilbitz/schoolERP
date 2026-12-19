@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: 'Activate your account' };
 /**
  * Where a NEW login is finished (2026-12-02).
  *
- * The school creates the account and sends an OTP by SMS and email; the person
- * comes here, types their username (or mobile, or email) and the OTP, and
+ * The school creates the account and emails an OTP; the person comes here,
+ * types their username (or mobile, or email) and the OTP, and
  * chooses their password. The same steps as Forgot password, entered at the
  * code instead of at "send me one" — see `PasswordResetFlow`.
  */

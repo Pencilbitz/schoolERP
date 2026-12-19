@@ -12,13 +12,14 @@ import {
  * The label, the glyph and the colour used to be written out three times — the
  * mailbox tabs, the row badges and the composer's reach cards — and they had
  * already drifted: "Notification" in one place, "Push" in another, and three
- * different greens for SMS. A campaign is read across all three screens in one
+ * different shades for one channel. A campaign is read across all three screens in one
  * sitting, so they have to agree.
  *
  * ── Why `nav-chip` and not a tone token ──────────────────────────────────
  * The six tone tokens (primary/success/warning/info/destructive/neutral) say
  * how a figure should FEEL — good, risky, dangerous. A channel is none of
- * those: SMS is not "a warning", it is simply a different thing from email.
+ * those: email is not "a warning", it is simply a different thing from a
+ * notification.
  * That is identity, which is what `--nav-h` exists for, and it is the same
  * machinery the module rail already uses, so a channel chip is lit and themed
  * for free in both palettes.
@@ -39,6 +40,11 @@ export interface ChannelMeta {
   bar: string;
 }
 
+/**
+ * SMS and WhatsApp stay listed so messages sent on them before they were
+ * withdrawn (2026-12-18) keep their label and badge. Anything that OFFERS a
+ * channel filters with `isOfferedChannel` first.
+ */
 export const CHANNEL_META: ChannelMeta[] = [
   {
     value: 'push',

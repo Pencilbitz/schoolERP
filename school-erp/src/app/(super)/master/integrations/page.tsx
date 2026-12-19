@@ -7,9 +7,7 @@ import {
   Plug,
   TriangleAlert,
 } from '@/components/icons';
-import { MessageCircle, MessageSquareText } from '@/components/icon-set';
 import { ConsolePageHeader } from '@/components/console/console-page';
-import { Button } from '@/components/ui/button';
 import { StatStrip, type StatItem } from '@/components/console/stat-strip';
 import {
   INTEGRATION_CHANNELS,
@@ -21,7 +19,7 @@ import { readSharedIntegrations } from '@/features/platform/integrations/actions
 import { readPartnerKey } from '@/features/platform/integrations/partner-actions';
 import { PartnerKeyCard } from '@/app/(super)/master/integrations/partner-key-card';
 import { readMailEstate } from '@/features/platform/integrations/ses-actions';
-import { SharedAccounts } from '@/app/(super)/master/integrations/shared-accounts';
+import { SharedMailPanel } from '@/app/(super)/master/integrations/shared-mail';
 import { requireModule } from '@/lib/platform/auth';
 import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -40,12 +38,11 @@ export const metadata = { title: 'Integrations' };
  *
  * The panels above it answer the one that used to have no home at all: what is
  * the API key. Until 0309 the only place a credential could live was a row per
- * school, so one Spring Edge key existed in as many copies as there were
- * tenants. Now it is edited once here and every school without an account of
- * its own sends on it.
+ * school, so one key existed in as many copies as there were tenants. Now it is
+ * edited once here and every school without an account of its own sends on it.
  *
  * The table still reports per school, and it should: the shared account is what
- * they send THROUGH, and the sender header is what they send AS — and a school
+ * they send THROUGH, and the sender address is what they send AS — and a school
  * missing the second is just as silent as one missing the first.
  */
 export default async function IntegrationsOverviewPage() {
@@ -106,36 +103,21 @@ export default async function IntegrationsOverviewPage() {
       <ConsolePageHeader
         module="integrations"
         title="Integrations"
-        description="One gateway account serves every school. Schools send SMS under the company sender and its common templates unless they have a sender of their own. Login, password-reset and OTP messages always use the platform's own registered header, so a new school is never locked out."
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline" size="sm">
-              <Link href="/master/integrations/sms-templates">
-                <MessageSquareText className="size-4" aria-hidden />
-                Common SMS templates
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/master/integrations/whatsapp-templates">
-                <MessageCircle className="size-4" aria-hidden />
-                WhatsApp templates
-              </Link>
-            </Button>
-          </div>
-        }
+        description="One mail account serves every school. Each school's email goes out as the address on its own school profile."
       />
 
       <StatStrip items={stats} module="integrations" />
 
       {shared.ok ? (
-        <SharedAccounts
-          shared={shared.data}
+        <SharedMailPanel
+          integration={shared.data.email}
+          reach={shared.data.reach}
           estate={estate.ok ? estate.data : null}
           schools={rows.map((row) => ({ id: row.schoolId, name: row.name, email: null }))}
         />
       ) : (
         <p className="rounded-md border border-destructive/40 bg-destructive-subtle px-3 py-2 text-sm text-destructive">
-          The shared gateway account could not be read: {shared.error}
+          The shared mail account could not be read: {shared.error}
         </p>
       )}
 

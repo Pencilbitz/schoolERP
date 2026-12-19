@@ -55,7 +55,7 @@ export const schoolCodeSchema = z.object({
  * memberships name every school they could mean. The server reads the host.
  */
 export const signInCodeRequestSchema = z.object({
-  identifier: z.string().trim().min(1, 'Enter your email address or mobile number'),
+  identifier: z.string().trim().min(1, 'Enter your mobile number, email or username'),
   /**
    * The answer to "Which school?" when the number is linked to several:
    * `<schoolId>` or `<schoolId>:parent|staff` — see `parseSchoolChoice`.
@@ -118,7 +118,7 @@ export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
  * only thing a form can know on its own.
  */
 export const passwordResetStartSchema = z.object({
-  identifier: z.string().trim().min(1, 'Enter your email address or mobile number'),
+  identifier: z.string().trim().min(1, 'Enter your mobile number, email or username'),
 });
 
 export type PasswordResetStartInput = z.infer<typeof passwordResetStartSchema>;

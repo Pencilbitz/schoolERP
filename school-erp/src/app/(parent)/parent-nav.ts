@@ -132,7 +132,7 @@ export const PARENT_NAV: readonly ParentNavItem[] = [
     icon: 'messages',
     exact: false,
     tone: 'info',
-    hint: 'Every SMS, email and alert the school sent you',
+    hint: 'Every email and alert the school sent you',
   },
   {
     key: 'parent_forms',

@@ -12,7 +12,7 @@ import { IntegrationsWorkspace } from './integrations-workspace';
  * One school's delivery credentials.
  *
  * This screen used to be `/settings/integrations`, inside the school. It moved
- * here in full — same four panels, same "blank means unchanged" rule — because
+ * here in full — same panels, same "blank means unchanged" rule — because
  * who a school sends through is now the platform's decision. 0146 is the other
  * half: a school admin can no longer read or write these rows at all, so
  * deleting the old screen removed a convenience AND a permission rather than
@@ -59,14 +59,10 @@ export default async function TenantIntegrationsPage({
         <IntegrationsWorkspace
           schoolId={tenant.id}
           smtp={result.data.smtp}
-          sms={result.data.sms}
           payment={result.data.payment}
-          whatsapp={result.data.whatsapp}
           canEdit={can({ role: operator.role }, 'integrations', 'edit')}
           webhookUrl={webhookUrl}
           schoolMail={result.data.schoolMail}
-          sharedFallback={result.data.sharedFallback}
-          smsSender={result.data.smsSender}
         />
       ) : (
         <p className="rounded-md border border-destructive/40 bg-destructive-subtle px-3 py-2 text-sm text-destructive">

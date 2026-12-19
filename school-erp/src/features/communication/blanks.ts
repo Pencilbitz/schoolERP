@@ -1,27 +1,22 @@
 /**
  * The gaps a template leaves for the sender to fill.
  *
- * Two kinds, and both would otherwise reach a parent's phone as braces:
+ * Two kinds, and both would otherwise reach a parent as braces:
  *
- *  - A DLT blank — `{#var#}`, or one of the typed ones the portal now issues
- *    (`{#numeric#}`, `{#url#}`, `{#alphanumeric#}`). The registration holds the
- *    wording AROUND it and lets the blank carry anything up to thirty
- *    characters; the operator matches the rest word for word. Sent unfilled it
- *    still matches, so nothing refuses it, and four hundred families read
+ *  - A `{#var#}` blank (or a typed one: `{#numeric#}`, `{#url#}`). Wording
+ *    written for SMS before it was withdrawn still carries them, in old
+ *    templates and drafts, and four hundred families would read
  *    "Dear Parent, {#var#} is due".
  *
  *  - A `{{token}}` this composer cannot answer. `personalise` substitutes the
  *    tokens in its own table and leaves any other verbatim, and the templates
  *    written for automatic alerts use ones only their own event can supply —
  *    `{{amount}}`, `{{due_date}}`. Picked in the composer, those go out as
- *    typed and are billed for.
+ *    typed.
  *
  * Pure text in, positions out, so the composer and the server's send path can
  * ask the same question of the same words.
  */
-
-/** What an operator lets one DLT blank carry. Longer and the text no longer matches. */
-export const DLT_BLANK_MAX = 30;
 
 /**
  * Both kinds in one pass, so a template mixing them is filled in reading order.
@@ -70,43 +65,11 @@ export function findBlanks(
 }
 
 /**
- * How many DLT blanks are left. The server's question: it refuses to send a
- * campaign that still has one, whoever composed it.
+ * How many `{#var#}` blanks are left. The server's question: it refuses to
+ * send a campaign that still has one, whoever composed it.
  */
 export function countDltBlanks(...texts: (string | null | undefined)[]): number {
   return texts.reduce((sum, text) => sum + (text?.match(DLT_ONLY)?.length ?? 0), 0);
-}
-
-/**
- * Does `sent` still say what `registered` was approved to say?
- *
- * The operator matches an SMS against its registration word for word outside
- * the blanks, and each `{#var#}` may carry up to thirty characters. A sender
- * who picks a registered template and then rewords it gets "sent" from the
- * gateway and nothing on the phone, or "Invalid Template Match" from Spring
- * Edge. The composer asks this so it can say so before the send.
- *
- * Whitespace runs count as one space on both sides, so a line break the
- * textarea added does not raise a false alarm. A `{{token}}` in the
- * registered text matches anything, because `personalise` replaces it per
- * recipient after this check.
- */
-export function matchesRegistered(registered: string, sent: string): boolean {
-  const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-  // `split` on a pattern with one capturing group gives literal, capture,
-  // literal, capture … The capture is the token name for a `{{token}}` and
-  // undefined for a DLT blank, which is how the two are told apart.
-  const pattern = squash(registered)
-    .split(BLANK)
-    .map((piece, index) => {
-      if (index % 2 === 0) return escape(piece ?? '');
-      return piece === undefined ? `[\\s\\S]{0,${DLT_BLANK_MAX}}` : '[\\s\\S]*?';
-    })
-    .join('');
-
-  return new RegExp(`^${pattern}$`).test(squash(sent));
 }
 
 /**

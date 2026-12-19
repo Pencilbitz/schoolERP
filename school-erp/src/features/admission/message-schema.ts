@@ -12,21 +12,18 @@ import { z } from 'zod';
 /**
  * The channels an applicant can be reached on.
  *
- * A subset of `COMMUNICATION_CHANNELS`: `notice` is a board a family reads in
- * the portal and an applicant has no portal until their application is
- * approved, and `push` needs an app installed against a profile an applicant
- * does not have. Offering either would be a tick box that sends nothing —
- * exactly the bug `deliver.ts` was written to fix, reintroduced one screen
- * over.
+ * Email only. `notice` is a board a family reads in the portal and an
+ * applicant has no portal until their application is approved, and `push`
+ * needs an app installed against a profile an applicant does not have.
+ * Offering either would be a tick box that sends nothing — exactly the bug
+ * `deliver.ts` was written to fix, reintroduced one screen over.
  */
-export const ADMISSION_MESSAGE_CHANNELS = ['sms', 'email', 'whatsapp'] as const;
+export const ADMISSION_MESSAGE_CHANNELS = ['email'] as const;
 
 export type AdmissionMessageChannel = (typeof ADMISSION_MESSAGE_CHANNELS)[number];
 
 export const ADMISSION_MESSAGE_CHANNEL_LABELS: Record<AdmissionMessageChannel, string> = {
-  sms: 'SMS',
   email: 'Email',
-  whatsapp: 'WhatsApp',
 };
 
 /**
@@ -102,20 +99,6 @@ export function personaliseAdmission(
 
 /**
  * One message to the applicants somebody ticked.
- *
- * ── Why SMS drags a DLT registration in with it ───────────────────────────
- * The same rule `composeSchema` states, enforced in the same place, because a
- * school must not be able to sidestep it by sending from a different screen.
- * Indian operators refuse a transactional SMS whose body does not match a
- * template registered on the DLT portal, and they refuse it QUIETLY: the
- * gateway accepts the request and the message is dropped downstream, so the
- * office sees "sent" and the parent sees nothing. Compose time is the only
- * place this application can turn that silence into a form error.
- *
- * ── Why the subject is only asked for by email ────────────────────────────
- * An SMS has no subject line. Requiring one unconditionally would have the
- * office typing a heading nobody ever reads, and would make the field look
- * broken on a school that has only SMS switched on.
  */
 export const admissionMessageSchema = z
   .object({
@@ -131,10 +114,6 @@ export const admissionMessageSchema = z
       .optional()
       .transform((value) => value || null),
     body: z.string().trim().min(3, 'Write the message').max(2000),
-    dlt_template_id: z
-      .union([z.string().trim().max(60), z.literal(''), z.null()])
-      .optional()
-      .transform((value) => value || null),
     /** The saved communication template this was started from, when it was. */
     template_id: z
       .union([z.uuid(), z.literal(''), z.null()])
@@ -147,14 +126,6 @@ export const admissionMessageSchema = z
         code: 'custom',
         path: ['subject'],
         message: 'An email needs a subject line.',
-      });
-    }
-
-    if (values.channels.includes('sms') && !values.dlt_template_id) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['dlt_template_id'],
-        message: 'SMS needs a DLT-approved template, or operators will drop it silently.',
       });
     }
   });

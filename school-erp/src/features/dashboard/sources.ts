@@ -230,7 +230,7 @@ export async function loadBoardData(
           supabase.rpc('exams_dashboard', { p_session_id: sessionId }),
         )
       : none<ExamsDashboard>(),
-    // Nor here: an SMS allowance is a calendar month.
+    // Nor here: an email allowance is a calendar month.
     wants('communication')
       ? cached<CommunicationDashboard>('communication_dashboard', () =>
           supabase.rpc('communication_dashboard'),

@@ -1,13 +1,10 @@
 import 'server-only';
 
-import { mapWithLimit } from '@/lib/db/map-with-limit';
 import { selectAllIn } from '@/lib/supabase/select-all';
 import { createAdminClient } from '@/lib/supabase/server';
 import { attachmentKey } from '@/features/communication/attachment-key';
 import { loadForEmail } from '@/features/communication/attachments';
 import { sendEmail, sendPush, sendSms, sendWhatsapp } from '@/lib/messaging/send';
-import { SPRINGEDGE_TEMPLATE_MISMATCH } from '@/lib/messaging/springedge';
-import { isUnreachableRefusal } from '@/features/communication/routing';
 import type { MessageOutboxRow } from '@/types/database';
 
 /**
@@ -61,8 +58,8 @@ export interface DeliveryVerdict {
    *               times over an hour changes nothing and buries the failures a
    *               retry would have fixed.
    * unreachable — this CHANNEL cannot carry this message to this RECIPIENT, and
-   *               waiting will not change that: the number has no WhatsApp
-   *               account. Goes to the row's fallback immediately (0441) rather
+   *               waiting will not change that: a person with no device for a
+   *               push. Goes to the row's fallback immediately (0441) rather
    *               than spending an hour of backoff first, and is remembered so
    *               the next message is addressed correctly to begin with. With no
    *               fallback set it lands as skipped, which is what it means when
@@ -164,54 +161,16 @@ export const deliverForReal: Deliver = async (row) => {
     recipientKind: row.recipient_kind,
   };
 
-  if (row.channel === 'sms') {
-    const outcome = await sendSms(target, row.recipient, row.body, { id: row.dlt_id });
-
-    /**
-     * Refused for its WORDING — terminal at the first answer.
-     *
-     * The gateway matched the text against every template approved on the
-     * header and found none, so the next five attempts would be refused for the
-     * same reason (see `SPRINGEDGE_TEMPLATE_MISMATCH`). `skipped` is the
-     * queue's only terminal verdict short of exhausting the attempts, and it is
-     * the honest one: there is no way to send this text until somebody
-     * registers it. It still counts as a failure where it matters — the one
-     * `message_log` row says `failed` with the gateway's reason, and a
-     * campaign's failed count includes skipped rows (0481).
-     *
-     * Not `unreachable`: that would record the PARENT's number as unable to
-     * take SMS, and the next, correctly worded message would be routed away
-     * from it.
-     */
-    if (outcome.status === 'failed' && outcome.code === SPRINGEDGE_TEMPLATE_MISMATCH) {
-      return { status: 'skipped', provider: 'springedge', error: outcome.detail };
-    }
-
-    return { status: outcome.status, error: outcome.status === 'sent' ? null : outcome.detail };
-  }
-
-  if (row.channel === 'whatsapp') {
-    const outcome = await sendWhatsapp(target, row.recipient, row.body, {
-      name: row.template_id,
-    });
-
-    /**
-     * A refusal about the RECIPIENT, not about the moment.
-     *
-     * Meta answers "this number has no WhatsApp account" and "we are busy" with
-     * the same HTTP status and a sentence that reads much the same. The
-     * difference is the whole of the fallback: one changes channel now, the
-     * other waits. `isUnreachableRefusal` matches Meta's numeric code first and
-     * its English only as a second line — see the honesty note there about
-     * which codes have and have not been checked against a live account.
-     */
-    if (
-      outcome.status === 'failed' &&
-      isUnreachableRefusal('whatsapp', outcome.code, outcome.detail)
-    ) {
-      return { status: 'unreachable', provider: 'meta', error: outcome.detail };
-    }
-
+  /**
+   * SMS and WhatsApp were withdrawn on 2026-12-18. A row queued for either
+   * before then is still handed to its sender, which refuses it and writes the
+   * reason into `message_log`, so the history says why nothing went.
+   */
+  if (row.channel === 'sms' || row.channel === 'whatsapp') {
+    const outcome =
+      row.channel === 'sms'
+        ? await sendSms(target, row.recipient, row.body)
+        : await sendWhatsapp(target, row.recipient, row.body);
     return { status: outcome.status, error: outcome.status === 'sent' ? null : outcome.detail };
   }
 
@@ -226,8 +185,7 @@ export const deliverForReal: Deliver = async (row) => {
       // uses, and the two would drift on the first change to either.
       row.html ?? row.body,
       row.body,
-      // 0480. Only this branch reads them: an SMS or WhatsApp row queued with a
-      // file list gets the link its body was built with instead.
+      // 0480. Only this branch reads them.
       await filesFor(row),
     );
     return { status: outcome.status, error: outcome.status === 'sent' ? null : outcome.detail };
@@ -272,7 +230,7 @@ export const deliverForReal: Deliver = async (row) => {
      * A person with no device is UNREACHABLE, not failed.
      *
      * That distinction is the whole of smart mode: `unreachable` is what tells
-     * the queue to try this person's fallback channel — an SMS — rather than
+     * the queue to try this person's fallback channel rather than
      * retrying a push to a phone that does not exist until the attempt limit
      * runs out. `sendPush` returns `skipped` for it, which is the right word
      * for the LOG (nothing was attempted) and the wrong one for the queue.
@@ -309,31 +267,23 @@ export const deliverForReal: Deliver = async (row) => {
  * How fast this worker may speak to a gateway is NOT decided in this file.
  *
  * It was, briefly, and it was in the wrong place. A rate limit is a fact about
- * the gateway ACCOUNT, not about the drain: the campaign sender, the admission
- * credentials and the Test connection button all reach the same Spring Edge
- * key, and a limiter that only the drain respected would be a limiter the
- * gateway never saw the benefit of. It lives in `lib/messaging/rate-limit.ts`,
+ * the gateway ACCOUNT, not about the drain: every sender of this product
+ * reaches the same account, and a limiter that only the drain respected would
+ * be a limiter the gateway never saw the benefit of. It lives in `lib/messaging/rate-limit.ts`,
  * beside the adapters, keyed on the provider rather than on the channel — which
  * is the right key, since two schools on different providers share nothing.
  *
  * ── What SCALE-PLAN assumed about batching, and what is actually there ─────
  * The plan costs Session G's batching as the difference between possible and
- * impossible: "SMS bulk 1,000+ numbers/call → 2M messages = ~2,000 calls". That
- * arithmetic does not survive contact with the providers this codebase speaks
- * to. WhatsApp's Cloud API takes one message per request and has no batch
- * endpoint at all. FCM v1 is one request per token — and is not a channel on
- * this deployment (see `routing.ts`). SES has `SendBulkEmail`, but it sends a
- * TEMPLATE with per-destination substitutions, and this product renders its own
- * bodies.
+ * impossible. That arithmetic does not survive contact with the providers this
+ * codebase speaks to. FCM v1 is one request per token. SES has
+ * `SendBulkEmail`, but it sends a TEMPLATE with per-destination substitutions,
+ * and this product renders its own bodies.
  *
  * And underneath all of that: every message this system sends is personalised.
  * "Aditya Iyengar was marked absent" is not one body sent to many numbers, and
  * a bulk endpoint carries exactly one body. Bulk helps a campaign with
  * identical text; it does not help an alert run, which is most of the traffic.
- *
- * Spring Edge is the one place where a batch is available and worth taking —
- * `sendSpringEdgeSmsBatch` — and it belongs to the adapter for the same reason
- * the limiter does.
  */
 
 /* -------------------------------------------------------------------------- */
@@ -514,7 +464,7 @@ export interface DrainReport {
   failed: number;
   skipped: number;
   retried: number;
-  /** Moved to their fallback channel — a number with no WhatsApp, and an SMS instead. */
+  /** Moved to their fallback channel after the first one could not reach them. */
   fellback: number;
   /** True when the run stopped on its own clock rather than because the queue was empty. */
   outOfTime: boolean;
@@ -878,55 +828,6 @@ export async function drainOutbox(options: DrainOptions = {}): Promise<DrainRepo
         }
       }
       report.fellback += summary?.fellback ?? 0;
-
-      /**
-       * Remember the numbers that refused, so tomorrow's message is addressed
-       * right the first time.
-       *
-       * After the close, never before: a worker that died between learning this
-       * and closing the batch would otherwise have taught the platform that a
-       * number has no WhatsApp on the strength of a send it never finished.
-       *
-       * One call per DISTINCT number, and only for the handful in a batch that
-       * were refused — an audience of four hundred where two parents have no
-       * WhatsApp costs two round trips, not four hundred.
-       */
-      const discovered = new Map<string, string>();
-      for (const { row, verdict } of verdicts) {
-        if (verdict.status === 'unreachable') {
-          discovered.set(`${row.channel}\u0000${row.recipient}`, verdict.error ?? '');
-        }
-      }
-
-      if (discovered.size > 0) {
-        /**
-         * A few at a time, not all at once.
-         *
-         * One RPC per distinct refused number is unavoidable — it is a write,
-         * keyed on the number, with no batch form — but the fan-out was a bare
-         * `Promise.all`. A batch is `settings.batch` rows (100 by default, and a
-         * caller may ask for more), so a WhatsApp run against a school where
-         * nobody has the app would fire a hundred concurrent writes at a
-         * database whose whole connection budget is sixty — while the other five
-         * schools in this run did the same. `mapWithLimit` makes the same calls,
-         * over the same distinct numbers, eight in flight. Nothing reads the
-         * result and each call is independent, so the order they land in has
-         * never mattered; what mattered is that they all land, and they do.
-         */
-        await mapWithLimit([...discovered], async ([key, detail]) => {
-          const [channel, recipient] = key.split('\u0000');
-          const { error } = await supabase.rpc('note_channel_unreachable', {
-            p_channel: channel,
-            p_recipient: recipient,
-            p_reason: 'not_registered',
-            p_detail: detail || null,
-          });
-          // Not fatal: the message has already been moved to its fallback and
-          // the parent will be reached. All that is lost is the shortcut next
-          // time, which costs one wasted API call.
-          if (error) console.error('note_channel_unreachable failed', error.message);
-        });
-      }
     }
   });
 

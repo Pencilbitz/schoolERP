@@ -56,14 +56,16 @@ void main() {
         expect(find.text('All'), findsWidgets);
         // The strip scrolls sideways, so only its first tabs are built here.
         expect(find.text('Notification'), findsOneWidget);
-        expect(find.text('SMS'), findsOneWidget);
+        // SMS and WhatsApp were withdrawn on 2026-12-18 and have no tab.
+        expect(find.text('SMS'), findsNothing);
+        expect(find.text('WhatsApp'), findsNothing);
       }
 
       // A drafts page has no channel to sort by, and gets its own lens.
       await tester.pumpWidget(
           host(const StaffMessagesScreen(folder: MailFolder.drafts)));
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('SMS'), findsNothing);
+      expect(find.text('Notification'), findsNothing);
       expect(find.text('Sent back'), findsOneWidget);
     });
 
@@ -319,7 +321,7 @@ void main() {
           status: 'sent',
           approvalStatus: 'none',
           mode: 'normal',
-          channels: const ['sms'],
+          channels: const ['email'],
           priority: 'normal',
           createdAt: DateTime(2026, 11, 20),
           files: files,
@@ -364,32 +366,42 @@ void main() {
     });
   });
 
-  group('when SMS actually carries somebody', () {
-    // Mirrors `routeCascade` in deliver.ts: smart gives each person ONE
-    // message by the first channel that reaches them, and the push leg only
-    // counts a registered DEVICE — an in-app copy is there when somebody opens
-    // the app, which is not the same as arriving.
-    AudienceReach reach({required int smartSms, int sms = 0, int total = 10}) =>
-        AudienceReach(
-          total: total,
-          sms: ChannelReach(reachable: sms),
-          smartSms: smartSms,
-        );
-
-    test('smart buys SMS only for people with no device and no email', () {
-      // The whole bug: the gate used to ask "do the carriers include SMS",
-      // which in smart mode is always yes, so every message in the default
-      // mode demanded a DLT-registered notice and a school with none could
-      // never send its own words.
-      expect(reach(smartSms: 0, sms: 9).smartSms, 0);
-      expect(reach(smartSms: 3, sms: 9).smartSms, 3);
+  group('SMS and WhatsApp are withdrawn', () {
+    // 2026-12-18: the school sends by the app and by email, and the server
+    // refuses the other two. Nothing the composer writes may name either.
+    test('smart goes to the app first, then email, and nowhere else', () {
+      expect(smartCascade, ['push', 'email']);
+      expect(effectiveChannels('smart', const ['sms', 'whatsapp']),
+          ['push', 'email']);
     });
 
-    test('a full inbox of emails means no SMS is bought at all', () {
-      // Nine people are dialable, none of them needs dialling.
-      final r = reach(smartSms: 0, sms: 9);
-      expect(r.sms.reachable, 9);
-      expect(r.smartSms, 0);
+    test('a ticked list cannot carry a withdrawn channel', () {
+      expect(
+        effectiveChannels(
+            'normal', const ['push', 'sms', 'email', 'whatsapp']),
+        ['push', 'email'],
+      );
+      expect(effectiveChannels('normal', const ['sms']), isEmpty);
+    });
+
+    test('only the app and email are offered', () {
+      expect(commsChannels, ['notice', 'push', 'email']);
+      // The labels stay, so history can still say what it was sent by.
+      expect(channelLabels['sms'], 'SMS');
+      expect(channelLabels['whatsapp'], 'WhatsApp');
+    });
+
+    test('reach is counted over the app and email alone', () {
+      const r = AudienceReach(
+        total: 10,
+        combos: {'push': 4, 'email': 3, 'push,email': 2, '': 1},
+      );
+      expect(r.reachableBy(const ['push']), 6);
+      expect(r.reachableBy(const ['email']), 5);
+      expect(r.reachableBy(const ['push', 'email']), 9);
+      // A withdrawn channel reaches nobody, and adds nobody to the others.
+      expect(r.reachableBy(const ['sms', 'whatsapp']), 0);
+      expect(r.reachableBy(const ['push', 'email', 'sms']), 9);
     });
   });
 
@@ -428,39 +440,42 @@ void main() {
     test('a school that has never opened the screen approves nothing', () {
       const p = ApprovalPolicy.defaults;
       expect(p.isEnabled, isFalse);
+      // It names no channel: the old default was SMS and WhatsApp, both
+      // withdrawn on 2026-12-18.
+      expect(p.channels, isEmpty);
       expect(
-        p.needsApproval(channels: const ['sms'], authorIsAdmin: false),
+        p.needsApproval(channels: const ['email'], authorIsAdmin: false),
         isFalse,
       );
     });
 
     test('only the channels the school named wait', () {
-      const p = ApprovalPolicy(isEnabled: true, channels: ['sms', 'whatsapp']);
+      const p = ApprovalPolicy(isEnabled: true, channels: ['email']);
       expect(
-        p.needsApproval(channels: const ['sms'], authorIsAdmin: false),
+        p.needsApproval(channels: const ['email'], authorIsAdmin: false),
         isTrue,
       );
-      // The free channels go without waiting — that is the point of naming
-      // the ones that cost money.
+      // A channel the school did not name goes without waiting.
       expect(
-        p.needsApproval(channels: const ['push', 'email'], authorIsAdmin: false),
+        p.needsApproval(channels: const ['push'], authorIsAdmin: false),
         isFalse,
       );
-      // And a mixed campaign waits on the strength of the dearest channel,
-      // never the cheapest.
+      // And a mixed campaign waits if any one of its channels is named,
+      // never on the strength of the one that is not.
       expect(
-        p.needsApproval(
-            channels: const ['push', 'email', 'sms'], authorIsAdmin: false),
+        p.needsApproval(channels: const ['push', 'email'], authorIsAdmin: false),
         isTrue,
       );
     });
 
     test('an administrator is exempt only where the school says so', () {
-      const on = ApprovalPolicy(isEnabled: true, exemptAdmins: true);
-      const off = ApprovalPolicy(isEnabled: true, exemptAdmins: false);
-      expect(on.needsApproval(channels: const ['sms'], authorIsAdmin: true),
+      const on =
+          ApprovalPolicy(isEnabled: true, channels: ['email'], exemptAdmins: true);
+      const off =
+          ApprovalPolicy(isEnabled: true, channels: ['email'], exemptAdmins: false);
+      expect(on.needsApproval(channels: const ['email'], authorIsAdmin: true),
           isFalse);
-      expect(off.needsApproval(channels: const ['sms'], authorIsAdmin: true),
+      expect(off.needsApproval(channels: const ['email'], authorIsAdmin: true),
           isTrue);
     });
 
@@ -545,7 +560,7 @@ void main() {
       String approval = 'none',
       DateTime? due,
       bool claimed = false,
-      List<String> channels = const ['sms'],
+      List<String> channels = const ['email'],
     }) =>
         Campaign(
           id: 'c',
@@ -585,9 +600,10 @@ void main() {
 
     test('a notice is the board and nothing else', () {
       expect(made(channels: const ['notice']).isNotice, isTrue);
-      // A campaign that also stands on the board is still a message: it cost
-      // money and it cannot be recalled, which is the distinction that matters.
-      expect(made(channels: const ['notice', 'sms']).isNotice, isFalse);
+      // A campaign that also stands on the board is still a message: it went
+      // to each person and cannot be recalled, which is the distinction that
+      // matters.
+      expect(made(channels: const ['notice', 'email']).isNotice, isFalse);
       expect(made(channels: const []).isNotice, isFalse);
     });
   });

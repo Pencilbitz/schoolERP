@@ -35,6 +35,7 @@ import {
 import {
   SERVICE_KIND_LABELS,
   SERVICE_METRIC_LABELS,
+  isWithdrawnMetric,
   type OrderService,
   type ServiceRate,
   type ServiceUsage,
@@ -46,14 +47,14 @@ import { formatNumber, formatRupees } from '@/lib/format';
 /**
  * What this order sells, besides seats.
  *
- * ── Why this panel is where SMS billing actually happens ──────────────────
+ * ── Why this panel is where usage billing actually happens ────────────────
  * The rate card in platform settings is an offer. This is the agreement. An
  * order copies the catalogue when it is raised and then keeps its copy, so a
  * rate changed centrally never re-prices anything already signed (0620 §3).
  * Which means a school is billed for messages only once a service appears
  * HERE — and migration 0620 deliberately did not backfill one onto live
  * orders, because charging a school for sends it has already made, on the
- * strength of a migration deciding it had bought SMS, is not a migration's
+ * strength of a migration deciding it had bought them, is not a migration's
  * decision to take.
  *
  * ── Add is allowed after approval; re-pricing is not ──────────────────────
@@ -118,7 +119,9 @@ export function OrderServicesPanel({
 
   const window = lastClosedMonth();
   const sold = new Set(services.map((s) => s.serviceCode));
-  const addable = catalogue.filter((c) => c.isActive && !sold.has(c.code));
+  const addable = catalogue.filter(
+    (c) => c.isActive && !isWithdrawnMetric(c.usageMetric) && !sold.has(c.code),
+  );
   const metered = services.filter((s) => s.kind === 'usage');
 
   function onRemove(service: OrderService) {
@@ -386,9 +389,9 @@ function AddServiceDialog({
               onValueChange={(value) => {
                 /*
                   Re-seed the terms from the catalogue when the service
-                  changes. Without this, picking SMS after Storage leaves
-                  ₹12.0000 per GB in the rate box and silently sells SMS at
-                  sixty times its price.
+                  changes. Without this, picking Email after Storage leaves
+                  ₹12.0000 per GB in the rate box and silently sells email at
+                  many times its price.
                 */
                 const next = catalogue.find((c) => c.code === value);
                 if (!next) return;

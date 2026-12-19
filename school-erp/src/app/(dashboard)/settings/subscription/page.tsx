@@ -9,7 +9,6 @@ import {
   Layers,
   LayoutGrid,
   Mail,
-  MessageSquare,
   ReceiptIndianRupee,
   Send,
   ShieldCheck,
@@ -57,10 +56,10 @@ export const metadata: Metadata = { title: 'Subscription & usage' };
  *
  * ── Standing entitlements and metered allowances are two different things ──
  * Students, staff and storage are a CEILING: exceed them and the account is
- * over its plan until somebody buys more or removes something. SMS, email and
- * push are an ALLOWANCE that resets on the 1st. Drawn in one row of identical
- * bars — which is what the old page did — "94% of storage" and "94% of this
- * month's SMS" read as the same kind of urgent, and only one of them is.
+ * over its plan until somebody buys more or removes something. Email and push
+ * are an ALLOWANCE that resets on the 1st. Drawn in one row of identical bars —
+ * which is what the old page did — "94% of storage" and "94% of this month's
+ * email" read as the same kind of urgent, and only one of them is.
  * They get a panel each, and each panel says which kind it is.
  *
  * ── Server-only, on purpose ───────────────────────────────────────────────
@@ -183,13 +182,6 @@ export default async function SubscriptionPage() {
   ];
 
   const metered: Allowance[] = [
-    {
-      icon: MessageSquare,
-      label: 'SMS credits used',
-      used: usage?.sms_count ?? 0,
-      limit: plan?.sms_quota ?? null,
-      note: unassigned,
-    },
     {
       icon: Mail,
       label: 'Email sent',
@@ -438,7 +430,7 @@ function share({ used, limit }: Allowance): number {
  * ── The three states a limit can be in ────────────────────────────────────
  * `null` is unlimited — the database's nullable quota columns mean it and the
  * Enterprise plan uses it. `0` is not "an allowance of none": every quota column
- * is NOT NULL DEFAULT 0, so nought is what a plan that was never asked about SMS
+ * is NOT NULL DEFAULT 0, so nought is what a plan that was never asked about email
  * carries, and drawing it as a permanently full red bar would tell a school it
  * is over a limit nobody set. Both print their words instead of a bar.
  *
@@ -569,7 +561,6 @@ function PlanComparison({
             <Th align="right">Students</Th>
             <Th align="right">Staff</Th>
             <Th align="right">Storage</Th>
-            <Th align="right">SMS credits / month</Th>
             <Th align="right">Email / month</Th>
             <Th align="right">Modules</Th>
           </tr>
@@ -633,7 +624,6 @@ function PlanComparison({
                 <Cap value={row.max_students} />
                 <Cap value={row.max_staff} />
                 <Cap value={row.storage_quota_mb} unit=" MB" />
-                <Cap value={row.sms_quota} zero="Not included" />
                 <Cap value={row.email_quota} zero="Not included" />
                 <td className="px-4 py-3 text-right tabular-nums sm:px-5">
                   {row.modules.includes('*') ? 'Every one' : formatNumber(row.modules.length)}

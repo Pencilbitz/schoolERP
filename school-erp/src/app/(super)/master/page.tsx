@@ -14,7 +14,6 @@ import {
   HardDrive,
   IndianRupee,
   Mail,
-  MessageSquare,
   HandCoins,
   Package,
   Server,
@@ -372,7 +371,6 @@ export default async function ConsoleOverviewPage() {
         >
           <HealthPanel
             usage={{
-              sms: tenants.reduce((sum, t) => sum + t.usage.smsCount, 0),
               email: tenants.reduce((sum, t) => sum + t.usage.emailCount, 0),
             }}
             errors={canSeeErrors ? errors.total : null}
@@ -763,7 +761,7 @@ function HealthPanel({
   usage,
   errors,
 }: {
-  usage: { sms: number; email: number };
+  usage: { email: number };
   errors: number | null;
 }) {
   const components = [
@@ -798,15 +796,6 @@ function HealthPanel({
             href: '/master/monitoring',
           },
         ]),
-    {
-      key: 'sms',
-      label: 'SMS this month',
-      icon: MessageSquare,
-      status: 'healthy' as const,
-      detail: `${formatNumber(usage.sms)} credits used`,
-      source: 'counted per school',
-      href: undefined,
-    },
     {
       key: 'email',
       label: 'Email this month',

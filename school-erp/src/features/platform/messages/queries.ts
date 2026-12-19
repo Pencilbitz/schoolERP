@@ -11,10 +11,10 @@ import type { MessageLogRow } from '@/types/database';
  *
  * ── Why this exists beside Health & errors ─────────────────────────────────
  * The Delivery tab there answers "how many, and how many failed". It cannot
- * answer the question a school actually rings with — "my OTP never came" —
+ * answer the question a school actually rings with — "my email never came" —
  * because that is about ONE message: when it went, to whom, what it said, and
- * what the gateway or the operator said back. This module reads single rows,
- * and the per-school counts the platform charges by.
+ * what the provider said back. This module reads single rows, and the
+ * per-school counts.
  *
  * ── Why the service role ───────────────────────────────────────────────────
  * The same boundary as every console module: a cross-tenant read that no
@@ -33,7 +33,17 @@ import type { MessageLogRow } from '@/types/database';
 export const MESSAGE_PAGE_SIZE = 50;
 
 export type LogChannel = MessageLogRow['channel'];
-export const LOG_CHANNELS: readonly LogChannel[] = ['sms', 'email', 'whatsapp', 'push'];
+
+/**
+ * The channels this page filters by and totals. A row logged on any other
+ * channel in the past still lists under its own label.
+ */
+export const LOG_CHANNELS = ['email', 'push'] as const satisfies readonly LogChannel[];
+export type CountedChannel = (typeof LOG_CHANNELS)[number];
+
+function isCounted(channel: string): channel is CountedChannel {
+  return (LOG_CHANNELS as readonly string[]).includes(channel);
+}
 
 /**
  * The outcomes a row can be filtered by.
@@ -105,7 +115,6 @@ export interface LoggedMessage {
   providerRef: string | null;
   error: string | null;
   preview: string | null;
-  smsCredits: number | null;
   /** True when the text was masked at write time (an OTP, login details). */
   secret: boolean;
 }
@@ -249,7 +258,6 @@ export async function listMessageLog(
         providerRef: row.provider_ref,
         error: row.error,
         preview: row.preview,
-        smsCredits: row.sms_credits ?? null,
         secret: SECRET.has(row.purpose),
       };
     }),
@@ -453,31 +461,15 @@ export interface ChannelCount {
   sent: number;
   failed: number;
   skipped: number;
-  /** Sent AND confirmed by the operator. */
+  /** Sent AND confirmed by the provider. */
   delivered: number;
-  /** SMS only: credits used by the messages counted in `sent`. */
-  credits: number;
-  /** SMS only: credits used by the ones that failed — the gateway may still charge these. */
-  failedCredits: number;
-}
-
-export interface SmsPrice {
-  /** Rupees per SMS credit, as the invoice charges it (0636). */
-  rate: number;
-  /** SMS credits included free each billing period. */
-  includedFree: number;
-  /** Where the rate came from: the school's approved order, or the rate card. */
-  source: 'order' | 'rate card';
 }
 
 export interface SchoolCount {
   schoolId: string;
   schoolName: string;
   schoolCode: string;
-  channels: Record<LogChannel, ChannelCount>;
-  price: SmsPrice | null;
-  /** `channels.sms.sent × price.rate`, before any free allowance and before GST. */
-  smsCharge: number | null;
+  channels: Record<CountedChannel, ChannelCount>;
 }
 
 export interface PurposeCount {
@@ -493,8 +485,6 @@ const blank = (): ChannelCount => ({
   failed: 0,
   skipped: 0,
   delivered: 0,
-  credits: 0,
-  failedCredits: 0,
 });
 
 export async function readSchoolCounts(
@@ -502,16 +492,16 @@ export async function readSchoolCounts(
   schools: SchoolOption[],
 ): Promise<{
   schools: SchoolCount[];
-  totals: Record<LogChannel, ChannelCount> & { smsCharge: number };
+  totals: Record<CountedChannel, ChannelCount>;
   purposes: PurposeCount[];
   error: string | null;
 }> {
   const supabase = createAdminClient();
 
-  const [{ data, error }, prices] = await Promise.all([
-    supabase.rpc('ops_message_counts', { p_from: window.from, p_to: window.to }),
-    readSmsPrices(),
-  ]);
+  const { data, error } = await supabase.rpc('ops_message_counts', {
+    p_from: window.from,
+    p_to: window.to,
+  });
 
   const entries = new Map<string, SchoolCount>(
     schools.map((school) => [
@@ -520,9 +510,7 @@ export async function readSchoolCounts(
         schoolId: school.id,
         schoolName: school.name,
         schoolCode: school.code,
-        channels: { sms: blank(), email: blank(), whatsapp: blank(), push: blank() },
-        price: prices.get(school.id) ?? prices.get('*') ?? null,
-        smsCharge: null,
+        channels: { email: blank(), push: blank() },
       },
     ]),
   );
@@ -532,18 +520,18 @@ export async function readSchoolCounts(
   for (const row of data ?? []) {
     const entry = entries.get(row.school_id);
     if (!entry) continue;
-    const channel = entry.channels[row.channel] ?? (entry.channels[row.channel] = blank());
     const messages = Number(row.messages);
 
-    if (row.status === 'sent') {
-      channel.sent += messages;
-      channel.delivered += Number(row.delivered);
-      channel.credits += Number(row.sms_credits);
-    } else if (row.status === 'failed') {
-      channel.failed += messages;
-      channel.failedCredits += Number(row.sms_credits);
-    } else {
-      channel.skipped += messages;
+    if (isCounted(row.channel)) {
+      const channel = entry.channels[row.channel];
+      if (row.status === 'sent') {
+        channel.sent += messages;
+        channel.delivered += Number(row.delivered);
+      } else if (row.status === 'failed') {
+        channel.failed += messages;
+      } else {
+        channel.skipped += messages;
+      }
     }
 
     const purpose =
@@ -556,24 +544,18 @@ export async function readSchoolCounts(
   }
 
   const list = [...entries.values()];
-  for (const entry of list) {
-    entry.smsCharge = entry.price ? entry.channels.sms.credits * entry.price.rate : null;
-  }
 
-  // The schools that sent most first: this list is read to bill and to chase.
+  // The schools that sent most first: this list is read to chase.
   list.sort(
     (a, b) =>
-      b.channels.sms.sent - a.channels.sms.sent ||
       b.channels.email.sent - a.channels.email.sent ||
+      b.channels.push.sent - a.channels.push.sent ||
       a.schoolName.localeCompare(b.schoolName),
   );
 
   const totals = {
-    sms: blank(),
     email: blank(),
-    whatsapp: blank(),
     push: blank(),
-    smsCharge: 0,
   };
   for (const entry of list) {
     for (const channel of LOG_CHANNELS) {
@@ -583,10 +565,7 @@ export async function readSchoolCounts(
       into.failed += from.failed;
       into.skipped += from.skipped;
       into.delivered += from.delivered;
-      into.credits += from.credits;
-      into.failedCredits += from.failedCredits;
     }
-    totals.smsCharge += entry.smsCharge ?? 0;
   }
 
   return {
@@ -597,71 +576,4 @@ export async function readSchoolCounts(
     ),
     error: error ? error.message : null,
   };
-}
-
-/**
- * What each school pays for an SMS.
- *
- * The school's own approved purchase order first — that is the price it signed
- * for, and the price the invoice generator reads (0620). A school with no
- * order, or an order that does not buy SMS, is shown the rate card's default
- * under the key `*`, labelled as such: it is what an order WOULD charge, not
- * what anybody agreed.
- *
- * Several approved orders for one school (a renewal beside the original) take
- * the most recently approved one that prices SMS.
- */
-async function readSmsPrices(): Promise<Map<string, SmsPrice>> {
-  const supabase = createAdminClient();
-  const prices = new Map<string, SmsPrice>();
-
-  const [{ data: orders }, { data: card }] = await Promise.all([
-    supabase
-      .from('platform_purchase_orders')
-      .select('id, school_id, approved_at')
-      .eq('status', 'approved')
-      .not('school_id', 'is', null),
-    supabase
-      .from('platform_service_rates')
-      .select('default_rate, included_free, is_active')
-      .eq('code', 'sms')
-      .maybeSingle(),
-  ]);
-
-  if (card?.is_active) {
-    prices.set('*', {
-      rate: Number(card.default_rate),
-      includedFree: Number(card.included_free),
-      source: 'rate card',
-    });
-  }
-
-  const orderList = orders ?? [];
-  if (orderList.length === 0) return prices;
-
-  const { data: services } = await supabase
-    .from('platform_purchase_order_services')
-    .select('purchase_order_id, rate, included_free')
-    .eq('service_code', 'sms')
-    .in(
-      'purchase_order_id',
-      orderList.map((order) => order.id),
-    );
-
-  const byOrder = new Map((services ?? []).map((row) => [row.purchase_order_id, row]));
-
-  const newestFirst = [...orderList].sort((a, b) =>
-    (b.approved_at ?? '').localeCompare(a.approved_at ?? ''),
-  );
-  for (const order of newestFirst) {
-    const service = byOrder.get(order.id);
-    if (!order.school_id || !service || prices.has(order.school_id)) continue;
-    prices.set(order.school_id, {
-      rate: Number(service.rate),
-      includedFree: Number(service.included_free),
-      source: 'order',
-    });
-  }
-
-  return prices;
 }

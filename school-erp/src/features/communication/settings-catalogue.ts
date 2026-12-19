@@ -1,10 +1,8 @@
-import { Eye, Flag, Mail, MessagesSquare, Send, Wallet, type AppIcon } from '@/components/icons';
+import { Eye, Flag, Mail, MessagesSquare, type AppIcon } from '@/components/icons';
 import type { PageKey } from '@/lib/auth/permissions';
 
 export type CommunicationSettingKey =
   | 'mail'
-  | 'gateways'
-  | 'routing'
   | 'chat'
   | 'chat-activity'
   | 'chat-monitors'
@@ -32,7 +30,7 @@ export const COMMUNICATION_SETTINGS: CommunicationSettingSection[] = [
   {
     slug: 'delivery',
     title: 'Delivery',
-    description: 'Sender addresses, gateways and channel policy',
+    description: 'The address this school sends email from',
     entries: [
       {
         key: 'mail',
@@ -42,25 +40,6 @@ export const COMMUNICATION_SETTINGS: CommunicationSettingSection[] = [
         icon: Mail,
         page: 'settings',
         tone: 'primary',
-      },
-      {
-        key: 'gateways',
-        href: null,
-        title: 'SMS & Email Gateways',
-        description: 'The platform team manages the provider, sender ID and credentials.',
-        icon: Send,
-        page: 'communication',
-        tone: 'info',
-        badge: 'Platform-managed',
-      },
-      {
-        key: 'routing',
-        href: '/settings/message-routing',
-        title: 'Channel Policy',
-        description: 'Choose which channel is used when more than one is available.',
-        icon: Wallet,
-        page: 'settings',
-        tone: 'success',
       },
     ],
   },

@@ -15,8 +15,8 @@ import type { MessageOutboxRow } from '@/types/database';
  * Writing a message down before anybody tries to send it.
  *
  * ── The rule this module exists to make keepable ──────────────────────────
- * Nothing in this application may call an SMS, email or WhatsApp provider from
- * inside a request. Not because providers are slow — though they are, and a
+ * Nothing in this application may call an email or push provider from inside
+ * a request. Not because providers are slow — though they are, and a
  * clerk waiting four hundred round trips for a receipt is its own bug — but
  * because a provider call inside a request is work that exists only in the
  * memory of one invocation. A deploy, a timeout, an OOM, or Vercel reclaiming
@@ -50,14 +50,14 @@ export type OutboxChannel = MessageOutboxRow['channel'];
 export interface OutboxMessage {
   schoolId: string;
   channel: OutboxChannel;
-  /** A number for SMS and WhatsApp, an address for email. Already validated. */
+  /** An address for email, a profile id for push. Already validated. */
   recipient: string;
   /**
    * Who this is FOR, carried across the queue (0517).
    *
    * The queue is the last place the person is still in scope. `deliverSegmented`
    * resolves somebody who knows their own profile id and their own kind, queues
-   * a row addressed to a phone number, and forgets both — and the drain, which
+   * a row addressed to an email address, and forgets both — and the drain, which
    * is what finally writes `message_log`, has only the row. Without these the
    * log can do nothing but re-guess from the address, and an address is not a
    * person: one mailbox here belongs to a staff member, a guardian and a student.
@@ -82,14 +82,10 @@ export interface OutboxMessage {
   idempotencyKey?: string | null;
   /** Email only. Ignored on every other channel. */
   subject?: string | null;
-  /** The message, as plain text. SMS and WhatsApp send this verbatim. */
+  /** The message, as plain text. A push sends this verbatim. */
   body: string;
   /** Email only, and optional — null means send `body` as plain text. */
   html?: string | null;
-  /** The approved WhatsApp template name this body was cleared under. */
-  templateId?: string | null;
-  /** The DLT registration this body was cleared under, for Indian SMS. */
-  dltId?: string | null;
   /**
    * Files this email carries, as storage paths (0480) — never bytes.
    *
@@ -114,20 +110,6 @@ export interface OutboxMessage {
   entityId?: string | null;
   /** Who caused it. For the log, never for authorisation. */
   createdBy?: string | null;
-  /**
-   * Where this message goes if its channel refuses the recipient outright
-   * (0440) — a number with no WhatsApp account, and nothing a retry can fix.
-   *
-   * The fallback's WORDS are given here too, and that is the point: an SMS body
-   * is a different sentence from a WhatsApp one, with its own meter and its own
-   * DLT registration. Deciding the fallback without rendering it would leave
-   * the worker to re-render, against a record that may have changed, using a
-   * second copy of the composer's logic.
-   */
-  fallbackChannel?: OutboxChannel | null;
-  fallbackBody?: string | null;
-  fallbackDltId?: string | null;
-  fallbackTemplateId?: string | null;
 }
 
 export interface EnqueueResult {
@@ -147,7 +129,7 @@ export interface EnqueueResult {
 
 /**
  * PostgREST takes the whole insert as one JSON body. Five hundred messages is
- * roughly a quarter of a megabyte with a long SMS in each, which is one
+ * roughly a quarter of a megabyte with a short body in each, which is one
  * comfortable statement; a school-wide email campaign with a 40KB HTML body
  * would be twenty megabytes in one request, and the chunk is what stops that
  * being discovered in production.
@@ -253,8 +235,6 @@ export async function enqueue(messages: OutboxMessage[]): Promise<EnqueueResult>
     subject: message.subject ?? null,
     body: message.body,
     html: message.html ?? null,
-    template_id: message.templateId ?? null,
-    dlt_id: message.dltId ?? null,
     // An empty list is stored as NULL rather than `[]`: "this message has no
     // files" and "somebody passed an empty array" are the same fact, and one
     // spelling of it keeps the drain's check to a single null test.
@@ -264,12 +244,6 @@ export async function enqueue(messages: OutboxMessage[]): Promise<EnqueueResult>
     entity_type: message.entityType ?? null,
     entity_id: message.entityId ?? null,
     created_by: message.createdBy ?? null,
-    // A fallback channel with no body is refused by a CHECK constraint rather
-    // than queued and delivered blank, so the two travel together or not at all.
-    fallback_channel: message.fallbackBody ? (message.fallbackChannel ?? null) : null,
-    fallback_body: message.fallbackChannel ? (message.fallbackBody ?? null) : null,
-    fallback_dlt_id: message.fallbackDltId ?? null,
-    fallback_template_id: message.fallbackTemplateId ?? null,
   }));
 
   const supabase = createAdminClient();

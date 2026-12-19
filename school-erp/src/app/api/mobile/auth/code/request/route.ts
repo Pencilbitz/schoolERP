@@ -8,7 +8,7 @@ import { mobileRequestSignInCode } from '@/lib/auth/mobile-auth';
  *
  * ── Why one route for both purposes ───────────────────────────────────────
  * Because to the phone they are the same request: an identifier goes up and a
- * masked destination comes back. What differs is only what a proved code will
+ * masked email address comes back. What differs is only what a proved code will
  * then BUY, and that is decided at `../verify`, which takes the same purpose
  * and answers two different shapes.
  *
@@ -20,8 +20,8 @@ import { mobileRequestSignInCode } from '@/lib/auth/mobile-auth';
  * ── Why a reset goes through the server action ────────────────────────────
  * `startPasswordReset` is what the browser's `/forgot-password` calls, and it
  * carries one case this route must not reimplement: an account that belongs to
- * no school has no tenant gateway to carry an SMS, so it falls back to
- * Supabase's own mailer and a recovery LINK. That answer comes back as
+ * no school has no school to send a code from, so it falls back to Supabase's
+ * own mailer and a recovery LINK. That answer comes back as
  * `channel: 'link'` with no challenge id, and the app says "check your inbox"
  * rather than asking for six digits.
  *
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
 
   if (typeof input.identifier !== 'string' || input.identifier.trim().length === 0) {
     return NextResponse.json(
-      { ok: false, message: 'Enter your email address or mobile number.' },
+      { ok: false, message: 'Enter your mobile number, email or username.' },
       { status: 400 },
     );
   }

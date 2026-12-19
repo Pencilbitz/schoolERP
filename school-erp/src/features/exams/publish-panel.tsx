@@ -65,11 +65,6 @@ export interface PublishTarget {
 
 const CHANNELS = [
   {
-    id: 'sms' as const,
-    label: 'SMS',
-    hint: 'To the guardian number on the parent record, or the number on the child.',
-  },
-  {
     id: 'email' as const,
     label: 'Email',
     hint: 'Can carry the report card itself.',
@@ -167,7 +162,7 @@ export function PublishPanel({
   const [tellOnRelease, setTellOnRelease] = useState(true);
 
   const [telling, setTelling] = useState<PublishTarget | null>(null);
-  const [channels, setChannels] = useState<('sms' | 'email' | 'app')[]>(['sms', 'app']);
+  const [channels, setChannels] = useState<('email' | 'app')[]>(['email', 'app']);
   const [includeMarks, setIncludeMarks] = useState(false);
   const [attachCard, setAttachCard] = useState(false);
   const [sendAt, setSendAt] = useState('');
@@ -182,7 +177,7 @@ export function PublishPanel({
   };
 
   const openTell = (target: PublishTarget) => {
-    setChannels(['sms', 'app']);
+    setChannels(['email', 'app']);
     setIncludeMarks(false);
     setAttachCard(false);
     // A card scheduled for Monday defaults its message to Monday, because
@@ -191,7 +186,7 @@ export function PublishPanel({
     setTelling(target);
   };
 
-  const toggle = (id: 'sms' | 'email' | 'app') =>
+  const toggle = (id: 'email' | 'app') =>
     setChannels((current) =>
       current.includes(id) ? current.filter((row) => row !== id) : [...current, id],
     );
@@ -223,7 +218,7 @@ export function PublishPanel({
        *
        * A failure here is reported and does not undo the release: the results
        * are out, which is true and useful, and "Tell the families" is still on
-       * the row to try again. Withdrawing a correct release because an SMS
+       * the row to try again. Withdrawing a correct release because an email
        * gateway was down would be the worse of the two.
        */
       if (tellOnRelease) {
@@ -232,7 +227,7 @@ export function PublishPanel({
           class_id: target.classId,
           section_id: target.sectionId,
           resend: Boolean(target.notifiedAt),
-          channels: ['sms', 'app'],
+          channels: ['email', 'app'],
           include_marks: false,
           attach_card: false,
           schedule_for: releaseAt || null,
@@ -547,7 +542,7 @@ export function PublishPanel({
                   Tell the families straight away
                 </span>
                 <span className="block text-xs text-muted-foreground">
-                  One message per child, by SMS and in the app, at the moment the card opens.
+                  One message per child, by email and in the app, at the moment the card opens.
                   Without the marks — turn those on from &ldquo;Tell the families&rdquo; if the
                   school wants them in the message itself.
                 </span>

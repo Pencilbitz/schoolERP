@@ -853,8 +853,6 @@ export const libraryNotificationSettingsSchema = z.object({
   reservation_ready_enabled: z.boolean().default(true),
   fine_due_enabled: z.boolean().default(true),
   stock_verification_enabled: z.boolean().default(true),
-  channel_sms: z.boolean().default(true),
-  channel_whatsapp: z.boolean().default(true),
   channel_email: z.boolean().default(true),
 });
 export type LibraryNotificationSettingsInput = z.input<typeof libraryNotificationSettingsSchema>;

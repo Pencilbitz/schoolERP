@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import { Bell, Loader2, Plus, Save, Send, TriangleAlert, X } from '@/components/icons';
+import { Bell, Loader2, Plus, Save, Send, X } from '@/components/icons';
 import { ConsoleEmpty, ConsolePanel } from '@/components/console/console-page';
 import { FieldGroup, SelectField, TextAreaField, TextField } from '@/components/shared/form-fields';
 import { Badge } from '@/components/ui/badge';
@@ -34,13 +34,12 @@ import {
 import {
   AUDIENCE_LABELS,
   BROADCAST_STATUS_LABELS,
-  estimateCost,
   isFrozen,
   type Broadcast,
 } from '@/features/platform/notifications/types';
 import { useTransition } from '@/hooks/use-transition';
 import { handleActionResult, toastResult } from '@/lib/forms';
-import { formatDateTime, formatNumber, formatRupees } from '@/lib/format';
+import { formatDateTime, formatNumber } from '@/lib/format';
 
 /**
  * Messages to many schools at once.
@@ -51,9 +50,9 @@ import { formatDateTime, formatNumber, formatRupees } from '@/lib/format';
  * preview computed by a different query than the send is a preview that can be
  * wrong, and the one moment that matters is the dialog where somebody decides.
  *
- * The send then re-counts and refuses if the number moved. A school
- * provisioned in the minute somebody spent reading the dialog is harmless in a
- * newsletter and not harmless in an SMS blast whose cost was approved.
+ * The send then re-counts and refuses if the number moved, so a school
+ * provisioned in the minute somebody spent reading the dialog is never
+ * included silently.
  */
 export function BroadcastsBoard({
   broadcasts,
@@ -215,7 +214,8 @@ function ComposeDialog({
       id: broadcast?.id ?? null,
       subject: broadcast?.subject ?? '',
       body: broadcast?.body ?? '',
-      channel: broadcast?.channel ?? 'email',
+      // A draft written for a channel no longer offered opens on email.
+      channel: broadcast?.channel === 'in_app' ? 'in_app' : 'email',
       audience: broadcast?.audience ?? 'all',
       audiencePlan: broadcast?.audiencePlan ?? '',
       audienceSchools: broadcast?.audienceSchools ?? [],
@@ -223,9 +223,7 @@ function ComposeDialog({
     },
   });
 
-  const channel = useWatch({ control: form.control, name: 'channel' });
   const audience = useWatch({ control: form.control, name: 'audience' });
-  const body = useWatch({ control: form.control, name: 'body' }) ?? '';
   const picked = useWatch({ control: form.control, name: 'audienceSchools' }) ?? [];
 
   function onSubmit(values: SaveBroadcastInput) {
@@ -268,7 +266,6 @@ function ComposeDialog({
                 required
                 options={[
                   { value: 'email', label: 'Email' },
-                  { value: 'sms', label: 'SMS — charged per message' },
                   { value: 'in_app', label: 'In-app notice' },
                 ]}
               />
@@ -338,24 +335,9 @@ function ComposeDialog({
               control={form.control}
               name="body"
               label="Message"
-              rows={channel === 'sms' ? 3 : 6}
+              rows={6}
               required
-              description={
-                channel === 'sms'
-                  ? `${body.length}/160 characters — one SMS segment. Over 160 is billed as several.`
-                  : undefined
-              }
             />
-
-            {channel === 'sms' && (
-              <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/5 p-3">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
-                <p className="text-xs text-muted-foreground">
-                  SMS is charged per message. The send dialog shows the recipient count and the
-                  estimated cost before anything goes out.
-                </p>
-              </div>
-            )}
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
@@ -388,8 +370,6 @@ function SendDialog({ broadcast, onClose }: { broadcast: Broadcast; onClose: () 
     });
   }
 
-  const cost = count === null ? 0 : estimateCost(broadcast.channel, count);
-
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
@@ -411,11 +391,6 @@ function SendDialog({ broadcast, onClose }: { broadcast: Broadcast; onClose: () 
             <p className="text-sm">
               Reaches <strong>{formatNumber(count)}</strong> school{count === 1 ? '' : 's'}.
             </p>
-            {cost > 0 && (
-              <p className="text-sm text-amber-700 dark:text-amber-500">
-                Estimated cost <strong>{formatRupees(cost)}</strong> at ₹0.20 a message.
-              </p>
-            )}
             <p className="text-xs text-muted-foreground">
               Recipients are recorded per school. A school with no address on file is marked
               skipped rather than attempted.

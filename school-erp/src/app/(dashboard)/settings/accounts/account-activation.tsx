@@ -9,7 +9,6 @@ import {
   KeyRound,
   Loader2,
   Mail,
-  MessageSquare,
   RotateCcw,
   UserCheck,
   UserPlus,
@@ -54,6 +53,7 @@ import {
 } from '@/features/staff/actions';
 import type { StaffPasswordMode, StaffUsernameSource } from '@/features/staff/schema';
 import type { CredentialSheetRow } from '@/features/accounts/credentials-sheet';
+import { otpEmailAddress } from '@/features/accounts/schema';
 import { useTransition } from '@/hooks/use-transition';
 import { fullName, slugify } from '@/lib/format';
 import {
@@ -99,8 +99,8 @@ export interface StaffOption {
  * reset one, so a forgotten password was a support ticket with no answer.
  *
  * So this now mirrors the parent desk, for the same reasons and with the same
- * shapes: a random password each by default, delivery by SMS and email as two
- * independent switches, a results panel that is both the receipt and the
+ * shapes: a random password each by default, delivery by email and app
+ * notification as independent switches, a results panel that is both the receipt and the
  * fallback handout, a spreadsheet download, and a reset that says it is a reset.
  *
  * ── Why the results panel is not a nicety ──────────────────────────────────
@@ -431,7 +431,6 @@ function StaffDesk({
           confirmLinkIds: staffIds,
           usernameSource: 'phone',
           passwordMode: 'generated',
-          sendSms: false,
           sendEmail: false,
         }),
       );
@@ -747,7 +746,6 @@ function StaffDesk({
                 staffIds: chunk,
                 passwordMode: values.passwordMode,
                 password: values.password,
-                sendSms: values.sendSms,
                 sendEmail: values.sendEmail,
                 sendPush: values.sendPush,
                 forceChange: values.forceChange,
@@ -848,29 +846,26 @@ function StaffCredentialDialog({
     usernameSource: StaffUsernameSource;
     passwordMode: StaffPasswordMode;
     password: string;
-    sendSms: boolean;
     sendEmail: boolean;
     sendPush: boolean;
     forceChange: boolean;
   }) => Promise<boolean>;
 }) {
   const [usernameSource, setUsernameSource] = useState<StaffUsernameSource>('employee_no');
-  // OTP by default (2026-12-02) — see the parent dialog for why.
+  // OTP by default (2026-12-02): nobody at the school ever handles a password.
   const [passwordMode, setPasswordMode] = useState<StaffPasswordMode>('otp');
   const [password, setPassword] = useState('');
   const otp = passwordMode === 'otp';
   /*
    * Sending starts OFF, and has to be asked for.
    *
-   * These two used to open checked, so the ordinary path — press "Create all
-   * missing", read the dialog, press the button — texted and emailed every
-   * member of staff in the batch. On a school of any size that is a hundred
-   * messages nobody decided to send, carrying credentials, and there is no
-   * un-sending them. Creating the logins and telling people about them are
-   * different acts on different days; the first is safe to do at any hour, the
-   * second is not.
+   * These used to open checked, so the ordinary path — press "Create all
+   * missing", read the dialog, press the button — messaged every member of
+   * staff in the batch. On a school of any size that is a hundred messages
+   * nobody decided to send, carrying credentials, and there is no un-sending
+   * them. Creating the logins and telling people about them are different acts
+   * on different days; the first is safe to do at any hour, the second is not.
    */
-  const [sendSms, setSendSms] = useState(false);
   const [sendEmail, setSendEmail] = useState(false);
   const [sendPush, setSendPush] = useState(false);
   const [forceChange, setForceChange] = useState(false);
@@ -881,6 +876,9 @@ function StaffCredentialDialog({
 
   const withEmail = staff.filter((row) => row.email).length;
   const withPhone = staff.filter((row) => slugify(row.phone ?? '')).length;
+  /** Who an OTP can reach: it goes by email only. */
+  const withOtpEmail = staff.filter((row) => otpEmailAddress(row.email)).length;
+  const noOtpEmail = count - withOtpEmail;
 
   /**
    * What these people would actually type, shown before the button is pressed.
@@ -924,7 +922,6 @@ function StaffCredentialDialog({
         usernameSource,
         passwordMode,
         password,
-        sendSms,
         sendEmail,
         sendPush,
         forceChange,
@@ -951,7 +948,7 @@ function StaffCredentialDialog({
             {mode === 'activate'
               ? 'Pick what they will type in the username box below. It is fixed when the account is created and cannot be changed later.'
               : otp
-                ? 'Each person gets a new OTP by SMS and email, and chooses a new password with it on the Activate page. Their current password keeps working until they do. Usernames are untouched.'
+                ? 'Each person with an email address on file is emailed a new OTP, and chooses a new password with it on the Activate page. Their current password keeps working until they do. Usernames are untouched.'
                 : 'This issues a NEW password and sends it. Any password these people already have stops working the moment you press the button. The new one stays visible on this page until each person changes it. Usernames are untouched.'}
           </DialogDescription>
         </DialogHeader>
@@ -1057,12 +1054,12 @@ function StaffCredentialDialog({
               <div className="flex items-start gap-2">
                 <RadioGroupItem value="otp" id="staff-pw-otp" className="mt-0.5" />
                 <label htmlFor="staff-pw-otp" className="min-w-0 flex-1 cursor-pointer text-sm">
-                  Send an OTP — they set their own password
+                  Email an OTP — they set their own password
                   <span className="block text-xs text-muted-foreground">
-                    Recommended. Each person gets a 6-digit OTP by SMS and email, opens the
-                    Activate page (“New account? Activate with OTP” on the sign-in screen),
-                    enters their username, mobile or email and the OTP, and chooses a password.
-                    Nobody else ever sees it.
+                    Recommended for staff with an email address. Each person is emailed a 6-digit
+                    OTP and a link to the Activate page, where they enter their username, mobile
+                    or email and the OTP, and choose a password. Nobody else ever sees it. Staff
+                    with no email address cannot get one — give them a random password instead.
                   </span>
                 </label>
               </div>
@@ -1111,29 +1108,20 @@ function StaffCredentialDialog({
             <div className="rounded-lg border bg-surface p-3 text-xs text-muted-foreground">
               <p className="font-medium text-foreground">Where the OTP goes</p>
               <p className="mt-1">
-                By SMS to {withPhone} number(s) and by email to {withEmail} address(es) — the
-                same OTP on both, valid for 60 minutes. The OTP is required to set a password.
+                By email to {withOtpEmail} address(es), valid for 60 minutes. The OTP is
+                required to set a password.
               </p>
+              {noOtpEmail > 0 && (
+                <p className="mt-1 text-warning-foreground">
+                  {noOtpEmail} staff member{noOtpEmail === 1 ? ' has' : 's have'} no email
+                  address on file and will be refused. Choose “One random password each” for
+                  them.
+                </p>
+              )}
             </div>
           ) : (
           <div className="space-y-2">
             <Label>Send login details</Label>
-
-            <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-              <label htmlFor="staff-send-sms" className="flex min-w-0 items-start gap-2.5 text-sm">
-                <MessageSquare
-                  className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                  aria-hidden
-                />
-                <span className="min-w-0">
-                  By SMS
-                  <span className="block text-xs text-muted-foreground">
-                    To {withPhone} number(s). Needs SMS switched on for this school.
-                  </span>
-                </span>
-              </label>
-              <Switch id="staff-send-sms" checked={sendSms} onCheckedChange={setSendSms} />
-            </div>
 
             <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
               <label htmlFor="staff-send-email" className="flex min-w-0 items-start gap-2.5 text-sm">
@@ -1156,10 +1144,10 @@ function StaffCredentialDialog({
               onSendPush={setSendPush}
             />
 
-            {!sendSms && !sendEmail && (
+            {!sendEmail && (
               <p className="text-xs text-warning-foreground">
-                No SMS or email. The logins are still created, and the passwords are listed below
-                and kept on this page for you to hand out.
+                No email. The logins are still created, and the passwords are listed below and
+                kept on this page for you to hand out.
               </p>
             )}
           </div>
@@ -1215,7 +1203,6 @@ function staffSheetRows(
           : row.linked
             ? 'Their existing password'
             : (row.error ?? '')),
-      sms: status(row.smsStatus, row.smsDetail),
       email_status: status(row.emailStatus, row.emailDetail),
     };
   });
@@ -1275,7 +1262,6 @@ function StaffResultsPanel({
   const [downloading, setDownloading] = useState(false);
 
   const succeeded = rows.filter((row) => row.ok).length;
-  const smsSent = rows.filter((row) => row.smsStatus === 'sent').length;
   const emailSent = rows.filter((row) => row.emailStatus === 'sent').length;
 
   function download() {
@@ -1314,7 +1300,7 @@ function StaffResultsPanel({
           <div className="min-w-0">
             <p className="font-medium">{title}</p>
             <p className="text-xs text-muted-foreground">
-              {succeeded} of {rows.length} succeeded · {smsSent} texted · {emailSent} emailed.
+              {succeeded} of {rows.length} succeeded · {emailSent} emailed.
               The passwords also stay in the Password column (the eye) until each person changes
               theirs.
             </p>
@@ -1346,7 +1332,6 @@ function StaffResultsPanel({
                 <th className="px-3 py-2 text-left font-medium">Staff member</th>
                 <th className="px-3 py-2 text-left font-medium">Username</th>
                 <th className="px-3 py-2 text-left font-medium">Password</th>
-                <th className="px-3 py-2 text-left font-medium">SMS</th>
                 <th className="px-3 py-2 text-left font-medium">Email</th>
                 <th className="px-3 py-2 text-left font-medium">App</th>
               </tr>
@@ -1404,9 +1389,6 @@ function StaffResultsPanel({
                       ) : (
                         <span className="text-xs text-destructive">{row.error}</span>
                       )}
-                    </td>
-                    <td className="px-3 py-2 text-xs">
-                      <DeliveryCell status={row.smsStatus} detail={row.smsDetail} />
                     </td>
                     <td className="px-3 py-2 text-xs">
                       <DeliveryCell status={row.emailStatus} detail={row.emailDetail} />
@@ -1479,7 +1461,7 @@ function StaffExportButton({
       email: person.email ?? '',
       username: person.username ?? '',
       password: '',
-      sms: person.has_login
+      login_status: person.has_login
         ? person.login_enabled
           ? 'Login active'
           : 'Login disabled'
@@ -1540,14 +1522,19 @@ function StaffRowMenu({
 
   if (!isAdmin) return null;
 
+  /** OTPs go by email only, so an OTP is on offer only with an address on file. */
+  const canOtp = Boolean(otpEmailAddress(staff.email));
+
   /**
-   * One person, one login, and an OTP by both channels.
+   * One person, one login.
    *
    * The individual door, for the case the bulk run is wrong for: somebody who
    * joined in October, or the one row a batch refused. No dialog, because every
-   * choice the dialog offers has an obvious answer for a single person — an
-   * OTP, sent everywhere there is an address, with which they choose their own
-   * password on `/activate` (2026-12-02).
+   * choice the dialog offers has an obvious answer for a single person: an OTP
+   * by email, with which they choose their own password on `/activate`. With
+   * no email address there is nowhere to send one, so they get a random
+   * password instead — shown in the results below and under the eye — which
+   * they must change at their first sign-in.
    */
   function activateOne() {
     startTransition(async () => {
@@ -1559,9 +1546,9 @@ function StaffRowMenu({
           // a single row is how one person ends up keyed differently from the
           // two hundred beside them.
           usernameSource: 'employee_no',
-          passwordMode: 'otp',
-          sendSms: true,
-          sendEmail: true,
+          ...(canOtp
+            ? { passwordMode: 'otp' as const, sendEmail: true }
+            : { passwordMode: 'generated' as const, sendEmail: false, forceChange: true }),
         }),
       );
       if (data) {
@@ -1578,7 +1565,6 @@ function StaffRowMenu({
           staffIds: [staff.id],
           passwordMode: 'otp',
           password: '',
-          sendSms: true,
           sendEmail: true,
         }),
       );
@@ -1613,7 +1599,7 @@ function StaffRowMenu({
         {!staff.has_login && (
           <DropdownMenuItem onSelect={activateOne}>
             <KeyRound className="size-4" aria-hidden />
-            Create login &amp; send OTP
+            {canOtp ? 'Create login & email OTP' : 'Create login with a random password'}
           </DropdownMenuItem>
         )}
         {staff.has_login && (
@@ -1622,9 +1608,16 @@ function StaffRowMenu({
               <KeyRound className="size-4" aria-hidden />
               Set password…
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={resetOne}>
+            <DropdownMenuItem onSelect={resetOne} disabled={!canOtp}>
               <RotateCcw className="size-4" aria-hidden />
-              Send OTP to set a new password
+              {canOtp ? (
+                'Send OTP to set a new password'
+              ) : (
+                <span className="min-w-0">
+                  Send OTP to set a new password
+                  <span className="block text-xs">No email on file — use Set password…</span>
+                </span>
+              )}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={toggleLogin}>
               <KeyRound className="size-4" aria-hidden />

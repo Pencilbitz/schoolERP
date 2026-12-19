@@ -448,9 +448,11 @@ export const DUNNING_STAGES: readonly DunningStage[] = [
   'written_off',
 ] as const;
 
+/** Every channel a logged chase can carry; older records may name any of them. */
 export type DunningChannel = 'email' | 'whatsapp' | 'sms' | 'call';
 
-export const DUNNING_CHANNELS: readonly DunningChannel[] = ['email', 'whatsapp', 'sms', 'call'] as const;
+/** The channels a new chase may be logged on. */
+export const DUNNING_CHANNELS: readonly DunningChannel[] = ['email', 'call'] as const;
 
 export const DUNNING_CHANNEL_LABELS: Record<DunningChannel, string> = {
   email: 'Email',

@@ -412,20 +412,20 @@ export async function signIn(input: unknown): Promise<ActionResult<{ redirectTo:
 }
 
 /**
- * Sign in with a one-time code, to an address OR a mobile number.
+ * Sign in with a one-time code, named by a mobile number, an email or a
+ * username, and mailed to the address on the person's record (2026-12-18).
  *
  * -- What this replaced, and why -------------------------------------------
  * `requestOtp`/`verifyOtp` asked for an email and handed it to Supabase's own
- * email OTP. That works for a real mailbox and for nothing else, so it refused
- * by name every account carrying a synthetic `.staff.local` / `.student.local`
- * / `.parent.local` address — which is most of them. A parent whose only
- * identifier is a mobile number could not use it at all.
+ * email OTP. That works for a login whose address is a real mailbox and for
+ * nothing else, so it refused by name every account carrying a synthetic
+ * `.staff.local` / `.student.local` / `.parent.local` address — which is most
+ * of them. A parent whose only identifier is a mobile number could not use it
+ * at all.
  *
- * 0491 had already built the machinery to reach that parent, one screen away on
- * `/forgot-password`. Leaving the two screens disagreeing about who exists —
- * reset your password by SMS, but sign in by email only — was the confusing
- * half-state this removes. Both now start from the same identifier and go
- * through `@/lib/auth/auth-challenge`.
+ * `/forgot-password` and this now start from the same identifier and go
+ * through `@/lib/auth/auth-challenge`, which finds the real address on the
+ * person's staff, guardian or student record.
  *
  * -- Why a code can mint a session at all ----------------------------------
  * `generateLink` asks the auth server for a magic link and RETURNS it rather
@@ -442,7 +442,7 @@ export async function requestSignInCode(
   input: unknown,
 ): Promise<
   ActionResult<
-    | { challengeId: string; channel: 'sms' | 'email'; hint: string; expiresInMinutes: number }
+    | { challengeId: string; channel: 'email'; hint: string; expiresInMinutes: number }
     | { chooseSchool: { id: string; name: string }[] }
   >
 > {
@@ -473,7 +473,7 @@ export async function requestSignInCode(
   }
 
   /*
-   * No school, no gateway, and — unlike a password reset — no fallback.
+   * No school, nothing to send from, and — unlike a password reset — no fallback.
    *
    * A reset can drop back to Supabase's own mailer and a recovery link, because
    * a link that lands on `/reset-password` still does the job. There is no
@@ -588,7 +588,7 @@ export async function verifySignInCode(
     .maybeSingle();
 
   // Same three checks as the password path, in the same order. A one-time code
-  // proves the number or the mailbox, never which door it may open.
+  // proves the mailbox, never which door it may open.
   if (viaMaster && profile?.role !== 'super_admin') {
     await supabase.auth.signOut({ scope: 'local' });
     await recordLogin({ email, status: 'failed', schoolCode, reason: 'Not a platform operator', deviceId });
@@ -613,7 +613,7 @@ export async function verifySignInCode(
 
   /*
     The same door resolution as the password path, and narrowed by the address
-    the same way: a code proves the number, never which school it may enter, so
+    the same way: a code proves the mailbox, never which school it may enter, so
     the schools are read from memberships rather than from the code.
   */
   const doors = await listDoors(data.user.id, hostSchool?.id ?? null);

@@ -5,13 +5,13 @@ import { revalidatePath } from 'next/cache';
 import { fail, failed, invalid, ok, type ActionResult } from '@/lib/actions/result';
 import { requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
-import { isDialable, isMailable } from '@/features/communication/audience';
-import { registrationFor } from '@/features/communication/deliver';
+import { isMailable } from '@/features/communication/audience';
 import { renderEmailHtml, renderPlainText } from '@/features/communication/markup';
 import { channelReadiness, unsendableReason } from '@/lib/messaging/send';
-import { sendEmail, sendSms, sendWhatsapp, type SendOutcome } from '@/lib/messaging/send';
+import { sendEmail } from '@/lib/messaging/send';
 import { ADMISSION_STAGE_LABELS } from '@/features/admission/constants';
 import {
+  ADMISSION_MESSAGE_CHANNELS,
   ADMISSION_MESSAGE_PURPOSE,
   admissionMessageSchema,
   personaliseAdmission,
@@ -35,9 +35,7 @@ import type { AdmissionStage } from '@/types/database';
  * ── What it shares with the composer, and why ──────────────────────────────
  * Everything below the compose box. The same `lib/messaging` transports, so a
  * school configures a gateway once; the same `message_log` rows, so "was this
- * family told" is one query and not two; the same DLT rule, so an office cannot
- * sidestep a carrier registration by sending from a different screen; and a
- * `communications` row per send, so a message sent from the admission hub
+ * family told" is one query and not two; and a `communications` row per send, so a message sent from the admission hub
  * appears in the delivery history beside every other campaign rather than
  * vanishing into a log nobody thinks to read.
  *
@@ -74,9 +72,9 @@ export async function messageEnquiries(
      * The person doing this is the registrar working their own pipeline, and
      * requiring a second module's grant would mean every admission clerk is
      * also allowed to circulate a notice to the whole school. `edit` rather
-     * than `view` because this leaves a permanent trace against the family and
-     * costs the school money per SMS — and because it carries the year lock
-     * with it, so a closed season stays closed.
+     * than `view` because this leaves a permanent trace against the family —
+     * and because it carries the year lock with it, so a closed season stays
+     * closed.
      */
     const session = await requirePage('admissions', 'edit');
     const supabase = await createClient();
@@ -137,7 +135,6 @@ export async function messageEnquiries(
         ],
         priority: 'normal',
         tag: 'admission',
-        dlt_template_id: values.dlt_template_id,
         template_id: values.template_id,
         status: 'draft',
         created_by: session.userId,
@@ -146,17 +143,6 @@ export async function messageEnquiries(
       .single();
 
     if (campaignError) return failed(campaignError, { action: 'addressees' });
-
-    /**
-     * What each channel may send under.
-     *
-     * The dialog carries ONE registration field, and a message ticked for both
-     * SMS and WhatsApp needs two different things — a numeric DLT id and an
-     * approved Meta template name. So the chosen template's own channel decides
-     * which is which, and the typed field remains the SMS fallback for an
-     * office that pasted an id without picking a template.
-     */
-    const registration = await registrationFor(values.template_id, supabase);
 
     const tally: AdmissionMessageOutcome = {
       recipients: addressees.length,
@@ -181,14 +167,12 @@ export async function messageEnquiries(
       /**
        * Which channels can actually carry to THIS person.
        *
-       * Judged the same way the composer judges it, by the same two predicates,
-       * so an applicant the composer's reach cards count as unreachable is the
-       * one this refuses to attempt. Sending an SMS to a blank number is a
-       * guaranteed failed row in the log and a wasted call to the gateway.
+       * Judged the same way the composer judges it, by the same predicate, so
+       * an applicant the composer's reach cards count as unreachable is the one
+       * this refuses to attempt. Sending to a blank address is a guaranteed
+       * failed row in the log and a wasted call to the gateway.
        */
-      const usable = values.channels.filter((channel) =>
-        channel === 'email' ? isMailable(person.email) : isDialable(person.phone),
-      );
+      const usable = values.channels.filter(() => isMailable(person.email));
 
       if (usable.length === 0) {
         tally.unreachable.push(person.student_name);
@@ -208,27 +192,15 @@ export async function messageEnquiries(
       };
 
       for (const channel of usable) {
-        /**
-         * The same body, twice over, because the two are genuinely different.
-         *
-         * Email renders the markers — a bulleted list arrives as a list. A
-         * phone gets them STRIPPED: `**Interview**` costs four characters of a
-         * 160-character SMS to say what the plain word already says, and those
-         * four are what push a message into a second part the school pays for.
-         * Lifted from `deliverSegmented`, which had to solve it first.
-         */
-        const plain = renderPlainText(text);
-
-        const outcome: SendOutcome =
-          channel === 'sms'
-            ? await sendSms(target, person.phone, plain, {
-                id: registration.sms ?? values.dlt_template_id,
-              })
-            : channel === 'whatsapp'
-              ? await sendWhatsapp(target, person.phone, plain, {
-                  name: registration.whatsapp,
-                })
-              : await sendEmail(target, person.email, subject, renderEmailHtml(text), plain);
+        // The HTML renders the markers — a bulleted list arrives as a list —
+        // and the plain-text part carries the same words with them stripped.
+        const outcome = await sendEmail(
+          target,
+          person.email,
+          subject,
+          renderEmailHtml(text),
+          renderPlainText(text),
+        );
 
         if (outcome.status === 'sent') {
           tally.sent += 1;
@@ -253,7 +225,7 @@ export async function messageEnquiries(
         error:
           tally.sent > 0
             ? null
-            : unsendableReason(await channelReadiness(session.schoolId), ['sms', 'email', 'whatsapp']),
+            : unsendableReason(await channelReadiness(session.schoolId), ['email']),
       })
       .eq('id', campaign.id);
 
@@ -280,8 +252,7 @@ export interface AdmissionMessageTemplate {
   name: string;
   title: string;
   body: string;
-  channel: AdmissionMessageChannel | 'notice' | 'push';
-  dlt_template_id: string | null;
+  channel: AdmissionMessageChannel;
 }
 
 export async function listApplicantTemplates(): Promise<
@@ -293,9 +264,9 @@ export async function listApplicantTemplates(): Promise<
 
     const { data, error } = await supabase
       .from('communication_templates')
-      .select('id, name, title, body, channel, dlt_template_id')
+      .select('id, name, title, body, channel')
       .eq('is_active', true)
-      .in('channel', ['sms', 'email', 'whatsapp'])
+      .in('channel', [...ADMISSION_MESSAGE_CHANNELS])
       .order('sort_order')
       .order('name');
 

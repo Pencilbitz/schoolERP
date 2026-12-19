@@ -1,4 +1,5 @@
 import type { AlertChannel } from '@/features/communication/alert-catalogue';
+import { isOfferedChannel } from '@/features/communication/schema';
 import type { CommunicationAlertRuleRow, CommunicationAudience } from '@/types/database';
 
 /**
@@ -31,9 +32,7 @@ export interface TemplateFact {
   channel: string;
   title: string;
   body: string;
-  approval_status: string;
   is_active: boolean;
-  dlt_template_id: string | null;
 }
 
 /**
@@ -77,7 +76,8 @@ export function initialState(
   }
   return {
     is_enabled: rule.is_enabled,
-    channels: rule.channels as AlertChannel[],
+    // A rule saved before SMS and WhatsApp were withdrawn may still list them.
+    channels: rule.channels.filter(isOfferedChannel),
     audience: rule.audience,
     lead_days: rule.lead_days,
     send_hour: rule.send_hour,
@@ -249,7 +249,7 @@ export function firingWords(firing: AlertFiring): { text: string; tone: 'good' |
      * moment this row is written nought of those messages have reached
      * anybody, and a school that could not tell a working queue from a dead one
      * is exactly what the outbox was built to prevent. "Handed on" is the
-     * truth, and SMS & notices → history is where the deliveries appear.
+     * truth, and Communication → history is where the deliveries appear.
      */
     case 'queued':
       return {

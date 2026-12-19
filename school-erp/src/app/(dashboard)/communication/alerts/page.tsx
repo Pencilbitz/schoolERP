@@ -53,7 +53,7 @@ export default async function AutomaticAlertsPage() {
      */
     supabase
       .from('communication_templates')
-      .select('id, event_key, channel, title, body, approval_status, is_active, dlt_template_id')
+      .select('id, event_key, channel, title, body, is_active')
       .not('event_key', 'is', null),
     supabase.from('departments').select('id, name').order('name'),
     /**
@@ -124,7 +124,7 @@ export default async function AutomaticAlertsPage() {
         title="Automatic alerts"
         description={`Every message this system can send without anyone pressing send — ${coverage.total} of them across fees, students, staff, visitors and the rest. Each one is off until you switch it on, and each one can be pointed at the classes, departments or people it actually concerns.`}
         breadcrumbs={[
-          { label: 'SMS & Notices', href: '/communication' },
+          { label: 'Communication', href: '/communication' },
           { label: 'Automatic alerts' },
         ]}
       />

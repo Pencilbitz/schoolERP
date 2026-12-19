@@ -5,6 +5,12 @@ import { takeSendSlot } from '@/lib/messaging/rate-limit';
 import type { ProviderResult } from '@/lib/messaging/kaleyra';
 
 /**
+ * Not imported from `send.ts`, which imports this file; a copy of
+ * `SMS_AND_WHATSAPP_WITHDRAWN` so the two cannot form a cycle.
+ */
+const WHATSAPP_WITHDRAWN = true;
+
+/**
  * The WhatsApp adapter — Meta Cloud API.
  *
  * A sibling of `kaleyra.ts` and `springedge.ts`, and the same bargain:
@@ -143,6 +149,12 @@ export function toWhatsappNumber(raw: string): string {
 }
 
 export async function sendWhatsapp(request: WhatsappRequest): Promise<ProviderResult> {
+  // WhatsApp was withdrawn on 2026-12-18. `send.ts` refuses first; this is the
+  // copy for anything that calls the provider directly.
+  if (WHATSAPP_WITHDRAWN) {
+    return { ok: false, ref: null, error: 'WhatsApp is no longer offered.' };
+  }
+
   /*
     Meta throttles per phone number, and the ceiling moves with the number's
     quality rating — so there is no one correct figure to hard-code and

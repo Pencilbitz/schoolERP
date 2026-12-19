@@ -134,7 +134,7 @@ export default async function PurchaseOrderPage({
       <ConsoleSection
         module="subscriptions"
         title="What else this order sells"
-        description="SMS, WhatsApp, email, push, storage and one-off charges — each at its own rate, its own GST percentage and its own HSN/SAC. A metered service is billed from what the school actually sent."
+        description="Email, push, storage and one-off charges — each at its own rate, its own GST percentage and its own HSN/SAC. A metered service is billed from what the school actually sent."
       >
         <OrderServicesPanel
           purchaseOrderId={order.id}

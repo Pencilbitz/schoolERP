@@ -21,7 +21,7 @@ import type {
  * when this page was a signpost, and it is not enough now that it has to answer
  * "how is the school doing" without sending the reader to nine other screens
  * first. The figures it lacks — collection month by month, the present rate over
- * the last thirty marked days, seat pressure, this month's SMS allowance — all
+ * the last thirty marked days, seat pressure, this month's email allowance — all
  * exist already, computed by the dashboards that specialise in them.
  *
  * So this reads those, rather than growing a sixth aggregate that would compute
@@ -58,7 +58,7 @@ export interface SchoolOverview {
  *
  * `sessionId` is threaded into every RPC that takes one, so switching to a
  * closed year moves the whole page rather than leaving the fee trend describing
- * 2024-25 beside a roll count for 2026-27. Two take no session: an SMS allowance
+ * 2024-25 beside a roll count for 2026-27. Two take no session: an email allowance
  * is a calendar month rather than an academic year, and a staff body belongs to
  * the school rather than to the year it is being looked at from.
  */

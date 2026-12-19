@@ -43,7 +43,6 @@ export interface GrowthPoint extends MonthPoint {
 }
 
 export interface UsagePoint extends MonthPoint {
-  sms: number;
   email: number;
   push: number;
   storageMb: number;
@@ -125,7 +124,7 @@ export async function getPlatformReports(months = 12): Promise<PlatformReports> 
         .select('id, status, total, tax_total, amount_paid, balance, issued_at, due_date, created_at'),
       admin.from('billing_invoice_lines').select('invoice_id, description, hsn_sac, amount, tax_amount'),
       admin.from('schools').select('id, created_at, is_active'),
-      admin.from('tenant_usage').select('period, sms_count, email_count, push_count, storage_mb'),
+      admin.from('tenant_usage').select('period, email_count, push_count, storage_mb'),
     ]);
 
   /*
@@ -180,13 +179,12 @@ export async function getPlatformReports(months = 12): Promise<PlatformReports> 
 
   const usageBy = new Map<string, UsagePoint>();
   for (const key of spine) {
-    usageBy.set(key, { month: key, label: monthLabel(key), sms: 0, email: 0, push: 0, storageMb: 0 });
+    usageBy.set(key, { month: key, label: monthLabel(key), email: 0, push: 0, storageMb: 0 });
   }
   for (const u of usage ?? []) {
     const key = monthKey(u.period);
     const point = usageBy.get(key);
     if (!point) continue;
-    point.sms += u.sms_count ?? 0;
     point.email += u.email_count ?? 0;
     point.push += u.push_count ?? 0;
     point.storageMb += Number(u.storage_mb ?? 0);

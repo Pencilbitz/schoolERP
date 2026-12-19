@@ -1328,8 +1328,8 @@ const MODULES = [
   },
   {
     icon: Megaphone,
-    title: 'SMS & Notices',
-    body: 'Send school news by SMS, email, app or WhatsApp. Staff can check and approve it before it goes out.',
+    title: 'Communication',
+    body: 'Send school news by app notification, the notice board or email. Staff can check and approve it before it goes out.',
   },
   {
     icon: MessageCircle,
@@ -1467,7 +1467,7 @@ const SCREENS: readonly Screen[] = [
     icon: CalendarCheck,
     eyebrow: 'Attendance Register',
     title: "Mark class attendance",
-    body: "The list starts with every student marked present. Tap the names of students who are absent. Save the list. Their parents get a message that morning by SMS, email or the app.",
+    body: "The list starts with every student marked present. Tap the names of students who are absent. Save the list. Their parents get a message that morning in the app or by email.",
     points: [
       "Mark students late or on leave, and add a note",
       'Staff attendance and fingerprint machines on the same register',
@@ -1541,11 +1541,11 @@ const SCREENS: readonly Screen[] = [
   },
   {
     icon: MessageSquare,
-    eyebrow: 'SMS & Notices',
+    eyebrow: 'Communication',
     title: "Send notices and check if they arrived",
     body: "Send school news to parents, students and staff. Check who got it. See who read it. If it did not go through, check why.",
     points: [
-      'Choose SMS, email, the app or WhatsApp for each message',
+      'Choose the app, the notice board or email for each message',
       'Ask for approval before a message goes out, if you want that',
       'Automatic alerts for an absence, a payment or a new result',
       'Save drafts and schedule a notice for later',

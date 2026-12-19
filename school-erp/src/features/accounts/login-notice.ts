@@ -10,9 +10,9 @@ import { createAdminClient } from '@/lib/supabase/server';
  * ── Why the password is never in it ────────────────────────────────────────
  * A push is printed on a lock screen, to whoever is holding the phone. So the
  * notice says the password changed and where the new one went; the password
- * itself travels only by SMS, email, or the administrator's screen.
+ * itself travels only by email or the administrator's screen.
  *
- * Reported per person, like SMS and email, rather than fired and forgotten
+ * Reported per person, like email, rather than fired and forgotten
  * (`ringBell` runs the push after the response): the office needs to see that a
  * brand-new account had no device to reach, which is the common case.
  */

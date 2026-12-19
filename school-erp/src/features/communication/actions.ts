@@ -16,7 +16,6 @@ import {
   audienceFor,
   deliverCampaign,
   deliverSegmented,
-  registrationFor,
 } from '@/features/communication/deliver';
 import { isFcmConfigured, sendFcm } from '@/lib/messaging/fcm';
 import { channelReadiness, unsendableReason } from '@/lib/messaging/send';
@@ -46,6 +45,7 @@ import {
   communicationTemplateSchema,
   composeSchema,
   effectiveChannels,
+  isOfferedChannel,
   segmentSchema,
   SEGMENT_KINDS,
   audienceForSegments,
@@ -299,14 +299,14 @@ async function unsendableCause(schoolId: string): Promise<string> {
  * ── Why this stopped being one call to one edge function ──────────────────
  * It used to invoke `send-notification` for every channel. That function is
  * Firebase Cloud Messaging and nothing else — it reads `channel` only to copy
- * it into the push payload. So an SMS campaign became a push to whoever had the
- * app open, and no SMS was sent; nothing reported a problem, because from the
- * sender's side nothing had gone wrong.
+ * it into the push payload. So an email campaign became a push to whoever had
+ * the app open, and no email was sent; nothing reported a problem, because
+ * from the sender's side nothing had gone wrong.
  *
  * Now each channel goes to a transport that can carry it: push to the edge
- * function, SMS and email through `lib/messaging` (the seam the fee reminders
- * and admission credentials already use), and a notice nowhere at all, because
- * a notice is a board the portal reads.
+ * function, email through `lib/messaging` (the seam the fee reminders and
+ * admission credentials already use), and a notice nowhere at all, because a
+ * notice is a board the portal reads.
  *
  * ── Why a partial send is still a send ────────────────────────────────────
  * A campaign of four hundred where nine numbers are missing has told three
@@ -341,10 +341,10 @@ export async function sendCommunication(
 
     /* ---- A template's blanks, still blank ------------------------------- */
     //
-    // A registered SMS matches with its `{#var#}` left in, so no operator
-    // refuses it — the families simply read the braces. The composer keeps
-    // Send off until they are replaced; this is the same refusal for a draft
-    // saved with them and sent later from the mailbox.
+    // Older wording written for SMS still carries `{#var#}` blanks, and sent
+    // as it is the families simply read the braces. The composer keeps Send
+    // off until they are replaced; this is the same refusal for a draft saved
+    // with them and sent later from the mailbox.
     const blanksLeft = countDltBlanks(message.title, message.body);
     if (blanksLeft > 0) {
       return fail(
@@ -482,10 +482,6 @@ export async function sendCommunication(
         return ok({ outgoing: 0, failed: 0, skipped: 0 });
       }
 
-      // Read once: the row's own channel decides which half is filled, so the
-      // SMS registration and the WhatsApp template name never cross over.
-      const registration = await registrationFor(message.template_id);
-
       const tally = await deliverSegmented({
         schoolId: session.schoolId,
         actorId: session.userId,
@@ -498,16 +494,12 @@ export async function sendCommunication(
         pushable,
         schoolName: session.school?.name ?? 'your school',
         attachments: readAttachments(message.attachments),
-        // The registration copied onto the campaign at compose time, falling
-        // back to the template's own for campaigns started from one.
-        dltTemplateId: message.dlt_template_id ?? registration.sms,
-        whatsappTemplate: registration.whatsapp,
       });
 
       // Push is the edge function's to send — it holds the Firebase credential.
       // Invoked only when the cascade actually routed somebody to it, because
-      // an empty invocation would mark the campaign sent before SMS and email
-      // had been counted.
+      // an empty invocation would mark the campaign sent before email had been
+      // counted.
       let pushed = 0;
       if (tally.pushProfileIds.length > 0) {
         const { data: pushResult } = await supabase.functions.invoke<{
@@ -596,7 +588,7 @@ export async function sendCommunication(
       return ok({ outgoing: data?.delivered ?? 0, failed: data?.failed ?? 0, skipped: 0 });
     }
 
-    /* ---- SMS and email, to the people it was addressed to ---------------- */
+    /* ---- Email, to the people it was addressed to ------------------------ */
     const recipients = await audienceFor(message);
 
     if (recipients.length === 0) {
@@ -612,12 +604,11 @@ export async function sendCommunication(
       );
     }
 
-    // WhatsApp has no legacy form — it arrived in 0144, after the segment
-    // model, so every WhatsApp campaign carries segments and was handled above.
-    // `deliverCampaign` has no WhatsApp branch and would report success while
-    // sending nothing, so a hand-written row naming it is refused instead.
-    if (message.channel === 'whatsapp') {
-      return fail('A WhatsApp campaign must be composed in the message wizard.');
+    // A draft saved on SMS or WhatsApp before they were withdrawn.
+    if (!isOfferedChannel(message.channel)) {
+      return fail(
+        'SMS and WhatsApp are no longer offered. Edit the message, choose the app or email, and send it again.',
+      );
     }
 
     const tally = await deliverCampaign({
@@ -628,7 +619,6 @@ export async function sendCommunication(
       title: message.title,
       body: message.body,
       recipients,
-      dltTemplateId: (await registrationFor(message.template_id)).sms,
     });
 
     await supabase
@@ -956,10 +946,9 @@ export async function previewAudience(
         push: { reachable: 0, missing: 0, invalid: 0 },
         devices: 0,
         email: { reachable: 0, missing: 0, invalid: 0 },
-        sms: { reachable: 0, missing: 0, invalid: 0 },
         unreachable: 0,
         combos: {},
-        cascade: { push: 0, email: 0, sms: 0, unreachable: 0 },
+        cascade: { push: 0, email: 0, unreachable: 0 },
       });
     }
 
@@ -1007,14 +996,7 @@ export async function composeCommunication(
     const session = await requirePage('communication', 'edit');
     const supabase = await createClient();
 
-    /* `skip_sms` is how smart mode says "the cascade, but not the text
-       message" — the stored `channels` then read `['push','email']` under
-       `mode: 'smart'`, which is exactly the row the phone's composer writes
-       and what `deliverSegmented` walks as a two-rung cascade. Dropping it
-       here would have re-added the rung the sender just took out. */
-    const channels = effectiveChannels(parsed.data.mode, parsed.data.channels, {
-      withoutSms: parsed.data.skip_sms,
-    });
+    const channels = effectiveChannels(parsed.data.mode, parsed.data.channels);
     const scheduledFor = parsed.data.scheduled_for || null;
 
     // A date is a send: the sweeper puts it out on the minute, past the check
@@ -1034,8 +1016,8 @@ export async function composeCommunication(
     // `not_required`, `claim_due_campaigns` (0511) has no approval predicate,
     // and the sweeper put the whole thing out on the minute. The approvals
     // queue never saw it, and the screen said "Scheduled" rather than
-    // "waiting for approval". A school with approval ON for SMS/WhatsApp
-    // could get an unapproved campaign out simply by dating it.
+    // "waiting for approval". A school with approval ON could get an
+    // unapproved campaign out simply by dating it.
     //
     // `guard_communication_send` does not catch it either: that trigger fires
     // when a row is moved to `sent` while already `pending`/`rejected`, and a
@@ -1071,7 +1053,6 @@ export async function composeCommunication(
         segments: parsed.data.segments,
         priority: parsed.data.priority,
         tag: parsed.data.tag || null,
-        dlt_template_id: parsed.data.dlt_template_id,
         template_id: parsed.data.template_id || null,
         /*
          * The date is KEPT on a campaign that has to wait.

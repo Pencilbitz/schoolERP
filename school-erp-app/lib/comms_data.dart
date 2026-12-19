@@ -136,9 +136,18 @@ const segmentHints = {
 /// addressing "the parents of the girls" is asking for.
 const genderedKinds = ['students', 'staff', 'applicants', 'parents'];
 
-/// The five carriers, in the web's own order.
-const commsChannels = ['notice', 'push', 'sms', 'email', 'whatsapp'];
+/// The ways a school can send, in the web's own order (`OFFERED_CHANNELS`):
+/// the app (notification and notice board) and email.
+///
+/// SMS and WhatsApp were withdrawn on 2026-12-18 at the owner's decision, and
+/// the server refuses both. Nothing new may name either.
+const commsChannels = ['notice', 'push', 'email'];
 
+/// What each channel is called on screen.
+///
+/// SMS and WhatsApp stay here ONLY so that history — campaigns, deliveries
+/// and inbox rows from before 2026-12-18 — can still say what it was sent
+/// by. Offer from [commsChannels], never from this map.
 const channelLabels = {
   'notice': 'Notice board',
   'push': 'Notification',
@@ -147,15 +156,11 @@ const channelLabels = {
   'whatsapp': 'WhatsApp',
 };
 
-/// What Smart Compose does, in order — cheapest first, and SMS last because
-/// it is the only one that costs money per message. Fixed, not configurable:
-/// the point of the mode is that a school does not have to think about it.
-///
-/// WhatsApp is deliberately absent. It costs money per conversation AND needs
-/// a template approved by Meta for the specific thing being said, so slipping
-/// it between two free channels would mean a school that ticked "Smart"
-/// started spending without choosing to.
-const smartCascade = ['push', 'email', 'sms'];
+/// What Smart Compose does, in order: the app first, then email. Fixed, not
+/// configurable: the point of the mode is that a school does not have to
+/// think about it. SMS was the last rung until it was withdrawn on
+/// 2026-12-18.
+const smartCascade = ['push', 'email'];
 
 /// The tags a school reaches for. Free text is still accepted; an empty box
 /// gets an empty column, and nobody invents a taxonomy at the moment they are
@@ -178,14 +183,12 @@ const tagPresets = [
 /// Which channels a campaign will really use. Smart mode ignores the ticks —
 /// its cascade is fixed — so the two modes would otherwise disagree about
 /// what "channels" means. One function, so they cannot.
-List<String> effectiveChannels(String mode, List<String> channels) =>
-    mode == 'smart' ? List.of(smartCascade) : List.of(channels);
-
-/// The two channels whose wording must be registered before it can carry.
-/// SMS goes through DLT, WhatsApp through a Meta template approval —
-/// different portals, same consequence: unregistered text is accepted and
-/// then dropped, so the sender sees success and the family sees nothing.
-const smsLikeChannels = ['sms', 'whatsapp'];
+///
+/// Ticked channels are narrowed to [commsChannels], so a withdrawn channel
+/// cannot ride along on a list that was put together before the withdrawal.
+List<String> effectiveChannels(String mode, List<String> channels) => mode == 'smart'
+    ? List.of(smartCascade)
+    : [for (final ch in channels) if (commsChannels.contains(ch)) ch];
 
 /* -------------------------------------------------------------------------- */
 /* Light formatting — mirrors features/communication/markup.ts               */
@@ -193,10 +196,10 @@ const smsLikeChannels = ['sms', 'whatsapp'];
 
 /// What the body toolbar offers, and what each one produces.
 ///
-/// The grammar is this small on purpose: a campaign body is also an SMS, and
-/// every marker has to read acceptably as PLAIN TEXT because that is exactly
-/// what a parent on SMS receives. `**Sports Day**` is mildly noisy but
-/// legible; a table or a colour is nonsense.
+/// The grammar is this small on purpose: a campaign body is also a phone
+/// notification, and every marker has to read acceptably as PLAIN TEXT
+/// because that is exactly what the notification shows. `**Sports Day**` is
+/// mildly noisy but legible; a table or a colour is nonsense.
 class Marker {
   const Marker(this.label, {this.open, this.close, this.prefix, required this.hint});
   final String label;
@@ -215,9 +218,8 @@ const bodyMarkers = <String, Marker>{
 
 /// What a phone receives: the markers stripped, links flattened to "label: url".
 ///
-/// The SMS meter counts THIS and not what is typed, because the markers are
-/// stripped before an SMS goes out — counting them would quote a school a
-/// second message it is not going to be charged for.
+/// A notification shows THIS and not what is typed, because the markers are
+/// stripped before it goes out.
 String plainText(String body) => body
     .replaceAllMapped(RegExp(r'\[([^\]\n]+)\]\(([^)\s]+)\)'), (m) {
       final href = m.group(2)!;
@@ -234,8 +236,8 @@ String plainText(String body) => body
 ///
 /// Grouped, because a flat row of seventeen `{{tokens}}` is a wall of braces
 /// nobody reads. Every token here must exist in `personalise`'s table — one
-/// that does not is left in the text verbatim and BILLED for, because braces
-/// are characters an SMS is charged by.
+/// that does not is left in the text verbatim, braces and all, in front of
+/// every family it reaches.
 const variableGroups = <(String, String, List<(String, String)>)>[
   (
     'Who it goes to',
@@ -280,54 +282,9 @@ const variableGroups = <(String, String, List<(String, String)>)>[
   ),
 ];
 
-/// GSM 03.38, as far as the meter needs it.
-final _gsmAlphabet = Set<String>.from(
-  '@£\$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?'
-      '¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§'
-      '¿abcdefghijklmnopqrstuvwxyzäöñüà'
-      // The extension table: each of these costs TWO characters on the wire,
-      // which the count below does not model. Close enough to warn with.
-      '\f^{}\\[~]|€'
-      .split(''),
-);
-
-/// How many SMS one body costs.
-///
-/// GSM 03.38 fits 160 characters in one message and 153 in each part of a
-/// concatenated one; anything outside that alphabet forces UCS-2, where the
-/// numbers are 70 and 67. A single rupee sign or a curly quote pasted from
-/// WhatsApp therefore DOUBLES the cost of a campaign, which is worth showing
-/// before the send rather than explaining afterwards.
-({int parts, int characters, bool unicode}) smsCost(String body) {
-  final characters = body.length;
-  final unicode = body.split('').any((ch) => !_gsmAlphabet.contains(ch));
-  final single = unicode ? 70 : 160;
-  final multi = unicode ? 67 : 153;
-
-  if (characters == 0) return (parts: 0, characters: characters, unicode: unicode);
-  if (characters <= single) return (parts: 1, characters: characters, unicode: unicode);
-  return (parts: (characters / multi).ceil(), characters: characters, unicode: unicode);
-}
-
 /* -------------------------------------------------------------------------- */
 /* What counts as an address — mirrors audience.ts                            */
 /* -------------------------------------------------------------------------- */
-
-/// Indian mobile numbers, the only kind the SMS adapters normalise.
-///
-/// Ten digits, or twelve beginning 91. A ten-digit number starting 0-5 is a
-/// landline or a typo — Indian mobiles begin 6, 7, 8 or 9 — and rejecting it
-/// here is what turns it into a visible "cannot be used" count instead of a
-/// silent gateway refusal at send time.
-bool isDialable(String? phone) {
-  if (phone == null) return false;
-  final digits = phone.replaceAll(RegExp(r'\D'), '');
-  if (digits.length == 10) return RegExp(r'^[6-9]').hasMatch(digits);
-  if (digits.length == 12) {
-    return digits.startsWith('91') && RegExp(r'^[6-9]').hasMatch(digits.substring(2));
-  }
-  return false;
-}
 
 /// Deliberately loose. Bouncing is the mail server's job, not this one's.
 bool isMailable(String? email) {
@@ -431,21 +388,9 @@ class CommsTemplate {
     required this.title,
     required this.body,
     required this.channel,
-    required this.dltTemplateId,
-    this.common = false,
   });
 
   final String id, name, title, body, channel;
-
-  /// The registration an Indian operator matches an SMS against, character
-  /// for character. Null for a notice or an email, which need none.
-  final String? dltTemplateId;
-
-  /// The company's wording on its default SMS header (0638), not a row of
-  /// this school's. A campaign started from one saves no `template_id`,
-  /// because that column points at the school's own templates; the DLT id
-  /// travels on its own.
-  final bool common;
 }
 
 /// Somebody found by name, to be addressed individually.
@@ -540,9 +485,7 @@ class AudienceReach {
     this.push = const ChannelReach(),
     this.devices = 0,
     this.email = const ChannelReach(),
-    this.sms = const ChannelReach(),
     this.unreachable = 0,
-    this.smartSms = 0,
     this.combos = const {},
     this.linkWall = false,
   });
@@ -556,32 +499,13 @@ class AudienceReach {
   final ChannelReach push;
   final int devices;
   final ChannelReach email;
-  final ChannelReach sms;
 
   /// Reachable on no channel at all — this campaign cannot touch them.
   final int unreachable;
 
-  /// How many people SMART mode would actually put on SMS.
-  ///
-  /// ── Why this is not `sms.reachable` ──────────────────────────────────
-  /// Smart sends each person ONE message by the first channel in the cascade
-  /// that reaches them — push, then email, then SMS — so SMS carries only
-  /// those with neither of the cheaper two. `sms.reachable` counts everybody
-  /// with a dialable number, which in most schools is nearly everybody, and
-  /// using it to decide "will this campaign buy any SMS" answers yes
-  /// permanently.
-  ///
-  /// It is also NOT computed from [combos]. That map's `push` means "holds a
-  /// login", because the in-app copy is written for anybody who can sign in.
-  /// The cascade's push test is stricter — a registered DEVICE, since only a
-  /// push to one actually arrives while the app is shut — so a person with a
-  /// login and no device falls through to email or SMS, and a count built on
-  /// the looser test would miss them. Mirrors `routeCascade` exactly.
-  final int smartSms;
-
   /// How many people hold exactly each combination of channels, keyed on the
-  /// sorted signature (`''`, `'email'`, `'email,sms'`). The per-channel
-  /// figures cannot answer "how many does dropping SMS still reach" — adding
+  /// sorted signature (`''`, `'email'`, `'push,email'`). The per-channel
+  /// figures cannot answer "how many does email alone still reach" — adding
   /// them over-counts anyone holding both and taking the largest under-counts.
   final Map<String, int> combos;
 
@@ -603,14 +527,13 @@ class AudienceReach {
   ///
   /// Summed off [combos], so somebody holding two of them is counted once.
   /// [unreachable] answers a different question — reachable on nothing at all
-  /// — and using it once SMS has been dropped from the route would report
-  /// full coverage for a campaign that will miss everybody who only has a
-  /// phone number.
+  /// — and using it for a campaign sent by email alone would report full
+  /// coverage while missing everybody who only holds a login.
   int reachableBy(List<String> channels) {
     if (total == 0) return 0;
-    final wanted = channels.where((c) => c == 'push' || c == 'email' || c == 'sms').toSet();
-    // A notice-only (or WhatsApp-only) campaign is not addressed through any
-    // of the three the combos are built on, so there is nothing to sum.
+    final wanted = channels.where((c) => c == 'push' || c == 'email').toSet();
+    // A notice-only campaign is not addressed through either of the two the
+    // combos are built on, so there is nothing to sum.
     if (wanted.isEmpty) return 0;
     var reached = 0;
     combos.forEach((signature, count) {
@@ -625,7 +548,7 @@ class AudienceReach {
 class ApprovalPolicy {
   const ApprovalPolicy({
     this.isEnabled = false,
-    this.channels = const ['sms', 'whatsapp'],
+    this.channels = const [],
     this.exemptAdmins = true,
     this.allowSelfApproval = false,
     this.requireRejectRemark = true,
@@ -651,9 +574,10 @@ class ApprovalPolicy {
 
   final bool loaded;
 
-  /// What a school that has never opened the screen is running. MUST match
-  /// the column defaults in 0303, because this is what is assumed before a
-  /// row exists and the row is what the guard reads.
+  /// What a school that has never opened the screen is running: off, and
+  /// naming no channel. 0303 defaulted the column to SMS and WhatsApp, the two
+  /// paid channels, and both were withdrawn on 2026-12-18 — so a default that
+  /// still named them would read as a rule about channels nobody can send on.
   static const defaults = ApprovalPolicy();
 
   /// Does THIS campaign need signing off?
@@ -924,7 +848,7 @@ class InboxItem {
       : (body?.trim() ?? '');
 
   /// Whether this one did not get there. The thing worth a lens of its own:
-  /// a school learns its SMS gateway is refusing its text from here and
+  /// a school learns its mail provider is refusing its messages from here and
   /// nowhere else on a phone.
   bool get troubled =>
       status == 'failed' || status == 'bounced' || status == 'undelivered';
@@ -1283,8 +1207,11 @@ class Comms {
       final results = await Future.wait([
         c
             .from('communication_templates')
-            .select('id, name, title, body, channel, dlt_template_id')
+            .select('id, name, title, body, channel')
             .eq('is_active', true)
+            // Templates saved for SMS or WhatsApp are left out, as on the web:
+            // both were withdrawn on 2026-12-18.
+            .inFilter('channel', commsChannels)
             .order('sort_order')
             .order('name'),
         c.from('departments').select('id, name').order('name'),
@@ -1338,24 +1265,6 @@ class Comms {
           : const [];
 
       final templates = rows(0);
-
-      /*
-        The company's common SMS wording (0638), only when it fits this
-        school's sender: the function returns nothing for a school on its own
-        header or its own gateway account, because the wording is approved on
-        the company header and refused under any other.
-
-        Its own call and its own catch: before 0638 is applied the function
-        does not exist, and the composer must still load without it.
-      */
-      var common = const <Map<String, dynamic>>[];
-      try {
-        final res = await c.rpc('my_common_sms_templates') as List<dynamic>;
-        common = [for (final r in res) (r as Map).cast<String, dynamic>()];
-      } catch (e) {
-        debugPrint('[comms] common templates unavailable: $e');
-      }
-
       final departments = rows(1);
       final roles = rows(2);
       final stageRows = rows(3);
@@ -1414,17 +1323,6 @@ class Comms {
               title: _str(t['title']),
               body: _str(t['body']),
               channel: _str(t['channel']),
-              dltTemplateId: _strOrNull(t['dlt_template_id']),
-            ),
-          for (final t in common)
-            CommsTemplate(
-              id: _str(t['id']),
-              name: _str(t['name']),
-              title: _str(t['title']),
-              body: _str(t['body']),
-              channel: 'sms',
-              dltTemplateId: _strOrNull(t['dlt_template_id']),
-              common: true,
             ),
         ],
         loaded: true,
@@ -1446,8 +1344,12 @@ class Comms {
   /// Whether this school reads its messages before they go out.
   ///
   /// Read rather than assumed: `communication_approval_settings` has no row
-  /// until an administrator saves once, and the absence IS the default (off,
-  /// pre-ticked at the two channels that cost money).
+  /// until an administrator saves once, and the absence IS the default (off).
+  ///
+  /// A row saved before 2026-12-18 may still name SMS or WhatsApp. Those are
+  /// dropped on the way in: no campaign can carry either any more, so they
+  /// could never make one need approval, and naming them on screen would
+  /// describe a rule about channels the school cannot send on.
   static Future<ApprovalPolicy> approvalPolicy() async {
     final c = _c;
     if (c == null) return ApprovalPolicy.defaults;
@@ -1462,7 +1364,10 @@ class Comms {
       }
       return ApprovalPolicy(
         isEnabled: row['is_enabled'] == true,
-        channels: [for (final ch in (row['channels'] as List? ?? const [])) _str(ch)],
+        channels: [
+          for (final ch in (row['channels'] as List? ?? const []))
+            if (commsChannels.contains(_str(ch))) _str(ch),
+        ],
         exemptAdmins: row['exempt_admins'] == true,
         allowSelfApproval: row['allow_self_approval'] == true,
         // The column default is TRUE, so an absent value must read as true —
@@ -1474,7 +1379,7 @@ class Comms {
     } catch (e) {
       debugPrint('[comms] approval settings read failed: $e');
       // Deliberately the DEFAULTS and not "approval off": a failed read must
-      // not be the thing that lets an unapproved SMS out. `is_enabled` false
+      // not be the thing that lets an unapproved message out. `is_enabled` false
       // is the product default and the database guard still refuses a send
       // that this file gets wrong.
       return ApprovalPolicy.defaults;
@@ -1927,9 +1832,7 @@ class Comms {
   }) {
     var pushOk = 0, pushMissing = 0, devices = 0;
     var mailOk = 0, mailMissing = 0, mailBad = 0;
-    var smsOk = 0, smsMissing = 0, smsBad = 0;
     var unreachable = 0;
-    var smartSms = 0;
     final combos = <String, int>{};
 
     for (final person in people) {
@@ -1952,33 +1855,12 @@ class Comms {
         mailMissing++;
       }
 
-      final hasSms = isDialable(person.phone);
-      if (hasSms) {
-        smsOk++;
-      } else if ((person.phone ?? '').trim().isNotEmpty) {
-        smsBad++;
-      } else {
-        smsMissing++;
-      }
-
-      if (!hasPush && !hasEmail && !hasSms) unreachable++;
-
-      /*
-        And whether the CASCADE would reach for SMS to carry this one.
-
-        The push test here is the cascade's — a registered device — and not
-        the looser "holds a login" above: a push only stops the cascade if it
-        arrives while the app is shut. Kept in step with `routeCascade` in
-        `deliver.ts`, which is the code that actually routes the send.
-      */
-      final deviceOk = person.profileId != null && pushable.contains(person.profileId);
-      if (!deviceOk && !hasEmail && hasSms) smartSms++;
+      if (!hasPush && !hasEmail) unreachable++;
 
       // The order is fixed so the same person always lands on the same key.
       final signature = [
         if (hasPush) 'push',
         if (hasEmail) 'email',
-        if (hasSms) 'sms',
       ].join(',');
       combos[signature] = (combos[signature] ?? 0) + 1;
     }
@@ -1988,9 +1870,7 @@ class Comms {
       push: ChannelReach(reachable: pushOk, missing: pushMissing),
       devices: devices,
       email: ChannelReach(reachable: mailOk, missing: mailMissing, invalid: mailBad),
-      sms: ChannelReach(reachable: smsOk, missing: smsMissing, invalid: smsBad),
       unreachable: unreachable,
-      smartSms: smartSms,
       combos: combos,
       linkWall: linkWall,
     );
@@ -2317,7 +2197,6 @@ class Comms {
     required String priority,
     String? tag,
     String? templateId,
-    String? dltTemplateId,
     DateTime? sendAt,
     bool sendNow = false,
     List<CommsAttachment> attachments = const [],
@@ -2348,18 +2227,6 @@ class Comms {
     }
     if (body.trim().length < 3) {
       return (error: 'Write the message.', id: null, outcome: null);
-    }
-    // The same refusal `composeSchema` makes, in the same words and for the
-    // same reason: an Indian operator accepts an unregistered transactional
-    // SMS and drops it downstream, so the sender sees "sent" and the parent
-    // sees nothing. Compose time is the only place that silence can be turned
-    // into something somebody can act on.
-    if (carriers.contains('sms') && (dltTemplateId == null || dltTemplateId.trim().isEmpty)) {
-      return (
-        error: 'SMS needs a DLT-approved template, or operators will drop it silently.',
-        id: null,
-        outcome: null,
-      );
     }
 
     /*
@@ -2444,7 +2311,7 @@ class Comms {
               This used to be `carriers.first`, and `_carriers` appends
               'notice' LAST — after the message's own carriers — so a campaign
               with "Put it on the notice board as well" ticked was stored with
-              `channel` = 'push' (or 'email', or 'sms'). Every board reader
+              `channel` = 'push' (or 'email'). Every board reader
               keys on the singular column and nothing anywhere reads the
               `channels` array for board visibility: `portal_notice_board`
               (0450), `notice_visible_to_me` (0117/0319) and the board arm of
@@ -2478,7 +2345,6 @@ class Comms {
             'segments': [for (final s in segments) s.toJson()],
             'priority': priority,
             'tag': _strOrNull(tag),
-            'dlt_template_id': _strOrNull(dltTemplateId),
             'template_id': _strOrNull(templateId),
             'scheduled_for': due?.toUtc().toIso8601String(),
             'attachments': [for (final a in attachments) a.toJson()],
@@ -2582,6 +2448,17 @@ class Comms {
       final carriers = (row['channels'] as List? ?? const []).isEmpty
           ? [_str(row['channel'])]
           : [for (final ch in row['channels'] as List) _str(ch)];
+
+      // A draft kept from before 2026-12-18 may name only SMS or WhatsApp.
+      // The server refuses both now, so dating it would hand the sweep a
+      // campaign with nothing left to carry it.
+      if (!carriers.any(commsChannels.contains)) {
+        return (
+          error: 'This draft was written for SMS or WhatsApp, which the school '
+              'no longer sends. Write it again as a notification or an email.',
+          outcome: null,
+        );
+      }
 
       final alreadyApproved = _str(row['approval_status']) == 'approved';
       final policy = await approvalPolicy();

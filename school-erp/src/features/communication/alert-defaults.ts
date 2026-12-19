@@ -12,8 +12,7 @@ import type { AlertChannel, AlertEvent } from '@/features/communication/alert-ca
  *
  * ── The default, and why it stops where it does ───────────────────────────
  * The app's own channels only: the bell (`notice`) and the phone (`push`).
- * SMS, WhatsApp and email cost per message on the gateway's side and have
- * DLT/template approval behind them, so they stay a school's decision.
+ * Email stays a school's decision.
  *
  * And only for a firing that NAMES its people — the family of these children,
  * this member of staff, this applicant. A firing that names nobody resolves

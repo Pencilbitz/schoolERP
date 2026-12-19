@@ -13,12 +13,7 @@ import {
   defaultTemplateName,
   type AlertChannel,
 } from '@/features/communication/alert-catalogue';
-import {
-  alertRuleSchema,
-  alertTextSchema,
-  communicationTemplateSchema,
-  SMS_LIKE_CHANNELS,
-} from '@/features/communication/schema';
+import { alertRuleSchema, alertTextSchema } from '@/features/communication/schema';
 import type { CommunicationAudience, TemplateApprovalStatus } from '@/types/database';
 
 const PATHS = ['/communication', '/communication/alerts', '/communication/templates'];
@@ -113,12 +108,8 @@ interface InstallSummary {
  *
  * ── Why an existing template is never overwritten ─────────────────────────
  * A school that has edited the absence message has edited it for a reason —
- * their name for the class teacher, the number the office actually answers on,
- * a sentence the operator made them change to get the registration through.
- * Silently restoring our words would undo weeks of that, and worst of all it
- * would invalidate an approved registration without saying so: the id stays on
- * the row while the body no longer matches it, which is precisely the
- * accepted-then-dropped failure this module exists to prevent.
+ * their name for the class teacher, the number the office actually answers on.
+ * Silently restoring our words would undo that.
  *
  * So this only ever fills gaps, and reports how many it left alone.
  */
@@ -142,7 +133,7 @@ async function install(
     //
     // Every NAME too, not just the event-bound ones: `(school_id, name)` is
     // unique across the whole table, so a school that happens to have called
-    // something "Fees · Fee due reminder (SMS)" by hand would otherwise take
+    // something "Fees · Fee due reminder (email)" by hand would otherwise take
     // the whole batch down with a 23505 — and the school would be told that
     // seventy bodies failed because of one they wrote last year.
     const { data: existing, error: readError } = await supabase
@@ -214,10 +205,7 @@ async function install(
           continue;
         }
 
-        const content = defaultContent(event, channel);
-        const needsApproval = SMS_LIKE_CHANNELS.includes(
-          channel as (typeof SMS_LIKE_CHANNELS)[number],
-        );
+        const content = defaultContent(event);
 
         rows.push({
           school_id: session.schoolId,
@@ -228,13 +216,7 @@ async function install(
           audience: event.audience,
           category: event.module,
           event_key: event.key,
-          /**
-           * `draft`, not `none`, for SMS and WhatsApp — the text exists and has
-           * been registered with nobody. Starting them at `none` would say the
-           * registration is not required, and a school would discover otherwise
-           * when the messages stopped arriving.
-           */
-          approval_status: needsApproval ? 'draft' : 'none',
+          approval_status: 'none',
           is_active: true,
         });
       }
@@ -290,20 +272,6 @@ export async function installAllAlertTemplates(): Promise<ActionResult<InstallSu
 /* Editing the words                                                          */
 /* -------------------------------------------------------------------------- */
 
-interface TextSaved {
-  /**
-   * True when this save pulled an approved registration back to draft.
-   *
-   * Returned rather than merely done, because the school has to be TOLD. An
-   * operator matches a transactional SMS against the registered text character
-   * for character; a body edited under an approved id is accepted by the
-   * gateway and dropped downstream, which is silence nobody can debug. Saying
-   * "your approval no longer covers this" at the moment of the edit is the only
-   * place this application can turn that silence into a sentence.
-   */
-  approvalReset: boolean;
-}
-
 /**
  * Rewrite what one alert says on one channel.
  *
@@ -315,11 +283,10 @@ interface TextSaved {
  * notices next door. The alert is the thing a school thinks in; the template
  * row is the storage.
  *
- * The templates screen still owns everything else about the row — its name, its
- * approval trail, whether it is active — and this writes none of that. The one
- * exception is the approval status itself, and only downwards: see `TextSaved`.
+ * The templates screen still owns everything else about the row — its name and
+ * whether it is active — and this writes none of that.
  */
-export async function saveAlertText(input: unknown): Promise<ActionResult<TextSaved>> {
+export async function saveAlertText(input: unknown): Promise<ActionResult<null>> {
   const parsed = alertTextSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
 
@@ -338,7 +305,7 @@ export async function saveAlertText(input: unknown): Promise<ActionResult<TextSa
 
     const { data: existing, error: readError } = await supabase
       .from('communication_templates')
-      .select('id, body, approval_status, dlt_template_id')
+      .select('id')
       .eq('event_key', parsed.data.event_key)
       .eq('channel', parsed.data.channel)
       .maybeSingle();
@@ -353,10 +320,6 @@ export async function saveAlertText(input: unknown): Promise<ActionResult<TextSa
      * that they may then replace it, is a step that exists only because of how
      * this is stored. */
     if (!existing) {
-      const needsApproval = SMS_LIKE_CHANNELS.includes(
-        parsed.data.channel as (typeof SMS_LIKE_CHANNELS)[number],
-      );
-
       const { error } = await supabase.from('communication_templates').insert({
         school_id: session.schoolId,
         name: defaultTemplateName(event, parsed.data.channel),
@@ -366,7 +329,7 @@ export async function saveAlertText(input: unknown): Promise<ActionResult<TextSa
         audience: event.audience,
         category: event.module,
         event_key: event.key,
-        approval_status: needsApproval ? 'draft' : 'none',
+        approval_status: 'none',
         is_active: true,
       });
 
@@ -385,49 +348,21 @@ export async function saveAlertText(input: unknown): Promise<ActionResult<TextSa
       }
 
       refresh();
-      return ok({ approvalReset: false });
+      return ok(null);
     }
-
-    /* ── The edit that invalidates a registration ─────────────────────────── */
-    const bodyChanged = existing.body.trim() !== parsed.data.body.trim();
-    const wasApproved = existing.approval_status === 'approved';
-    const needsApproval = SMS_LIKE_CHANNELS.includes(
-      parsed.data.channel as (typeof SMS_LIKE_CHANNELS)[number],
-    );
-    const approvalReset = bodyChanged && wasApproved && needsApproval;
 
     const { error } = await supabase
       .from('communication_templates')
       .update({
         title: parsed.data.title,
         body: parsed.data.body,
-        ...(approvalReset
-          ? {
-              approval_status: 'draft' as TemplateApprovalStatus,
-              /**
-               * The id goes with it, deliberately.
-               *
-               * Leaving it behind would leave the row asserting that these
-               * words carry that registration, which is the exact false claim
-               * `communicationTemplateSchema` refuses to let anyone type by
-               * hand. It is kept in the approval note so nobody has to go back
-               * to the operator's portal to find it again.
-               */
-              dlt_template_id: null,
-              approval_date: null,
-              approval_note:
-                `Text edited on ${new Date().toISOString().slice(0, 10)}; the previous ` +
-                `registration${existing.dlt_template_id ? ` (${existing.dlt_template_id})` : ''} ` +
-                'no longer matches and must be submitted again.',
-            }
-          : {}),
       })
       .eq('id', existing.id);
 
     if (error) return failed(error, { action: 'saveAlertText' });
 
     refresh();
-    return ok({ approvalReset });
+    return ok(null);
   } catch (error) {
     return failed(error, { action: 'saveAlertText' });
   }
@@ -437,62 +372,17 @@ export async function saveAlertText(input: unknown): Promise<ActionResult<TextSa
  * Put one channel's wording back to what this build ships.
  *
  * The counterpart to the edit, and the reason the edit is safe to offer: a
- * school that has made a mess of the absence SMS at nine in the morning needs a
- * way back that does not involve support. It restores the catalogue text
- * exactly, and — being an edit like any other — pulls an approval with it.
+ * school that has made a mess of the absence message at nine in the morning
+ * needs a way back that does not involve support. It restores the catalogue
+ * text exactly.
  */
 export async function resetAlertText(
   eventKey: string,
   channel: AlertChannel,
-): Promise<ActionResult<TextSaved>> {
+): Promise<ActionResult<null>> {
   const event = alertEvent(eventKey);
   if (!event) return fail('That alert is not one this version knows about.');
 
-  const content = defaultContent(event, channel);
+  const content = defaultContent(event);
   return saveAlertText({ event_key: eventKey, channel, title: content.title, body: content.body });
-}
-
-/* -------------------------------------------------------------------------- */
-/* The registration trail                                                     */
-/* -------------------------------------------------------------------------- */
-
-/**
- * Record where an SMS or WhatsApp registration has got to.
- *
- * Separate from the ordinary template edit on purpose. Changing the body of an
- * approved template invalidates the approval — the operator matches the text
- * word for word — so the two must not be one form where a clerk fixing a typo
- * silently keeps a stale "Approved" badge on a message that will now be
- * dropped. Editing the body elsewhere is a school's business; saying it is
- * approved is a claim, and this is where the claim is made.
- */
-export async function updateTemplateApproval(
-  id: string,
-  input: unknown,
-): Promise<ActionResult<null>> {
-  const parsed = communicationTemplateSchema.safeParse(input);
-  if (!parsed.success) return invalid(parsed.error);
-
-  try {
-    await requirePage('communication', 'edit');
-    const supabase = await createClient();
-
-    const { error } = await supabase
-      .from('communication_templates')
-      .update({
-        sender_id: parsed.data.sender_id,
-        dlt_template_id: parsed.data.dlt_template_id,
-        approval_status: parsed.data.approval_status,
-        approval_date: parsed.data.approval_date,
-        approval_note: parsed.data.approval_note,
-      })
-      .eq('id', id);
-
-    if (error) return failed(error, { action: 'updateTemplateApproval' });
-
-    refresh();
-    return ok(null);
-  } catch (error) {
-    return failed(error, { action: 'updateTemplateApproval' });
-  }
 }

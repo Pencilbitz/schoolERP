@@ -2,9 +2,9 @@
  * Which file set a message carries, as one string.
  *
  * ── Why this is its own module ──────────────────────────────────────────────
- * The same reason `routing-policy.ts` is separate from `routing.ts`: this reads
- * nothing and can therefore be tested on its own, while both of its callers —
- * the drain and `attachments.ts` — pull in a storage client and `server-only`.
+ * It reads nothing and can therefore be tested on its own, while both of its
+ * callers — the drain and `attachments.ts` — pull in a storage client and
+ * `server-only`.
  * A rule worth pinning should not need the world imported to pin it.
  *
  * ── What it is for ─────────────────────────────────────────────────────────

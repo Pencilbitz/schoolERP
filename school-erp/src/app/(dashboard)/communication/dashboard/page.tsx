@@ -5,7 +5,6 @@ import {
   FileText,
   Mail,
   Megaphone,
-  MessageSquare,
   Plug,
   Send,
   Users,
@@ -36,16 +35,14 @@ import type { CommunicationDashboard } from '@/types/database';
 export const metadata: Metadata = { title: 'Communication dashboard' };
 
 /** Which integration a channel needs before it can deliver anything. */
-const CHANNEL_REQUIRES: Record<string, 'smtp' | 'sms' | 'whatsapp' | null> = {
+const CHANNEL_REQUIRES: Record<string, 'smtp' | null> = {
   email: 'smtp',
-  sms: 'sms',
   push: null,
   notice: null,
 };
 
 /** Every channel the school can address, whether or not it has used it. */
-const CHANNELS: { key: string; label: string; needs: 'smtp' | 'sms' | 'whatsapp' | null }[] = [
-  { key: 'sms', label: 'SMS', needs: 'sms' },
+const CHANNELS: { key: string; label: string; needs: 'smtp' | null }[] = [
   { key: 'email', label: 'Email', needs: 'smtp' },
   { key: 'push', label: 'Push', needs: null },
   { key: 'notice', label: 'Notice board', needs: null },
@@ -55,10 +52,10 @@ const CHANNELS: { key: string; label: string; needs: 'smtp' | 'sms' | 'whatsapp'
  * What went out, and whether it could have.
  *
  * ── Why the quota is on this page ───────────────────────────────────────────
- * An SMS the school has no quota left for does not bounce visibly — it simply
+ * An email the school has no quota left for does not bounce visibly — it simply
  * never arrives, and the first anybody hears about it is a parent saying they were
- * not told. So the meters for this month's SMS and email allowance sit beside the
- * send counts rather than being buried in Settings → Subscription.
+ * not told. So the meter for this month's email allowance sits beside the send
+ * counts rather than being buried in Settings → Subscription.
  *
  * ── Delivered against sent ─────────────────────────────────────────────────
  * `total` counts messages the school composed; `delivered` counts recipients the
@@ -81,8 +78,8 @@ export default async function CommunicationDashboardPage() {
    * which is what a school that has declared none still sees.
    *
    * The quota and usage meters are deliberately NOT narrowed inside the RPC: an
-   * SMS allowance is billed per calendar month against the school's plan, and
-   * it is spent whichever year the notices were filed under.
+   * allowance is counted per calendar month against the school's plan, and it
+   * is spent whichever year the notices were filed under.
    */
   const year = await getAcademicYear();
 
@@ -118,10 +115,9 @@ export default async function CommunicationDashboardPage() {
      * acts on.
      *
      * `channels_configured` from the RPC lists only the school's OWN providers,
-     * so a school sending through the platform's shared SMS account read
-     * "Channels live 0" and a red banner saying its texts would reach nobody,
-     * beside the OTPs that had just reached somebody. Null if it cannot be
-     * read, and the page falls back to the RPC's list.
+     * so a school sending through the platform's shared mail account read
+     * "Channels live 0". Null if it cannot be read, and the page falls back to
+     * the RPC's list.
      */
     channelReadiness(session.schoolId).catch(() => null),
   ]);
@@ -132,12 +128,14 @@ export default async function CommunicationDashboardPage() {
 
   const configured = new Set<string>(
     readiness
-      ? [
-          readiness.sms === 'on' ? 'sms' : null,
-          readiness.email === 'on' ? 'smtp' : null,
-          readiness.whatsapp === 'on' ? 'whatsapp' : null,
-        ].filter((kind): kind is string => kind !== null)
-      : (stats?.channels_configured ?? []),
+      ? readiness.email === 'on'
+        ? ['smtp']
+        : []
+      : // The RPC may still list an SMS or WhatsApp account set up before they
+        // were withdrawn; neither delivers anything now.
+        (stats?.channels_configured ?? []).filter(
+          (kind) => kind !== 'sms' && kind !== 'whatsapp',
+        ),
   );
   const usage = stats?.usage ?? {};
 
@@ -281,22 +279,6 @@ export default async function CommunicationDashboardPage() {
       ),
     },
     {
-      id: 'sms',
-      title: 'SMS credits used this month',
-      span: 3,
-      node: (
-        <MetricTile
-          className="h-full"
-          index={4}
-          label="SMS credits used this month"
-          value={formatNumber(usage.sms ?? 0)}
-          icon={MessageSquare}
-          tone={quota.sms && (usage.sms ?? 0) >= quota.sms * 0.85 ? 'destructive' : 'info'}
-          hint={quota.sms ? `of ${formatNumber(quota.sms)} on the plan` : 'No plan quota recorded'}
-        />
-      ),
-    },
-    {
       id: 'email',
       title: 'Email used this month',
       span: 3,
@@ -387,24 +369,14 @@ export default async function CommunicationDashboardPage() {
           description="What the plan permits, against what has been spent."
           tone="warning"
         >
-          {quota.sms || quota.email ? (
+          {quota.email ? (
             <div className="space-y-4">
-              {quota.sms ? (
-                <Meter
-                  label="SMS credits"
-                  ratio={(usage.sms ?? 0) / quota.sms}
-                  invert
-                  caption={`${formatNumber(usage.sms ?? 0)} of ${formatNumber(quota.sms)} used`}
-                />
-              ) : null}
-              {quota.email ? (
-                <Meter
-                  label="Email"
-                  ratio={(usage.email ?? 0) / quota.email}
-                  invert
-                  caption={`${formatNumber(usage.email ?? 0)} of ${formatNumber(quota.email)} used`}
-                />
-              ) : null}
+              <Meter
+                label="Email"
+                ratio={(usage.email ?? 0) / quota.email}
+                invert
+                caption={`${formatNumber(usage.email ?? 0)} of ${formatNumber(quota.email)} used`}
+              />
               <div className="border-t border-border/50 pt-3">
                 <StatRow
                   label="Push notifications"
@@ -655,7 +627,7 @@ export default async function CommunicationDashboardPage() {
       <PageHeader
         title="Communication dashboard"
         description="See what the school sent, how it sent it and how much of this month’s allowance it used."
-        breadcrumbs={[{ label: 'SMS & Notices', href: '/communication' }, { label: 'Dashboard' }]}
+        breadcrumbs={[{ label: 'Communication', href: '/communication' }, { label: 'Dashboard' }]}
       />
       <TaskCards
         label="Communication tasks"

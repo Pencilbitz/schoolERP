@@ -18,7 +18,7 @@ import { createClient } from '@/lib/supabase/server';
  * permission check to add, and a check that duplicated it would be a second
  * opinion to keep in step. A page grant would be actively wrong: these are not
  * the Communication module's rows, they are the reader's, and a class teacher
- * with no communication grant still has a say in whether they are texted.
+ * with no communication grant still has a say in whether they are written to.
  *
  * ── Why the school is never taken from the caller ─────────────────────────
  * `session.schoolId`, always. A school id from a form would let one tenant
@@ -26,7 +26,9 @@ import { createClient } from '@/lib/supabase/server';
  * only thing stopping it — which is one layer, not two.
  */
 
-const PREFERENCE_CHANNELS = ['sms', 'email', 'whatsapp', 'push'] as const;
+// The offered channels a person may switch off. `notice` is absent on purpose
+// (0525); SMS and WhatsApp were withdrawn on 2026-12-18.
+const PREFERENCE_CHANNELS = ['email', 'push'] as const;
 
 const preferenceSchema = z.object({
   module: z.enum(ALERT_MODULES),

@@ -349,7 +349,7 @@ export default async function AccountsPage({
     <>
       <PageHeader
         title="User accounts"
-        description="Create logins for staff and parents, see or set their passwords, send login details by SMS, email or app notification, and switch logins on or off — one person at a time or all at once. A parent login uses the mobile number and covers every child registered with it."
+        description="Create logins for staff and parents, see or set their passwords, send login details by email or app notification, and switch logins on or off — one person at a time or all at once. A parent login uses the mobile number and covers every child registered with it."
         breadcrumbs={[{ label: 'Settings', href: '/settings' }, { label: 'User accounts' }]}
       />
 

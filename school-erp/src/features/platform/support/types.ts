@@ -79,9 +79,6 @@ export interface TicketMessage {
   fromSchool: boolean;
   authorName: string | null;
   createdAt: string;
-  /** 0666 — for a reply on a WhatsApp ticket: whether it reached them. */
-  whatsappStatus: 'sent' | 'failed' | 'skipped' | null;
-  whatsappError: string | null;
   /** 0702 — the page a chat message was written on. */
   page: string | null;
 }

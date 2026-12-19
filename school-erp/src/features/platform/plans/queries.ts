@@ -72,7 +72,6 @@ export const listPlans = cache(async (): Promise<PlanRow[]> => {
       maxStudents: plan.max_students,
       maxStaff: plan.max_staff,
       storageQuotaMb: plan.storage_quota_mb,
-      smsQuota: plan.sms_quota,
       emailQuota: plan.email_quota,
 
       modules: toModuleArray(plan.modules),

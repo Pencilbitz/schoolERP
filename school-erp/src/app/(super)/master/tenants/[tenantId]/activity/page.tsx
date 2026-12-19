@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
  * ── Why both, and why the platform's entries are marked ────────────────────
  * This tab used to be a placeholder. It matters now for a reason that did not
  * exist before 0146: some of the changes in a school's audit book were not made
- * by anyone in that school. An operator setting the school's SMS sender id
+ * by anyone in that school. An operator changing the school's mail account
  * leaves a row here with `actor_role = 'super_admin'`, and an operator looking
  * at this tab needs to be able to tell those apart at a glance — otherwise the
  * first question in every support call ("did you change this?") is unanswerable

@@ -59,14 +59,18 @@ enum MailFolder { inbox, sent, alerts, scheduled, drafts, approvals }
 
 /// The channel tabs on Inbox, Sent and Alerts, in the order a school reaches
 /// for them. Null is "All".
+///
+/// SMS and WhatsApp have no tab since both were withdrawn on 2026-12-18.
+/// What was sent by either before then is still listed, under "All".
 const _channelTabs = <(String?, String, IconData, Tone)>[
   (null, 'All', Icons.all_inbox_outlined, Tone.brand),
   ('push', 'Notification', Icons.notifications_none, Tone.info),
-  ('sms', 'SMS', Icons.sms_outlined, Tone.warning),
-  ('whatsapp', 'WhatsApp', Icons.chat_outlined, Tone.success),
   ('email', 'Email', Icons.mail_outline, Tone.neutral),
   ('notice', 'Notice', Icons.campaign_outlined, Tone.brand),
 ];
+
+/// The two withdrawn channels. Kept only to name and draw history.
+const _retiredChannels = {'sms', 'whatsapp'};
 
 /// Whether a campaign has a recipient list worth opening: anything that has
 /// gone out, gone wrong, or is going out now. A draft has nobody yet.
@@ -80,6 +84,10 @@ bool _hasRecipients(Campaign r) =>
 
 /// An inbox row's channel, folded onto the tab keys: everything that is not
 /// a named gateway or the board is an in-app notification.
+///
+/// An old SMS or WhatsApp row keeps its own key rather than folding into
+/// 'push' — it was not a notification — so it matches no tab and is listed
+/// only under "All".
 String _chanKey(String channel) => switch (channel) {
   'sms' || 'email' || 'whatsapp' || 'notice' => channel,
   _ => 'push',
@@ -89,7 +97,13 @@ String _chanKey(String channel) => switch (channel) {
   for (final t in _channelTabs) {
     if (t.$1 == key) return (t.$3, t.$4);
   }
-  return (Icons.notifications_none, Tone.info);
+  // History: a campaign or a delivery from before the withdrawal still wears
+  // the icon of what carried it.
+  return switch (key) {
+    'sms' => (Icons.sms_outlined, Tone.warning),
+    'whatsapp' => (Icons.chat_outlined, Tone.success),
+    _ => (Icons.notifications_none, Tone.info),
+  };
 }
 
 typedef _FolderMeta = ({String label, IconData icon, Tone tone, String hint});
@@ -375,7 +389,7 @@ class _MailboxState extends State<_Mailbox> {
       _say(result.error!);
       return;
     }
-    // Three outcomes, because this school may read its SMS before it goes, and
+    // Three outcomes, because this school may read a message before it goes, and
     // because a notice is published rather than delivered — a board is a page,
     // and telling somebody to wait a minute for it would be untrue.
     _say(switch (result.outcome) {
@@ -939,15 +953,19 @@ class _MailboxState extends State<_Mailbox> {
         ? _alerts.where((p) => p.unread).length
         : 0;
 
-    // Channel mix, biggest first, for Inbox and Sent.
+    // Channel mix, biggest first, for Inbox and Sent — the channels that have
+    // a tab, so a badge never names one the folder cannot be narrowed to.
     final mix = <String, int>{};
     if (f == MailFolder.inbox) {
       for (final p in _post) {
-        mix.update(_chanKey(p.channel), (v) => v + 1, ifAbsent: () => 1);
+        final key = _chanKey(p.channel);
+        if (_retiredChannels.contains(key)) continue;
+        mix.update(key, (v) => v + 1, ifAbsent: () => 1);
       }
     } else if (f == MailFolder.sent) {
       for (final r in _inFolder(f)) {
         for (final ch in r.channels.toSet()) {
+          if (_retiredChannels.contains(ch)) continue;
           mix.update(ch, (v) => v + 1, ifAbsent: () => 1);
         }
       }
@@ -1166,7 +1184,9 @@ class _MailboxState extends State<_Mailbox> {
         figs = [
           ('WAITING', r.length, Tone.warning),
           ('MINE', r.where((x) => x.createdBy == me).length, Tone.brand),
-          ('SMS', r.where((x) => x.channels.contains('sms')).length, Tone.info),
+          // How many keep a send time for when they are signed off — the
+          // composer holds the minute on a campaign waiting for approval.
+          ('DATED', r.where((x) => x.scheduledFor != null).length, Tone.info),
         ];
     }
     return SRCard(
@@ -1205,7 +1225,7 @@ class _MailboxState extends State<_Mailbox> {
     );
   }
 
-  /// All · Notification · SMS · WhatsApp · Email · Notice, each with its count.
+  /// All · Notification · Email · Notice, each with its count.
   Widget _channelStrip(SRColors c) => SizedBox(
     height: 38,
     child: ListView.separated(
@@ -2218,7 +2238,7 @@ class _MailboxState extends State<_Mailbox> {
               ],
             ),
             // The sentence the sweep wrote on it. This is the only place a school
-            // learns that its SMS gateway is not configured, because a phone
+            // learns that its mail provider is not configured, because a phone
             // session cannot read the integration tables to warn beforehand.
             if (campaign.error != null) ...[
               const SizedBox(height: 7),
@@ -2396,10 +2416,16 @@ class _MailboxState extends State<_Mailbox> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _policy.isEnabled
-                      ? 'Approval is on for '
-                            '${_policy.channels.map((ch) => channelLabels[ch] ?? ch).join(' and ')}'
-                      : 'Open the approval queue',
+                  // `channels` holds only channels still offered — see
+                  // `Comms.approvalPolicy`. A policy saved for SMS and
+                  // WhatsApp alone therefore names nothing, and says so
+                  // rather than printing "Approval is on for".
+                  !_policy.isEnabled
+                      ? 'Open the approval queue'
+                      : _policy.channels.isEmpty
+                      ? 'Approval is on'
+                      : 'Approval is on for '
+                            '${_policy.channels.map((ch) => channelLabels[ch] ?? ch).join(' and ')}',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -2413,6 +2439,9 @@ class _MailboxState extends State<_Mailbox> {
                       ? '$waiting waiting to be signed off'
                       : !_policy.isEnabled
                       ? 'Approved, sent back and waiting — the full history'
+                      : _policy.channels.isEmpty
+                      ? 'It names no channel the school still sends on, so '
+                            'nothing new waits here'
                       : _policy.exemptAdmins
                       ? 'A message waits for its approver, unless an '
                             'administrator wrote it'
@@ -3282,7 +3311,7 @@ class _CampaignRecipientsScreenState extends State<CampaignRecipientsScreen> {
     _Who.failed => 'Every attempt the sender made was accepted.',
     _Who.read =>
       'Reads are recorded for the app and the notice board. '
-          'If this went out only by SMS or email there is nothing to count.',
+          'If this went out only by email there is nothing to count.',
   };
 
   Widget _row(SRColors c, CampaignRecipient r) {
@@ -3650,7 +3679,7 @@ class _AttachmentsState extends State<_Attachments> {
 /// ── What the row could not say ───────────────────────────────────────────
 /// The list gives a campaign one line of figures — who it went to, by which
 /// channels, how many were delivered. That is the right summary and it is not
-/// the message. A school looking at "Half day on Friday · Parents · SMS · 212
+/// the message. A school looking at "Half day on Friday · Parents · Email · 212
 /// delivered" still cannot see what the text actually SAID, which is the thing
 /// they are being rung up about, and could not open the timetable that went
 /// with it at all.
@@ -3869,7 +3898,7 @@ class _CampaignSheet extends StatelessWidget {
               ],
 
               // The sentence the sweep wrote on it. The only place a school
-              // learns its SMS gateway is not configured — a phone session
+              // learns its mail provider is not configured — a phone session
               // cannot read the integration tables to warn beforehand.
               if (campaign.error != null) ...[
                 const SizedBox(height: 12),

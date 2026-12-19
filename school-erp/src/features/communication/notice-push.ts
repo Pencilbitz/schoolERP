@@ -6,7 +6,7 @@ import { createAdminClient } from '@/lib/supabase/server';
 
 /**
  * Tell the people a notice is for that it has gone up — on their phone (the
- * app) and in their browser (web push). Nothing else: no SMS, no email.
+ * app) and in their browser (web push). Nothing else: no email.
  *
  * ── Why this is a doorbell and not a delivery ─────────────────────────────
  * The notice IS the board row. This push only says "there is something on the

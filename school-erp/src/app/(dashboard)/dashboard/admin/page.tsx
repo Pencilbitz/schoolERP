@@ -393,7 +393,6 @@ export default async function SchoolOverviewPage({
   /* ---------------------------------------------------------------------- */
 
   const modeMix = showFees ? dominant(fees?.by_mode ?? []) : null;
-  const smsBurn = quota.sms ? ((usage.sms ?? 0) / quota.sms) * 100 : null;
 
   /**
    * The findings panel.
@@ -513,14 +512,6 @@ export default async function SchoolOverviewPage({
         id: 'delivery',
         tone: accepted / attempted >= 0.95 ? 'good' : accepted / attempted >= 0.8 ? 'warning' : 'critical',
         text: `${percent((accepted / attempted) * 100, 0)} of ${formatNumber(attempted)} attempted deliveries were accepted by a gateway.`,
-        href: '/communication/dashboard',
-      },
-    showComms &&
-      smsBurn !== null &&
-      smsBurn >= 75 && {
-        id: 'sms-quota',
-        tone: smsBurn >= 90 ? 'critical' : 'warning',
-        text: `${percent(smsBurn, 0)} of this month's SMS allowance is gone — ${formatNumber(usage.sms ?? 0)} of ${formatNumber(quota.sms ?? 0)}.`,
         href: '/communication/dashboard',
       },
   ] as (Insight | false | undefined)[]);
@@ -1181,26 +1172,16 @@ export default async function SchoolOverviewPage({
                       Nothing sent on any channel yet.
                     </p>
                   )}
-                  {(quota.sms || quota.email) && (
+                  {quota.email ? (
                     <div className="space-y-3 border-t border-border/50 pt-3">
-                      {quota.sms ? (
-                        <Meter
-                          label="SMS allowance"
-                          ratio={(usage.sms ?? 0) / quota.sms}
-                          invert
-                          caption={`${formatNumber(usage.sms ?? 0)} of ${formatNumber(quota.sms)} used this month`}
-                        />
-                      ) : null}
-                      {quota.email ? (
-                        <Meter
-                          label="Email allowance"
-                          ratio={(usage.email ?? 0) / quota.email}
-                          invert
-                          caption={`${formatNumber(usage.email ?? 0)} of ${formatNumber(quota.email)} used this month`}
-                        />
-                      ) : null}
+                      <Meter
+                        label="Email allowance"
+                        ratio={(usage.email ?? 0) / quota.email}
+                        invert
+                        caption={`${formatNumber(usage.email ?? 0)} of ${formatNumber(quota.email)} used this month`}
+                      />
                     </div>
-                  )}
+                  ) : null}
                 </div>
               </GlassPanel>
             ),
@@ -2181,9 +2162,8 @@ export default async function SchoolOverviewPage({
                             </span>
                             <span className="block truncate text-xs text-muted-foreground">
                               {/* The module's own label, not `titleCase` — which
-                                  renders `sms` as "Sms" and `push` as "Push"
-                                  where the rest of the app says "SMS" and
-                                  "Notification". One campaign is read here and
+                                  renders `push` as "Push" where the rest of
+                                  the app says "Notification". One campaign is read here and
                                   on the mailbox in the same sitting. */}
                               {`${channelMeta(notice.channel)?.label ?? titleCase(notice.channel)} · ${
                                 notice.sent

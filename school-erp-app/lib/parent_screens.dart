@@ -292,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static const List<_RibbonCard> _showroomRibbon = [
     (true, Tone.warning, Icons.fact_check_outlined, 'TODAY', 'Annual Day consent',
         'Reply needed · closes Friday', '/forms'),
-    (true, Tone.success, Icons.sms_outlined, '9:02 AM', 'Fee reminder',
+    (true, Tone.success, Icons.notifications_active_outlined, '9:02 AM', 'Fee reminder',
         'Term 2 ₹12,500 · due 15 Nov', '/messages'),
     (true, Tone.info, Icons.campaign_outlined, 'NEW', 'Unit Test 2 timetable',
         'Classes I–VII · from 10 Nov', '/notices'),

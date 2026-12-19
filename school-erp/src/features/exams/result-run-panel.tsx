@@ -171,11 +171,6 @@ const STATUS_ORDER: ResultRunListRow['status'][] = [
 
 const CHANNELS = [
   {
-    id: 'sms' as const,
-    label: 'SMS',
-    hint: 'To the guardian number on the parent record, or the number on the child.',
-  },
-  {
     id: 'email' as const,
     label: 'E-mail',
     hint: 'To the address on the guardian record. Nothing is sent to a child.',
@@ -2076,12 +2071,12 @@ function NotifyDialog({
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [channels, setChannels] = useState<('sms' | 'email' | 'app')[]>(['sms', 'app']);
+  const [channels, setChannels] = useState<('email' | 'app')[]>(['email', 'app']);
   const [includeMarks, setIncludeMarks] = useState(false);
   const [attachCard, setAttachCard] = useState(false);
   const [sendAt, setSendAt] = useState('');
 
-  const toggle = (id: 'sms' | 'email' | 'app') =>
+  const toggle = (id: 'email' | 'app') =>
     setChannels((held) =>
       held.includes(id) ? held.filter((row) => row !== id) : [...held, id],
     );

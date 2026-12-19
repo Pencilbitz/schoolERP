@@ -625,10 +625,9 @@ export async function testSharedMail(
       and says "Test the shared mail account first". The cutover button on the
       Email tab is disabled by the same flag. But nothing on this platform ever
       wrote `is_verified = true` onto the `platform_integrations` row of kind
-      `smtp`: `recordTest` in actions.ts stamps `school_integrations` only, and
-      `testChannel` — which does stamp the shared row — is typed
-      `'sms' | 'whatsapp'` and never sees mail. Saving the credentials sets the
-      flag to FALSE whenever the secret changes, and there it stayed.
+      `smtp`: `recordTest` in actions.ts stamps `school_integrations` only.
+      Saving the credentials sets the flag to FALSE whenever the secret
+      changes, and there it stayed.
 
       So the one button that ends the shared Gmail account could not be pressed,
       by anybody, ever; and the refusal named a test that did not do what it

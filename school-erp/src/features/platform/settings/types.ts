@@ -34,6 +34,17 @@ export const SERVICE_METRIC_LABELS: Record<PlatformServiceMetric, string> = {
 };
 
 /**
+ * Meters of channels the product no longer offers. A service counting one of
+ * these keeps its row and its label, so old orders and invoices still read,
+ * but it is never sold again or switched back on.
+ */
+export const WITHDRAWN_METRICS: readonly PlatformServiceMetric[] = ['sms', 'whatsapp'];
+
+export function isWithdrawnMetric(metric: PlatformServiceMetric | null | undefined): boolean {
+  return metric != null && WITHDRAWN_METRICS.includes(metric);
+}
+
+/**
  * The 36 GST state codes, in code order.
  *
  * Needed as a list rather than a free text box because this single value

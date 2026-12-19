@@ -15,7 +15,7 @@ const CHILD = ['11111111-1111-1111-1111-111111111111'];
 const paid = {
   module: 'fees' as const,
   audience: 'parents' as const,
-  channels: ['sms' as const, 'email' as const, 'push' as const, 'whatsapp' as const],
+  channels: ['email' as const, 'push' as const],
   status: 'live' as const,
 };
 
@@ -50,7 +50,7 @@ test('portal alerts and planned alerts are never defaulted', () => {
 
 test('an alert with no app channel stays off', () => {
   assert.equal(
-    defaultAlertRule({ ...paid, channels: ['sms', 'email'] }, { studentIds: CHILD }),
+    defaultAlertRule({ ...paid, channels: ['email'] }, { studentIds: CHILD }),
     null,
   );
 });

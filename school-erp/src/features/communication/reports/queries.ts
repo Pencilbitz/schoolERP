@@ -186,7 +186,7 @@ async function readCampaigns(
    *
    * A campaign since 0143 carries a LIST of channels and keeps `channel` as
    * the first of them. Filtering on the scalar alone would drop a smart-mode
-   * campaign that reached parents by SMS because its first channel was push —
+   * campaign that reached parents by email because its first channel was push —
    * a message the school demonstrably sent, missing from a report about what
    * it sent.
    */
@@ -281,11 +281,6 @@ interface TemplateRow {
   audience: string;
   category: string;
   event_key: string | null;
-  sender_id: string | null;
-  approval_status: string;
-  dlt_template_id: string | null;
-  approval_date: string | null;
-  approval_note: string | null;
   is_active: boolean;
   created_at: string;
 }
@@ -297,7 +292,7 @@ async function readTemplates(
   let query = supabase
     .from('communication_templates')
     .select(
-      'id, name, title, channel, audience, category, event_key, sender_id, approval_status, dlt_template_id, approval_date, approval_note, is_active, created_at',
+      'id, name, title, channel, audience, category, event_key, is_active, created_at',
     )
     .order('name')
     .limit(MAX_ROWS);
@@ -358,8 +353,6 @@ export async function runCommunicationReport(
 
     case 'template-register':
       return templateRegister(supabase, filters);
-    case 'registration-status':
-      return registrationStatus(supabase, filters);
     case 'template-usage':
       return templateUsage(supabase, filters);
 
@@ -432,7 +425,7 @@ async function channelSummary(
   /**
    * A smart-mode campaign counts once against EACH channel it was allowed to
    * spend, because that is the question the row answers: "what did we send by
-   * SMS". The campaign totals are not split between them — nothing in the
+   * email". The campaign totals are not split between them — nothing in the
    * record says which of the four hundred went by which — so the delivered and
    * failed columns are attributed whole, and the note says so rather than
    * letting a reader add the column up and get more than the school sent.
@@ -775,7 +768,7 @@ async function deliveryLog(
       { label: 'Skipped', value: skipped.toLocaleString('en-IN') },
     ],
     notes: [
-      '“Accepted by gateway” is the furthest this product can see. A provider that accepts a message and drops it downstream — an unregistered SMS, most often — is recorded here as accepted.',
+      '“Accepted by gateway” is the furthest this product can see. A provider that accepts a message and drops it downstream is recorded here as accepted.',
       'A skipped row was never attempted. The reason is in the last column — usually no number or address on file for that person, or the channel not being switched on for the school at all.',
       'The notice board is not logged here. Nothing is delivered for a notice — it is posted, and read or not read.',
       ...truncated(log.length),
@@ -808,7 +801,7 @@ async function failedDeliveries(
     })),
     summary: [{ label: 'Refusals', value: log.length.toLocaleString('en-IN') }],
     notes: [
-      'A refusal is the gateway saying no. It is not the same as a message that was accepted and then never arrived — for that, see the DLT registration report.',
+      'A refusal is the gateway saying no. It is not the same as a message that was accepted and then never arrived.',
       'An empty table is the good answer here.',
       ...truncated(log.length),
     ],
@@ -1232,13 +1225,6 @@ async function alertFailures(
 /* 4 — Templates                                                              */
 /* -------------------------------------------------------------------------- */
 
-const TEMPLATE_APPROVAL_WORDS: Record<string, string> = {
-  none: 'Not registered',
-  submitted: 'Awaiting approval',
-  approved: 'Approved',
-  rejected: 'Rejected',
-};
-
 async function templateRegister(
   supabase: SupabaseClient,
   filters: ReportFilters,
@@ -1280,61 +1266,6 @@ async function templateRegister(
     notes: [
       'A template named against an automatic alert is the wording that alert sends. The rest are offered in the composer for somebody to pick.',
       'Hidden templates are kept, not deleted — the campaigns sent from them still point here.',
-    ],
-  };
-}
-
-async function registrationStatus(
-  supabase: SupabaseClient,
-  filters: ReportFilters,
-): Promise<ReportResult> {
-  const templates = (await readTemplates(supabase, filters)).filter(
-    (row) => row.channel === 'sms' || row.channel === 'whatsapp',
-  );
-
-  const rows = templates.map((row) => {
-    const missing: string[] = [];
-    if (row.approval_status !== 'approved') missing.push('not approved');
-    if (!row.dlt_template_id) missing.push('no template ID');
-    if (!row.sender_id) missing.push('no sender ID');
-
-    return {
-      name: row.name,
-      channel: channelLabel(row.channel),
-      sender: row.sender_id ?? '—',
-      registration: TEMPLATE_APPROVAL_WORDS[row.approval_status] ?? humanise(row.approval_status),
-      dlt: row.dlt_template_id ?? '—',
-      approved: row.approval_date,
-      carries: missing.length === 0 ? 'Yes' : 'No',
-      missing: missing.length === 0 ? '—' : missing.join(', '),
-      note: row.approval_note,
-    };
-  });
-
-  const carrying = rows.filter((row) => row.carries === 'Yes').length;
-
-  return {
-    columns: [
-      { key: 'name', label: 'Template' },
-      { key: 'channel', label: 'Channel' },
-      { key: 'carries', label: 'Can carry' },
-      { key: 'missing', label: 'What is missing' },
-      { key: 'registration', label: 'Registration' },
-      { key: 'sender', label: 'Sender ID' },
-      { key: 'dlt', label: 'DLT / template ID' },
-      { key: 'approved', label: 'Approved on', format: 'date' },
-      { key: 'note', label: 'What the operator said' },
-    ],
-    rows,
-    summary: [
-      { label: 'SMS & WhatsApp templates', value: rows.length.toLocaleString('en-IN') },
-      { label: 'Can carry', value: carrying.toLocaleString('en-IN') },
-      { label: 'Cannot', value: (rows.length - carrying).toLocaleString('en-IN') },
-    ],
-    notes: [
-      'Only SMS and WhatsApp are listed. Email, push and the notice board need no registration, and rows for them would be a column of “not needed”.',
-      'A message sent from a template that cannot carry is not refused. An Indian gateway accepts it and drops it later, so the sender sees “sent” and the family sees nothing.',
-      'Approved with no template ID counts as cannot carry: the ID is what the gateway matches against.',
     ],
   };
 }

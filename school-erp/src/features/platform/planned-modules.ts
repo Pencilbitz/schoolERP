@@ -136,7 +136,7 @@ export const PLANNED_MODULES: Partial<Record<ConsoleModule, PlannedModuleSpec>> 
     summary: 'Still to come in platform settings.',
     capabilities: [
       'Platform name, logo and brand — the legal identity on the invoice is built',
-      'Email, SMS, push, payment, storage and AI providers with health and failover',
+      'Email, push, payment, storage and AI providers with health and failover',
       'Secrets kept somewhere no query of ours can read them back',
       'A real test message through each provider, there and back',
       'Our own default message templates, in each language',
@@ -180,8 +180,8 @@ export const PLANNED_MODULES: Partial<Record<ConsoleModule, PlannedModuleSpec>> 
     ],
     spec: 'docs/architecture/super-admin/11-system-monitoring.md',
   },
-  // Built: composing, six audience rules, the recipient count and SMS cost
-  // shown BEFORE sending (from the send's own query), a separate `approve`
+  // Built: composing, six audience rules, the recipient count shown BEFORE
+  // sending (from the send's own query), a separate `approve`
   // grant to fire it, and a per-school delivery log.
   //
   // DELIVERY IS NOT. The rows are recorded and nothing hands them to a

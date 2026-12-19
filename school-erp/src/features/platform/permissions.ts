@@ -150,7 +150,7 @@ export const CONSOLE_MODULES: readonly ModuleGroup[] = [
       {
         key: 'integrations',
         label: 'Integrations',
-        description: 'Each school\u2019s email, SMS, WhatsApp and payment accounts',
+        description: 'Each school\u2019s email and payment accounts',
       },
       { key: 'settings', label: 'Settings', description: 'Our own name, the services we send through, maintenance' },
     ],

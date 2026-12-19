@@ -55,7 +55,6 @@ const planFields = {
   maxStudents: optionalQuota,
   maxStaff: optionalQuota,
   storageQuotaMb: requiredQuota,
-  smsQuota: requiredQuota,
   emailQuota: requiredQuota,
   modules,
   isActive: z.boolean(),

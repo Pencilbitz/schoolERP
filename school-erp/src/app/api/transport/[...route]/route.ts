@@ -1441,22 +1441,6 @@ export async function POST(
         throw error;
       }
 
-      try {
-        const { data: studentInfo } = await supabase
-          .from('students')
-          .select('first_name, last_name, guardian_phone')
-          .eq('id', student_id)
-          .single();
-
-        if (studentInfo) {
-          const studentName = `${studentInfo.first_name} ${studentInfo.last_name}`;
-          const msgBody = `${studentName} has boarded the school bus. Time: ${new Date().toLocaleTimeString()}`;
-          console.log(`[Notification Alert] SMS to ${studentInfo.guardian_phone}: ${msgBody}`);
-        }
-      } catch (e) {
-        console.error('Failed to send boarding notification', e);
-      }
-
       return NextResponse.json({ success: true, data });
     }
 
@@ -1498,22 +1482,6 @@ export async function POST(
           return NextResponse.json({ error: 'Student already deboarded.' }, { status: 400 });
         }
         throw error;
-      }
-
-      try {
-        const { data: studentInfo } = await supabase
-          .from('students')
-          .select('first_name, last_name, guardian_phone')
-          .eq('id', student_id)
-          .single();
-
-        if (studentInfo) {
-          const studentName = `${studentInfo.first_name} ${studentInfo.last_name}`;
-          const msgBody = `${studentName} has deboarded the school bus. Time: ${new Date().toLocaleTimeString()}`;
-          console.log(`[Notification Alert] SMS to ${studentInfo.guardian_phone}: ${msgBody}`);
-        }
-      } catch (e) {
-        console.error('Failed to send deboarding notification', e);
       }
 
       return NextResponse.json({ success: true, data });
@@ -1567,22 +1535,6 @@ export async function POST(
 
         if (alert) {
           alerts.push(alert);
-
-          try {
-            const { data: studentInfo } = await supabase
-              .from('students')
-              .select('first_name, last_name, guardian_phone')
-              .eq('id', studentId)
-              .single();
-
-            if (studentInfo) {
-              const studentName = `${studentInfo.first_name} ${studentInfo.last_name}`;
-              const msgBody = `Alert: ${studentName} missed the school bus pickup at scheduled stop. Please coordinate immediately.`;
-              console.log(`[Notification Alert] Missed Pickup SMS to ${studentInfo.guardian_phone}: ${msgBody}`);
-            }
-          } catch (e) {
-            console.error('Failed to send missed pickup notification', e);
-          }
         }
       }
 

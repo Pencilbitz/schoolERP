@@ -217,7 +217,7 @@ export function ApprovalsWorkspace({
         title="Message approvals"
         description="Campaigns waiting to be read before they go out, and what was decided about the ones that already were."
         breadcrumbs={[
-          { label: 'SMS & Notices', href: '/communication' },
+          { label: 'Communication', href: '/communication' },
           { label: 'Approvals' },
         ]}
         actions={

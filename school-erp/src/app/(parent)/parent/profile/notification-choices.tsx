@@ -25,9 +25,9 @@ import { useTransition } from '@/hooks/use-transition';
  * per-channel opt-out, and `preferences.ts` honours it on the way out. Its only
  * control was `NotificationPreferencesCard`, mounted on
  * `(dashboard)/settings/profile` — a STAFF route a family cannot open. So a
- * parent who wanted the fee SMS to stop had nowhere in this product to say so:
- * the table existed, the sender read it, and the only people who could write a
- * row were the ones the texts were not going to.
+ * parent who wanted the fee reminders to stop had nowhere in this product to
+ * say so: the table existed, the sender read it, and the only people who could
+ * write a row were the ones the messages were not going to.
  *
  * (The phone app's Profile → Notifications switches are not that control either.
  * They mutate an in-memory Dart map, silence the app's own banner and bell, and
@@ -53,15 +53,13 @@ import { useTransition } from '@/hooks/use-transition';
  * preference is about the PERSON signed in — `(school_id, profile_id, module,
  * channel)`, no session anywhere in the key — so it is the one write here that
  * means the same thing whichever year the switcher is pointed at, and gating it
- * would refuse a parent the ability to stop a text that is still arriving.
+ * would refuse a parent the ability to stop a message that is still arriving.
  */
 
-/** The channels a family can actually be reached on. Same four the sender has. */
+/** The channels a family can actually be reached on. Same two the sender has. */
 const CHANNELS = [
   { key: 'push' as const, label: 'App' },
   { key: 'email' as const, label: 'Email' },
-  { key: 'sms' as const, label: 'SMS' },
-  { key: 'whatsapp' as const, label: 'WhatsApp' },
 ];
 
 /**
@@ -134,9 +132,9 @@ export function NotificationChoices({ initial }: { initial: PreferenceState }) {
       */}
       <PushDeviceOptIn className="mb-3" />
 
-      {/* The channel headings only once there is room for a four-column row.
+      {/* The channel headings only once there is room for a row of columns.
           Below `sm` each switch carries its own word instead — see the row. */}
-      <div className="hidden grid-cols-[1fr_repeat(4,4.5rem)] gap-2 px-1 pb-2 sm:grid">
+      <div className="hidden grid-cols-[1fr_repeat(2,4.5rem)] gap-2 px-1 pb-2 sm:grid">
         <span />
         {CHANNELS.map((channel) => (
           <span key={channel.key} className="eyebrow text-center">
@@ -150,7 +148,7 @@ export function NotificationChoices({ initial }: { initial: PreferenceState }) {
         return (
           <div
             key={module}
-            className="grid grid-cols-2 items-center gap-2 rounded-lg px-1 py-2.5 transition-colors hover:bg-accent/20 sm:grid-cols-[1fr_repeat(4,4.5rem)]"
+            className="grid grid-cols-2 items-center gap-2 rounded-lg px-1 py-2.5 transition-colors hover:bg-accent/20 sm:grid-cols-[1fr_repeat(2,4.5rem)]"
           >
             <div className="col-span-2 flex items-start gap-2.5 sm:col-span-1">
               <meta.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />

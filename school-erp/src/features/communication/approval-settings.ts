@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import { COMMUNICATION_CHANNELS } from '@/features/communication/schema';
+import { OFFERED_CHANNELS, isOfferedChannel } from '@/features/communication/schema';
 import type {
   CommunicationApprovalSettingsRow,
   CommunicationApprovalStatus,
@@ -32,14 +32,14 @@ export const MESSAGE_APPROVAL_FLAGS = [
 /**
  * What a school that has never opened the screen is running.
  *
- * Off, and the channels pre-ticked at the two that cost money — so the first
- * thing an administrator does is flip one switch rather than fill in a form.
- * The defaults MUST match the column defaults in 0303: this object is what the
- * screen shows before a row exists, and the row is what the guard reads.
+ * Off, and the channels pre-ticked at the two that cannot be unsent — so the
+ * first thing an administrator does is flip one switch rather than fill in a
+ * form. The column default in 0303 still names the two channels withdrawn on
+ * 2026-12-18; nothing reads it while approval is off, and saving writes this.
  */
 export const MESSAGE_APPROVAL_DEFAULTS: MessageApprovalSettings = {
   is_enabled: false,
-  channels: ['sms', 'whatsapp'],
+  channels: ['push', 'email'],
   exempt_admins: true,
   allow_self_approval: false,
   allow_approver_edit: true,
@@ -55,7 +55,7 @@ export interface MessageApprovalState {
 
 export const messageApprovalSchema = z.object({
   is_enabled: z.boolean().default(false),
-  channels: z.array(z.enum(COMMUNICATION_CHANNELS)).max(5).default([]),
+  channels: z.array(z.enum(OFFERED_CHANNELS)).max(5).default([]),
   exempt_admins: z.boolean().default(true),
   allow_self_approval: z.boolean().default(false),
   allow_approver_edit: z.boolean().default(true),
@@ -91,7 +91,8 @@ export async function getMessageApprovalSettings(
   return {
     settings: {
       is_enabled: row.is_enabled,
-      channels: (row.channels ?? []) as CommunicationChannel[],
+      // A row saved before 2026-12-18 may still tick SMS or WhatsApp.
+      channels: ((row.channels ?? []) as CommunicationChannel[]).filter(isOfferedChannel),
       exempt_admins: row.exempt_admins,
       allow_self_approval: row.allow_self_approval,
       allow_approver_edit: row.allow_approver_edit,

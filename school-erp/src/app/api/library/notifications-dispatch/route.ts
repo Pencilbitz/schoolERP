@@ -25,7 +25,7 @@ import type { LibraryNotificationCategory } from '@/types/database';
  * reads `current_school_id()` off the caller's own session — there is no
  * session behind a scheduler call, only the service role, so it would
  * silently no-op. Neither existing dispatch route touches it either, for the
- * same reason. This is SMS + WhatsApp + email only.
+ * same reason. This is email only.
  *
  * Four independent sweeps, each capped at MAX_PER_SWEEP and each guarded by
  * `library_notification_log`'s two partial unique indexes (0216) — the real
@@ -35,7 +35,7 @@ import type { LibraryNotificationCategory } from '@/types/database';
  * `deliverDuesReminder`/`autoNotifyIncidentParent` already do.
  *
  * ── This route queues, it does not send (OI-10) ─────────────────────────────
- * It used to call sendSms, sendWhatsapp and sendEmail per borrower, which is
+ * It used to call each gateway per borrower, which is up to
  * three hundred sequential gateway calls for a full sweep inside a function
  * that can be reclaimed at any moment. Every message now goes into
  * `message_outbox` and the drain sends it within thirty seconds (0477, 0479).
@@ -94,7 +94,7 @@ type ChannelsOn = Record<MessageChannel, boolean>;
  * Nothing switched on. A school in this state is swept again next hour.
  *
  * `push: false` rather than following the platform's Firebase state, because a
- * library notice is addressed to a borrower's phone number or email — this
+ * library notice is addressed to a borrower's email — this
  * sweep resolves no profile id, so it has nothing to push TO even where push is
  * live. Saying so here is cheaper than a push branch that always skips.
  */
@@ -192,16 +192,16 @@ async function alreadyLogged(
  * The rows one notification becomes. Pure — it writes nothing and sends nothing.
  *
  * ── Why this stopped calling a provider ─────────────────────────────────────
- * It used to be three `await`s — sendSms, sendWhatsapp, sendEmail — inside the
+ * It used to be one `await` per gateway inside the
  * sweep. Four categories of twenty-five borrowers is a hundred notifications and
- * three hundred sequential gateway calls in a function with a five-minute
+ * up to three hundred sequential gateway calls in a function with a five-minute
  * ceiling. Killed partway, the notifications it had not reached did not fail:
  * they ceased to have been intended, and `message_log` records attempts, so it
  * had nothing to say about them either. The sweep writes them down now and
  * returns; the drain sends them, on its own clock, every thirty seconds (0477).
  *
  * ── Why it asks which channels the school has ──────────────────────────────
- * The old code called all three for every contact and each one skipped itself
+ * The old code called every gateway for every contact and each one skipped itself
  * when the school had not configured it, so the OUTCOME was already "only the
  * configured channels". Filtering on the same fact here is not a new decision —
  * it is the same one, made before writing a row instead of after — and it is
@@ -209,10 +209,6 @@ async function alreadyLogged(
  * nothing, is therefore not logged, and is swept again next hour, exactly as it
  * was. Were the rows queued anyway, the log would mark the reminder done and
  * the drain would skip it, and the borrower would never hear about the book.
- *
- * Picking ONE of several configured channels per recipient is a different
- * decision again — that is OI-14 and it belongs in `routePhoneChannels`, not
- * disguised as a conversion.
  *
  * A channel with no recipient is not queued either: `recipient` is `not null`
  * and a blank one would be a row the drain can only fail.
@@ -230,12 +226,6 @@ function messagesFor(
   const common = { schoolId, purpose, entityType, entityId } as const;
   const messages: OutboxMessage[] = [];
 
-  if (contact.phone && channels.sms) {
-    messages.push({ ...common, channel: 'sms', recipient: contact.phone, body });
-  }
-  if (contact.phone && channels.whatsapp) {
-    messages.push({ ...common, channel: 'whatsapp', recipient: contact.phone, body });
-  }
   if (contact.email && channels.email) {
     messages.push({
       ...common,
@@ -304,7 +294,7 @@ async function processCategory<T extends CategoryTarget>(
       subject,
       body,
     );
-    // No reachable channel: no phone, no address, or a school with nothing
+    // No reachable channel: no address, or a school with nothing
     // switched on. Nothing to queue, and nothing to log either — the borrower
     // may have a contact, or the school a gateway, by the next sweep.
     if (built.length === 0) continue;

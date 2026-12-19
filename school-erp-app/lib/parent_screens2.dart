@@ -1545,7 +1545,11 @@ class _DateBox extends StatelessWidget {
 
 // ═════════════════════════ Messages (delivery log) ═════════════════════════
 
-/// A channel the school can reach a family on.
+/// A channel a message reached a family on.
+///
+/// The school sends by the app and by email. [sms] and [whatsapp] stay only so
+/// that post sent before both were withdrawn (2026-12-18) can still say how
+/// it came; nothing new arrives on either.
 enum MsgChannel { app, sms, email, whatsapp }
 
 /// What became of one message, in the four states a family can act on.
@@ -2260,13 +2264,13 @@ String _purposeTitle(String key) {
 const _msgLog = <PortalMessage>[
   PortalMessage(
     id: 'demo-1',
-    channel: MsgChannel.sms,
-    state: MsgState.accepted,
+    channel: MsgChannel.app,
+    state: MsgState.received,
     title: 'Fee reminder',
     body:
-        'Dear Parent, the Term 2 instalment of ₹12,500 for Aarav Sharma is due '
-        'on 15 November. Pay online from the app, or at the counter between 9:30 '
-        'and 2:30 on any working day. — Greenwood High School',
+        'The Term 2 instalment of ₹12,500 for Aarav Sharma is due on 15 '
+        'November. Pay online from the app, or at the counter between 9:30 and '
+        '2:30 on any working day.',
     daysAgo: 0,
     dateLabel: 'Fri 23 Oct',
     timeLabel: '9:02 am',
@@ -2274,20 +2278,6 @@ const _msgLog = <PortalMessage>[
     child: 'Aarav Sharma',
     route: '/fees',
     routeLabel: 'Open fees',
-  ),
-  PortalMessage(
-    id: 'demo-2',
-    channel: MsgChannel.whatsapp,
-    state: MsgState.notSent,
-    title: 'Fee reminder',
-    body:
-        'The same reminder was queued for WhatsApp and never left the school.',
-    daysAgo: 0,
-    dateLabel: 'Fri 23 Oct',
-    timeLabel: '9:02 am',
-    purpose: 'Fee reminder',
-    child: 'Aarav Sharma',
-    reason: 'The school has not connected WhatsApp yet.',
   ),
   PortalMessage(
     id: 'demo-3',
@@ -2355,22 +2345,6 @@ const _msgLog = <PortalMessage>[
     routeLabel: 'Open the calendar',
   ),
   PortalMessage(
-    id: 'demo-7',
-    channel: MsgChannel.sms,
-    state: MsgState.accepted,
-    title: 'Absence alert',
-    body:
-        'Aarav Sharma was marked absent for the full day on 14 October. If this '
-        'is an error, please tell the class teacher. — Greenwood High School',
-    daysAgo: 9,
-    dateLabel: 'Tue 14 Oct',
-    timeLabel: '10:12 am',
-    purpose: 'Attendance alert',
-    child: 'Aarav Sharma',
-    route: '/attendance',
-    routeLabel: 'Open attendance',
-  ),
-  PortalMessage(
     id: 'demo-8',
     channel: MsgChannel.app,
     state: MsgState.received,
@@ -2385,23 +2359,6 @@ const _msgLog = <PortalMessage>[
     child: 'Aarav Sharma',
     route: '/transport',
     routeLabel: 'Open transport',
-  ),
-  PortalMessage(
-    id: 'demo-9',
-    channel: MsgChannel.sms,
-    state: MsgState.failed,
-    title: 'Fee receipt RC-0481',
-    body:
-        'Receipt RC-0481 for ₹9,000 against the Term 1 instalment has been '
-        'issued. The receipt may be downloaded from the Fees page.',
-    daysAgo: 30,
-    dateLabel: 'Tue 23 Sep',
-    timeLabel: '1:15 pm',
-    purpose: 'Fee receipt',
-    child: 'Aarav Sharma',
-    reason: 'The number on file was unreachable at the time of sending.',
-    route: '/fees',
-    routeLabel: 'Open fees',
   ),
 ];
 
@@ -2466,7 +2423,7 @@ class _MessagesPaneState extends State<MessagesPane> {
   /// A second narrowing rather than another channel chip, because it answers a
   /// different question: the channel strip asks HOW the school reached you and
   /// this asks WHAT ABOUT. A parent looking for "that fee message" wants the
-  /// second one and does not know or care whether it arrived by SMS.
+  /// second one and does not know or care whether it arrived by email.
   ///
   /// Null rather than the string 'all': a school is free to tag something
   /// "All", and a sentinel living in the same namespace as the data is how
@@ -2634,15 +2591,15 @@ class _MessagesPaneState extends State<MessagesPane> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.zero,
-            itemCount: 5,
+            // SMS and WhatsApp were withdrawn on 2026-12-18. Post that came by
+            // either before then is still under "Everything".
+            itemCount: 3,
             separatorBuilder: (_, _) => const SizedBox(width: 7),
             itemBuilder: (_, i) {
               final (key, label) = switch (i) {
                 0 => ('all', 'Everything'),
                 1 => ('app', 'Notification'),
-                2 => ('sms', 'SMS'),
-                3 => ('email', 'Email'),
-                _ => ('whatsapp', 'WhatsApp'),
+                _ => ('email', 'Email'),
               };
               return _chip(
                 c,
@@ -8631,14 +8588,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           'one off stops the banner, the tray and the bell, and '
                           '— except on the rows marked "This phone only" — asks '
                           'the school to stop sending that kind of message by '
-                          'text, email and WhatsApp too. The pages themselves '
-                          'always keep their records.'
+                          'email too. The pages themselves always keep their '
+                          'records.'
                     : 'Silenced: ${silenced.join(', ')}. These stop showing as '
                           'a banner, in the tray and on the bell, and the school '
-                          'is asked to stop sending them by text, email and '
-                          'WhatsApp — except on the rows marked "This phone '
-                          'only", where the message still arrives. The pages '
-                          'themselves still have everything.',
+                          'is asked to stop sending them by email — except on '
+                          'the rows marked "This phone only", where the message '
+                          'still arrives. The pages themselves still have '
+                          'everything.',
                 style: TextStyle(fontSize: 11.5, height: 1.5, color: c.faint),
               ),
             ),
@@ -8942,8 +8899,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     // message kept arriving — so a parent who came here to stop the fee texts
     // had not stopped them. The setter persists the switch to the device AND,
     // where the bucket names a module the alert catalogue knows, upserts the
-    // four declinable channels on this person's own `notification_preferences`
-    // rows (0525), which the sender honours.
+    // declinable channels (push and email) on this person's own
+    // `notification_preferences` rows (0525), which the sender honours.
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => _app.setAlertPref(key, !on),

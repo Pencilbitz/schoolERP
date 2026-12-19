@@ -31,7 +31,6 @@ export interface PlanRow {
   maxStudents: number | null;
   maxStaff: number | null;
   storageQuotaMb: number;
-  smsQuota: number;
   emailQuota: number;
 
   /** Page keys this plan unlocks, or `["*"]` for everything. */

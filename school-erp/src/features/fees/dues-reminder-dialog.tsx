@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  Bell,
-  Loader2,
-  Mail,
-  MessageCircle,
-  MessageSquare,
-  MessagesSquare,
-  Send,
-} from '@/components/icons';
+import { Bell, Loader2, Mail, MessagesSquare, Send } from '@/components/icons';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -40,7 +32,6 @@ import {
   duesEmailBody,
   duesEmailSubject,
   duesNotification,
-  duesSms,
 } from '@/features/fees/sms-template';
 import { useTransition } from '@/hooks/use-transition';
 import { formatCurrency } from '@/lib/format';
@@ -50,14 +41,12 @@ import { cn } from '@/lib/utils';
 /**
  * Which channels this clerk can actually use.
  *
- * The first three are integrations the school configured; `chat` is a
- * permission this person holds. Different questions, one shape, because the
- * dialog asks them the same way — can I offer this box — and answering them
- * separately is how a channel ends up ticked and unsendable.
+ * `email` is an integration the school configured; `chat` is a permission this
+ * person holds. Different questions, one shape, because the dialog asks them
+ * the same way — can I offer this box — and answering them separately is how a
+ * channel ends up ticked and unsendable.
  */
 export type LiveChannels = {
-  sms: boolean;
-  whatsapp: boolean;
   email: boolean;
   chat: boolean;
 };
@@ -70,8 +59,6 @@ export interface ReminderTarget {
 }
 
 const CHANNEL_ICONS = {
-  sms: MessageSquare,
-  whatsapp: MessageCircle,
   email: Mail,
   notification: Bell,
   chat: MessagesSquare,
@@ -79,19 +66,17 @@ const CHANNEL_ICONS = {
 
 /**
  * What each channel travels on, which is what decides whether it can reach a
- * given family. Three addresses, five channels — WhatsApp rides the mobile
- * number the SMS does, and chat rides the portal login the bell does.
+ * given family. Two addresses, three channels — chat rides the portal login
+ * the bell does.
  */
-const CHANNEL_ADDRESS: Record<DuesChannel, 'phone' | 'email' | 'portal'> = {
-  sms: 'phone',
-  whatsapp: 'phone',
+const CHANNEL_ADDRESS: Record<DuesChannel, 'email' | 'portal'> = {
   email: 'email',
   notification: 'portal',
   chat: 'portal',
 };
 
 /** One channel's wording, as the family will meet it. `heading` is the email's
- *  subject line and the bell's title; SMS and chat arrive without one. */
+ *  subject line and the bell's title; chat arrives without one. */
 type ChannelPreview = {
   channel: DuesChannel;
   heading: string | null;
@@ -118,7 +103,7 @@ const CHANNEL_GROUPS: {
   {
     key: 'out',
     label: 'Sent out — charged per message',
-    channels: ['sms', 'whatsapp', 'email'],
+    channels: ['email'],
   },
   {
     key: 'in',
@@ -129,8 +114,6 @@ const CHANNEL_GROUPS: {
 
 /** Where a clerk goes to fix an unavailable channel. Not the same screen. */
 const CHANNEL_REMEDY: Record<DuesChannel, string> = {
-  sms: 'Not switched on for this school — ask your platform administrator.',
-  whatsapp: 'Not switched on for this school — ask your platform administrator.',
   email: 'Not switched on for this school — ask your platform administrator.',
   notification: '',
   chat: 'Your role does not have chat. An administrator grants it under Settings → Roles.',
@@ -142,14 +125,14 @@ const CHANNEL_REMEDY: Record<DuesChannel, string> = {
  * ── Why this is a dialog and not four toolbar toggles ──────────────────────
  * Because it spends the school's money. A row of switches above a table is the
  * right shape for a filter, where a wrong answer costs a second look; this
- * sends a hundred and twenty SMS over the school's sender ID to parents who
+ * sends a hundred and twenty emails over the school's name to parents who
  * cannot un-receive them. A deliberate stop, with the count and the money in
  * front of the clerk and the exact words that will be sent underneath, is worth
  * the extra click every time.
  *
  * ── Why unconfigured channels are shown rather than hidden ─────────────────
- * A school that has never set up WhatsApp is not a school that does not want
- * WhatsApp — it is usually a school that does not know the product has it. A
+ * A school that has never set up email is not a school that does not want
+ * email — it is usually a school that does not know the product has it. A
  * greyed row saying "not set up" is a sentence somebody can act on; an absent
  * row is a feature they will pay somebody else for.
  *
@@ -182,7 +165,7 @@ export function DuesReminderDialog({
     // Opened with whatever the school can actually send on, plus the bell. A
     // pre-ticked channel that is not configured produces a screenful of
     // "skipped" and a clerk who believes the parents were told.
-    (['sms', 'email', 'notification'] as DuesChannel[]).filter(
+    (['email', 'notification'] as DuesChannel[]).filter(
       (channel) => channel === 'notification' || live[channel as keyof LiveChannels],
     ),
   );
@@ -207,7 +190,7 @@ export function DuesReminderDialog({
    * will iterate — so a dialog that says "4 of 6" and a toast that says "2
    * skipped" are describing the same fact rather than disagreeing.
    */
-  const familiesWith = (kind: 'phone' | 'email' | 'portal', within: DuesAudience[]) =>
+  const familiesWith = (kind: 'email' | 'portal', within: DuesAudience[]) =>
     rows.filter((row) => {
       const family = reach[row.studentId];
       return family ? within.some((audience) => family[audience]?.[kind]) : false;
@@ -215,46 +198,31 @@ export function DuesReminderDialog({
 
   /** The same question for one recipient, across every selected family. */
   const audienceReach = (audience: DuesAudience) => ({
-    phone: familiesWith('phone', [audience]),
     email: familiesWith('email', [audience]),
     portal: familiesWith('portal', [audience]),
   });
 
   // `reach` covers the chaseable rows of the class the page loaded. A dialog
   // opened on a row it somehow does not cover should say nothing rather than
-  // claim zero — "0 of 6 have a mobile" is a much louder statement than
+  // claim zero — "0 of 6 have an email" is a much louder statement than
   // silence, and it would be this component's mistake rather than the office's.
   const counted = rows.every((row) => reach[row.studentId]);
 
   /**
    * The words themselves, on the first family in the list.
    *
-   * Per CHANNEL, not one SMS preview for all of them. The old dialog showed the
-   * SMS wording whatever was ticked, which on this deployment meant a clerk
-   * read an SMS they could not send and then sent an email they had never seen
-   * — the two say different things, because only one of them is capped at a
-   * DLT-registered 160 characters.
+   * Per CHANNEL, not one preview for all of them: the email, the bell and the
+   * chat message say different things, and a clerk should read the words each
+   * one will actually carry.
    */
   const asOn = new Date().toISOString().slice(0, 10);
   const first = rows[0];
 
   const previews: ChannelPreview[] = first
     ? channels.flatMap((channel): ChannelPreview[] => {
-        if (channel === 'sms') {
-          return [
-            {
-              channel,
-              heading: null,
-              body: duesSms(first.outstanding, first.name, asOn),
-            },
-          ];
-        }
-
-        if (channel === 'whatsapp' || channel === 'email') {
-          // Both carry the full statement — `deliverDuesReminder` sends
-          // WhatsApp the email's plain text — so previewing them from the same
-          // composer is not a shortcut, it is the guarantee that what is shown
-          // is what goes.
+        if (channel === 'email') {
+          // The same composer `deliverDuesReminder` sends with, so what is
+          // shown is what goes.
           const { plain } = duesEmailBody(
             schoolName,
             first.name,
@@ -266,7 +234,7 @@ export function DuesReminderDialog({
           return [
             {
               channel,
-              heading: channel === 'email' ? duesEmailSubject(first.name) : null,
+              heading: duesEmailSubject(first.name),
               body: plain,
             },
           ];
@@ -357,7 +325,7 @@ export function DuesReminderDialog({
                 // about: ticking it cannot send a single message, and the fix
                 // is on the student record rather than in this dialog.
                 const unreachable =
-                  held !== null && held.phone === 0 && held.email === 0 && held.portal === 0;
+                  held !== null && held.email === 0 && held.portal === 0;
 
                 return (
                   <div
@@ -405,17 +373,15 @@ export function DuesReminderDialog({
                               ? 'Nothing on file'
                               : /* Singular families read as a list of what is
                                  held; a class reads as counts, because "1 of 1
-                                 has a mobile" is a sentence nobody needs. */
+                                 has an email" is a sentence nobody needs. */
                                 rows.length === 1
                                 ? [
-                                    held.phone ? 'mobile' : null,
                                     held.email ? 'email' : null,
                                     held.portal ? 'portal login' : null,
                                   ]
                                     .filter(Boolean)
                                     .join(' · ')
                                 : [
-                                    `${held.phone} mobile`,
                                     `${held.email} email`,
                                     `${held.portal} login`,
                                   ].join(' · ')}
@@ -431,8 +397,8 @@ export function DuesReminderDialog({
               })}
             </div>
             <p className="text-xs text-muted-foreground">
-              One message per address, not per person — a guardian whose mobile is also the father’s
-              is texted once.
+              One message per address, not per person — a guardian whose email is also the father’s
+              is emailed once.
             </p>
           </fieldset>
 
@@ -443,18 +409,14 @@ export function DuesReminderDialog({
 
             {/* Two groups, one column each.
 
-                A two-column grid put five boxes in it and left a sixth cell
-                empty, which read as a channel that had failed to load. Worse,
-                it interleaved the ones that cost money with the ones that do
-                not — so SMS and WhatsApp, the two nothing is configured for,
-                took the top of the list and the only channel that can actually
-                send sat third. Ruled into what leaves the school and what stays
+                A grid interleaved the ones that cost money with the ones that
+                do not. Ruled into what leaves the school and what stays
                 inside it, the list answers the two questions a clerk has in the
                 order they have them: what will this cost, and who will get it.
 
                 One column also puts the reach count on the same line as the
                 name, so the right-hand edge can be read straight down — the
-                fastest way to see that four channels of five will do nothing. */}
+                fastest way to see which channels will do nothing. */}
             {CHANNEL_GROUPS.map((group) => (
               <div key={group.key} className="space-y-1.5">
                 <p className="text-xs font-medium text-muted-foreground">{group.label}</p>
@@ -467,8 +429,8 @@ export function DuesReminderDialog({
                     // How many of the selected families this channel can
                     // actually land on, given the recipients ticked above.
                     // Recomputed as those tick, which is the point: unticking
-                    // Mother in a school that only has mothers' numbers should
-                    // visibly empty the SMS.
+                    // Mother in a school that only has mothers' addresses should
+                    // visibly empty the email.
                     const willReach =
                       counted && audiences.length > 0
                         ? familiesWith(CHANNEL_ADDRESS[channel], audiences)
@@ -518,10 +480,10 @@ export function DuesReminderDialog({
                                        reason than the paid ones, and the fix is
                                        a different person's job — an office that
                                        has never handed out portal logins is not
-                                       an office missing phone numbers. */
+                                       an office missing email addresses. */
                                     CHANNEL_ADDRESS[channel] === 'portal'
                                     ? 'No portal login'
-                                    : `No ${CHANNEL_ADDRESS[channel] === 'phone' ? 'mobile' : 'email'} on file`
+                                    : 'No email on file'
                                   : `${willReach} of ${rows.length}`}
                               </span>
                             )}

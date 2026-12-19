@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { titleCase } from '@/lib/format';
 import { describeGuardians } from './recipients';
 import type { AudienceCatalogue } from './compose-wizard';
-import type { SegmentKind } from './schema';
+import { OFFERED_CHANNELS, type SegmentKind } from './schema';
 
 /**
  * What the recipient picker may narrow each group by.
@@ -26,7 +26,6 @@ export async function loadAudienceCatalogue(): Promise<{
     body: string;
     channel: string;
     audience: string;
-    dlt_template_id: string | null;
   }[];
 }> {
   const supabase = await createClient();
@@ -53,9 +52,11 @@ export async function loadAudienceCatalogue(): Promise<{
   ] = await Promise.all([
     // The saved notices, so the composer can start from one instead of a
     // retyped body — which is where a wrong date reaches four hundred families.
+    // Only those on a channel still offered: SMS and WhatsApp were withdrawn.
     supabase
       .from('communication_templates')
-      .select('id, name, title, body, channel, audience, dlt_template_id')
+      .select('id, name, title, body, channel, audience')
+      .in('channel', [...OFFERED_CHANNELS])
       .eq('is_active', true)
       .order('sort_order')
       .order('name'),

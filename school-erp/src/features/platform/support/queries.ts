@@ -36,8 +36,6 @@ export async function listTickets(): Promise<Ticket[]> {
       isInternal: m.is_internal,
       fromSchool: m.from_school,
       authorName: m.author_name ?? (m.author_id ? (nameById.get(m.author_id) ?? null) : null),
-      whatsappStatus: (m.whatsapp_status ?? null) as 'sent' | 'failed' | 'skipped' | null,
-      whatsappError: m.whatsapp_error ?? null,
       page: (() => {
         const context = (m.context ?? null) as { path?: string; screen?: string; title?: string } | null;
         return context?.screen ?? context?.path ?? null;

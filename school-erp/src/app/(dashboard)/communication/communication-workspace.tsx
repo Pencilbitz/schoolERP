@@ -36,6 +36,8 @@ import {
 } from '@/features/communication/actions';
 import {
   communicationSchema,
+  COMMUNICATION_CHANNEL_LABELS,
+  isOfferedChannel,
   type CommunicationInput,
 } from '@/features/communication/schema';
 import { Mailbox } from '@/features/communication/mailbox';
@@ -52,7 +54,6 @@ import type {
 const CHANNEL_OPTIONS: { label: string; value: CommunicationChannel }[] = [
   { label: 'Push notification', value: 'push' },
   { label: 'Notice board', value: 'notice' },
-  { label: 'SMS', value: 'sms' },
   { label: 'Email', value: 'email' },
 ];
 
@@ -92,7 +93,6 @@ export function CommunicationWorkspace({
     body: string;
     channel: string;
     audience: string;
-    dlt_template_id: string | null;
   }[];
   alerts: MessageLogRow[];
   /** How many automatic messages the year holds — `alerts` may be the newest of them. */
@@ -201,7 +201,7 @@ export function CommunicationWorkspace({
           tiles: the page is called Compose & Send and its one verb was the
           sixth thing on it. */}
       <PageHeader
-        title="SMS & Notices"
+        title="Communication"
         description="Notices and campaigns to students, parents and staff."
         actions={
           canEdit ? (
@@ -392,17 +392,8 @@ function MessageDialog({
     values: {
       title: record?.title ?? '',
       body: record?.body ?? '',
-      /**
-       * The quick composer sends ONE channel through `deliverCampaign`, which
-       * carries SMS, email and notice only — WhatsApp arrived in 0144 and is
-       * routed by the segment cascade instead. A WhatsApp campaign therefore
-       * has no representation in this form; opening one here falls back to
-       * push rather than offering a channel this dialog cannot actually send.
-       * It is unreachable in practice — WhatsApp campaigns are always composed
-       * in the wizard, which owns its own editor — but the narrowing is
-       * explicit rather than cast away.
-       */
-      channel: record && record.channel !== 'whatsapp' ? record.channel : 'push',
+      // An old draft on a channel no longer offered opens on push.
+      channel: record && isOfferedChannel(record.channel) ? record.channel : 'push',
       audience: record?.audience ?? 'all',
       class_id: record?.class_id ?? '',
       section_id: record?.section_id ?? '',
@@ -480,8 +471,7 @@ function MessageDialog({
                     (entry) =>
                       entry ? (
                         <Badge key={entry} variant="secondary">
-                          {CHANNEL_OPTIONS.find((option) => option.value === entry)?.label ??
-                            entry}
+                          {COMMUNICATION_CHANNEL_LABELS[entry] ?? entry}
                         </Badge>
                       ) : null,
                   )}
@@ -511,7 +501,7 @@ function MessageDialog({
                 where a wrong date gets sent to four hundred families. Picking
                 one fills the boxes and leaves them editable: the body that is
                 SENT is the one on screen, so an edited template is an edited
-                message and not a silent mismatch with its DLT registration. */}
+                message. */}
             {templates.length > 0 && (
               <div className="rounded-lg border border-border p-3">
                 <p className="text-sm font-medium">Start from a template</p>
@@ -529,7 +519,9 @@ function MessageDialog({
                         // audience onto it would leave the row disagreeing
                         // with itself about where the message is going.
                         if (composed) return;
-                        form.setValue('channel', template.channel as CommunicationInput['channel']);
+                        if (isOfferedChannel(template.channel)) {
+                          form.setValue('channel', template.channel);
+                        }
                         form.setValue(
                           'audience',
                           template.audience as CommunicationInput['audience'],

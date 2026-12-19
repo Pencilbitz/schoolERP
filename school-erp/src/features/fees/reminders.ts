@@ -9,27 +9,24 @@ import { postDuesChat } from '@/features/fees/dues-chat';
 import type { DuesContact } from '@/features/fees/dues-recipients';
 import {
   DUES_PURPOSE,
-  DUES_TEMPLATE_KEY,
   duesChat,
   duesEmailBody,
   duesEmailSubject,
   duesNotification,
-  duesSms,
 } from '@/features/fees/sms-template';
 import { notifyUsers } from '@/features/notifications/actions';
-import { sendEmail, sendSms, sendWhatsapp, type SendOutcome } from '@/lib/messaging/send';
+import { sendEmail, type SendOutcome } from '@/lib/messaging/send';
 
 /**
  * One family, told what they owe, on every channel the school picked.
  *
- * Thin on purpose: composing lives in `sms-template.ts` (which the settings
- * screen also reads, so the published DLT text and the sent text cannot drift),
- * dispatch lives in `lib/messaging`, recipients come from `dues-recipients.ts`,
- * chat posting lives in `dues-chat.ts`, and this is the seam that knows a fee
- * reminder is made of all five.
+ * Thin on purpose: composing lives in `sms-template.ts`, dispatch lives in
+ * `lib/messaging`, recipients come from `dues-recipients.ts`, chat posting
+ * lives in `dues-chat.ts`, and this is the seam that knows a fee reminder is
+ * made of all three.
  *
  * ── Why nothing is required ────────────────────────────────────────────────
- * A school with SMS only, a family with no email, a gateway having a bad
+ * A school with no email gateway, a family with no email, a gateway having a bad
  * afternoon — each produces an outcome the caller reports rather than an error
  * that stops the run, and `message_log` keeps the record either way. Ten
  * families reminded and two unreachable is the ordinary result of chasing fees,
@@ -38,10 +35,10 @@ import { sendEmail, sendSms, sendWhatsapp, type SendOutcome } from '@/lib/messag
  * ── Why addresses are deduplicated and recipients are not ──────────────────
  * A school ticks Father, Mother and Guardian because it wants the family
  * reached, not because it has checked whether those are three different
- * numbers — and in most records the guardian's mobile IS the father's. Sending
- * on the address rather than on the recipient means ticking all three costs one
- * SMS when the school holds one number and three when it holds three, which is
- * what the clerk meant both times.
+ * addresses — and in most records the guardian's email IS the father's. Sending
+ * on the address rather than on the recipient means ticking all three sends one
+ * email when the school holds one address and three when it holds three, which
+ * is what the clerk meant both times.
  */
 
 export interface DuesReminderContext {
@@ -69,21 +66,10 @@ export interface DuesOutcome {
   detail: string;
 }
 
-/**
- * `lib/messaging` and this module speak overlapping, unequal vocabularies.
- *
- * It gained `push` when push gained a provider; this module's five are
- * sms/email/whatsapp plus its own `notification` and `chat`, which no gateway
- * sends. A fee reminder never asks `lib/messaging` for a push — `remindDues`
- * calls sendSms/sendEmail/sendWhatsapp and nothing else — so the case is
- * unreachable rather than unhandled, and it is mapped to `notification` (the
- * in-app rung, which is what a push IS to this module) rather than cast away.
- * A cast would have compiled and then written an unknown channel into a report
- * that counts by channel.
- */
-function fromSend(outcome: SendOutcome): DuesOutcome {
-  const channel: DuesChannel = outcome.channel === 'push' ? 'notification' : outcome.channel;
-  return { channel, status: outcome.status, detail: outcome.detail };
+/** An email outcome in this module's vocabulary. Email is the only gateway a
+ *  fee reminder uses; `notification` and `chat` stay inside this product. */
+function fromEmail(outcome: SendOutcome): DuesOutcome {
+  return { channel: 'email', status: outcome.status, detail: outcome.detail };
 }
 
 function uniq(values: (string | null)[]): string[] {
@@ -118,11 +104,9 @@ export async function deliverDuesReminder(
     entityId: target.studentId,
   };
 
-  const phones = uniq(target.contacts.map((contact) => contact.phone));
   const emails = uniqEmails(target.contacts.map((contact) => contact.email));
   const profileIds = uniq(target.contacts.map((contact) => contact.profileId));
 
-  const smsBody = duesSms(target.outstanding, target.studentName, context.asOn);
   const { plain, html } = duesEmailBody(
     context.schoolName,
     target.studentName,
@@ -134,34 +118,14 @@ export async function deliverDuesReminder(
 
   const work: Promise<DuesOutcome[]>[] = [];
 
-  if (channels.includes('sms')) {
-    work.push(
-      // An empty list still calls once, with no number. That is deliberate:
-      // `sendSms(null)` writes the skipped row and returns "No mobile number on
-      // file", which is the fact the office needs. Silence would read as sent.
-      Promise.all(
-        (phones.length ? phones : [null]).map((phone) =>
-          sendSms(log, phone, smsBody, { key: DUES_TEMPLATE_KEY }).then(fromSend),
-        ),
-      ),
-    );
-  }
-
-  if (channels.includes('whatsapp')) {
-    work.push(
-      Promise.all(
-        (phones.length ? phones : [null]).map((phone) =>
-          sendWhatsapp(log, phone, plain).then(fromSend),
-        ),
-      ),
-    );
-  }
-
   if (channels.includes('email')) {
     work.push(
+      // An empty list still calls once, with no address. That is deliberate:
+      // `sendEmail(null)` writes the skipped row and says why, which is the
+      // fact the office needs. Silence would read as sent.
       Promise.all(
         (emails.length ? emails : [null]).map((email) =>
-          sendEmail(log, email, duesEmailSubject(target.studentName), html, plain).then(fromSend),
+          sendEmail(log, email, duesEmailSubject(target.studentName), html, plain).then(fromEmail),
         ),
       ),
     );
@@ -190,7 +154,7 @@ export async function deliverDuesReminder(
  * Reported as ONE outcome regardless of how many rows were written, because
  * "the portal was told" is one fact about this family. Counting it per parent
  * would make the toast say 14 sent for seven families and misrepresent what the
- * SMS column means beside it.
+ * email column means beside it.
  */
 async function notifyPortal(
   target: DuesReminderTarget,
@@ -247,7 +211,7 @@ async function notifyPortal(
  *
  * Reported as ONE outcome for the same reason the bell is: "the family was
  * messaged" is one fact, and counting it per parent would make the toast say
- * fourteen for seven families and misrepresent the SMS column beside it. The
+ * fourteen for seven families and misrepresent the email column beside it. The
  * per-thread count survives in the detail sentence.
  *
  * Not written to `message_log`. That table records what left the school through
@@ -285,9 +249,10 @@ async function chatFamily(
  * The tally a clerk reads after pressing Send.
  *
  * Split by channel because the channels fail for different reasons and the
- * fixes are different people's jobs: "40 SMS skipped" is a gateway nobody
- * switched on, "40 emails skipped" is an office that never collected email
- * addresses, and one number covering both tells you neither.
+ * fixes are different people's jobs: "40 emails skipped" is a gateway nobody
+ * switched on or addresses nobody collected, "40 notifications skipped" is an
+ * office that never handed out portal logins, and one number covering both
+ * tells you neither.
  */
 export function emptySummary(): ReminderSummary {
   return {

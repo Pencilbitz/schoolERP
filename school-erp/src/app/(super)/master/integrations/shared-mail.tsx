@@ -53,14 +53,14 @@ import { formatDateTime, formatNumber, formatRelative } from '@/lib/format';
  *
  * ── What this screen replaces ──────────────────────────────────────────────
  * Nothing. There has never been one. `platform_integrations` has accepted a
- * mail row since 0309 and the tabs beside this one were built for SMS and
- * WhatsApp only, so the only home a school's mail credentials ever had was a
+ * mail row since 0309 and nothing on the console wrote one, so the only home
+ * a school's mail credentials ever had was a
  * row of its own — which meant one Gmail app password copied into every tenant,
  * a 500-a-day ceiling shared across all of them, and no place in this product
  * where either fact was visible.
  *
  * ── The three things it has to show ────────────────────────────────────────
- * 1. The credentials, like the tabs beside it.
+ * 1. The credentials.
  * 2. The QUOTA. This is the new one, and it is the reason the screen exists:
  *    Gmail's cap could not be queried, so the failure it caused arrived as
  *    silence. SES publishes what it will let through today and how much of it
@@ -165,7 +165,7 @@ function MailAccountCard({
 
   function onDelete() {
     startTransition(async () => {
-      if (toastResult(await deleteSharedIntegration('smtp'), 'Shared mail account removed.')) {
+      if (toastResult(await deleteSharedIntegration(), 'Shared mail account removed.')) {
         router.refresh();
       }
     });

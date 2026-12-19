@@ -135,13 +135,16 @@ export async function sendBroadcast(
 
   const { data: broadcast } = await admin
     .from('platform_broadcasts')
-    .select('status')
+    .select('status, channel')
     .eq('id', parsed.data.id)
     .maybeSingle();
 
   if (!broadcast) return fail('That broadcast no longer exists.');
   if (broadcast.status === 'sent' || broadcast.status === 'sending') {
     return fail('This broadcast has already been sent.');
+  }
+  if (broadcast.channel !== 'email' && broadcast.channel !== 'in_app') {
+    return fail('SMS is no longer offered. Edit the draft and choose Email or In-app notice.');
   }
 
   const { data: count, error } = await admin.rpc('resolve_broadcast_audience', {
@@ -154,9 +157,7 @@ export async function sendBroadcast(
   /*
     The audience is re-counted at send and checked against what the operator
     was shown. A school provisioned in the minute between opening the dialog
-    and confirming would otherwise be included silently — which is harmless for
-    a newsletter and not harmless at all for an SMS blast somebody approved a
-    cost for.
+    and confirming would otherwise be included silently.
   */
   const resolved = Number(count ?? 0);
   if (resolved !== parsed.data.confirmCount) {

@@ -36,6 +36,7 @@ export interface Broadcast {
   id: string;
   subject: string;
   body: string;
+  /** `sms` only on a broadcast written before SMS was withdrawn. */
   channel: 'email' | 'sms' | 'in_app';
   audience: BroadcastAudience;
   audiencePlan: string | null;
@@ -51,15 +52,4 @@ export interface Broadcast {
 /** A sent broadcast is frozen — the record must match what landed. */
 export function isFrozen(b: Broadcast): boolean {
   return b.status === 'sending' || b.status === 'sent';
-}
-
-/**
- * What a send would cost, roughly.
- *
- * Shown as the audience is picked, because the spec asks for it and because
- * "16,000 SMS" is a number somebody should see BEFORE pressing send rather
- * than on the next invoice. Email and in-app are free to us; SMS is not.
- */
-export function estimateCost(channel: string, recipients: number, smsRate = 0.2): number {
-  return channel === 'sms' ? Math.round(recipients * smsRate * 100) / 100 : 0;
 }

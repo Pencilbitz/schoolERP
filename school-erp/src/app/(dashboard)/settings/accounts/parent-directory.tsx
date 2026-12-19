@@ -8,7 +8,6 @@ import {
   KeyRound,
   Loader2,
   Mail,
-  MessageSquare,
   Pencil,
   Plus,
   RefreshCw,
@@ -71,6 +70,7 @@ import {
   type SyncSummary,
 } from '@/features/parents/actions';
 import type { CredentialSheetRow } from '@/features/accounts/credentials-sheet';
+import { otpEmailAddress } from '@/features/accounts/schema';
 import {
   GUARDIAN_RELATIONS,
   guardianSchema,
@@ -128,8 +128,8 @@ export interface ParentRow {
  * A generated password exists in readable form for exactly one moment: the
  * response to the batch that created it. The auth server holds a hash and
  * nothing in this system can read it back. So the results table below is both
- * the receipt AND the fallback delivery channel — a school with no SMS gateway
- * configured still gets a list it can print, download and hand out at the gate,
+ * the receipt AND the fallback delivery channel — a family with no email address
+ * still gets a slip the school can print, download and hand out at the gate,
  * which is why the batch runs rather than refusing when sending is switched off.
  *
  * It is also why the panel says, in as many words, that it will not be there
@@ -214,7 +214,6 @@ function ParentDesk({
         guardianIds,
         confirmLinkIds: guardianIds,
         passwordMode: 'generated',
-        sendSms: false,
         sendEmail: false,
       });
 
@@ -640,7 +639,7 @@ function ParentDesk({
               ? `${stats.withLogin - stats.sent} login(s) never sent out`
               : 'Every login has been sent out'
           }
-          icon={MessageSquare}
+          icon={Mail}
           tone={stats.withLogin > 0 && stats.sent < stats.withLogin ? 'warning' : 'info'}
           index={3}
         />
@@ -692,13 +691,13 @@ function ParentDesk({
               {/*
                 The bulk door: everyone who has no login, whatever is filtered on
                 screen. It selects rather than fires, so the same confirmation
-                dialog — password mode, SMS, email — governs it as governs a
+                dialog — password mode, email, app — governs it as governs a
                 hand-picked batch. One way in, one set of choices.
               */}
               {/*
                 The bulk reset door, beside the bulk create one. Same device:
                 it SELECTS rather than fires, so the same dialog — password
-                mode, SMS, email — governs "every parent in the school" as
+                mode, email, app — governs "every parent in the school" as
                 governs a hand-picked five. One way in, one set of choices, and
                 no button anywhere that resets four hundred passwords without
                 showing you what it is about to do first.
@@ -931,7 +930,6 @@ function ParentDesk({
                 guardianIds: chunk,
                 passwordMode: values.passwordMode,
                 password: values.password,
-                sendSms: values.sendSms,
                 sendEmail: values.sendEmail,
                 sendPush: values.sendPush,
                 forceChange: values.forceChange,
@@ -1334,17 +1332,13 @@ function CredentialDialog({
   onRun: (values: {
     passwordMode: PasswordMode;
     password: string;
-    sendSms: boolean;
     sendEmail: boolean;
     sendPush: boolean;
     forceChange: boolean;
     usernameSource: UsernameSource;
   }) => Promise<boolean>;
 }) {
-  /*
-   * OTP is the default (2026-12-02): it is the only delivery whose SMS has an
-   * approved template, and nobody at the school ever handles a password.
-   */
+  // OTP is the default (2026-12-02): nobody at the school ever handles a password.
   const [passwordMode, setPasswordMode] = useState<PasswordMode>('otp');
   const [password, setPassword] = useState('');
   const otp = passwordMode === 'otp';
@@ -1355,7 +1349,6 @@ function CredentialDialog({
    * thousand messages carrying credentials, sent by a single press from a
    * screen whose subject is creating accounts rather than announcing them.
    */
-  const [sendSms, setSendSms] = useState(false);
   const [sendEmail, setSendEmail] = useState(false);
   const [sendPush, setSendPush] = useState(false);
   const [forceChange, setForceChange] = useState(false);
@@ -1416,23 +1409,25 @@ function CredentialDialog({
    * Who in this batch is actually reachable, said before the button is pressed.
    *
    * The delivery status per row answers it afterwards, which is too late to
-   * change the choice. "Emailing 400 parents, 12 of whom have an address" is a
-   * sentence that stops somebody switching SMS off.
+   * change the choice. "Emailing an OTP to 400 parents, 12 of whom have an
+   * address" is a sentence that sends somebody to a different password mode.
    */
   const reachable = useMemo(() => {
     const withEmail = parents.filter((row) => Boolean(row.email)).length;
+    // Who an OTP can reach: it goes by email only.
+    const withOtpEmail = parents.filter((row) => otpEmailAddress(row.email)).length;
     const withPhone = parents.filter((row) => slugify(row.phone).length > 0).length;
     const byRelation = { father: 0, mother: 0, guardian: 0 } as Record<string, number>;
     for (const row of parents) byRelation[row.relation] = (byRelation[row.relation] ?? 0) + 1;
-    return { withEmail, withPhone, byRelation };
+    return { withEmail, withOtpEmail, withPhone, byRelation };
   }, [parents]);
+  const noOtpEmail = count - reachable.withOtpEmail;
 
   function run() {
     startTransition(async () => {
       const done = await onRun({
         passwordMode,
         password,
-        sendSms,
         sendEmail,
         sendPush,
         forceChange,
@@ -1477,7 +1472,7 @@ function CredentialDialog({
             {mode === 'activate'
               ? 'A father and a mother get one account each. Choose what they type in the username box — it is fixed when the account is created and cannot be changed afterwards.'
               : otp
-                ? 'Each parent gets a new OTP by SMS and email, and chooses a new password with it on the Activate page. Their current password keeps working until they do. Usernames are untouched.'
+                ? 'Each parent with an email address on file is emailed a new OTP, and chooses a new password with it on the Activate page. Their current password keeps working until they do. Usernames are untouched.'
                 : 'This issues a NEW password and sends it. Any password these families already have stops working the moment you press the button. The new one stays visible on this page until each family changes it. Usernames are untouched.'}
           </DialogDescription>
         </DialogHeader>
@@ -1601,12 +1596,13 @@ function CredentialDialog({
               <div className="flex items-start gap-2">
                 <RadioGroupItem value="otp" id="pw-otp" className="mt-0.5" />
                 <label htmlFor="pw-otp" className="min-w-0 flex-1 cursor-pointer text-sm">
-                  Send an OTP — they set their own password
+                  Email an OTP — they set their own password
                   <span className="block text-xs text-muted-foreground">
-                    Recommended. Each parent gets a 6-digit OTP by SMS and email, opens the
-                    Activate page (“New account? Activate with OTP” on the sign-in screen),
-                    enters their username, mobile or email and the OTP, and chooses a password.
-                    Nobody else ever sees it.
+                    Recommended for parents with an email address. Each parent is emailed a
+                    6-digit OTP and a link to the Activate page, where they enter their username,
+                    mobile or email and the OTP, and choose a password. Nobody else ever sees it.
+                    Parents with no email address cannot get one — give them a random password
+                    instead.
                   </span>
                 </label>
               </div>
@@ -1650,37 +1646,23 @@ function CredentialDialog({
             </div>
           )}
 
-          {/*
-            Two switches, not one. The gateways are configured separately and
-            fail separately — a school whose DLT registration lapsed still gets
-            every credential into an inbox, and one combined "notify" toggle
-            would hide exactly that.
-          */}
           {otp ? (
             <div className="rounded-lg border bg-surface p-3 text-xs text-muted-foreground">
               <p className="font-medium text-foreground">Where the OTP goes</p>
               <p className="mt-1">
-                By SMS to {reachable.withPhone} mobile number(s) and by email to{' '}
-                {reachable.withEmail} address(es) — the same OTP on both, valid for 60 minutes.
-                The OTP is required to set a password.
+                By email to {reachable.withOtpEmail} address(es), valid for 60 minutes. The OTP
+                is required to set a password.
               </p>
+              {noOtpEmail > 0 && (
+                <p className="mt-1 text-warning-foreground">
+                  {noOtpEmail} parent{noOtpEmail === 1 ? ' has' : 's have'} no email address on
+                  file and will be refused. Choose “One random password each” for them.
+                </p>
+              )}
             </div>
           ) : (
           <div className="space-y-2">
             <Label>Send login details</Label>
-
-            <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-              <label htmlFor="send-sms" className="flex min-w-0 items-start gap-2.5 text-sm">
-                <MessageSquare className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span className="min-w-0">
-                  By SMS
-                  <span className="block text-xs text-muted-foreground">
-                    To {reachable.withPhone} number(s). Needs SMS switched on for this school.
-                  </span>
-                </span>
-              </label>
-              <Switch id="send-sms" checked={sendSms} onCheckedChange={setSendSms} />
-            </div>
 
             <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
               <label htmlFor="send-email" className="flex min-w-0 items-start gap-2.5 text-sm">
@@ -1704,10 +1686,10 @@ function CredentialDialog({
               onSendPush={setSendPush}
             />
 
-            {!sendSms && !sendEmail && (
+            {!sendEmail && (
               <p className="text-xs text-warning-foreground">
-                No SMS or email. The logins are still created, and the passwords are listed below
-                and kept on this page for you to hand out.
+                No email. The logins are still created, and the passwords are listed below and
+                kept on this page for you to hand out.
               </p>
             )}
           </div>
@@ -1781,7 +1763,6 @@ function sheetRows(
           : row.linked
             ? 'Their existing password'
             : (row.error ?? '')),
-      sms: status(row.smsStatus, row.smsDetail),
       email_status: status(row.emailStatus, row.emailDetail),
     };
 
@@ -1861,7 +1842,6 @@ function ResultsPanel({
   const [downloading, setDownloading] = useState(false);
 
   const succeeded = rows.filter((row) => row.ok).length;
-  const smsSent = rows.filter((row) => row.smsStatus === 'sent').length;
   const emailSent = rows.filter((row) => row.emailStatus === 'sent').length;
 
   function download() {
@@ -1904,7 +1884,7 @@ function ResultsPanel({
           <div className="min-w-0">
             <p className="font-medium">{title}</p>
             <p className="text-xs text-muted-foreground">
-              {succeeded} of {rows.length} succeeded · {smsSent} texted · {emailSent} emailed.
+              {succeeded} of {rows.length} succeeded · {emailSent} emailed.
               The passwords also stay in the Password column (the eye) until each family changes
               theirs.
             </p>
@@ -1937,7 +1917,6 @@ function ResultsPanel({
                 <th className="px-3 py-2 text-left font-medium">Children</th>
                 <th className="px-3 py-2 text-left font-medium">Username</th>
                 <th className="px-3 py-2 text-left font-medium">Password</th>
-                <th className="px-3 py-2 text-left font-medium">SMS</th>
                 <th className="px-3 py-2 text-left font-medium">Email</th>
                 <th className="px-3 py-2 text-left font-medium">App</th>
               </tr>
@@ -2006,9 +1985,6 @@ function ResultsPanel({
                       ) : (
                         <span className="text-xs text-destructive">{row.error}</span>
                       )}
-                    </td>
-                    <td className="px-3 py-2 text-xs">
-                      <DeliveryCell status={row.smsStatus} detail={row.smsDetail} />
                     </td>
                     <td className="px-3 py-2 text-xs">
                       <DeliveryCell status={row.emailStatus} detail={row.emailDetail} />
@@ -2081,12 +2057,14 @@ function DirectoryExportButton({
         email: parent.email ?? '',
         username: parent.username ?? '',
         password: '',
-        sms: parent.credentials_sent_at ? `Sent ${formatDate(parent.credentials_sent_at)}` : 'Never sent',
-        email_status: parent.has_login
+        login_status: parent.has_login
           ? parent.login_enabled
             ? 'Login active'
             : 'Login disabled'
           : 'No login yet',
+        email_status: parent.credentials_sent_at
+          ? `Sent ${formatDate(parent.credentials_sent_at)}`
+          : 'Never sent',
       };
 
       if (parent.children.length === 0) {
@@ -2173,28 +2151,33 @@ function RowMenu({
     });
   }
 
+  /** OTPs go by email only, so an OTP is on offer only with an address on file. */
+  const canOtp = Boolean(otpEmailAddress(parent.email));
+
   /**
-   * One parent, one login, and an OTP by both channels.
+   * One parent, one login.
    *
    * The individual door for the case the bulk run is wrong for: a family who
    * turned up in October, or the one row a batch refused. No dialog, because
-   * every choice the dialog offers has an obvious answer for a single parent —
-   * an OTP, sent everywhere there is an address, with which they choose their
-   * own password on `/activate` (2026-12-02).
+   * every choice the dialog offers has an obvious answer for a single parent:
+   * an OTP by email, with which they choose their own password on `/activate`.
+   * With no email address there is nowhere to send one, so they get a random
+   * password instead — shown in the results above and under the eye — which
+   * they must change at their first sign-in.
    */
   function activateOne() {
     startTransition(async () => {
       const data = toastResult(
         await activateGuardianAccounts({
           guardianIds: [parent.id],
-          passwordMode: 'otp',
           // The mobile number, always, for the one-off door. The scheme is a
           // school-wide decision made in the batch dialog; offering it again on
           // a single row is how one parent ends up keyed differently from the
           // four hundred beside them.
           usernameSource: 'phone',
-          sendSms: true,
-          sendEmail: true,
+          ...(canOtp
+            ? { passwordMode: 'otp' as const, sendEmail: true }
+            : { passwordMode: 'generated' as const, sendEmail: false, forceChange: true }),
         }),
       );
       if (data) {
@@ -2211,7 +2194,6 @@ function RowMenu({
           guardianIds: [parent.id],
           passwordMode: 'otp',
           password: '',
-          sendSms: true,
           sendEmail: true,
         }),
       );
@@ -2272,7 +2254,11 @@ function RowMenu({
         {!parent.has_login && (
           <DropdownMenuItem onSelect={activateOne} disabled={!parent.is_active}>
             <KeyRound className="size-4" aria-hidden />
-            {parent.is_active ? 'Create login & send OTP' : 'Inactive — cannot create a login'}
+            {!parent.is_active
+              ? 'Inactive — cannot create a login'
+              : canOtp
+                ? 'Create login & email OTP'
+                : 'Create login with a random password'}
           </DropdownMenuItem>
         )}
 
@@ -2282,9 +2268,16 @@ function RowMenu({
               <KeyRound className="size-4" aria-hidden />
               Set password…
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={resendOne}>
+            <DropdownMenuItem onSelect={resendOne} disabled={!canOtp}>
               <RotateCcw className="size-4" aria-hidden />
-              Send OTP to set a new password
+              {canOtp ? (
+                'Send OTP to set a new password'
+              ) : (
+                <span className="min-w-0">
+                  Send OTP to set a new password
+                  <span className="block text-xs">No email on file — use Set password…</span>
+                </span>
+              )}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={toggleLogin}>
               <KeyRound className="size-4" aria-hidden />

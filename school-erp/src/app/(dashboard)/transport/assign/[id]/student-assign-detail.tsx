@@ -667,7 +667,7 @@ export function StudentAssignDetail({
                           <td className="px-5 py-3.5 text-muted-foreground">
                             {inst.headName.replace(/^Transport Fee \((.*)\)$/, '$1')}
                           </td>
-                          <td className="px-5 py-3.5 font-mono text-muted-foreground">
+                          <td className="px-5 py-3.5 font-mono whitespace-nowrap text-muted-foreground">
                             {inst.dueOn || '—'}
                           </td>
                           <td className="px-5 py-3.5 text-right tabular-nums text-foreground">
@@ -736,7 +736,7 @@ export function StudentAssignDetail({
                 <th className="px-5 py-3.5">Route</th>
                 <th className="px-5 py-3.5 w-32">From</th>
                 <th className="px-5 py-3.5 w-32">To</th>
-                <th className="px-5 py-3.5">Reason / Notes</th>
+                <th className="min-w-56 px-5 py-3.5">Reason / Notes</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
@@ -761,10 +761,10 @@ export function StudentAssignDetail({
                   <td className="px-5 py-3.5 text-foreground">
                     {activeAssignment.stop?.route?.name || '—'}
                   </td>
-                  <td className="px-5 py-3.5 font-mono text-muted-foreground">
+                  <td className="px-5 py-3.5 font-mono whitespace-nowrap text-muted-foreground">
                     {activeAssignment.starts_on}
                   </td>
-                  <td className="px-5 py-3.5 font-mono text-muted-foreground">—</td>
+                  <td className="px-5 py-3.5 font-mono whitespace-nowrap text-muted-foreground">—</td>
                   <td className="px-5 py-3.5 text-muted-foreground">
                     {activeAssignment.change_reason || activeAssignment.notes || '—'}
                   </td>
@@ -784,8 +784,8 @@ export function StudentAssignDetail({
                   <td className="px-5 py-3.5 text-muted-foreground">
                     {row.stop?.route?.name || '—'}
                   </td>
-                  <td className="px-5 py-3.5 font-mono text-muted-foreground">{row.starts_on}</td>
-                  <td className="px-5 py-3.5 font-mono text-muted-foreground">
+                  <td className="px-5 py-3.5 font-mono whitespace-nowrap text-muted-foreground">{row.starts_on}</td>
+                  <td className="px-5 py-3.5 font-mono whitespace-nowrap text-muted-foreground">
                     {row.ends_on || '—'}
                   </td>
                   <td className="px-5 py-3.5 text-muted-foreground">
@@ -1414,7 +1414,7 @@ function FeePreviewPanel({
                     )}
                   >
                     <td className="px-3.5 py-2 font-semibold text-foreground">{line.name}</td>
-                    <td className="px-3.5 py-2 font-mono text-muted-foreground">
+                    <td className="px-3.5 py-2 font-mono whitespace-nowrap text-muted-foreground">
                       {line.dueOn || '—'}
                     </td>
                     <td className="px-3.5 py-2 text-right tabular-nums">

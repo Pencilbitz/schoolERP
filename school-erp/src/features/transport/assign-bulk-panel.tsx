@@ -331,8 +331,8 @@ export function AssignBulkPanel({
           className="flex flex-col"
         >
           <div className="flex-1 space-y-4 p-4 sm:p-5">
-            <div className="flex flex-wrap items-end gap-3">
-              <div className="w-40 space-y-1.5">
+            <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+              <div className="min-w-0 space-y-1.5 sm:w-40">
                 <Label htmlFor="bulk-scope-class" className="eyebrow">
                   Class
                 </Label>
@@ -343,7 +343,7 @@ export function AssignBulkPanel({
                     setScopeSection('');
                   }}
                 >
-                  <SelectTrigger id="bulk-scope-class" className="h-9 text-xs">
+                  <SelectTrigger id="bulk-scope-class" className="h-9 w-full text-xs">
                     {/* The label as children, not as a value prop — the trigger
                         renders blank otherwise, app-wide. */}
                     <SelectValue placeholder="All classes">
@@ -363,7 +363,7 @@ export function AssignBulkPanel({
                 </Select>
               </div>
 
-              <div className="w-36 space-y-1.5">
+              <div className="min-w-0 space-y-1.5 sm:w-36">
                 <Label htmlFor="bulk-scope-section" className="eyebrow">
                   Section
                 </Label>
@@ -374,7 +374,7 @@ export function AssignBulkPanel({
                     setScopeSection(value === 'all_sections' ? '' : value)
                   }
                 >
-                  <SelectTrigger id="bulk-scope-section" className="h-9 text-xs">
+                  <SelectTrigger id="bulk-scope-section" className="h-9 w-full text-xs">
                     <SelectValue placeholder="All sections">
                       {scopeSection || 'All sections'}
                     </SelectValue>

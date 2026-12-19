@@ -132,9 +132,7 @@ export function LogFilterBar({
           label: 'Channel',
           allLabel: 'All channels',
           options: [
-            { value: 'sms', label: 'SMS' },
             { value: 'email', label: 'Email' },
-            { value: 'whatsapp', label: 'WhatsApp' },
             { value: 'push', label: 'App notification' },
           ],
         },

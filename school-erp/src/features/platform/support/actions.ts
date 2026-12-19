@@ -5,7 +5,6 @@ import { revalidatePath } from 'next/cache';
 import { fail, failed, invalid, ok, type ActionResult } from '@/lib/actions/result';
 import { requireModule } from '@/lib/platform/auth';
 import { createAdminClient } from '@/lib/supabase/server';
-import { askForRating, sendSupportReply } from '@/lib/messaging/whatsapp-support';
 import {
   createTicketSchema,
   replySchema,
@@ -103,7 +102,7 @@ export async function replyToTicket(input: unknown): Promise<ActionResult<null>>
   }
 
   const admin = createAdminClient();
-  const { data: message, error } = await admin
+  const { error } = await admin
     .from('platform_support_messages')
     .insert({
       ticket_id: parsed.data.ticketId,
@@ -112,17 +111,11 @@ export async function replyToTicket(input: unknown): Promise<ActionResult<null>>
       from_school: false,
       author_id: operator.operatorId,
       author_name: operator.fullName,
-    })
-    .select('id')
-    .single();
+    });
 
   if (error) {
     return failed(error, { action: 'replyToTicket', table: 'platform_support_messages' });
   }
-
-  // A ticket that came in on WhatsApp gets the reply there (0666). An internal
-  // note never leaves; `sendSupportReply` checks that again itself.
-  if (!parsed.data.isInternal) await sendSupportReply(admin, message.id);
 
   revalidateSupport(parsed.data.ticketId);
   return ok(null);
@@ -158,8 +151,17 @@ export async function updateTicket(input: unknown): Promise<ActionResult<null>> 
 
   if (error) return failed(error, { action: 'updateTicket', table: 'platform_support_tickets' });
 
-  // Done: ask how it went, once (0702) — in the chat panel, or on WhatsApp.
-  if (v.status === 'resolved' || v.status === 'closed') await askForRating(admin, v.id);
+  // Done: ask how it went, once (0702). A web or app chat shows the question
+  // in its own panel once this is stamped.
+  if (v.status === 'resolved' || v.status === 'closed') {
+    await admin
+      .from('platform_support_tickets')
+      .update({ rating_asked_at: now })
+      .eq('id', v.id)
+      .in('source', ['web', 'app'])
+      .is('rating_asked_at', null)
+      .is('rated_at', null);
+  }
 
   revalidateSupport(v.id);
   return ok(null);

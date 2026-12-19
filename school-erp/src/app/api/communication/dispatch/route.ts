@@ -1,15 +1,10 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 
-import { closeIdleWhatsappChats } from '@/lib/messaging/whatsapp-routing';
-import { closeIdleDeskChats } from '@/lib/messaging/whatsapp-desk';
-import { schoolWhatsappVoice } from '@/lib/messaging/whatsapp-school-voice';
-
 import {
   audienceFor,
   deliverCampaign,
   deliverSegmented,
-  registrationFor,
 } from '@/features/communication/deliver';
 import {
   pushableProfiles,
@@ -18,12 +13,9 @@ import {
 import { channelReadiness, unsendableReason } from '@/lib/messaging/send';
 import { readAttachments } from '@/features/communication/attachments';
 import { pushNotice } from '@/features/communication/notice-push';
+import { isOfferedChannel } from '@/features/communication/schema';
 import { createAdminClient } from '@/lib/supabase/server';
 import { sweepResultNotifications } from '@/features/exams/publish-sweep';
-import {
-  pollSpringEdgeDelivery,
-  type DeliveryPollResult,
-} from '@/lib/messaging/springedge-poll';
 
 /**
  * The sweeper for scheduled campaigns — CM-2.
@@ -33,7 +25,7 @@ import {
  * This is the thing that reads it.
  *
  * ── Why a route and not pg_cron ───────────────────────────────────────────
- * Sending an SMS means calling Kaleyra, and Postgres cannot. The transports
+ * Sending an email means calling a mail provider, and Postgres cannot. The transports
  * live in the Node process (`lib/messaging`), so the sweep has to run there.
  * What calls this is a scheduler outside the app — Supabase's own cron, a
  * platform scheduler, or `curl` from anywhere — and the only thing that matters
@@ -145,25 +137,22 @@ const results: { id: string; channel: string; queued: number; failed: number; sk
    *
    * The loop below is deliberately sequential — each campaign is its own send,
    * and running them at once multiplies the gateway pressure the outbox exists
-   * to pace — but three of the reads inside it do not belong to the campaign at
+   * to pace — but two of the reads inside it do not belong to the campaign at
    * all:
    *
    *   the school's NAME          one row per school, and a sweep of 25
    *                              campaigns is very often one school's morning
-   *   the template REGISTRATION  one row per template, read twice on the
-   *                              segment path and once on the legacy one
-   *   `channelReadiness`         three reads per call, and it is asked only to
-   *                              compose the sentence explaining a zero
+   *   `channelReadiness`         several reads per call, and it is asked only
+   *                              to compose the sentence explaining a zero
    *
    * Names are fetched up front in one read — bounded by `MAX_PER_SWEEP`, so
-   * the `.in(…)` list is 25 ids at worst and needs no chunking. The other two
-   * are memoised on first use rather than prefetched, because most sweeps
-   * never reach either: a campaign with a template is the exception and a
-   * campaign that queued nothing is the failure case.
+   * the `.in(…)` list is 25 ids at worst and needs no chunking. Readiness is
+   * memoised on first use rather than prefetched, because most sweeps never
+   * reach it: a campaign that queued nothing is the failure case.
    *
    * Nothing here changes what is sent. Each helper returns what the call it
-   * replaces returned, for the same id, and a school or template that is
-   * missing still resolves to the same fallback it did before.
+   * replaces returned, for the same id, and a school that is missing still
+   * resolves to the same fallback it did before.
    */
   const schoolIds = [
     ...new Set((due ?? []).map((message) => message.school_id as string).filter(Boolean)),
@@ -173,18 +162,6 @@ const results: { id: string; channel: string; queued: number; failed: number; sk
     const { data: schools } = await admin.from('schools').select('id, name').in('id', schoolIds);
     for (const school of schools ?? []) schoolNames.set(school.id, school.name);
   }
-
-  const registrations = new Map<string, Awaited<ReturnType<typeof registrationFor>>>();
-  const registrationOf = async (templateId: string | null) => {
-    // `registrationFor(null)` answers without reading; keep that the no-key case
-    // rather than memoising an answer under a key that means "no template".
-    if (!templateId) return registrationFor(null, admin);
-    const held = registrations.get(templateId);
-    if (held) return held;
-    const fresh = await registrationFor(templateId, admin);
-    registrations.set(templateId, fresh);
-    return fresh;
-  };
 
   const readiness = new Map<string, Awaited<ReturnType<typeof channelReadiness>>>();
   const readinessOf = async (schoolId: string) => {
@@ -282,15 +259,31 @@ const results: { id: string; channel: string; queued: number; failed: number; sk
        * `send-notification` edge function and that authenticates its caller with
        * `auth.getUser(jwt)` — a sweep has no user, so it genuinely could not
        * invoke it. Everyone with the app was therefore pushed down the cascade
-       * onto email or SMS, and the school paid for it.
+       * onto email.
        *
        * Push is an outbox channel now: `deliverSegmented` queues it and the
        * drain sends it with the service role, no session anywhere. So nothing is
        * dropped, and a scheduled campaign reaches the app exactly as a
-       * hand-pressed one does — which also means smart mode stops spending SMS
-       * on families who had installed it.
+       * hand-pressed one does.
+       *
+       * SMS and WhatsApp are dropped: both were withdrawn on 2026-12-18, and a
+       * draft dated before then may still name them.
        */
-      const sendable = message.channels ?? [];
+      const ticked = message.channels ?? [];
+      const sendable = ticked.filter(isOfferedChannel);
+
+      if (ticked.length > 0 && sendable.length === 0) {
+        await admin
+          .from('communications')
+          .update({
+            status: 'failed',
+            error:
+              'SMS and WhatsApp are no longer offered. Edit the message, choose the app or email, and send it again.',
+          })
+          .eq('id', message.id);
+        results.push({ id: message.id, channel: ticked.join('+'), queued: 0, failed: 0, skipped: 0 });
+        continue;
+      }
 
       /**
        * ── A notice board is published, not delivered ───────────────────────
@@ -354,10 +347,6 @@ const results: { id: string; channel: string; queued: number; failed: number; sk
         continue;
       }
 
-      // Read once: the row's own channel decides which half is filled, so the
-      // SMS registration and the WhatsApp template name never cross over.
-      const registration = await registrationOf(message.template_id);
-
       const tally = await deliverSegmented({
         schoolId: message.school_id,
         actorId: null,
@@ -368,8 +357,6 @@ const results: { id: string; channel: string; queued: number; failed: number; sk
         body: message.body,
         recipients: people,
         pushable,
-        dltTemplateId: message.dlt_template_id ?? registration.sms,
-        whatsappTemplate: registration.whatsapp,
         // The same fallback the per-campaign read had: a school with no row,
         // and a row with no name, both come out as "your school".
         schoolName: schoolNames.get(message.school_id) ?? 'your school',
@@ -389,10 +376,10 @@ const results: { id: string; channel: string; queued: number; failed: number; sk
         The branch above settles a notice-ONLY campaign, and reaches the right
         conclusion for exactly the reason it gives: publishing a board IS the
         send, so `tally.queued === 0` is not a failure. But a campaign carrying
-        'notice' AND 'sms' falls through to here, where the only question asked
-        was whether the gateway leg queued anything — so a school whose SMS
-        channel is off, or which has no sender identity yet, had the whole row
-        marked `failed`. Every board reader requires `status = 'sent'`, so the
+        'notice' AND 'email' falls through to here, where the only question
+        asked was whether the gateway leg queued anything — so a school whose
+        email channel is off, or which has no sender identity yet, had the whole
+        row marked `failed`. Every board reader requires `status = 'sent'`, so the
         notice copy it was also carrying vanished: the half that genuinely
         succeeded was discarded because the half that could not run did not.
 
@@ -470,22 +457,18 @@ const results: { id: string; channel: string; queued: number; failed: number; sk
       continue;
     }
 
-    /**
-     * WhatsApp has no legacy form.
-     *
-     * It arrived in 0144, after the segment model, so every WhatsApp campaign
-     * carries segments and was handled above. A row reaching here naming it was
-     * written by hand — `deliverCampaign` has no WhatsApp branch and would send
-     * nothing while reporting success, so it is refused with a reason instead.
-     */
-    if (message.channel === 'whatsapp') {
+    // SMS and WhatsApp were withdrawn on 2026-12-18. A draft dated before then
+    // is refused with a reason rather than sent nowhere and called a success.
+    if (!isOfferedChannel(message.channel)) {
       await admin
         .from('communications')
         .update({
-          error: 'A WhatsApp campaign must be composed in the message wizard.',
+          status: 'failed',
+          error:
+            'SMS and WhatsApp are no longer offered. Edit the message, choose the app or email, and send it again.',
         })
         .eq('id', message.id);
-      results.push({ id: message.id, channel: 'whatsapp', queued: 0, failed: 0, skipped: 0 });
+      results.push({ id: message.id, channel: message.channel, queued: 0, failed: 0, skipped: 0 });
       continue;
     }
 
@@ -510,7 +493,6 @@ const results: { id: string; channel: string; queued: number; failed: number; sk
       title: message.title,
       body: message.body,
       recipients,
-      dltTemplateId: (await registrationOf(message.template_id)).sms,
     });
 
     await admin
@@ -569,54 +551,9 @@ const results: { id: string; channel: string; queued: number; failed: number; sk
     ];
   }
 
-  /**
-   * ── What became of the SMS already sent ─────────────────────────────────
-   * Spring Edge never calls back with its delivery reports, so this sweep asks
-   * it (`springedge-poll.ts`): an OTP that failed at the operator is marked
-   * failed within a couple of minutes instead of reading `sent` for ever.
-   * Last and isolated, for the same reason as the exam sweep above.
-   */
-  let smsDelivery: DeliveryPollResult | { error: string };
-  try {
-    smsDelivery = await pollSpringEdgeDelivery(admin);
-  } catch (error) {
-    smsDelivery = { error: error instanceof Error ? error.message : String(error) };
-  }
-
-  /*
-    The same for WhatsApp sent through Spring Edge. Its webhook settles most
-    rows first; this catches any whose webhook never came.
-  */
-  let whatsappDelivery: DeliveryPollResult | { error: string };
-  try {
-    whatsappDelivery = await pollSpringEdgeDelivery(admin, { channel: 'whatsapp' });
-  } catch (error) {
-    whatsappDelivery = { error: error instanceof Error ? error.message : String(error) };
-  }
-
-  /*
-    A parent who stopped answering the "which school?" questions is told the
-    chat is closed (whatsapp-routing.ts), so a half-finished exchange does not
-    hang on for a day.
-  */
-  let whatsappChats: { closed: number; error?: string };
-  try {
-    whatsappChats = await closeIdleWhatsappChats(admin);
-    const desk = await closeIdleDeskChats(admin, new Date(), (schoolId, to) => schoolWhatsappVoice(schoolId, to));
-    whatsappChats = {
-      closed: whatsappChats.closed + desk.closed,
-      ...(whatsappChats.error || desk.error ? { error: whatsappChats.error ?? desk.error } : {}),
-    };
-  } catch (error) {
-    whatsappChats = { closed: 0, error: error instanceof Error ? error.message : String(error) };
-  }
-
   return NextResponse.json({
     swept: results.length + examResults.length,
     results,
     examResults,
-    smsDelivery,
-    whatsappDelivery,
-    whatsappChats,
   });
 }

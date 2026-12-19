@@ -12,11 +12,16 @@ import { activateUrl, loginUrl } from '@/lib/auth/activate-url';
 import { sendSetPasswordCode } from '@/lib/auth/auth-challenge';
 import { storeIssuedPasswords } from '@/lib/auth/issued-password';
 import { sendLoginNotice } from '@/features/accounts/login-notice';
-import { setAccountPasswordSchema, setLoginsEnabledSchema } from '@/features/accounts/schema';
+import {
+  NO_OTP_EMAIL,
+  otpEmailAddress,
+  setAccountPasswordSchema,
+  setLoginsEnabledSchema,
+} from '@/features/accounts/schema';
 import { resolveCustomFields } from '@/features/custom-fields/apply';
 import { enforceRequiredFields } from '@/features/custom-fields/enforce';
 import { slugify } from '@/lib/format';
-import { sendEmail, sendSms } from '@/lib/messaging/send';
+import { sendEmail } from '@/lib/messaging/send';
 import {
   activateAccountsSchema,
   resetStaffCredentialsSchema,
@@ -27,16 +32,12 @@ import {
 } from '@/features/staff/schema';
 import {
   STAFF_LOGIN_PURPOSE,
-  STAFF_LOGIN_TEMPLATE_KEY,
   STAFF_RESET_PURPOSE,
-  STAFF_RESET_TEMPLATE_KEY,
   staffLoginEmailBody,
   staffLoginEmailSubject,
-  staffLoginSms,
   staffResetEmailBody,
   staffResetEmailSubject,
-  staffResetSms,
-} from '@/features/staff/sms-template';
+} from '@/features/staff/login-email';
 import type { StaffDocument, TablesUpdate } from '@/types/database';
 
 const PATHS = ['/staff', '/settings/accounts', '/dashboard'];
@@ -46,7 +47,7 @@ function refresh() {
 }
 
 /**
- * A password a person can read off an SMS and type on a keypad.
+ * A password a person can read off an email or a printed slip and type on a keypad.
  *
  * The same shape and the same reasoning as the parent one: no `0`/`O`, no
  * `1`/`l`/`I`, four letters then four digits, so it survives being read aloud
@@ -105,15 +106,15 @@ function resolveStaffUsername(
 }
 
 /**
- * Send one staff member their credentials, by every channel asked for.
+ * Send one staff member their credentials, by every channel asked for: email,
+ * and the app notification.
  *
- * Nothing throws. A gateway that is down must not undo the account that was
+ * Nothing throws. A mail server that is down must not undo the account that was
  * just created — the administrator sees the delivery status per row and per
  * channel and can re-send, and every attempt is in `message_log` either way.
  *
- * `kind` is not cosmetic: the login and the reset are two DLT registrations,
- * and sending one under the other's id is accepted by the gateway, dropped by
- * the carrier and logged as `sent`.
+ * `kind` picks the wording and the `message_log.purpose`: a reset must not read
+ * like an invitation.
  */
 async function deliverStaffCredentials(
   school: {
@@ -128,29 +129,20 @@ async function deliverStaffCredentials(
     id: string;
     profileId: string;
     name: string;
-    phone: string | null;
     email: string | null;
     role: string | null;
   },
   username: string,
   password: string,
-  channels: { sms: boolean; email: boolean; push?: boolean },
+  channels: { email: boolean; push?: boolean },
   kind: 'login' | 'reset',
   /** Named in the app notification, so they are not surprised at sign-in. */
   mustChange = false,
 ): Promise<{
-  sms: { status: 'sent' | 'failed' | 'skipped'; detail: string };
   email: { status: 'sent' | 'failed' | 'skipped'; detail: string };
   push?: { status: 'sent' | 'failed' | 'skipped'; detail: string };
 }> {
   const reset = kind === 'reset';
-  const smsFields = {
-    name: staff.name,
-    schoolCode: school.schoolCode,
-    username,
-    password,
-    link: school.link,
-  };
 
   const target = {
     schoolId: school.schoolId,
@@ -159,17 +151,6 @@ async function deliverStaffCredentials(
     entityType: 'staff',
     entityId: staff.id,
   };
-
-  const sms = channels.sms
-    ? await sendSms(
-        target,
-        staff.phone,
-        reset ? staffResetSms(smsFields) : staffLoginSms(smsFields),
-        // A login credential, so the platform's DLT unless this school
-        // registered its own — see `SmsRegistration` and 0492.
-        { authKey: reset ? STAFF_RESET_TEMPLATE_KEY : STAFF_LOGIN_TEMPLATE_KEY },
-      )
-    : { status: 'skipped' as const, detail: 'Not sent — SMS was switched off for this run.' };
 
   let email: { status: 'sent' | 'failed' | 'skipped'; detail: string } = {
     status: 'skipped',
@@ -207,17 +188,14 @@ async function deliverStaffCredentials(
         profileId: staff.profileId,
         kind,
         username,
-        carriedBy: [
-          ...(sms.status === 'sent' ? ['SMS'] : []),
-          ...(email.status === 'sent' ? ['email'] : []),
-        ],
+        carriedBy: email.status === 'sent' ? ['email'] : [],
         mustChange,
         entityType: 'staff',
         entityId: staff.id,
       })
     : undefined;
 
-  return { sms: { status: sms.status, detail: sms.detail }, email, push };
+  return { email, push };
 }
 
 function escapeHtml(value: string): string {
@@ -502,7 +480,7 @@ export interface ActivationResult {
    *
    * Since 0639 it is also kept sealed in `issued_passwords` and can be revealed
    * again on the accounts screen until the person changes it. The results table
-   * is still the fallback delivery channel for a school with no gateway.
+   * is still the fallback delivery channel for a school with no mail sender.
    */
   password?: string;
   /** The app notification (bell + push), when it was asked for. */
@@ -511,16 +489,11 @@ export interface ActivationResult {
   /** They will be asked to choose their own password at the next sign-in. */
   mustChange?: boolean;
   /**
-   * Set when they were sent an OTP to choose their own password (`otp` mode).
+   * Set when they were emailed an OTP to choose their own password (`otp` mode).
    * There is no `password` on such a row: nobody but them will ever know it.
    */
   otp?: boolean;
-  smsStatus?: 'sent' | 'failed' | 'skipped';
-  smsDetail?: string;
-  /**
-   * Email is reported separately, and it is not a duplicate of the SMS line.
-   * The two gateways are configured separately and fail separately.
-   */
+  /** The email carrying the password or the OTP. */
   emailStatus?: 'sent' | 'failed' | 'skipped';
   emailDetail?: string;
   error?: string;
@@ -670,11 +643,17 @@ export async function activateStaffAccounts(
           ok: true,
           linked: true,
           email: candidate.email ?? undefined,
-          smsStatus: 'skipped',
-          smsDetail: 'They sign in with the password they already use.',
           emailStatus: 'skipped',
           emailDetail: 'They sign in with the password they already use.',
         });
+        continue;
+      }
+
+      // The OTP goes by email only. Without an address it would reach nobody,
+      // and the login below would have a password nobody knows — so refuse
+      // before anything is created.
+      if (parsed.data.passwordMode === 'otp' && !otpEmailAddress(staff.email)) {
+        results.push({ staffId: staff.id, name, ok: false, error: NO_OTP_EMAIL });
         continue;
       }
 
@@ -732,10 +711,7 @@ export async function activateStaffAccounts(
           userId: created.user.id,
           schoolId: session.schoolId,
           schoolName: session.school?.name ?? 'School',
-          portal: 'staff',
-          phone: staff.phone,
           email: staff.email,
-          channels: { sms: true, email: true },
           activateUrl: await activateUrl(),
         });
 
@@ -758,10 +734,8 @@ export async function activateStaffAccounts(
           otp: true,
           username,
           email,
-          smsStatus: sent.sms.status,
-          smsDetail: sent.sms.detail,
-          emailStatus: sent.email.status,
-          emailDetail: sent.email.detail,
+          emailStatus: sent.status,
+          emailDetail: sent.detail,
         });
         continue;
       }
@@ -789,13 +763,12 @@ export async function activateStaffAccounts(
           id: staff.id,
           profileId: created.user.id,
           name,
-          phone: staff.phone,
           email: staff.email,
           role: staff.designation,
         },
         username,
         password,
-        { sms: parsed.data.sendSms, email: parsed.data.sendEmail, push: parsed.data.sendPush },
+        { email: parsed.data.sendEmail, push: parsed.data.sendPush },
         'login',
         parsed.data.forceChange,
       );
@@ -808,8 +781,6 @@ export async function activateStaffAccounts(
         email,
         password,
         mustChange: parsed.data.forceChange,
-        smsStatus: delivery.sms.status,
-        smsDetail: delivery.sms.detail,
         emailStatus: delivery.email.status,
         emailDetail: delivery.email.detail,
         pushStatus: delivery.push?.status,
@@ -859,7 +830,7 @@ export async function resetStaffCredentials(
     // single password is changed.
     const { data: staffRows, error } = await supabase
       .from('staff')
-      .select('id, first_name, last_name, phone, email, designation, username, profile_id, login_enabled')
+      .select('id, first_name, last_name, email, designation, username, profile_id, login_enabled')
       .in('id', parsed.data.staffIds);
 
     if (error) return failed(error, { action: 'resetStaffCredentials' });
@@ -876,16 +847,19 @@ export async function resetStaffCredentials(
       }
 
       if (parsed.data.passwordMode === 'otp') {
+        // The OTP goes by email only; without an address there is nothing to send.
+        if (!otpEmailAddress(staff.email)) {
+          results.push({ staffId: staff.id, name, ok: false, error: NO_OTP_EMAIL });
+          continue;
+        }
+
         // The password is NOT changed. The one they have keeps working until
         // they choose a new one with this OTP.
         const sent = await sendSetPasswordCode({
           userId: staff.profile_id,
           schoolId: session.schoolId,
           schoolName: session.school?.name ?? 'School',
-          portal: 'staff',
-          phone: staff.phone,
           email: staff.email,
-          channels: { sms: true, email: true },
           activateUrl: await activateUrl(),
         });
 
@@ -895,10 +869,8 @@ export async function resetStaffCredentials(
           ok: true,
           otp: true,
           username: staff.username,
-          smsStatus: sent.sms.status,
-          smsDetail: sent.sms.detail,
-          emailStatus: sent.email.status,
-          emailDetail: sent.email.detail,
+          emailStatus: sent.status,
+          emailDetail: sent.detail,
         });
         continue;
       }
@@ -938,13 +910,12 @@ export async function resetStaffCredentials(
           id: staff.id,
           profileId: staff.profile_id,
           name,
-          phone: staff.phone,
           email: staff.email,
           role: staff.designation,
         },
         staff.username,
         password,
-        { sms: parsed.data.sendSms, email: parsed.data.sendEmail, push: parsed.data.sendPush },
+        { email: parsed.data.sendEmail, push: parsed.data.sendPush },
         'reset',
         parsed.data.forceChange,
       );
@@ -956,8 +927,6 @@ export async function resetStaffCredentials(
         username: staff.username,
         password,
         mustChange: parsed.data.forceChange,
-        smsStatus: delivery.sms.status,
-        smsDetail: delivery.sms.detail,
         emailStatus: delivery.email.status,
         emailDetail: delivery.email.detail,
         pushStatus: delivery.push?.status,
@@ -1082,7 +1051,7 @@ export async function setStaffPassword(
     const supabase = await createClient();
     const { data: staff, error } = await supabase
       .from('staff')
-      .select('id, first_name, last_name, phone, email, designation, username, profile_id')
+      .select('id, first_name, last_name, email, designation, username, profile_id')
       .eq('id', parsed.data.id)
       .maybeSingle();
 
@@ -1134,13 +1103,12 @@ export async function setStaffPassword(
         id: staff.id,
         profileId: staff.profile_id,
         name,
-        phone: staff.phone,
         email: staff.email,
         role: staff.designation,
       },
       username,
       password,
-      { sms: parsed.data.sendSms, email: parsed.data.sendEmail, push: parsed.data.sendPush },
+      { email: parsed.data.sendEmail, push: parsed.data.sendPush },
       'reset',
       parsed.data.forceChange,
     );
@@ -1154,8 +1122,6 @@ export async function setStaffPassword(
       username,
       password,
       mustChange: parsed.data.forceChange,
-      smsStatus: delivery.sms.status,
-      smsDetail: delivery.sms.detail,
       emailStatus: delivery.email.status,
       emailDetail: delivery.email.detail,
       pushStatus: delivery.push?.status,

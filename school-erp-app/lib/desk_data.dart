@@ -352,7 +352,7 @@ DeskTicket _mapTicket(Map<String, dynamic> m) {
  *     exactly as notify.ts predicts. That half needs a definer of its own and
  *     is recorded as such; it is deliberately not guessed at here.
  *
- * And the school's CONFIGURABLE alert — the armed SMS/WhatsApp/e-mail rule
+ * And the school's CONFIGURABLE alert — the armed push/e-mail rule
  * behind `notifyAlert` — is not attempted HERE, and must not be. Its decision
  * (is this rule on, who did this school aim it at, in what words, on which
  * channels) lives in `features/communication/alert-dispatch.ts` and ends in
@@ -1269,7 +1269,7 @@ class Desk {
       /*
        * The armed alert, on the ENDING only.
        *
-       * `notifyTicketStatus`'s own rule, and it is about the SMS bill as much
+       * `notifyTicketStatus`'s own rule, and it is about a family's inbox as much
        * as about taste: a family does not need a message for "Acknowledged"
        * and then another for "In Progress". `isTerminal` is the test rather
        * than the word "closed", because a school may rename its finished

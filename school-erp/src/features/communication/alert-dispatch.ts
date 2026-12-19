@@ -3,7 +3,6 @@ import 'server-only';
 import { after } from 'next/server';
 
 import {
-  isDialable,
   isMailable,
   resolveSegments,
   type Recipient,
@@ -20,12 +19,7 @@ import {
 import { defaultAlertRule } from '@/features/communication/alert-defaults';
 import { enqueue, type OutboxMessage } from '@/features/communication/outbox';
 import { alertPriority } from '@/features/communication/priority';
-import {
-  knownUnreachable,
-  loadRoutingPolicy,
-  routePhoneChannels,
-  type RoutingPolicy,
-} from '@/features/communication/routing';
+import { isOfferedChannel } from '@/features/communication/schema';
 import { getSession } from '@/lib/auth/session';
 import { selectAll, selectAllIn } from '@/lib/supabase/select-all';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
@@ -54,7 +48,7 @@ import { renderEmailHtml, renderPlainText } from '@/features/communication/marku
  * then writes one row per message into `message_outbox`.
  *
  * ── Why it queues rather than sends (0430) ────────────────────────────────
- * It used to send. It resolved four hundred parents and called the SMS gateway
+ * It used to send. It resolved four hundred parents and called the gateway
  * four hundred times, from inside a server action's `after()`. If that
  * invocation was torn down at parent 180 — a deploy, a timeout, an OOM, the
  * platform reclaiming a function that had already answered its request — the
@@ -101,13 +95,12 @@ import { renderEmailHtml, renderPlainText } from '@/features/communication/marku
  *   the SCHOOL's name   the same school
  *   its ROLL            who the rule is narrowed to, where it narrows
  *   its OPT-OUTS        the module's `notification_preferences`
- *   its ROUTING         `message_routing_settings`, one row per school
  *
  * Every one of them was being fetched again for each child. The first three
  * were the original finding — a school with twenty-four birthdays asked
  * seventy-two questions it already had the answers to, once per school per day
- * across five hundred of them (SCALE-PLAN.md SESSION I) — and the roll, the
- * opt-outs and the routing policy are the same argument one rung down: a
+ * across five hundred of them (SCALE-PLAN.md SESSION I) — and the roll and the
+ * opt-outs are the same argument one rung down: a
  * four-hundred-child absence run asked for them four hundred times.
  *
  * What is deliberately NOT here is the AUDIENCE. `studentIds` is what makes one
@@ -128,7 +121,8 @@ import { renderEmailHtml, renderPlainText } from '@/features/communication/marku
 /** The rule row, as every read of it below actually uses it. */
 interface AlertRuleRow {
   is_enabled: boolean;
-  channels: AlertChannel[];
+  /** As saved: a rule saved before 2026-12-18 may still list 'sms' or 'whatsapp'. */
+  channels: string[];
   audience: string;
   class_ids: string[] | null;
   section_ids: string[] | null;
@@ -151,19 +145,8 @@ export interface AlertSweepCache {
    * `null` means the rule has no narrowing, so every named child qualifies.
    */
   narrowed: Map<string, Set<string> | null>;
-  templates: Map<string, Map<string, { title: string; body: string; dlt_template_id: string | null }>>;
+  templates: Map<string, Map<string, { title: string; body: string }>>;
   schoolNames: Map<string, string>;
-  /**
-   * The school's channel-routing policy, by school.
-   *
-   * Five booleans that decide whether a ticked SMS and a ticked WhatsApp are
-   * two messages or one with a fallback. It is a property of the SCHOOL, so
-   * every firing under every rule of that school got the same answer, and
-   * `loadRoutingPolicy`'s own header already said it should be read once per
-   * firing rather than once per recipient — one sweep is the next rung of the
-   * same argument.
-   */
-  routing: Map<string, RoutingPolicy>;
   /**
    * What the school's people have declined for this event's module, by
    * school:event — the same key as `rules` and `templates`.
@@ -187,7 +170,6 @@ export function newAlertSweep(): AlertSweepCache {
     templates: new Map(),
     schoolNames: new Map(),
     narrowed: new Map(),
-    routing: new Map(),
     preferences: new Map(),
   };
 }
@@ -350,15 +332,6 @@ function fill(
 interface Wording {
   title: string;
   body: string;
-  /**
-   * The registration this exact body was cleared under.
-   *
-   * Read from the template row for THIS channel, so it means whatever that
-   * channel's portal handed back — a numeric DLT id for SMS, an approved
-   * template name for WhatsApp. The caller is already inside a per-channel
-   * branch, which is what keeps the two from being handed to the wrong gateway.
-   */
-  dlt: string | null;
 }
 
 /**
@@ -372,20 +345,18 @@ interface Wording {
 function wordingFor(
   event: AlertEvent,
   channel: AlertChannel,
-  templates: Map<string, { title: string; body: string; dlt_template_id: string | null }>,
+  templates: Map<string, { title: string; body: string }>,
   footer: string | null,
 ): Wording {
   const held = templates.get(channel);
-  const fallback = defaultContent(event, channel);
+  const fallback = defaultContent(event);
 
   const body = held?.body ?? fallback.body;
 
   return {
     title: held?.title ?? fallback.title,
-    // The school's own closing line, on every channel. An SMS pays for it by
-    // the character, which is why it is a setting and not a constant.
+    // The school's own closing line, on every channel.
     body: footer ? `${body}\n\n${footer}` : body,
-    dlt: held?.dlt_template_id ?? null,
   };
 }
 
@@ -608,7 +579,7 @@ async function audienceFor(
    * One person, once.
    *
    * A department head who is also on the copy list would otherwise be told
-   * twice — and pay twice, on SMS. Keyed on kind AND id because a guardian and
+   * twice. Keyed on kind AND id because a guardian and
    * a staff member may share neither table nor id space.
    */
   const seen = new Set<string>();
@@ -785,9 +756,11 @@ export async function fireAlert(
       return log(result('off', 'The alert is switched off for this school.'));
     }
 
-    const channels = (rule.channels as AlertChannel[]).filter((channel) =>
-      event.channels.includes(channel),
-    );
+    // A channel no longer offered (SMS, WhatsApp) is dropped, not refused, so
+    // a rule saved before they were withdrawn still sends on the rest.
+    const channels = rule.channels
+      .filter(isOfferedChannel)
+      .filter((channel) => event.channels.includes(channel));
     if (channels.length === 0) {
       return log(result('no_channel', 'Switched on, but no channel is ticked.'));
     }
@@ -824,14 +797,11 @@ export async function fireAlert(
     if (!templates) {
       const { data: rows } = await supabase
         .from('communication_templates')
-        .select('channel, title, body, dlt_template_id')
+        .select('channel, title, body')
         .eq('event_key', eventKey)
         .eq('school_id', schoolId!);
       templates = new Map(
-        (rows ?? []).map((row) => [
-          row.channel,
-          { title: row.title, body: row.body, dlt_template_id: row.dlt_template_id },
-        ]),
+        (rows ?? []).map((row) => [row.channel, { title: row.title, body: row.body }]),
       );
       input.sweep?.templates.set(sweepKey, templates);
     }
@@ -952,38 +922,17 @@ export async function fireAlert(
       wordings.set(channel, wordingFor(event, channel, templates, rule.footer_note ?? null));
     }
 
-    /**
-     * One queued message, addressed to one person on one channel.
-     *
-     * `fallback` is the channel to try if this one refuses the recipient
-     * outright — and its words are rendered here, beside the primary's, because
-     * an SMS sentence is not a WhatsApp sentence. See `features/communication/
-     * routing.ts` for why the fallback exists at all.
-     */
-    const build = (
-      channel: Exclude<AlertChannel, 'notice' | 'push'>,
-      person: Recipient,
-      fallback: 'sms' | 'whatsapp' | null,
-    ): OutboxMessage => {
-      const wording = wordings.get(channel)!;
-      const fallbackWording = fallback ? wordings.get(fallback) : undefined;
-      const render = (text: string) => renderPlainText(fill(text, vars, person, schoolName));
+    /** One queued email, addressed to one person. */
+    const buildEmail = (person: Recipient): OutboxMessage => {
+      const wording = wordings.get('email')!;
 
       return {
         schoolId: schoolId!,
-        channel,
-        recipient: (channel === 'email' ? person.email : person.phone)!,
-        subject: channel === 'email' ? fill(wording.title, vars, person, schoolName) : null,
-        body: render(wording.body),
-        html:
-          channel === 'email'
-            ? renderEmailHtml(fill(wording.body, vars, person, schoolName))
-            : null,
-        // The same registration, handed to the channel it was cleared under — a
-        // DLT id is not a WhatsApp template name and a gateway given the wrong
-        // one refuses the message.
-        dltId: channel === 'sms' ? wording.dlt : null,
-        templateId: channel === 'whatsapp' ? wording.dlt : null,
+        channel: 'email',
+        recipient: person.email!,
+        subject: fill(wording.title, vars, person, schoolName),
+        body: renderPlainText(fill(wording.body, vars, person, schoolName)),
+        html: renderEmailHtml(fill(wording.body, vars, person, schoolName)),
         priority,
         purpose: `alert.${eventKey}`,
         entityType: input.entity?.type ?? 'communication_alert_rules',
@@ -1004,11 +953,7 @@ export async function fireAlert(
         recipientProfileId: person.profileId,
         recipientKind: RECIPIENT_KIND[person.kind],
         // One of these per person per channel per day — see `idempotencyFor`.
-        idempotencyKey: idempotencyFor(person, channel),
-        fallbackChannel: fallback,
-        fallbackBody: fallbackWording ? render(fallbackWording.body) : null,
-        fallbackDltId: fallback === 'sms' ? (fallbackWording?.dlt ?? null) : null,
-        fallbackTemplateId: fallback === 'whatsapp' ? (fallbackWording?.dlt ?? null) : null,
+        idempotencyKey: idempotencyFor(person, 'email'),
       };
     };
 
@@ -1096,110 +1041,7 @@ export async function fireAlert(
           outcome.skipped += 1;
           continue;
         }
-        queue.push(build('email', person, null));
-      }
-    }
-
-    /* ── SMS and WhatsApp, collapsed into one message ───────────────────── */
-    //
-    // ── What changes here, and what a school will notice ─────────────────
-    // A school that ticks both today gets BOTH sent, to the same number, for
-    // the same event, and pays for both. That is not a feature anybody asked
-    // for; it is what happens when a list of channels is read as a list of
-    // things to do rather than as a list of ways to reach somebody.
-    //
-    // With `message_routing_settings.is_enabled` — which is FALSE for every
-    // school until one opens the screen — the tick list becomes what it reads
-    // like: the ways this message may travel, of which one is chosen, with the
-    // other held as the fallback. With the policy off, both are queued, exactly
-    // as before.
-    const phoneChannels = channels.filter(
-      (channel): channel is 'sms' | 'whatsapp' => channel === 'sms' || channel === 'whatsapp',
-    );
-
-    if (phoneChannels.length > 0) {
-      /**
-       * One read per school per sweep, not one per firing.
-       *
-       * The row is the school's own policy — it cannot differ between two
-       * birthdays — so a sweep reads it once and routes every occurrence
-       * against the object, which is what `loadRoutingPolicy`'s header asks
-       * for one rung down (once per firing, not once per recipient). Cached by
-       * SCHOOL rather than by rule: the whole-estate sweep interleaves schools
-       * and each of them gets its own entry.
-       *
-       * Without a sweep the read happens exactly as before. The cache lives
-       * for one run, so a school that switches routing on mid-morning is
-       * routed the new way by the next sweep rather than the next deploy.
-       */
-      let policy = input.sweep?.routing.get(schoolId!);
-      if (!policy) {
-        policy = await loadRoutingPolicy(schoolId!);
-        input.sweep?.routing.set(schoolId!, policy);
-      }
-
-      /**
-       * What the gateways have already told us about these numbers — one query
-       * for the whole audience, and only when there is a policy that could act
-       * on the answer.
-       */
-      const unreachable = policy.enabled
-        ? await knownUnreachable(
-            people.map((person) => person.phone ?? '').filter((phone) => phone !== ''),
-          )
-        : new Map<string, Set<'sms' | 'whatsapp'>>();
-
-      for (const person of people) {
-        /**
-         * Unreachable is skipped HERE, and never reaches the queue.
-         *
-         * `sendSms(null)` would write a "no mobile number" row to `message_log`
-         * for every parent without one, on every absence, every day. The fact is
-         * already on the student's record; repeating it four hundred times a
-         * week buries the failures that mean something.
-         *
-         * Counted ONCE per person now, where it used to be counted once per
-         * ticked channel — a parent with no phone number is one person nobody
-         * could reach, not two.
-         */
-        if (!isDialable(person.phone)) {
-          outcome.skipped += 1;
-          continue;
-        }
-
-        /**
-         * Declined channels are removed BEFORE the routing decision — 0525.
-         *
-         * Not after, and the difference is the whole of the fallback. This
-         * person may have declined SMS while leaving WhatsApp on; filtering
-         * afterwards would let the policy choose SMS, find it declined, drop
-         * the message, and never consider the channel they were happy with.
-         * Narrowing the list first means the policy picks among the ways this
-         * person is actually willing to be reached, and still keeps one as the
-         * fallback if two survive.
-         */
-        const allowed = phoneChannels.filter(
-          (channel) => !preferences.declined(person.profileId, channel),
-        );
-
-        if (allowed.length === 0) {
-          outcome.skipped += 1;
-          continue;
-        }
-
-        const decision = routePhoneChannels(
-          policy,
-          allowed,
-          priority,
-          unreachable.get(person.phone!) ?? new Set(),
-        );
-
-        if (!decision) {
-          for (const channel of allowed) queue.push(build(channel, person, null));
-          continue;
-        }
-
-        queue.push(build(decision.channel, person, decision.fallback));
+        queue.push(buildEmail(person));
       }
     }
 
@@ -1305,7 +1147,7 @@ export async function fireAlert(
  * The gateway call is gone; the work that remains is not nothing. Resolving a
  * rule's audience is several queries and can be four hundred people, and a
  * clerk pressing Save should not wait for it any more than they should have
- * waited for an SMS.
+ * waited for an email to send.
  *
  * What changed is what a torn-down invocation costs. Before, it lost messages
  * silently. Now the worst case is that the queue never gets written — the

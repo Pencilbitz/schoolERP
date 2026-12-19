@@ -2451,9 +2451,9 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
     // next app launch; the one real preference surface the product has,
     // `notification_preferences` (0525), was unreachable from the phone. The
     // setter in `app_state.dart` persists the switch to the device AND, where
-    // the bucket names a module the alert catalogue knows, upserts the four
-    // declinable channels on the signed-in person's own rows — which the
-    // sender honours.
+    // the bucket names a module the alert catalogue knows, upserts the
+    // declinable channels (push and email) on the signed-in person's own rows
+    // — which the sender honours.
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => _app.setAlertPref(key, !on, staff: true),
@@ -2468,7 +2468,7 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
                       style: const TextStyle(
                           fontSize: 13.5, fontWeight: FontWeight.w600)),
                 ),
-                // Which switches stop the SMS and which only quiet the phone.
+                // Which switches stop the email and which only quiet the phone.
                 // 'Messages' has no module in the catalogue, so its row would
                 // otherwise imply a reach it does not have.
                 if (!_app.alertPrefReachesSchool(key)) ...[

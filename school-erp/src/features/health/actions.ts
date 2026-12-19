@@ -18,7 +18,7 @@ import { recordAudit } from '@/lib/audit';
 import { requirePage } from '@/lib/auth/session';
 import { markParentsInformed } from '@/features/students/file-actions';
 import { autoNotifyIncidentParent } from '@/features/health/notify-incident';
-import { sendEmail, sendSms, sendWhatsapp, type SendOutcome } from '@/lib/messaging/send';
+import { sendEmail, type SendOutcome } from '@/lib/messaging/send';
 import { createClient } from '@/lib/supabase/server';
 import type { DetailsBag } from '@/types/database';
 import { MEDICAL_DETAIL_KEYS } from '@/features/health/medical-facts';
@@ -340,9 +340,9 @@ export async function removeImmunizationScheduleItem(id: string): Promise<Action
 
 /**
  * Bulk reminder for the students selected on the Immunization Due Report.
- * Sends to whichever of SMS/email the school has configured; a skipped
- * channel is reported, not treated as a failure — `lib/messaging/send.ts`
- * already writes every attempt to `message_log`.
+ * Sent by email; a skipped send (no gateway, no address) is reported, not
+ * treated as a failure — `lib/messaging/send.ts` already writes every attempt
+ * to `message_log`.
  */
 export async function sendImmunizationReminders(
   input: unknown,
@@ -371,7 +371,7 @@ export async function sendImmunizationReminders(
 
     const { data: students } = await supabase
       .from('students')
-      .select('id, first_name, last_name, phone, guardian_phone, email')
+      .select('id, first_name, last_name, email')
       .in('id', parsed.data.studentIds);
 
     let sent = 0;
@@ -383,15 +383,9 @@ export async function sendImmunizationReminders(
       if (!upcoming) continue;
 
       const name = [student.first_name, student.last_name].filter(Boolean).join(' ');
-      const phone = student.guardian_phone || student.phone || null;
       const body = `${name}'s ${upcoming.vaccine_name} immunisation is due on ${upcoming.next_due_date}. Please plan a visit.`;
 
       const outcomes: SendOutcome[] = [
-        await sendSms(
-          { schoolId: session.schoolId, actorId: session.userId, purpose: 'immunization_due', entityType: 'students', entityId: student.id },
-          phone,
-          body,
-        ),
         await sendEmail(
           { schoolId: session.schoolId, actorId: session.userId, purpose: 'immunization_due', entityType: 'students', entityId: student.id },
           student.email,
@@ -617,14 +611,13 @@ export async function sendIncidentParentNotification(
 
     const { data: student } = await supabase
       .from('students')
-      .select('first_name, last_name, phone, guardian_phone, email')
+      .select('first_name, last_name, email')
       .eq('id', incident.student_id)
       .maybeSingle();
 
     if (!student) return fail('The student on this incident could not be found.');
 
     const name = [student.first_name, student.last_name].filter(Boolean).join(' ');
-    const phone = student.guardian_phone || student.phone || null;
     const body = `${name} was involved in a ${incident.category} incident at school: ${incident.description}. Please contact the school office.`;
 
     const target = {
@@ -636,8 +629,6 @@ export async function sendIncidentParentNotification(
     };
 
     const outcomes: SendOutcome[] = [];
-    if (values.channels.includes('sms')) outcomes.push(await sendSms(target, phone, body));
-    if (values.channels.includes('whatsapp')) outcomes.push(await sendWhatsapp(target, phone, body));
     if (values.channels.includes('email')) {
       outcomes.push(await sendEmail(target, student.email, 'Incident notification', `<p>${body}</p>`, body));
     }

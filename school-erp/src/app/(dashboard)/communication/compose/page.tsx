@@ -8,8 +8,6 @@ import { loadAudienceCatalogue, loadHandoffPeople } from '@/features/communicati
 import { ComposeWizard } from '@/features/communication/compose-wizard';
 import { parseComposeHandoff } from '@/features/communication/handoff';
 import type { SegmentKind } from '@/features/communication/schema';
-import { activeCommonSmsTemplates } from '@/features/platform/sms-templates/queries';
-import { smsSenderPlan } from '@/lib/messaging/sms-sender';
 
 export const metadata: Metadata = { title: 'New message' };
 
@@ -47,19 +45,10 @@ export default async function ComposeMessagePage({
   const params = await searchParams;
   const handoff = parseComposeHandoff(params);
 
-  const [carriedPeople, { catalogue, templates }, sender, common] = await Promise.all([
+  const [carriedPeople, { catalogue, templates }] = await Promise.all([
     handoff ? loadHandoffPeople(handoff.kind, handoff.ids) : Promise.resolve([]),
     loadAudienceCatalogue(),
-    smsSenderPlan(session.schoolId),
-    activeCommonSmsTemplates(),
   ]);
-
-  /*
-   * The company's common wording (0638), offered only where it can carry: a
-   * school sending on the company header. On its own header the operator would
-   * refuse it, so it is left out rather than offered and then failed.
-   */
-  const commonTemplates = sender.onCompanyHeader ? common : [];
 
   // "Use" on the templates page sends one id. Only a template in the list
   // above is applied, so an id for something hidden or another school's opens
@@ -72,7 +61,7 @@ export default async function ComposeMessagePage({
         title="New message"
         description="Pick who it goes to, write it, and send."
         breadcrumbs={[
-          { label: 'SMS & Notices', href: '/communication' },
+          { label: 'Communication', href: '/communication' },
           { label: 'New message' },
         ]}
       />
@@ -97,25 +86,13 @@ export default async function ComposeMessagePage({
               }
             : undefined
         }
-        templates={[
-          ...templates.map((row) => ({
-            id: row.id,
-            name: row.name,
-            title: row.title,
-            body: row.body,
-            dlt_template_id: row.dlt_template_id,
-          })),
-          ...commonTemplates.map((row) => ({
-            id: row.id,
-            name: row.name,
-            title: row.title,
-            body: row.body,
-            dlt_template_id: row.dlt_template_id,
-            common: true,
-          })),
-        ]}
+        templates={templates.map((row) => ({
+          id: row.id,
+          name: row.name,
+          title: row.title,
+          body: row.body,
+        }))}
         initialTemplateId={template ?? null}
-        smsHeader={sender.header}
       />
     </>
   );

@@ -1035,7 +1035,7 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
           ],
         ]),
         const SizedBox(height: 14),
-        // Reminders are composed from the DLT template, priced per child by
+        // Reminders are composed from the school's template, priced per child by
         // the fee engine and dispatched with a `message_log` row behind each
         // — all TypeScript. The phone says where the act lives instead of
         // offering a button that does nothing.
@@ -1046,7 +1046,7 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(Icons.sms_outlined, size: 16, color: c.muted),
+            Icon(Icons.notifications_active_outlined, size: 16, color: c.muted),
             const SizedBox(width: 9),
             Expanded(
               child: Text(

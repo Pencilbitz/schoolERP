@@ -57,7 +57,14 @@ const TRANSPORT_OUTCOMES = new Set(['sent', 'failed', 'skipped', 'bounced', 'und
  * Each entry is a sentence for a person and an instruction, and the provider's
  * own words still print underneath — the rule in the header of this file.
  * Matched against the ORIGINAL text, case-insensitively, first match wins.
+ *
+ * SMS and WhatsApp were withdrawn on 2026-12-18. The entries that only an SMS
+ * gateway produces stay, so an old row in the log still says what happened,
+ * but their instruction is now the only one left: send it another way.
  */
+const SMS_WITHDRAWN_HINT =
+  'SMS is no longer offered, so sending it again as a text is not possible. Send it again by app notification or email.';
+
 const SPECIFIC: {
   test: RegExp;
   kind: FailureKind;
@@ -66,24 +73,25 @@ const SPECIFIC: {
   tone?: Failure['tone'];
 }[] = [
   {
+    // What `sendSms` and `sendWhatsapp` log since the withdrawal.
+    test: /(?:sms|whatsapp) is no longer offered/i,
+    kind: 'not_configured',
+    label: 'SMS and WhatsApp are no longer offered',
+    hint: 'Nothing was sent. Messages go by app notification and email now.',
+    tone: 'muted',
+  },
+  {
     test: /invalid template match|template (?:is )?not (?:approved|registered)|no approved template/i,
     kind: 'rejected',
     label: 'The wording is not an approved SMS template',
-    hint:
-      'Indian mobile networks deliver a business SMS only when its wording matches a DLT ' +
-      'template approved for the sender ID it is sent from. This text does not match any of ' +
-      'them. Register this wording with the DLT portal and the SMS provider. Until then, send ' +
-      'this kind of message by email or in the app.',
+    hint: SMS_WITHDRAWN_HINT,
   },
   {
     // "Insufficent" is Spring Edge's own spelling, and the reason this rule exists.
     test: /insuff?ic?i?ent (?:funds|balance|credits?)|low balance|no credits? (?:left|remaining)|out of credits?/i,
     kind: 'rejected',
-    label: 'The SMS account has no credit left',
-    hint:
-      'The SMS provider refused it because the account balance is empty. Nothing is wrong ' +
-      'with the number. Recharge the SMS account, then send it again. Every SMS fails ' +
-      'until you do.',
+    label: 'The SMS account had no credit left',
+    hint: SMS_WITHDRAWN_HINT,
   },
   {
     test: /invalid api key|inactive account|invalid credentials/i,
@@ -97,16 +105,13 @@ const SPECIFIC: {
     test: /invalid sender id/i,
     kind: 'rejected',
     label: 'The sender ID is not registered',
-    hint:
-      'The SMS header this school sends from is not registered on the provider account. ' +
-      'Clear the school’s own sender ID on its profile to use the platform’s header, or ' +
-      'register that header with the provider.',
+    hint: SMS_WITHDRAWN_HINT,
   },
   {
     test: /promo time exceeded/i,
     kind: 'rejected',
-    label: 'Promotional SMS are blocked at night',
-    hint: 'Promotional messages can go only between 9 am and 9 pm. Send it again in the morning.',
+    label: 'Promotional SMS were blocked at night',
+    hint: SMS_WITHDRAWN_HINT,
     tone: 'warning',
   },
   {
@@ -115,43 +120,32 @@ const SPECIFIC: {
     label: 'The mobile number is not valid',
     hint:
       'The number on file cannot be dialled. Check it for a missing or extra digit on the ' +
-      'person’s record. Sending again goes to the same wrong number.',
+      'person’s record.',
   },
   {
     test: /reported dndnumb|do not disturb|\bdnd\b/i,
     kind: 'bounced',
     label: 'The number is on Do Not Disturb',
-    hint:
-      'The person has blocked business messages. Only a transactional SMS on an approved ' +
-      'template reaches a DND number. Use email or the app to reach them.',
+    hint: 'The person has blocked business messages. Use email or the app to reach them.',
   },
   {
     test: /reported rejectd/i,
     kind: 'rejected',
     label: 'Rejected by the mobile operator',
-    hint:
-      'The SMS provider accepted it and the operator refused it. This is nearly always DLT: ' +
-      'the wording, the sender ID or the company registration does not match what the ' +
-      'operator holds. Ask the SMS provider which one.',
+    hint: SMS_WITHDRAWN_HINT,
   },
   {
     test: /reported expired\b/i,
     kind: 'network',
     label: 'The phone could not be reached',
-    hint:
-      'The phone was switched off or out of coverage until the operator gave up. The number ' +
-      'is fine. Send it again later.',
+    hint: SMS_WITHDRAWN_HINT,
     tone: 'warning',
   },
   {
     test: /reported (?:failed|undeliv)\b/i,
     kind: 'rejected',
     label: 'Accepted, then not delivered by the operator',
-    hint:
-      'The SMS provider took the message (and its credits), then the mobile operator said it ' +
-      'was not delivered. If only this number fails, the phone may be off or out of coverage. ' +
-      'If every SMS fails like this, the operator is refusing the template or sender ID under ' +
-      'DLT. The SMS provider’s support can see the operator’s reason.',
+    hint: SMS_WITHDRAWN_HINT,
   },
   {
     test: /limiting this api key|too many requests|rate limit/i,
@@ -163,10 +157,8 @@ const SPECIFIC: {
   {
     test: /no sms sender id|have no sender id|sender id yet/i,
     kind: 'not_configured',
-    label: 'There is no SMS sender ID',
-    hint:
-      'Nothing was sent because there is no registered header to send under. The message ' +
-      'itself says which screen sets it.',
+    label: 'There was no SMS sender ID',
+    hint: SMS_WITHDRAWN_HINT,
     tone: 'muted',
   },
   {

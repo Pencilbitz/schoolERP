@@ -215,9 +215,8 @@ export const COMMUNICATION_REPORT_CATEGORIES: CommunicationReportCategory[] = [
   {
     key: 'templates',
     number: 4,
-    title: 'Template & Registration Reports',
-    description:
-      'The saved wording, and the DLT registration that decides whether an SMS written with it can carry at all.',
+    title: 'Template Reports',
+    description: 'The saved wording, and how often it is used.',
     reports: [
       {
         id: 'template-register',
@@ -229,17 +228,8 @@ export const COMMUNICATION_REPORT_CATEGORIES: CommunicationReportCategory[] = [
         filters: ['channel', 'status'],
       },
       {
-        id: 'registration-status',
-        code: '4.2',
-        title: 'DLT Registration Status',
-        description:
-          'SMS and WhatsApp templates shown against their registration, and exactly what each one is missing.',
-        categoryKey: 'templates',
-        filters: ['channel'],
-      },
-      {
         id: 'template-usage',
-        code: '4.3',
+        code: '4.2',
         title: 'Template Usage',
         description:
           'Which saved wording is actually used, how often, and which has never been sent once.',
@@ -261,7 +251,7 @@ export const COMMUNICATION_CATEGORY_PRESENTATION: Record<
   campaigns: { tone: 'primary', blurb: 'What was sent, and what it reached' },
   delivery: { tone: 'info', blurb: 'Per recipient — accepted, refused, or never tried' },
   alerts: { tone: 'warning', blurb: 'The messages that send themselves' },
-  templates: { tone: 'success', blurb: 'The wording, and whether it may carry' },
+  templates: { tone: 'success', blurb: 'The wording, and how often it is used' },
 };
 
 export const DEFAULT_COMMUNICATION_CATEGORY_PRESENTATION = {
@@ -292,7 +282,6 @@ export const COMMUNICATION_REPORT_PRESENTATION: Record<
   'alert-failures': { shape: 'voided', source: 'alert runs that ended with nobody told' },
 
   'template-register': { shape: 'sheet', source: 'the saved templates' },
-  'registration-status': { shape: 'ticks', source: 'SMS and WhatsApp templates against their DLT trail' },
   'template-usage': { shape: 'ranking', source: 'campaigns counted against the template they used' },
 };
 

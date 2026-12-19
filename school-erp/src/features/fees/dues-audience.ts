@@ -41,7 +41,7 @@ export const DUES_AUDIENCE_LABELS: Record<DuesAudience, string> = {
 export const DUES_AUDIENCE_HINTS: Record<DuesAudience, string> = {
   father: 'From the guardian record, or the admission form',
   mother: 'From the guardian record, or the admission form',
-  guardian: 'Often the same number as a parent',
+  guardian: 'Often the same contact as a parent',
   student: 'Their own contact and portal login',
 };
 
@@ -49,15 +49,15 @@ export const DUES_AUDIENCE_HINTS: Record<DuesAudience, string> = {
  * Everyone but the student, which is the sensible opening position: a fee
  * demand is addressed to whoever pays it. Deduplication by address (see
  * `reminders.ts`) means ticking all three does not send one parent the same
- * SMS twice when the guardian number is also theirs.
+ * email twice when the guardian address is also theirs.
  */
 export const DEFAULT_DUES_AUDIENCES: DuesAudience[] = ['father', 'mother', 'guardian'];
 
 /**
- * The five ways of saying it.
+ * The three ways of saying it.
  *
- * The first three are `lib/messaging` channels and cost the school money per
- * message. The last two cost nothing and travel inside this product: the bell
+ * Email is a `lib/messaging` channel and costs the school money per message.
+ * The other two cost nothing and travel inside this product: the bell
  * writes a row in `notifications`, which the parent portal already reads
  * (0012), and chat posts into the family's own thread (0111). That difference
  * is why neither free channel is ever the only one pre-ticked — a family who
@@ -66,27 +66,23 @@ export const DEFAULT_DUES_AUDIENCES: DuesAudience[] = ['father', 'mother', 'guar
  *
  * ── Why chat is a channel and the notice board is not ──────────────────
  * A fee reminder names a child and a sum of money. Chat is addressed to one
- * family and nobody else can read it, which is the same privacy the SMS has.
+ * family and nobody else can read it, which is the same privacy an email has.
  * The notice board is not: `communications` is targeted at an AUDIENCE — whole
  * school, parents, one class — with no per-student row, so publishing a dues
  * reminder there would tell a class what one family owes. The communication
  * module offers `notice` because a notice is public by nature; this screen
  * cannot borrow it without turning a private debt into a broadcast.
  */
-export const DUES_CHANNELS = ['sms', 'whatsapp', 'email', 'notification', 'chat'] as const;
+export const DUES_CHANNELS = ['email', 'notification', 'chat'] as const;
 export type DuesChannel = (typeof DUES_CHANNELS)[number];
 
 export const DUES_CHANNEL_LABELS: Record<DuesChannel, string> = {
-  sms: 'SMS',
-  whatsapp: 'WhatsApp',
   email: 'Email',
   notification: 'Portal notification',
   chat: 'Chat',
 };
 
 export const DUES_CHANNEL_HINTS: Record<DuesChannel, string> = {
-  sms: 'The registered DLT template. Charged per message.',
-  whatsapp: 'Sent to the same mobile numbers, through the school’s WhatsApp account.',
   email: 'The full statement — outstanding, overdue and the date it was read on.',
   notification: 'The bell inside the parent portal. Free, and only reaches an activated login.',
   chat: 'A message in the family’s thread with you. Free, and they can reply to it.',

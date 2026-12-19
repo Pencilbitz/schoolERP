@@ -64,12 +64,6 @@ export default async function TenantOverviewPage({
               unit="MB"
             />
             <QuotaMeter
-              label="SMS credits"
-              used={tenant.usage.smsCount}
-              limit={tenant.quota?.smsQuota}
-              hint="Resets on the 1st"
-            />
-            <QuotaMeter
               label="Email"
               used={tenant.usage.emailCount}
               limit={tenant.quota?.emailQuota}

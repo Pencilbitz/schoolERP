@@ -144,8 +144,8 @@ export type UpdatePlatformSettingsInput = z.infer<typeof updatePlatformSettingsS
 /**
  * A rate, to four decimal places.
  *
- * Bulk SMS is quoted in fractions of a paisa — ₹0.145 a message is an ordinary
- * figure on a reseller's card — which is why `billing_invoice_lines.unit_price`
+ * Per-message services are quoted in fractions of a paisa — ₹0.145 a message
+ * is an ordinary figure on a reseller's card — which is why `billing_invoice_lines.unit_price`
  * was widened to `numeric(14,4)` in 0620. Rounding it to paisa here would
  * overcharge by up to 3% and, worse, produce a line that cannot be reconciled
  * against the rate the customer signed.
@@ -198,7 +198,7 @@ export const createServiceRateSchema = updateServiceRateSchema
       saying so in the form means the operator reads a sentence rather than a
       Postgres error.
     */
-    usageMetric: z.enum(['sms', 'whatsapp', 'email', 'push', 'storage_gb']).nullish(),
+    usageMetric: z.enum(['email', 'push', 'storage_gb']).nullish(),
   })
   .refine((v) => v.kind !== 'usage' || Boolean(v.usageMetric), {
     message: 'A metered service needs to say what it counts.',

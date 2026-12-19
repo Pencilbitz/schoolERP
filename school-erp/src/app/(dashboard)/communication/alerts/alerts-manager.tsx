@@ -334,8 +334,7 @@ export function AutomaticAlertsManager({
           parents to expect it, and hear nothing back. */}
       <p className="rounded-xl border border-border/70 bg-muted/30 px-3.5 py-2.5 text-[11px] text-muted-foreground">
         Alerts marked <span className="font-semibold text-foreground">Not yet wired</span> can be
-        written, aimed and registered with your operator now — worth doing, since approval takes
-        weeks — but nothing in this version sends them. The ones marked{' '}
+        written and aimed now, but nothing in this version sends them. The ones marked{' '}
         <span className="font-semibold text-foreground">Sends today</span> go out the moment they
         are switched on.
       </p>
@@ -641,11 +640,7 @@ function EventRow({
                 type="button"
                 disabled={!canEdit}
                 onClick={() => onToggleChannel(channel)}
-                title={
-                  held
-                    ? `Text on file — ${held.approval_status}`
-                    : 'No text written for this channel yet'
-                }
+                title={held ? 'Text on file' : 'No text written for this channel yet'}
                 className={cn(
                   'flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-60',
                   on

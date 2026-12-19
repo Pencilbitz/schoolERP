@@ -223,11 +223,11 @@ export const CONSOLE_NAV: ConsoleNavGroup[] = [
       },
       {
         href: '/master/integrations',
-        blurb: 'Email, SMS, WhatsApp and payment accounts',
+        blurb: 'Email and payment accounts',
         label: 'Integrations',
         icon: Plug,
         module: 'integrations',
-        keywords: ['smtp', 'sms gateway', 'whatsapp', 'payment', 'api keys', 'credentials', 'providers'],
+        keywords: ['smtp', 'email', 'payment', 'api keys', 'credentials', 'providers'],
       },
     ],
   },
@@ -326,8 +326,8 @@ export const CONSOLE_NAV: ConsoleNavGroup[] = [
         // rest of the spec (providers, secrets, maintenance windows) is not
         // built, and the page says so in its own footer.
         keywords: [
-          'gst', 'tax', 'rate card', 'sms rate', 'hsn', 'sac', 'gstin', 'upi',
-          'bank', 'invoice prefix', 'providers', 'smtp', 'sms gateway',
+          'gst', 'tax', 'rate card', 'hsn', 'sac', 'gstin', 'upi',
+          'bank', 'invoice prefix', 'providers', 'smtp',
           'templates', 'maintenance',
         ],
       },
@@ -362,16 +362,16 @@ export const CONSOLE_NAV: ConsoleNavGroup[] = [
       },
       {
         href: '/master/messages',
-        blurb: 'Every SMS, email and OTP: who, what, and why it failed',
+        blurb: 'Every email and notification: who, what, and why it failed',
         label: 'Message log',
         icon: MessagesSquare,
         module: 'monitoring',
-        // 0633. One row per message across every school, and the SMS and email
-        // totals per school that the platform charges by. Health & errors
-        // counts; this one answers "did this OTP go, and why not".
+        // 0633. One row per message across every school, and the email
+        // totals per school. Health & errors counts; this one answers "did
+        // this message go, and why not".
         keywords: [
-          'sms', 'otp', 'email', 'delivery', 'failed', 'message log',
-          'sms count', 'sms credits', 'usage', 'alerts',
+          'email', 'notification', 'delivery', 'failed', 'message log',
+          'usage', 'alerts',
         ],
       },
       {
@@ -381,9 +381,9 @@ export const CONSOLE_NAV: ConsoleNavGroup[] = [
         icon: Bell,
         module: 'notifications',
         // Not `planned` since 0622: composing, audiences, the pre-send count
-        // and cost, and the per-school delivery log are real. DELIVERY is what
+        // and the per-school delivery log are real. DELIVERY is what
         // remains — the page says so plainly in its own footer.
-        keywords: ['broadcast', 'delivery', 'email', 'sms', 'push'],
+        keywords: ['broadcast', 'delivery', 'email', 'in-app', 'push'],
       },
     ],
   },

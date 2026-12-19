@@ -23,7 +23,6 @@ export default async function TenantUsagePage({
   if (!tenant) notFound();
 
   const peakStorage = Math.max(1, ...history.map((h) => h.storageMb));
-  const peakSms = Math.max(1, ...history.map((h) => h.smsCount));
 
   return (
     <div className="space-y-6">
@@ -41,7 +40,6 @@ export default async function TenantUsagePage({
             limit={tenant.quota?.storageQuotaMb}
             unit="MB"
           />
-          <QuotaMeter label="SMS credits" used={tenant.usage.smsCount} limit={tenant.quota?.smsQuota} />
           <QuotaMeter label="Email" used={tenant.usage.emailCount} limit={tenant.quota?.emailQuota} />
           <QuotaMeter label="Push" used={tenant.usage.pushCount} limit={null} />
         </div>
@@ -64,7 +62,6 @@ export default async function TenantUsagePage({
                 <tr className="border-b text-left">
                   <Th>Period</Th>
                   <Th align="right">Storage</Th>
-                  <Th align="right">SMS credits</Th>
                   <Th align="right">Email</Th>
                   <Th align="right">Push</Th>
                   <Th align="right">Active users</Th>
@@ -77,7 +74,6 @@ export default async function TenantUsagePage({
                       {formatDate(row.period, 'MMM yyyy')}
                     </td>
                     <BarCell value={row.storageMb} peak={peakStorage} suffix=" MB" />
-                    <BarCell value={row.smsCount} peak={peakSms} />
                     <td className="px-4 py-2.5 text-right tabular-nums">
                       {formatNumber(row.emailCount)}
                     </td>

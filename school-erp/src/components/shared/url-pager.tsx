@@ -49,12 +49,12 @@ export function UrlPager({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-4 px-4 py-3 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-sm sm:justify-end">
       <div className="flex items-center gap-2 text-muted-foreground">
         {/* Caption and trigger are SIBLINGS tied by `htmlFor`, never a label
             wrapped round the control — see `Tickable` in `board-atoms`. */}
         <label htmlFor={sizeId} className="cursor-pointer">
-          Rows per page
+          Rows<span className="max-sm:sr-only"> per page</span>
         </label>
         <Select
           value={String(size)}

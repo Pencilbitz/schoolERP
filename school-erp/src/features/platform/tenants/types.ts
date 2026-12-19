@@ -26,7 +26,6 @@ export const TENANT_STATUSES: readonly TenantStatus[] = [
 
 export interface TenantUsage {
   storageMb: number;
-  smsCount: number;
   emailCount: number;
   pushCount: number;
 }
@@ -35,7 +34,6 @@ export interface TenantQuota {
   maxStudents: number | null;
   maxStaff: number | null;
   storageQuotaMb: number;
-  smsQuota: number;
   emailQuota: number;
 }
 

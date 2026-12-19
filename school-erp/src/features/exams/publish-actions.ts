@@ -22,14 +22,10 @@ import { pushBell } from '@/features/notifications/ring';
 import { createClient } from '@/lib/supabase/server';
 import { notifyResultsSchema, publishResultsSchema } from '@/features/exams/marks-schema';
 import {
-  RESULT_MARKS_TEMPLATE_KEY,
   RESULT_PURPOSE,
-  RESULT_TEMPLATE_KEY,
   type ResultFigures,
   resultEmailBody,
   resultEmailSubject,
-  resultMarksSms,
-  resultSms,
 } from '@/features/exams/result-message';
 import {
   loadGradeKey,
@@ -45,7 +41,7 @@ import {
 import { parseGeneralSettings } from '@/features/fees/fee-policy';
 import { renderTemplate } from '@/features/templates/merge';
 import { sanitizeTemplateHtml } from '@/lib/html/sanitize-template';
-import { sendEmail, sendSms } from '@/lib/messaging/send';
+import { sendEmail } from '@/lib/messaging/send';
 import { inFeeYear } from '@/features/fees/year-scope';
 
 /**
@@ -385,7 +381,7 @@ async function deliver(
   sectionId: string | null,
   recipients: Recipient[],
   options: {
-    channels: ('sms' | 'email' | 'app')[];
+    channels: ('email' | 'app')[];
     includeMarks: boolean;
     attachCard: boolean;
     templateId: string | null;
@@ -530,21 +526,6 @@ async function deliver(
       entityType: 'students',
       entityId: person.student_id,
     };
-
-    if (options.channels.includes('sms')) {
-      // The guardian's number first: it is the one a school dials, and a
-      // child's own phone is often the child's.
-      const withMarks = options.includeMarks && figures;
-      const outcome = await sendSms(
-        target,
-        person.phone,
-        withMarks
-          ? resultMarksSms(schoolName, person.student_name, examName, figures)
-          : resultSms(schoolName, person.student_name, examName),
-        { key: withMarks ? RESULT_MARKS_TEMPLATE_KEY : RESULT_TEMPLATE_KEY },
-      );
-      count(outcome.status);
-    }
 
     if (options.channels.includes('email')) {
       const body = resultEmailBody(

@@ -62,9 +62,9 @@ const SENT_BY_SWEEPER = {
   'exam.result_published': 'src/features/exams/publish-sweep.ts',
   /**
    * Portal credentials, sent under `parent.login`
-   * (`features/parents/sms-template.ts`). 89 sent on this database.
+   * (`features/parents/login-email.ts`). 89 sent on this database.
    */
-  'portal.parent_login': 'src/features/parents/sms-template.ts',
+  'portal.parent_login': 'src/features/parents/login-email.ts',
   /**
    * The sign-in code, sent by `openAuthChallenge` under
    * `auth.sign_in_code`. Live beyond doubt — it is the only thing standing

@@ -19,7 +19,7 @@
 ///
 ///  • **The reach rail is a card.** 390px has no room for a right-hand
 ///    column, so the figures sit under the recipient field where they are
-///    still the thing you read before spending money on SMS.
+///    still the thing you read before pressing Send.
 ///  • **No per-channel readiness warning.** The web asks
 ///    `channelReadiness()`, which reads `school_integrations` and
 ///    `platform_integrations` — both **super-admin only** under RLS. A phone
@@ -33,8 +33,8 @@
 ///
 /// Everything else the web offers is here: smart or chosen channels, the five
 /// groups, every facet (class, section, gender, house, bus, relation,
-/// department, role, admission stage), named individuals, saved notices with
-/// their DLT registration, the formatting markers, the variables, up to five
+/// department, role, admission stage), named individuals, saved notices,
+/// the formatting markers, the variables, up to five
 /// attachments, priority, a filing tag, a schedule, the preview, and the
 /// blocker that names what is stopping the send and undoes it.
 library;
@@ -150,9 +150,7 @@ String _when(DateTime d) =>
 IconData _channelIcon(String channel) => switch (channel) {
       'notice' => Icons.campaign_outlined,
       'push' => Icons.notifications_active_outlined,
-      'sms' => Icons.sms_outlined,
       'email' => Icons.mail_outline,
-      'whatsapp' => Icons.chat_outlined,
       _ => Icons.send_outlined,
     };
 
@@ -183,21 +181,21 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
   /* ---- which of the two acts this is ------------------------------------
    *
    * ── Why this is asked FIRST, and asked at all ─────────────────────────
-   * It used to be a tick among five in a channel list — "Notice board" beside
-   * SMS and Email — and that put a decision about WHAT somebody is doing
-   * inside a question about HOW it travels. The two are not the same size.
+   * It used to be a tick in a channel list — "Notice board" beside
+   * Notification and Email — and that put a decision about WHAT somebody is
+   * doing inside a question about HOW it travels. The two are not the same
+   * size.
    *
    * A notice is a page the portal reads. It reaches nobody through a gateway,
-   * costs nothing, is published the moment it is written, and can be taken
-   * down. A message leaves the building: it costs money per recipient on two
-   * of its channels, it cannot be recalled, and on SMS it needs wording
-   * somebody registered with an operator weeks ago. The parent portal has
+   * is published the moment it is written, and can be taken down. A message
+   * leaves the building: it lands in each person's app or inbox and cannot
+   * be recalled. The parent portal has
    * shown them as two named halves since it was built — Notices are what the
    * school PUT UP, Messages are what it SENT — and the composer was the one
    * screen that would not say which of the two was about to happen.
    *
-   * Null until answered on purpose. A default here is a default about spending
-   * the school's money.
+   * Null until answered on purpose. A default here would decide, for the
+   * sender, whether this lands on a board or in a thousand phones.
    */
   /// The answer given ON THIS SCREEN, where the screen asked. Null where the
   /// door already answered — read [_kind], never this.
@@ -213,18 +211,10 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
   /// always wins; the picker only fills in when there is no door.
   String? get _kind => widget.kind ?? _chosenKind;
 
-  /// Send this one without its SMS leg.
-  ///
-  /// Set from the blocker when a school has no registered wording: rather than
-  /// refuse the campaign outright, the people SMS would have carried are
-  /// named as a number and the rest are reached. Nothing is dropped silently —
-  /// that is the whole difference between this and letting it through.
-  bool _dropSms = false;
-
   /// A message that should ALSO stand on the board.
   ///
   /// Kept as a tick rather than folded back into the channel list, because the
-  /// combination is real — a fee deadline is worth texting and worth leaving up
+  /// combination is real — a fee deadline is worth sending and worth leaving up
   /// — and because putting `notice` back among the carriers is what made the
   /// first question unanswerable in the first place.
   bool _alsoBoard = false;
@@ -287,7 +277,7 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
 
   /// Which audience the figures on screen belong to. A count that arrives
   /// after the filters moved on would be a number about a different campaign,
-  /// and this is the number a school spends money against.
+  /// and this is the number a school decides to send on.
   int _countToken = 0;
 
   /* ---- when ------------------------------------------------------------- */
@@ -356,72 +346,21 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
     if (_kind == 'notice') return const ['notice'];
     return [
       for (final ch in effectiveChannels(_mode, _channels))
-        if (ch != 'notice' && !(ch == 'sms' && !_smsCarriesAnyone)) ch,
+        if (ch != 'notice') ch,
       if (_alsoBoard) 'notice',
     ];
   }
 
-  /// Whether the SMS leg of this campaign would actually carry anybody.
-  ///
-  /// ── Why this decides the CARRIERS and not just the warning ───────────
-  /// Because two separate places refuse a send over SMS registration — the
-  /// button here, and `Comms.save`, which checks again before writing. Making
-  /// only the button agree would leave somebody tapping an enabled Send and
-  /// getting a refusal from the data layer, which is worse than the block it
-  /// replaced.
-  ///
-  /// So a leg that carries nobody is simply not a carrier. The campaign then
-  /// says "Notification → Email" everywhere — on the review line, in the
-  /// stored `channels`, and to the dispatcher — which is the truth: the
-  /// cascade would have routed nobody to SMS either.
-  ///
-  /// ── Failing safe ──────────────────────────────────────────────────────
-  /// Answers YES while the count is in flight or absent. The DLT rule exists
-  /// because an operator ACCEPTS unregistered text and then drops it, so the
-  /// uncounted case must keep the leg — and the registration demand with it —
-  /// rather than quietly decide no SMS is needed.
-  bool get _smsCarriesAnyone {
-    if (_dropSms) return false;
-    if (_counting || _reach.total == 0) return true;
-    return _mode == 'smart' ? _reach.smartSms > 0 : _reach.sms.reachable > 0;
-  }
-
   /// The ways a MESSAGE can travel. `notice` is absent because it is the other
-  /// answer to the first question, not a way of sending one.
-  static const _messageChannels = ['push', 'sms', 'email', 'whatsapp'];
-
-  CommsTemplate? get _template =>
-      _cat.templates.where((t) => t.id == _templateId).firstOrNull;
-
-  /// Whether this campaign needs DLT-registered wording before it may go.
-  ///
-  /// ── What this used to ask, and why it made the app unsendable ────────
-  /// The same question — but of a carrier list that always contained SMS. In
-  /// Smart mode the cascade is push → email → SMS, so every message written
-  /// in the default mode demanded a registered notice, and a school with none
-  /// (which is every school on this estate bar one trial template) could not
-  /// send its own words to anybody, ever. The rule was right; the list it was
-  /// asked of was wrong.
-  ///
-  /// `_smsCarriesAnyone` now keeps a leg that carries nobody out of the
-  /// carriers, so this can go back to asking the plain question.
-  bool get _needsDlt => _carriers.contains('sms');
-
-  /// How many people would go unreached if SMS is dropped from this send.
-  ///
-  /// The number behind the offer below: a campaign blocked because ONE person
-  /// has only a phone number is the wrong trade, and the sender should be told
-  /// the size of what they are giving up rather than the whole thing refused.
-  int get _smsOnly => _mode == 'smart' ? _reach.smartSms : _reach.sms.reachable;
+  /// answer to the first question, not a way of sending one. SMS and WhatsApp
+  /// were withdrawn on 2026-12-18.
+  static const _messageChannels = ['push', 'email'];
 
   /// A board and nothing else, which is published rather than delivered — so
   /// it is instant, costs nothing, and has no delivery figure to quote. See
   /// `SaveOutcome.published`.
   bool get _noticeOnly =>
       _carriers.isNotEmpty && _carriers.every((channel) => channel == 'notice');
-
-  /// Whether picking a saved notice is even a way out of the DLT wall.
-  bool get _hasRegistered => _cat.templates.any((t) => t.dltTemplateId != null);
 
   /// The chosen groups in the shape the server has always taken.
   List<CommsSegment> get _segments => [
@@ -461,16 +400,16 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
   bool get _canSend =>
       _canAdvance &&
       _title.text.trim().length >= 3 &&
-      _body.text.trim().length >= 3 &&
-      (!_needsDlt || (_template?.dltTemplateId != null));
+      _body.text.trim().length >= 3;
 
   /* ---- counting -------------------------------------------------------- */
 
   /// Recount whenever the audience changes.
   ///
-  /// The figures drive a spending decision — how many SMS this campaign will
-  /// burn — so they are read from the same rows the send will iterate rather
-  /// than estimated here from a list this phone does not have.
+  /// The figures decide whether a send is worth making — how many people this
+  /// campaign will actually reach — so they are read from the same rows the
+  /// send will iterate rather than estimated here from a list this phone does
+  /// not have.
   Future<void> _recount() async {
     final segments = _segments;
     final token = ++_countToken;
@@ -575,9 +514,8 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
     final template = _cat.templates.where((t) => t.id == id).firstOrNull;
     setState(() => _templateId = id);
     if (template == null) return;
-    // The registered body is the whole point of a DLT template: operators
-    // match it character for character. Overwriting what was typed is the
-    // correct and surprising behaviour, so the card below says so in words.
+    // Overwriting what was typed is the correct and surprising behaviour, so
+    // the card above the subject says so in words.
     _title.text = template.title;
     _body.text = template.body;
     setState(() {});
@@ -665,10 +603,7 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
       body: _body.text,
       priority: _priority,
       tag: _tag.text,
-      // A common template (0638) is not a row of this school's templates
-      // table, so only its DLT id is saved with the campaign.
-      templateId: (_template?.common ?? false) ? null : _templateId,
-      dltTemplateId: _template?.dltTemplateId,
+      templateId: _templateId,
       /*
         A draft carries no date, even when one has been picked.
 
@@ -729,23 +664,7 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
   /// A sentence alone is not enough: one of them used to say "open Delivery &
   /// schedule", which is an instruction to go and find a collapsed panel. A
   /// blocker that knows what is wrong knows where the fix is.
-  /// What is stopping the send, the way out, and — where there are two ways
-  /// out — the second one.
-  ///
-  /// [alt] exists for the DLT wall alone. A school that HAS registered
-  /// wording was offered only "pick a registered notice", which is no help at
-  /// all when the one thing it has registered is a delivery test: the sender
-  /// is told to pick something that would replace their message with somebody
-  /// else's words. Going without SMS has to be offered whether or not a
-  /// registration exists; what changes is which of the two is the better
-  /// first answer.
-  ({
-    String message,
-    String cta,
-    VoidCallback fix,
-    String? alt,
-    VoidCallback? onAlt,
-  })? get _blocker {
+  ({String message, String cta, VoidCallback fix})? get _blocker {
     if (_canSend) return null;
     if (_groups.isEmpty) {
       return (
@@ -755,8 +674,6 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
           setState(() => _page = 1);
           _openAudience();
         },
-        alt: null,
-        onAlt: null,
       );
     }
     if (_carriers.isEmpty) {
@@ -770,8 +687,6 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
             ..addAll(['push', 'email']);
           _page = 1;
         }),
-        alt: null,
-        onAlt: null,
       );
     }
     if (_title.text.trim().length < 3) {
@@ -782,8 +697,6 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
           setState(() => _page = 2);
           _titleFocus.requestFocus();
         },
-        alt: null,
-        onAlt: null,
       );
     }
     if (_body.text.trim().length < 3) {
@@ -794,51 +707,9 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
           setState(() => _page = 2);
           _bodyFocus.requestFocus();
         },
-        alt: null,
-        onAlt: null,
       );
     }
-    /*
-      The DLT wall, and the two different situations behind it.
-
-      A school that HAS registered notices simply has not picked one. A school
-      with none at all cannot be told to try harder, and refusing the whole
-      campaign is the wrong trade: a circular to eighteen people should not be
-      blocked because one of them has no email address. The honest way out is
-      to stop routing this message through SMS — and to say how many that
-      costs, because dropping a channel silently is the thing this rule exists
-      to prevent.
-    */
-    final missed = _smsOnly;
-    final who = missed == 1 ? '1 person' : '$missed people';
-    // Keeps SMART mode and drops only the SMS leg. The escape this replaced
-    // switched to "I choose" with push and email ticked, which is a DIFFERENT
-    // campaign: everybody ticked gets one message per channel, so the school
-    // would quietly have sent two to each person instead of one.
-    void withoutSms() => setState(() => _dropSms = true);
-
-    if (_hasRegistered) {
-      return (
-        message: 'Text messages carry only wording approved on the DLT portal, '
-            'and $who here can be reached no other way.',
-        cta: 'Pick a registered notice',
-        fix: () => setState(() => _page = 2),
-        // Offered even here. The registered wording a school happens to hold
-        // may say something else entirely, and picking it would replace this
-        // message with that one.
-        alt: 'Send without SMS — $who will miss it',
-        onAlt: withoutSms,
-      );
-    }
-    return (
-      message: 'Nothing here is registered on the DLT portal, so no text can '
-          'legally go out. $who ${missed == 1 ? 'has' : 'have'} no other way of '
-          'being reached.',
-      cta: 'Send to everybody else',
-      fix: withoutSms,
-      alt: null,
-      onAlt: null,
-    );
+    return null;
   }
 
   /* ---- build ----------------------------------------------------------- */
@@ -960,8 +831,8 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
               const SizedBox(width: 9),
               Expanded(
                 child: _kindCard(c, 'message', 'Message', Icons.send_outlined,
-                    'Goes out to each person — app, email, SMS or WhatsApp. SMS '
-                        'and WhatsApp cost money and cannot be recalled.'),
+                    'Goes out to each person — in the app, by email, or both. '
+                        'Once sent it cannot be recalled.'),
               ),
             ]),
             if (_kind == null) ...[
@@ -980,7 +851,7 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
          * Open, and only for a message. This is the one setting staff went
          * looking for on the web and could not find — it lived inside a
          * collapsed panel under a heading about scheduling — and it is the
-         * decision that spends the school's money.
+         * decision about how many messages each person gets.
          *
          * A notice has no answer to give here: the board is the board. The
          * card is not drawn at all rather than drawn with one option, because
@@ -1001,8 +872,8 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
             Row(children: [
               Expanded(
                 child: _modeCard(c, 'smart', 'Smart', Icons.auto_awesome,
-                    'App first, then email, then SMS — each person gets one, by the '
-                        'cheapest way that reaches them.'),
+                    'App first, then email — each person gets one, by the first '
+                        'way that reaches them.'),
               ),
               const SizedBox(width: 9),
               Expanded(
@@ -1042,7 +913,7 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
                       Expanded(
                         child: Text(
                             'Add Notification too, so it also lands in their app — '
-                            'free, and there even if the text does not get through.',
+                            'there even if the email does not get through.',
                             style: TextStyle(
                                 fontSize: 11.5, height: 1.4, color: c.tone[Tone.info])),
                       ),
@@ -1056,21 +927,16 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 9),
-              Text(
-                  'SMS and WhatsApp cost money per message and carry only wording '
-                  'that has been registered. The app and email are free.',
-                  style: TextStyle(fontSize: 11.5, height: 1.4, color: c.faint)),
             ],
             // The one case where the two acts are genuinely one: a fee deadline
-            // worth texting is also worth leaving up where it can be re-read.
+            // worth sending is also worth leaving up where it can be re-read.
             const SizedBox(height: 13),
             _tick(
               c,
               on: _alsoBoard,
               label: 'Put it on the notice board as well',
               hint: 'A copy stands in Notices, where it can be read again after '
-                  'the text has been deleted from a phone.',
+                  'the message has been deleted from a phone.',
               onTap: () => setState(() => _alsoBoard = !_alsoBoard),
             ),
             if (_needsApproval) ...[
@@ -1217,9 +1083,9 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
   /// Notice or message — the first question, as two cards.
   ///
   /// Switching answer clears the carriers rather than carrying them across. A
-  /// person who ticked SMS, changed their mind to Notice and changed it back
-  /// would otherwise find SMS still armed from a decision they had already
-  /// abandoned, which is the sort of memory that spends money.
+  /// person who ticked Email, changed their mind to Notice and changed it back
+  /// would otherwise find Email still armed from a decision they had already
+  /// abandoned.
   Widget _kindCard(SRColors c, String value, String label, IconData icon, String hint) {
     final on = _kind == value;
     return GestureDetector(
@@ -1305,8 +1171,8 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
       onTap: () => setState(() {
         // The app notification is ticked for them on the way into choosing
         // channels by hand. It is free, and it is the copy that stays in the
-        // person's app whatever happens to the text — an SMS on its own that
-        // the gateway refuses leaves them with nothing at all.
+        // person's app whatever happens to the email — an email on its own
+        // that bounces leaves them with nothing at all.
         if (value == 'normal' && _mode != 'normal' && _channels.isEmpty) {
           _channels.add('push');
         }
@@ -1440,21 +1306,19 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
             value: total == 0 ? 0 : covered / total,
             tone: covered == total ? Tone.success : Tone.warning),
         const SizedBox(height: 12),
-        // Only the three the combos are built on. A notice is a board
-        // everybody with a login can read and WhatsApp is counted as a phone
-        // number, so neither has a figure of its own — saying otherwise would
-        // be inventing one.
+        // Only the two the combos are built on. A notice is a board
+        // everybody with a login can read, so it has no figure of its own —
+        // saying otherwise would be inventing one.
         _reachRow(c, 'Notification', _reach.push, Icons.notifications_active_outlined,
             extra: _reach.push.reachable == 0
                 ? null
                 : '${_reach.devices} will wake a closed app'),
         _reachRow(c, 'Email', _reach.email, Icons.mail_outline),
-        _reachRow(c, 'SMS', _reach.sms, Icons.sms_outlined),
         if (_reach.unreachable > 0) ...[
           const SizedBox(height: 7),
           Text(
               '${_reach.unreachable} ${_reach.unreachable == 1 ? 'person has' : 'people have'} '
-              'no usable address at all — no login, no number, no email. Nothing '
+              'no usable address at all — no login and no email. Nothing '
               'this campaign does will reach them.',
               style: TextStyle(fontSize: 11.5, height: 1.4, color: c.tone[Tone.warning])),
         ],
@@ -1577,7 +1441,6 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
   /* ══════════════════ Page two — the message ════════════════════════════ */
 
   List<Widget> _write(SRColors c) {
-    final cost = smsCost(plainText(_body.text));
     final blocker = _blocker;
 
     return [
@@ -1599,11 +1462,7 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
               ),
             ]),
             const SizedBox(height: 4),
-            Text(
-                _needsDlt
-                    ? 'SMS carries only wording registered on the DLT portal, word '
-                        'for word. Picking one replaces the subject and the body.'
-                    : 'Picking one replaces the subject and the body.',
+            Text('Picking one replaces the subject and the body.',
                 style: TextStyle(fontSize: 11.5, height: 1.4, color: c.faint)),
             const SizedBox(height: 10),
             Wrap(spacing: 8, runSpacing: 8, children: [
@@ -1613,44 +1472,11 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
               for (final template in _cat.templates)
                 _chip(
                   c,
-                  template.dltTemplateId == null
-                      ? template.name
-                      : template.common
-                          ? '${template.name} · common'
-                          : '${template.name} · registered',
+                  template.name,
                   _templateId == template.id,
                   () => _applyTemplate(template.id),
-                  icon: template.dltTemplateId == null ? null : Icons.verified_outlined,
                 ),
             ]),
-            if (_needsDlt && _template?.dltTemplateId == null) ...[
-              const SizedBox(height: 11),
-              _warning(
-                  c,
-                  Icons.gpp_maybe_outlined,
-                  'SMS needs a registered notice',
-                  _hasRegistered
-                      ? 'Pick one of the notices marked “registered” or “common”. An operator '
-                          'accepts unregistered text and then drops it, so the send '
-                          'would look like it worked.'
-                      : 'This school has registered nothing on the DLT portal yet, so '
-                          'no text message can legally go out. Everybody reachable in '
-                          'the app or by email can still be sent this — the Send panel '
-                          'below offers it, and says how many would miss out.'),
-            ]
-            // Said where the decision was made, so nobody wonders later why no
-            // text went out. A dropped channel the sender cannot see is the
-            // same silent loss the DLT rule exists to prevent.
-            else if (_dropSms) ...[
-              const SizedBox(height: 11),
-              _warning(
-                  c,
-                  Icons.sms_failed_outlined,
-                  'This one goes without SMS',
-                  'Nothing here is registered on the DLT portal. It reaches '
-                      'everybody in the app or by email; anybody with only a phone '
-                      'number will not get it.'),
-            ],
           ]),
         ),
         const SizedBox(height: 12),
@@ -1674,8 +1500,8 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
           const SizedBox(height: 9),
           // The toolbar. It operates on the text field rather than a rich
           // editor, which is why the body is never HTML — the markers below
-          // are rendered to HTML for email and STRIPPED for SMS, so nothing a
-          // teacher can type becomes markup in a parent's browser.
+          // are rendered to HTML for email and STRIPPED for a notification, so
+          // nothing a teacher can type becomes markup in a parent's browser.
           Wrap(spacing: 7, runSpacing: 7, children: [
             for (final entry in bodyMarkers.entries)
               _chip(c, entry.value.hint, false, () => _applyMarker(entry.value)),
@@ -1696,25 +1522,8 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
                 counter: 2000),
           ),
           const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: Text('${_body.text.length} of 2000',
-                  style: TextStyle(fontSize: 11, color: c.faint)),
-            ),
-            if (_needsDlt && cost.parts > 0)
-              Pill(
-                  '${cost.parts} SMS · ${cost.characters} characters'
-                  '${cost.unicode ? ' · unicode' : ''}',
-                  tone: cost.parts > 1 ? Tone.warning : Tone.neutral),
-          ]),
-          if (_needsDlt && cost.unicode) ...[
-            const SizedBox(height: 9),
-            Text(
-                'A character outside the plain GSM set — a ₹ sign or a curly quote '
-                'pasted in — cuts an SMS from 160 characters to 70, so the school '
-                'pays for more messages.',
-                style: TextStyle(fontSize: 11.5, height: 1.4, color: c.tone[Tone.warning])),
-          ],
+          Text('${_body.text.length} of 2000',
+              style: TextStyle(fontSize: 11, color: c.faint)),
           const SizedBox(height: 12),
           Row(children: [
             Expanded(
@@ -1748,8 +1557,7 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
           const SizedBox(height: 4),
           Text(
               'They travel with the email and sit on the notice for a family to '
-              'open. An SMS carries none — it is 160 characters of text and '
-              'nothing else.',
+              'open.',
               style: TextStyle(fontSize: 11.5, height: 1.4, color: c.faint)),
           if (_files.isNotEmpty) ...[
             const SizedBox(height: 11),
@@ -1917,8 +1725,6 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
                   : _noticeOnly
                       ? 'Straight away'
                       : 'Within the minute'),
-          if (_needsDlt)
-            _reviewRow(c, 'SMS', '${cost.parts} per person · ${cost.characters} characters'),
           if (_files.isNotEmpty)
             _reviewRow(c, 'Files', '${_files.length} attached'),
           if (_needsApproval)
@@ -1958,32 +1764,6 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
                     Icon(Icons.arrow_forward, size: 13, color: c.tone[Tone.warning]),
                   ]),
                 ),
-                // The second way out, where there is one. Quieter than the
-                // first because it costs somebody the message — but present,
-                // because a sender with no usable registration is otherwise
-                // stuck on a screen that only tells them to try harder.
-                if (blocker.alt != null) ...[
-                  const SizedBox(height: 7),
-                  GestureDetector(
-                    onTap: blocker.onAlt,
-                    behavior: HitTestBehavior.opaque,
-                    child: Row(children: [
-                      Expanded(
-                        child: Text(blocker.alt!,
-                            style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: c.tone[Tone.warning],
-                                decoration: TextDecoration.underline,
-                                decorationColor:
-                                    c.tone[Tone.warning]!.withValues(alpha: 0.5))),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(Icons.arrow_forward,
-                          size: 12, color: c.tone[Tone.warning]),
-                    ]),
-                  ),
-                ],
               ]),
             ),
             const SizedBox(height: 12),
@@ -2034,7 +1814,7 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
-  /// One last look before the money is spent.
+  /// One last look before it goes.
   ///
   /// A campaign is irreversible in the way a saved record is not: a thousand
   /// families have read it. So the figure and the channels are said back in a
@@ -2042,25 +1822,6 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
   Future<void> _confirmSend() async {
     final carriers = _carriers;
     final covered = _reach.reachableBy(carriers);
-    final cost = smsCost(plainText(_body.text));
-
-    /*
-      How many numbers are actually TEXTED — not how many are dialable.
-
-      This sheet is the last screen before the money is spent and it quoted
-      `_reach.sms.reachable`, the raw count of everybody with a mobile number.
-      In smart mode that is the wrong figure by an order of magnitude: the
-      cascade is push → email → SMS, so the text goes only to the people with
-      neither a device nor an address. The sheet said "to 212 numbers" for a
-      send that would text fourteen families, and a head teacher reading that
-      declines a send that costs almost nothing.
-
-      `_smsOnly` is the figure the file already computes for the blocker's
-      "$who will miss it" sentence — `smartSms` in smart mode, the plain
-      reachable count when SMS was ticked by hand. One getter, so the warning
-      and the bill cannot disagree.
-    */
-    final texted = _smsOnly;
 
     final go = await showDialog<bool>(
       context: context,
@@ -2075,41 +1836,25 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
                       ? 'Schedule it?'
                       : 'Send it now?',
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(
-                _needsApproval
-                    ? 'It waits in the approvals queue. Nothing is sent until '
-                        'somebody signs it off, and then it is yours to send.'
-                    : _sendAt != null
-                        ? 'It goes out at ${_when(_sendAt!)} to $covered of '
-                            '${_reach.total}, by '
-                            '${carriers.map((ch) => channelLabels[ch] ?? ch).join(' → ')}.'
-                        : _noticeOnly
-                            // No figure. A board is not handed to anybody, so
-                            // "reaches 19 of 23" would be a claim about
-                            // readership that nothing here can make.
-                            ? 'It goes on the notice board for '
-                                '${_reach.total} ${_reach.total == 1 ? 'person' : 'people'} '
-                                'to read. Nothing is texted or emailed.'
-                            : 'It reaches $covered of ${_reach.total}, by '
-                                '${carriers.map((ch) => channelLabels[ch] ?? ch).join(' → ')}, '
-                                'and starts going out within the minute.',
-                style: TextStyle(fontSize: 13, height: 1.45, color: c.muted)),
-            if (!_needsApproval &&
-                carriers.contains('sms') &&
-                cost.parts > 0 &&
-                texted > 0) ...[
-              const SizedBox(height: 11),
-              Text(
-                  'SMS is charged per message: ${cost.parts} '
-                  '${cost.parts == 1 ? 'message' : 'messages'} each, to '
-                  '$texted ${texted == 1 ? 'number' : 'numbers'}'
-                  '${_mode == 'smart' ? ' — the people a push or an e-mail '
-                      'cannot reach' : ''}.',
-                  style: TextStyle(
-                      fontSize: 12.5, height: 1.4, color: c.tone[Tone.warning])),
-            ],
-          ]),
+          content: Text(
+              _needsApproval
+                  ? 'It waits in the approvals queue. Nothing is sent until '
+                      'somebody signs it off, and then it is yours to send.'
+                  : _sendAt != null
+                      ? 'It goes out at ${_when(_sendAt!)} to $covered of '
+                          '${_reach.total}, by '
+                          '${carriers.map((ch) => channelLabels[ch] ?? ch).join(' → ')}.'
+                      : _noticeOnly
+                          // No figure. A board is not handed to anybody, so
+                          // "reaches 19 of 23" would be a claim about
+                          // readership that nothing here can make.
+                          ? 'It goes on the notice board for '
+                              '${_reach.total} ${_reach.total == 1 ? 'person' : 'people'} '
+                              'to read. Nothing is pushed or emailed.'
+                          : 'It reaches $covered of ${_reach.total}, by '
+                              '${carriers.map((ch) => channelLabels[ch] ?? ch).join(' → ')}, '
+                              'and starts going out within the minute.',
+              style: TextStyle(fontSize: 13, height: 1.45, color: c.muted)),
           actions: [
             TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
@@ -2776,8 +2521,8 @@ class _VariableSheet extends StatelessWidget {
 /// What each channel actually puts in front of somebody.
 ///
 /// The markers read one way in an email and another on a phone, and the thing
-/// that catches a mistake is seeing the SMS: it is the plain text, stripped,
-/// and it is what the school is charged for.
+/// that catches a mistake is seeing the notification: it is the plain text,
+/// stripped, cut to a line and a half.
 class _PreviewSheet extends StatelessWidget {
   const _PreviewSheet({
     required this.title,
@@ -2849,14 +2594,6 @@ class _PreviewSheet extends StatelessWidget {
                     border: Border.all(color: c.hairline),
                   ),
                   child: switch (channel) {
-                    // A text message is the plain text and nothing else: no
-                    // subject line, no files, and the school's name prefixed
-                    // the way the gateway sends it.
-                    'sms' || 'whatsapp' => Text(
-                        '$plain\n\n— $school',
-                        style: const TextStyle(
-                            fontSize: 12.5, height: 1.5, fontFamily: 'monospace'),
-                      ),
                     // A notification has room for a line and a half.
                     'push' => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2919,8 +2656,9 @@ class _PreviewSheet extends StatelessWidget {
 /// The markers, as emphasis rather than as braces.
 ///
 /// Deliberately small: bold, italic, a heading, and bullets. The grammar
-/// stops where legibility as plain text stops, because the body is also an
-/// SMS — so there is never anything here that cannot be shown as a `TextSpan`.
+/// stops where legibility as plain text stops, because the body is also a
+/// notification — so there is never anything here that cannot be shown as a
+/// `TextSpan`.
 class _Formatted extends StatelessWidget {
   const _Formatted({required this.body});
   final String body;

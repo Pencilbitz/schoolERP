@@ -292,6 +292,11 @@ export function RouteProgress() {
         shown ? 'opacity-100' : 'opacity-0',
       )}
       aria-hidden={!shown}
+      // A dialog that opens before this bar's Suspense boundary hydrates (the
+      // notification prompt does) has Radix mark every sibling with
+      // `data-aria-hidden`, which the server's HTML never had. Harmless, and
+      // not ours to prevent; without this it is a hydration error on every page.
+      suppressHydrationWarning
     >
       <div className="h-[3px] w-full" data-keep-line>
         <div className="route-progress-bar h-full" style={{ width: `${width}%` }}>

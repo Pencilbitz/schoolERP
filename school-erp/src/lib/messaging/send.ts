@@ -131,8 +131,8 @@ export interface WhatsappTemplate {
   language?: string | null;
   /**
    * Send as plain text, with no template at all — not even the school's
-   * default. Only for a reply inside the 24-hour window the parent opened
-   * (`/communication/whatsapp`); anywhere else WhatsApp refuses it (131047).
+   * default. Only for a reply inside the 24-hour window the parent opened;
+   * anywhere else WhatsApp refuses it (131047).
    * Allowed while the account's sending switch is off — see `sendWhatsapp`.
    */
   freeForm?: boolean;
@@ -895,30 +895,16 @@ export async function channelReadiness(
       .from('school_integrations')
       .select('kind, is_enabled')
       .eq('school_id', schoolId)
-      .in('kind', ['sms', 'smtp', 'whatsapp']),
+      .eq('kind', 'smtp'),
     supabase
       .from('platform_integrations')
-      .select('kind, is_enabled, config')
-      .in('kind', ['sms', 'smtp', 'whatsapp']),
+      .select('kind, is_enabled')
+      .eq('kind', 'smtp'),
     schoolProfile(schoolId),
   ]);
 
   const ownRows = new Map((own ?? []).map((row) => [row.kind, row.is_enabled]));
   const sharedRows = new Map((shared ?? []).map((row) => [row.kind, row.is_enabled]));
-
-  /*
-   * The platform's DEFAULT sender header (2026-12-02).
-   *
-   * One registered header for the whole company, used by every school that has
-   * not stated its own — a school created tomorrow included. `smsSenderId` has
-   * always fallen back to `config.sender_id`; this is the same fallback, asked
-   * here too, so a school with a blank profile is told SMS is on when it is.
-   */
-  const sharedSms = (shared ?? []).find((row) => row.kind === 'sms');
-  const defaultSmsSender = text(
-    (sharedSms?.config ?? {}) as Record<string, Json | undefined>,
-    'sender_id',
-  );
 
   /**
    * Live on a channel, by exactly the rule `loadIntegration` sends by.
@@ -939,7 +925,7 @@ export async function channelReadiness(
    * credential, so a shared account really can carry any school's message. The
    * consequence is that they all share one WhatsApp number — see 0309.
    */
-  const live = (kind: 'sms' | 'smtp' | 'whatsapp', identity: boolean): ChannelReadiness => {
+  const live = (kind: 'smtp', identity: boolean): ChannelReadiness => {
     const mine = ownRows.get(kind);
     if (mine !== undefined) return mine ? 'on' : 'off';
     if (!(sharedRows.get(kind) ?? false)) return 'no-provider';
@@ -947,9 +933,12 @@ export async function channelReadiness(
   };
 
   return {
-    sms: live('sms', Boolean(profile?.sms_sender_id?.trim() || defaultSmsSender)),
+    // Withdrawn on 2026-12-18: see OFFERED_CHANNELS. Off for every school,
+    // whatever its integrations say, so no screen offers either and the
+    // queue-time checks skip them.
+    sms: 'off',
     email: live('smtp', Boolean(profile?.email?.trim())),
-    whatsapp: live('whatsapp', true),
+    whatsapp: 'off',
     /**
      * Platform-wide, not per-school — and the only channel of the four that is.
      *
@@ -1328,6 +1317,18 @@ export async function sendPush(
   };
 }
 
+/**
+ * SMS and WhatsApp are no longer offered (2026-12-18): messages go by app
+ * notification, the notice board and email. A constant rather than a setting,
+ * because nothing on any screen may turn either back on.
+ */
+export const SMS_AND_WHATSAPP_WITHDRAWN = true;
+
+const WITHDRAWN_DETAIL = {
+  sms: 'SMS is no longer offered. Messages go by app notification and email.',
+  whatsapp: 'WhatsApp is no longer offered. Messages go by app notification and email.',
+} as const;
+
 export async function sendSms(
   target: Target,
   to: string | null,
@@ -1338,6 +1339,15 @@ export async function sendSms(
   // `₹` spelt `Rs.` — see `smsText`. Before anything is logged or counted, so
   // the log shows, and the credits count, what the phone received.
   const body = smsText(written);
+
+  // Withdrawn on 2026-12-18 (OFFERED_CHANNELS). Refused here, the one door
+  // every SMS goes through, so a caller that was missed, an older app build or
+  // an alert rule saved before then cannot send one. Logged as skipped so the
+  // message log says why nothing went.
+  if (SMS_AND_WHATSAPP_WITHDRAWN) {
+    await record(target, 'sms', to?.trim() || '—', 'skipped', null, null, body, WITHDRAWN_DETAIL.sms);
+    return { channel: 'sms', status: 'skipped', detail: WITHDRAWN_DETAIL.sms };
+  }
 
   if (!to || to.trim() === '') {
     const detail = 'No mobile number on file.';
@@ -1457,6 +1467,12 @@ export async function sendWhatsapp(
   /** The approved template this body was cleared under — see `WhatsappTemplate`. */
   template?: WhatsappTemplate,
 ): Promise<SendOutcome> {
+  // Withdrawn on 2026-12-18, replies included: see `sendSms`.
+  if (SMS_AND_WHATSAPP_WITHDRAWN) {
+    await record(target, 'whatsapp', to?.trim() || '\u2014', 'skipped', null, null, body, WITHDRAWN_DETAIL.whatsapp);
+    return { channel: 'whatsapp', status: 'skipped', detail: WITHDRAWN_DETAIL.whatsapp };
+  }
+
   if (!to || to.trim() === '') {
     const detail = 'No mobile number on file.';
     await record(target, 'whatsapp', '\u2014', 'skipped', null, null, body, detail);

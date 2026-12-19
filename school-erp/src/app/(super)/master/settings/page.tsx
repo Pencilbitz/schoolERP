@@ -132,7 +132,7 @@ export default async function PlatformSettingsPage() {
                 sends. This is on purpose. Migration 0620 does not backfill
                 usage services onto live orders, because charging a school for
                 messages it has already sent — on the strength of a migration
-                deciding it had bought SMS — is not something a migration may
+                deciding it had bought them — is not something a migration may
                 do. Add the service on the order, where it is stamped as an
                 addendum and can be audited.
               </p>

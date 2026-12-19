@@ -6,8 +6,9 @@ import { requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { CommunicationWorkspace } from './communication-workspace';
 import { loadNoticeEngagement } from '@/features/communication/notice-engagement';
+import { OFFERED_CHANNELS } from '@/features/communication/schema';
 
-export const metadata: Metadata = { title: 'SMS & Notices' };
+export const metadata: Metadata = { title: 'Communication' };
 
 /** How many automatic messages the Alerts folder loads — see the read below. */
 const ALERTS_FOR_ADMINS = 1000;
@@ -167,7 +168,8 @@ export default async function CommunicationPage() {
        */
       supabase
         .from('communication_templates')
-        .select('id, name, title, body, channel, audience, dlt_template_id')
+        .select('id, name, title, body, channel, audience')
+        .in('channel', [...OFFERED_CHANNELS])
         .eq('is_active', true)
         .order('sort_order')
         .order('name'),

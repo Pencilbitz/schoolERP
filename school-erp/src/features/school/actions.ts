@@ -48,8 +48,6 @@ export async function updateSchoolProfile(input: unknown): Promise<ActionResult<
         alternate_phone: parsed.data.alternate_phone,
         email: parsed.data.email,
         website: parsed.data.website,
-        sms_sender_id: parsed.data.sms_sender_id,
-        auth_sms_sender_id: parsed.data.auth_sms_sender_id,
       })
       .eq('id', session.schoolId);
 
