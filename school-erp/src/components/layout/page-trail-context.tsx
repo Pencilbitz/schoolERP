@@ -2,6 +2,38 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+
+import {
+  Banknote,
+  BarChart3,
+  BookOpen,
+  Briefcase,
+  Bus,
+  CalendarDays,
+  ChevronRight,
+  CircleDot,
+  ClipboardCheck,
+  FileText,
+  FolderOpen,
+  GraduationCap,
+  History,
+  LayoutDashboard,
+  LifeBuoy,
+  MessageSquare,
+  Package,
+  Plus,
+  Receipt,
+  School,
+  Settings,
+  ShieldCheck,
+  ShoppingCart,
+  Upload,
+  UserCheck,
+  Users,
+  Wallet,
+  type AppIcon,
+} from '@/components/icon-set';
+import { cn } from '@/lib/utils';
 import {
   createContext,
   useCallback,
@@ -76,12 +108,117 @@ export function usePageCrumbs(pathname: string): Pick<Registration, 'crumbs' | '
 }
 
 /**
+ * The glyph beside a crumb.
+ *
+ * What a crumb is called decides it, so the same word looks the same in every
+ * module ("Reports" is always the report glyph); the first crumb is the module
+ * itself and takes the module's. Anything unrecognised is the name of a record
+ * and gets a plain dot, so a student's or a route's name is never mislabelled.
+ */
+const MODULE_ICONS: Record<string, AppIcon> = {
+  transport: Bus,
+  students: GraduationCap,
+  staff: Users,
+  admission: UserCheck,
+  attendance: ClipboardCheck,
+  exams: FileText,
+  fees: Wallet,
+  payroll: Banknote,
+  library: BookOpen,
+  inventory: Package,
+  purchases: ShoppingCart,
+  procurement: ShoppingCart,
+  communication: MessageSquare,
+  chat: MessageSquare,
+  helpdesk: LifeBuoy,
+  settings: Settings,
+  academics: School,
+  'front-office': Briefcase,
+  tasks: ClipboardCheck,
+  transactions: Receipt,
+  dashboard: LayoutDashboard,
+};
+
+const WORD_ICONS: [RegExp, AppIcon][] = [
+  [/dashboard|overview|\bhub\b/i, LayoutDashboard],
+  [/report|summary|analytics/i, BarChart3],
+  [/setting|setup|configur|rules|template|design/i, Settings],
+  [/upload|import|bulk/i, Upload],
+  [/histor|log\b|audit/i, History],
+  [/approv/i, ShieldCheck],
+  [/\bnew\b|\badd\b|create/i, Plus],
+  [/leave|calendar|timetable|schedule|holiday/i, CalendarDays],
+  [/fee|payment|receipt|invoice|collect|dues/i, Wallet],
+  [/attendance/i, ClipboardCheck],
+  [/assign/i, UserCheck],
+  [/student|family|sibling/i, GraduationCap],
+  [/staff|employee|driver|teacher/i, Users],
+  [/message|chat|compose|notice|communication/i, MessageSquare],
+  [/document|letter|certificate|form/i, FolderOpen],
+];
+
+function crumbIcon(label: string, index: number, pathname: string): AppIcon {
+  if (index === 0) {
+    const section = pathname.split('/')[1] ?? '';
+    if (MODULE_ICONS[section]) return MODULE_ICONS[section];
+  }
+  return WORD_ICONS.find(([pattern]) => pattern.test(label))?.[1] ?? CircleDot;
+}
+
+function StepTrail({ crumbs, pathname }: { crumbs: PageCrumb[]; pathname: string }) {
+  return (
+    <nav aria-label="Breadcrumb">
+      <ol className="flex flex-wrap items-center gap-x-1 gap-y-1 text-sm font-medium">
+        {crumbs.map((crumb, index) => {
+          const last = index === crumbs.length - 1;
+          const Icon = crumbIcon(crumb.label, index, pathname);
+          const look = cn(
+            'inline-flex max-w-[16rem] items-center gap-1.5 rounded-md px-2 py-1 leading-none',
+            last
+              ? 'border-primary/30 bg-card text-primary-strong border font-semibold shadow-xs'
+              : 'text-muted-foreground',
+          );
+          const body = (
+            <>
+              <Icon className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{crumb.label}</span>
+            </>
+          );
+
+          return (
+            <li key={`${crumb.label}-${index}`} className="flex items-center gap-1">
+              {index > 0 && (
+                <ChevronRight className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden />
+              )}
+              {crumb.href && !last ? (
+                <Link
+                  href={crumb.href}
+                  className={cn(
+                    look,
+                    'hover:bg-accent hover:text-foreground focus-visible:ring-ring transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                  )}
+                >
+                  {body}
+                </Link>
+              ) : (
+                <span className={look} aria-current={last ? 'page' : undefined}>
+                  {body}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+/**
  * `PageHeader`'s trail.
  *
- * Inside a shell with a trail bar it renders nothing and hands its crumbs to
- * the bar. Anywhere else (a screen rendered outside the shells, a console page
- * whose own header draws the trail) it draws them inline exactly as the header
- * always did, so no page loses its trail by being somewhere unusual.
+ * It hands its crumbs to the shell AND draws them itself, as icon steps — a
+ * chevron between crumbs and the current page lifted into a bordered chip
+ * (VisionBitz, 2026-12-19; Transport first, then every module).
  */
 export function PageHeaderCrumbs({ crumbs, title }: { crumbs?: PageCrumb[]; title?: string }) {
   const api = useContext(ApiContext);
@@ -96,42 +233,9 @@ export function PageHeaderCrumbs({ crumbs, title }: { crumbs?: PageCrumb[]; titl
     return () => api.release(token);
   }, [api, pathname, key, title]);
 
-  if (api || !crumbs || crumbs.length === 0) return null;
+  if (!crumbs || crumbs.length === 0) return null;
 
-  return (
-    <nav aria-label="Breadcrumb">
-      <ol className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium">
-        {crumbs.map((crumb, index) => {
-          const last = index === crumbs.length - 1;
-          return (
-            <li key={`${crumb.label}-${index}`} className="flex items-center gap-1.5">
-              {index > 0 && (
-                <span
-                  className="text-muted-foreground/55 translate-y-px leading-none font-normal select-none"
-                  aria-hidden
-                >
-                  /
-                </span>
-              )}
-              {crumb.href ? (
-                <Link
-                  href={crumb.href}
-                  className="hover:text-primary-strong focus-visible:ring-ring rounded-sm underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none"
-                >
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span
-                  className={last ? 'text-foreground font-semibold' : 'text-foreground'}
-                  aria-current={last ? 'page' : undefined}
-                >
-                  {crumb.label}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
+  // Drawn here whatever the shell does: the provider above takes the crumbs but
+  // no bar was ever drawing them, so every page showed no trail at all.
+  return <StepTrail crumbs={crumbs} pathname={pathname} />;
 }

@@ -522,6 +522,8 @@ interface AssignRow {
   contactName: string | null;
   contactNo: string;
   isStaff: boolean;
+  /** An admission enquiry: no student row exists yet, so no detail page here. */
+  isApplicant: boolean;
   isAssigned: boolean;
   startsOn: string | null;
   pickup: Stop | null;
@@ -556,6 +558,7 @@ function toRow(student: AssignServiceManagerProps['students'][number]): AssignRo
     contactName: isStudent ? student.father_name || student.guardian_name || '—' : null,
     contactNo: student.phone || (isStudent && student.guardian_phone) || '—',
     isStaff,
+    isApplicant: !isStaff && !isStudent,
     isAssigned: !!student.assignment,
     startsOn: student.assignment?.starts_on ?? null,
     pickup: direction !== 'drop' ? stop : null,
@@ -697,7 +700,13 @@ function AssignButton({ row, className }: { row: AssignRow; className?: string }
       size="sm"
       className={cn('h-8 px-3 text-xs font-semibold', className)}
     >
-      <Link href={`/transport/assign/${row.id}`}>{row.isAssigned ? 'Manage' : 'Assign'}</Link>
+      {/* An applicant's id is an enquiry's, and `/transport/assign/[id]` only
+          resolves students and staff, so it answered "page not found". Their
+          stop is a column on the enquiry (it becomes a `transport_assignments`
+          row when the admission is confirmed), so the seat is set there. */}
+      <Link href={row.isApplicant ? `/admission/${row.id}` : `/transport/assign/${row.id}`}>
+        {row.isAssigned ? 'Manage' : 'Assign'}
+      </Link>
     </Button>
   );
 }
