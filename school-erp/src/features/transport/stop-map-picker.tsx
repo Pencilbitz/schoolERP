@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { mapTiles } from '@/lib/map-tiles';
 import { cn } from '@/lib/utils';
 import 'leaflet/dist/leaflet.css';
 
@@ -80,11 +81,8 @@ export function StopMapPicker({ value, onPick, onClear, onClose }: StopMapPicker
         : DEFAULT_CENTRE;
 
       const map = L.map(containerRef.current, { center: start, zoom: value ? 16 : 13 });
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19,
-      }).addTo(map);
+      const tiles = mapTiles('street');
+      L.tileLayer(tiles.url, tiles.options).addTo(map);
 
       if (value) markerRef.current = L.marker(start, { draggable: true }).addTo(map);
 

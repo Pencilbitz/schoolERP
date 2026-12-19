@@ -65,6 +65,7 @@ export function SubjectDialog({
   classes,
   /** class id → how many classes already teach this subject, by class. */
   allocatedClassIds,
+  otherYearClassIds = [],
   /** class id → why that allocation cannot be dropped, when it cannot. */
   lockedClassIds,
   onSaved,
@@ -75,6 +76,11 @@ export function SubjectDialog({
   subject: SubjectRow | null;
   classes: ClassRow[];
   allocatedClassIds: string[];
+  /**
+   * Classes of other years that study this subject. The tick list does not show
+   * them, and saving deletes whatever it is not sent, so they are sent back.
+   */
+  otherYearClassIds?: string[];
   lockedClassIds: Record<string, string>;
   onSaved?: () => void;
 }) {
@@ -165,7 +171,10 @@ export function SubjectDialog({
          returns the new id, the other the classes added and dropped — and this
          form needs neither, only whether it succeeded. */
       const result: ActionResult<unknown> = subject
-        ? await updateSubjectWithClasses(subject.id, values)
+        ? await updateSubjectWithClasses(subject.id, {
+            ...values,
+            class_ids: [...(values.class_ids ?? []), ...otherYearClassIds],
+          })
         : await createSubjectWithClasses(values);
 
       const saved = handleActionResult(form, result, {

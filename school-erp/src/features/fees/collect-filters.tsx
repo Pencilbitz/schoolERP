@@ -171,11 +171,13 @@ export function CollectFilters({
       // A section belongs to a class. Changing the class leaves the old section
       // filtering a list it cannot appear in, which shows an empty table with
       // no visible reason.
-      if (key === 'class') {
+      // A class belongs to a year in the same way.
+      if (key === 'session') next.delete('class');
+      if (key === 'class' || key === 'session') {
         next.delete('section');
         // Balances are only loaded for a chosen class, so "Defaulters" with no
         // class is a filter that can only ever empty the list.
-        if (!value || value === ALL) next.delete('dues');
+        if (key === 'session' || !value || value === ALL) next.delete('dues');
       }
     });
   }

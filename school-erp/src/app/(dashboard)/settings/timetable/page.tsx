@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { PageHeader } from '@/components/shared/page-header';
 import { EmptyState } from '@/components/shared/states';
 import { CalendarClock } from '@/components/icons';
+import { getAcademicYear } from '@/lib/academic-year';
 import { canEdit } from '@/lib/auth/permissions';
 import { requirePage } from '@/lib/auth/session';
 import {
@@ -26,14 +27,24 @@ export default async function TimetablePage({
   const session = await requirePage('timetable');
   const params = await searchParams;
 
-  const [periods, classes, sections, subjects, teachers, workingDays] = await Promise.all([
+  const [periods, allClasses, allSections, subjects, teachers, workingDays, year] = await Promise.all([
     listPeriods(),
     listClasses(),
     listSections(),
     listSubjects(),
     listTeachers(),
     getWorkingDays(),
+    getAcademicYear(),
   ]);
+
+  // Both lists are every year's, so "Nursery A" appeared once per year with
+  // nothing to say whose timetable was being edited.
+  const yearId = year.selected?.id ?? null;
+  const classes = yearId
+    ? allClasses.filter((row) => row.academic_session_id === yearId)
+    : allClasses;
+  // Class by class, in the school's own order.
+  const sections = classes.flatMap((cls) => allSections.filter((row) => row.class_id === cls.id));
 
   const requested = Array.isArray(params.section) ? params.section[0] : params.section;
   const selectedSectionId = sections.some((s) => s.id === requested)

@@ -3,6 +3,7 @@ import 'server-only';
 import { STAFF_REPORT_FIELDS } from '@/features/staff/report-fields';
 import { STAFF_DETAIL_SECTIONS } from '@/features/staff/schema';
 import { getAcademicYear } from '@/lib/academic-year';
+import { classNamesOnce } from '@/lib/class-choices';
 import { likeOperand } from '@/lib/db/filter-text';
 import { createClient } from '@/lib/supabase/server';
 import type { RecordStatus, Weekday } from '@/types/database';
@@ -855,8 +856,26 @@ export async function getClassroomResourceReport(
     .eq('school_id', schoolId);
 
   if (sessionId) query = query.eq('academic_session_id', sessionId);
-  if (given(filters.classId)) query = query.eq('class_id', filters.classId);
-  if (given(filters.sectionId)) query = query.eq('section_id', filters.sectionId);
+  // Both pickers offer names, not rows: this report has a year picker of its
+  // own, and "Nursery" is a different row in each year.
+  if (given(filters.classId)) {
+    const { data: rows, error: classError } = await supabase
+      .from('classes')
+      .select('id')
+      .eq('school_id', schoolId)
+      .eq('name', filters.classId);
+    if (classError) throw new Error(classError.message);
+    query = query.in('class_id', (rows ?? []).map((row) => row.id));
+  }
+  if (given(filters.sectionId)) {
+    const { data: rows, error: sectionError } = await supabase
+      .from('sections')
+      .select('id')
+      .eq('school_id', schoolId)
+      .eq('name', filters.sectionId);
+    if (sectionError) throw new Error(sectionError.message);
+    query = query.in('section_id', (rows ?? []).map((row) => row.id));
+  }
   if (given(filters.subjectId)) query = query.eq('subject_id', filters.subjectId);
   if (given(filters.staffId)) query = query.eq('staff_id', filters.staffId);
   if (given(filters.weekday)) {
@@ -1116,8 +1135,8 @@ export async function getStaffReportFilterOptions(schoolId: string): Promise<Sta
     qualifications: distinct('highest_qualification'),
     countGroups: STAFF_COUNT_GROUPS,
     academicSessions: (sessions.data ?? []).map((row) => ({ key: row.id, label: row.name })),
-    classes: (classes.data ?? []).map((row) => ({ key: row.id, label: row.name })),
-    sections: (sections.data ?? []).map((row) => ({ key: row.id, label: row.name })),
+    classes: classNamesOnce(classes.data ?? []).map((name) => ({ key: name, label: name })),
+    sections: classNamesOnce(sections.data ?? []).map((name) => ({ key: name, label: name })),
     subjects: (subjects.data ?? []).map((row) => ({ key: row.id, label: row.name })),
     teachers: onTheBooks,
     boards,

@@ -40,6 +40,7 @@ import {
   type LibraryBookInput,
 } from '@/features/library/schema';
 import { useTransition } from '@/hooks/use-transition';
+import { classChoices } from '@/lib/class-choices';
 import { handleActionResult } from '@/lib/forms';
 import { cn } from '@/lib/utils';
 import type {
@@ -218,13 +219,33 @@ export function BookForm({
   const acquisitionType = form.watch('acquisition_type');
   const digitalAvailable = form.watch('digital_available');
   const selectedClassId = form.watch('class_id');
-  const sectionOptions = useMemo(
+  const classOptions = useMemo(
     () =>
-      lookups.sections
-        .filter((s) => !selectedClassId || s.class_id === selectedClassId)
-        .map((s) => ({ value: s.id, label: s.name })),
-    [lookups.sections, selectedClassId],
+      classChoices(lookups.classes, {
+        yearId: lookups.yearId,
+        years: lookups.years,
+        keep: [book?.class_id],
+      }),
+    [lookups.classes, lookups.yearId, lookups.years, book?.class_id],
   );
+  const sectionOptions = useMemo(() => {
+    if (selectedClassId) {
+      return lookups.sections
+        .filter((s) => s.class_id === selectedClassId)
+        .map((s) => ({ value: s.id, label: s.name }));
+    }
+    // With no class picked, "A" alone could be any class's.
+    const named = classOptions.flatMap((c) =>
+      lookups.sections
+        .filter((s) => s.class_id === c.id)
+        .map((s) => ({ value: s.id, label: `${c.name} - ${s.name}` })),
+    );
+    // A section saved without its class may belong to another year. Keep it.
+    const saved = lookups.sections.find((s) => s.id === book?.section_id);
+    return saved && !named.some((option) => option.value === saved.id)
+      ? [...named, { value: saved.id, label: saved.name }]
+      : named;
+  }, [lookups.sections, selectedClassId, classOptions, book?.section_id]);
 
   return (
     <Form {...form}>
@@ -396,7 +417,7 @@ export function BookForm({
                 control={form.control}
                 name="class_id"
                 label="Class"
-                options={lookups.classes.map((c) => ({ value: c.id, label: c.name }))}
+                options={classOptions.map((c) => ({ value: c.id, label: c.name }))}
                 allowClear
                 clearLabel="Not set"
                 disabled={!canEdit}

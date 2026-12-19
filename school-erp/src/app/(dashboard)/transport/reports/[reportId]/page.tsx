@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/shared/page-header';
 import { requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { getAcademicYear } from '@/lib/academic-year';
-import { inTransportYear } from '@/features/transport/year-scope';
+import { inStudentYear, inTransportYear } from '@/features/transport/year-scope';
 import { TransportReportDetailView } from '@/features/transport/reports/report-detail-view';
 import { findTransportReport } from '@/features/transport/reports/definitions';
 
@@ -69,8 +69,10 @@ export default async function TransportReportDetailPage({ params }: Props) {
       .eq('is_active', true),
     // Classes are new here: the fee reports are asked "what does Class VI pay",
     // and until now the only way to answer was to export the lot and filter it
-    // in a spreadsheet.
-    supabase.from('classes').select('id, name, sort_order').order('sort_order'),
+    // in a spreadsheet. Of the year on screen, like the routes above.
+    inStudentYear(supabase.from('classes').select('id, name, sort_order'), yearId).order(
+      'sort_order',
+    ),
   ]);
 
   const filterOptions = {

@@ -36,6 +36,7 @@ import {
   LIBRARY_DIGITAL_RESOURCE_TYPES,
 } from '@/features/library/schema';
 import { useTransition } from '@/hooks/use-transition';
+import { classChoices, type ClassYearRow } from '@/lib/class-choices';
 import { toastResult } from '@/lib/forms';
 import { uploadLibraryDigitalFile } from '@/lib/supabase/storage';
 import type { LibraryDigitalResourceRow } from '@/types/database';
@@ -91,12 +92,17 @@ export function DigitalManager({
   resources,
   books,
   classes,
+  years,
+  yearId,
   schoolId,
   canEdit,
 }: {
   resources: LibraryDigitalResourceRow[];
   books: Option[];
-  classes: Option[];
+  /** Every year's: a resource may be shared with a class from any of them. */
+  classes: ClassYearRow[];
+  years: { id: string; name: string }[];
+  yearId: string | null;
   schoolId: string;
   canEdit: boolean;
 }) {
@@ -108,10 +114,19 @@ export function DigitalManager({
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Another year's class is named with its year, because sharing with it does
+  // not reach this year's children.
   const classNameById = useMemo(
-    () => new Map(classes.map((c) => [c.id, c.name ?? c.id])),
-    [classes],
+    () =>
+      new Map(
+        classChoices(classes, { yearId, years, keep: classes.map((c) => c.id) }).map((c) => [
+          c.id,
+          c.name,
+        ]),
+      ),
+    [classes, years, yearId],
   );
+  const offeredClasses = classChoices(classes, { yearId, years, keep: editing?.class_ids });
 
   function openNew() {
     setEditing(null);
@@ -490,10 +505,10 @@ export function DigitalManager({
 
             {form.access_scope === 'class' && (
               <div className="grid max-h-40 grid-cols-2 gap-1.5 overflow-y-auto rounded-md border p-2">
-                {classes.length === 0 && (
+                {offeredClasses.length === 0 && (
                   <p className="col-span-2 text-xs text-muted-foreground">No classes found.</p>
                 )}
-                {classes.map((c) => (
+                {offeredClasses.map((c) => (
                   <div key={c.id} className="flex items-center gap-2">
                     <Checkbox
                       id={`dr-class-${c.id}`}

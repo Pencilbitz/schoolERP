@@ -106,9 +106,16 @@ export function SubjectsWorkspace({
     [streams],
   );
 
+  /* `mappings` covers every year and `classes` only the selected one. The list
+     needs the whole set to save a subject safely; the board shows the year. */
+  const yearMappings = useMemo(() => {
+    const offered = new Set(classes.map((cls) => cls.id));
+    return mappings.filter((row) => offered.has(row.class_id));
+  }, [classes, mappings]);
+
   const counts: Record<SubjectsTab, number> = {
     subjects: subjects.length,
-    mapping: mappings.length,
+    mapping: yearMappings.length,
     electives: electives.length,
     groups: groups.length,
   };
@@ -284,7 +291,7 @@ export function SubjectsWorkspace({
 
       {tab === 'mapping' && (
         <ClassMappingBoard
-          mappings={mappings}
+          mappings={yearMappings}
           classes={classes}
           sections={sections}
           subjects={subjects}

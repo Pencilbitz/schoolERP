@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { getAcademicYear } from '@/lib/academic-year';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -20,6 +21,7 @@ export async function loadBookFormLookups(schoolId: string) {
     { data: authors },
     { data: sections },
     { data: suppliers },
+    year,
   ] = await Promise.all([
     supabase
       .from('library_book_types')
@@ -47,7 +49,7 @@ export async function loadBookFormLookups(schoolId: string) {
       .order('name'),
     supabase
       .from('classes')
-      .select('id, name')
+      .select('id, name, academic_session_id')
       .eq('school_id', schoolId)
       .order('sort_order'),
     supabase.from('subjects').select('id, name').eq('school_id', schoolId).eq('is_active', true).order('name'),
@@ -67,6 +69,7 @@ export async function loadBookFormLookups(schoolId: string) {
       .select('id, company_name, display_name')
       .eq('school_id', schoolId)
       .order('company_name'),
+    getAcademicYear(),
   ]);
 
   return {
@@ -74,7 +77,11 @@ export async function loadBookFormLookups(schoolId: string) {
     categories: categories ?? [],
     publishers: publishers ?? [],
     languages: languages ?? [],
+    // Every year's, because the form keeps a book's own class on offer whatever
+    // year it belongs to. `classChoices` narrows them.
     classes: classes ?? [],
+    years: year.years.map((row) => ({ id: row.id, name: row.name })),
+    yearId: year.selected?.id ?? null,
     subjects: subjects ?? [],
     authors: authors ?? [],
     sections: sections ?? [],

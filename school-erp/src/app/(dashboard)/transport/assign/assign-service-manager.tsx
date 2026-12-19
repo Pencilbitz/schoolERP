@@ -514,6 +514,10 @@ interface Stop {
 /** One person as both layouts draw them, so the table and the cards agree. */
 interface AssignRow {
   id: string;
+  /** Whose bus page the button opens: an admitted applicant's is the student's. */
+  personId: string;
+  /** Applied, and not on the roll yet, so there is no ride to assign. */
+  isPending: boolean;
   name: string;
   initials: string;
   photoUrl: string | null;
@@ -522,8 +526,6 @@ interface AssignRow {
   contactName: string | null;
   contactNo: string;
   isStaff: boolean;
-  /** An admission enquiry: no student row exists yet, so no detail page here. */
-  isApplicant: boolean;
   isAssigned: boolean;
   startsOn: string | null;
   pickup: Stop | null;
@@ -542,6 +544,8 @@ function toRow(student: AssignServiceManagerProps['students'][number]): AssignRo
 
   return {
     id: student.id,
+    personId: student.student_id ?? student.id,
+    isPending: student.class_name === 'Applicant' && !student.student_id,
     name,
     initials: name
       .split(/\s+/)
@@ -558,7 +562,6 @@ function toRow(student: AssignServiceManagerProps['students'][number]): AssignRo
     contactName: isStudent ? student.father_name || student.guardian_name || '—' : null,
     contactNo: student.phone || (isStudent && student.guardian_phone) || '—',
     isStaff,
-    isApplicant: !isStaff && !isStudent,
     isAssigned: !!student.assignment,
     startsOn: student.assignment?.starts_on ?? null,
     pickup: direction !== 'drop' ? stop : null,
@@ -700,12 +703,8 @@ function AssignButton({ row, className }: { row: AssignRow; className?: string }
       size="sm"
       className={cn('h-8 px-3 text-xs font-semibold', className)}
     >
-      {/* An applicant's id is an enquiry's, and `/transport/assign/[id]` only
-          resolves students and staff, so it answered "page not found". Their
-          stop is a column on the enquiry (it becomes a `transport_assignments`
-          row when the admission is confirmed), so the seat is set there. */}
-      <Link href={row.isApplicant ? `/admission/${row.id}` : `/transport/assign/${row.id}`}>
-        {row.isAssigned ? 'Manage' : 'Assign'}
+      <Link href={`/transport/assign/${row.personId}`}>
+        {row.isAssigned ? 'Manage' : row.isPending ? 'View' : 'Assign'}
       </Link>
     </Button>
   );

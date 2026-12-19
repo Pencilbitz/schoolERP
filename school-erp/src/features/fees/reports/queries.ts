@@ -2843,7 +2843,9 @@ export async function getFeeFilterOptions(): Promise<FeeFilterOptions> {
   const filterYearId = (await getAcademicYear()).selected?.id ?? null;
 
   const [classes, categories, types, ledgerRows, banks, recent] = await Promise.all([
-    supabase.from('classes').select('id, name, sort_order').order('sort_order'),
+    inFeeYear(supabase.from('classes').select('id, name, sort_order'), filterYearId).order(
+      'sort_order',
+    ),
     inFeeYear(supabase.from('student_fee_categories').select('id, name'), filterYearId).order(
       'name',
     ),

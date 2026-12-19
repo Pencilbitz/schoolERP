@@ -131,15 +131,18 @@ export function SubjectList({
   const described = useMemo(
     () =>
       subjects.map((subject) => {
-        const classIds = [...(reach.byClass.get(subject.id) ?? [])].sort(
-          (a, b) => (classRank.get(a) ?? 0) - (classRank.get(b) ?? 0),
-        );
+        const allocated = [...(reach.byClass.get(subject.id) ?? [])];
+        const classIds = allocated
+          .filter((id) => classRank.has(id))
+          .sort((a, b) => (classRank.get(a) ?? 0) - (classRank.get(b) ?? 0));
         const names = classIds.map(
           (id) => classes.find((cls) => cls.id === id)?.name ?? 'Class',
         );
         return {
           subject,
           classIds,
+          // Other years' classes: not shown, but saved back untouched.
+          otherYearClassIds: allocated.filter((id) => !classRank.has(id)),
           names,
           locked: reach.locked.get(subject.id) ?? {},
           kind: subjectKind(subject.subject_type),
@@ -539,6 +542,7 @@ export function SubjectList({
         subject={editing}
         classes={classes}
         allocatedClassIds={editingRow?.classIds ?? []}
+        otherYearClassIds={editingRow?.otherYearClassIds ?? []}
         lockedClassIds={editingRow?.locked ?? {}}
       />
 

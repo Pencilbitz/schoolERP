@@ -7,6 +7,8 @@ import {
 } from '@/features/fees/challan-generator';
 import { loadChallanTemplate, payableLines } from '@/features/fees/challan-print';
 import { LedgerScreen } from '@/features/fees/ui';
+import { inFeeYear } from '@/features/fees/year-scope';
+import { getAcademicYear } from '@/lib/academic-year';
 import { canPrint } from '@/lib/auth/permissions';
 import { canEditNow, requirePage } from '@/lib/auth/session';
 import { fullName } from '@/lib/format';
@@ -67,10 +69,15 @@ export default async function GenerateChallansPage({
   const classIds = readClassIds(rawClass);
   const supabase = await createClient();
 
-  const { data: allClasses } = await supabase
-    .from('classes')
-    .select('id, name')
-    .order('sort_order');
+  /*
+   * The selected year's classes. `classes` is one row per class per academic
+   * year, so an unfiltered read offered "Nursery" once for each year — and the
+   * other year's row has none of this year's children in it.
+   */
+  const { data: allClasses } = await inFeeYear(
+    supabase.from('classes').select('id, name'),
+    (await getAcademicYear()).selected?.id ?? null,
+  ).order('sort_order');
 
   const chosenClasses = (allClasses ?? []).filter((row) => classIds.includes(row.id));
 

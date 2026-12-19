@@ -63,8 +63,10 @@ export function CollectListYear({
   function choose(next: string) {
     const search = new URLSearchParams(params.toString());
     search.set('session', next);
-    // A different year is a different roll, so page 3 of the old one is gone.
-    search.delete('page');
+    // A different year is a different roll, so page 3 of the old one is gone,
+    // and so is its class: classes are set up again for each year. Balances
+    // are only loaded for a chosen class, so that filter goes with it.
+    for (const key of ['page', 'class', 'section', 'dues']) search.delete(key);
     startTransition(() => router.push(`?${search.toString()}`));
   }
 
