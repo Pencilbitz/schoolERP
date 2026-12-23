@@ -6,6 +6,7 @@ import 'package:schooldemo_mobile/app_state.dart';
 import 'package:schooldemo_mobile/parent_screens2.dart';
 import 'package:schooldemo_mobile/sessions.dart';
 import 'package:schooldemo_mobile/theme.dart';
+import 'package:schooldemo_mobile/web_parity.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Who the school holds against a child.
@@ -92,6 +93,24 @@ void main() {
     expect(find.textContaining('+91 98400 22317'), findsNothing);
   });
 
+  // The Guardians card is an app-only extra (see `web_parity.dart`): the web's
+  // profile has no such card. The tests that read the card run only in a
+  // build that draws it, `--dart-define=APP_ONLY_EXTRAS=true`; the default
+  // build is held to the web's profile instead.
+  testWidgets('by default there is no Guardians card, as on the web',
+      (tester) async {
+    app.studentRecords[kidId] = {
+      'id': kidId,
+      'father_name': 'Anil Kulkarni',
+      'mother_name': 'Sneha Kulkarni',
+    };
+    await pump(tester);
+
+    expect(find.text('Guardians'), findsNothing);
+    expect(find.text('Mother · this login'), findsNothing);
+    expect(find.textContaining('holds no parent or guardian'), findsNothing);
+  }, skip: appOnlyExtras);
+
   testWidgets('this login is marked by the relation my_children() gave',
       (tester) async {
     app.studentRecords[kidId] = {
@@ -105,7 +124,7 @@ void main() {
     expect(find.text('Mother · this login'), findsOneWidget);
     expect(find.text('Father · no number on file'), findsOneWidget);
     expect(find.textContaining('Father · this login'), findsNothing);
-  });
+  }, skip: !appOnlyExtras);
 
   testWidgets('a record with nobody on it says so, rather than inventing two',
       (tester) async {
@@ -115,7 +134,7 @@ void main() {
     expect(find.textContaining('holds no parent or guardian against Rhea'),
         findsOneWidget);
     expect(find.text('Anil Kulkarni'), findsNothing);
-  });
+  }, skip: !appOnlyExtras);
 
   testWidgets('the number on file is shown against the guardian only',
       (tester) async {
@@ -131,7 +150,7 @@ void main() {
     // record's single number is the only one there is to show.
     expect(find.text('Guardian · +91 90000 11111'), findsOneWidget);
     expect(find.text('Father · no number on file'), findsOneWidget);
-  });
+  }, skip: !appOnlyExtras);
 
   testWidgets('the demo shell still has a family to draw', (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -145,7 +164,7 @@ void main() {
     // under a real login that was the bug.
     expect(find.text('Priya Sharma'), findsWidgets);
     expect(find.text('Rajesh Sharma'), findsOneWidget);
-  });
+  }, skip: !appOnlyExtras);
 
   testWidgets('the screen opens before the record has answered', (tester) async {
     // `AppState.d` answers the EMPTY record under a real session, so the

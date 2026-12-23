@@ -41,6 +41,7 @@ import 'comms_data.dart';
 import 'notice_like_bar.dart';
 import 'portal_data.dart' show NoticeEngagement, Portal, isSchoolToday;
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 final _app = AppState.I;
@@ -2325,7 +2326,9 @@ class _MailboxState extends State<_Mailbox> {
                           : null,
                     ),
                   ),
-                  if (campaign.scheduledFor != null) ...[
+                  // Un-scheduling back to a draft is not on the web, which
+                  // offers only Send, Edit and Delete. See `web_parity.dart`.
+                  if (appOnlyExtras && campaign.scheduledFor != null) ...[
                     const SizedBox(width: 8),
                     Expanded(
                       child: BrandButton(
@@ -3940,7 +3943,7 @@ class _CampaignSheet extends StatelessWidget {
                         onTap: onRelease,
                       ),
                     ),
-                    if (onHold != null) ...[
+                    if (appOnlyExtras && onHold != null) ...[
                       const SizedBox(width: 8),
                       Expanded(
                         child: BrandButton(

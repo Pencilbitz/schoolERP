@@ -893,8 +893,11 @@ class ExamEntry {
             name: _str(r['name']),
             status: _str(r['status']),
             termId: _strOrNull(r['term_id']),
+            // Null is "not set", which the web reads as all three
+            // (`remarkTypes ?? EXAM_REMARK_TYPES`); an EMPTY list is an
+            // assessment that collects no remarks, and must stay empty.
             remarkTypes: r['remark_types'] == null
-                ? const []
+                ? examRemarkTypes
                 : [for (final t in (r['remark_types'] as List)) _str(t)],
           ),
       ],
@@ -2097,7 +2100,11 @@ class ExamEntry {
   /// fails on save.
   static Future<List<RemarkVoice>> loadVoices(List<String> remarkTypes) async {
     final c = _c;
-    final asked = remarkTypes.isEmpty ? examRemarkTypes : remarkTypes;
+    // Exactly what the assessment asks for. An empty list offered all three
+    // here, and every save then failed with "This assessment does not
+    // collect a … remark" (0370). The "not set" case is resolved where the
+    // row is read (`AssessmentOpt.remarkTypes`).
+    final asked = remarkTypes;
     final voices = <RemarkVoice>[
       for (final key in examRemarkTypes)
         if (asked.contains(key))

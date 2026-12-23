@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../theme.dart';
+import '../web_parity.dart';
 import '../widgets.dart';
 import 'face_attendance.dart';
 import 'face_enrolment_screen.dart';
@@ -600,13 +601,18 @@ class _FaceAttendanceScreenState extends State<FaceAttendanceScreen> {
             label: 'Take new photos',
             sub: 'Your approved face keeps working until the new ones are approved',
             onTap: _register),
-      _row(c,
-          icon: Icons.delete_outline,
-          label: 'Remove my face',
-          sub: 'Withdraw your consent. The reading is deleted at once',
-          tone: Tone.destructive,
-          onTap: _withdraw),
+      // On the web a staff member asks the office to withdraw their face
+      // ("You can ask the office to withdraw your registration at any
+      // time"); only the office panel withdraws. See `web_parity.dart`.
+      if (appOnlyExtras)
+        _row(c,
+            icon: Icons.delete_outline,
+            label: 'Remove my face',
+            sub: 'Withdraw your consent. The reading is deleted at once',
+            tone: Tone.destructive,
+            onTap: _withdraw),
     ];
+    if (rows.isEmpty) return const SizedBox.shrink();
     return SRCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Column(children: [

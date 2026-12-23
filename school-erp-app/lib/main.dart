@@ -20,6 +20,7 @@ import 'exam_entry.dart';
 import 'face/face_attendance_screen.dart';
 import 'home_badges.dart';
 import 'parent_comms.dart';
+import 'parent_conduct.dart';
 import 'parent_screens.dart';
 import 'parent_fees.dart';
 import 'parent_screens2.dart';
@@ -320,6 +321,7 @@ class SchoolDemoApp extends StatelessWidget {
         '/forms': (_) => _guard('/forms', const FormsScreen()),
         '/calendar': (_) => _guard('/calendar', const CalendarScreen()),
         '/documents': (_) => _guard('/documents', const DocumentsScreen()),
+        '/conduct': (_) => _guard('/conduct', const ConductScreen()),
         '/helpdesk': (_) => _guard('/helpdesk', const HelpdeskScreen()),
         '/profile': (_) => _guard('/profile', const ProfileScreen()),
         // SchoolDemo's own support team (0702), for anybody signed in.

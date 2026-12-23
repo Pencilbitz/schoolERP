@@ -25,6 +25,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app_state.dart';
 import 'push.dart';
 import 'theme.dart';
+import 'web_parity.dart';
 
 final _app = AppState.I;
 
@@ -580,7 +581,10 @@ class PlannerBook {
   Future<void> rearm() async {
     final now = DateTime.now();
     final live = <int>{};
-    for (final r in reminders) {
+    // With the planner's own reminders hidden (`web_parity.dart`) nothing
+    // is placed, so every alarm this phone placed earlier is taken down
+    // below. The reminders themselves stay in the account.
+    for (final r in appOnlyExtras ? reminders : const <PlannerReminder>[]) {
       final at = r.at;
       if (at == null || r.done || at.isBefore(now)) continue;
       if (await Planner.arm(r)) live.add(r.notificationId);

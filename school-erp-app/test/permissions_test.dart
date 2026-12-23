@@ -113,8 +113,10 @@ void main() {
 
   group('routes carry the keys the launchers use', () {
     test('every staff module route maps to a page key', () {
+      // Not '/staff/attendance': that hub is a frame around rows that each
+      // carry their own grant, and its first row is the person's own
+      // attendance — see the ungoverned list below.
       const governed = {
-        '/staff/attendance': 'attendance',
         '/staff/register': 'attendance',
         '/staff/fees': 'fees',
         '/staff/marks': 'exams',
@@ -157,6 +159,7 @@ void main() {
     test("a staff member's own attendance, leave and payslips are not a module",
         () {
       expect(pageKeyForRoute('/staff/my-attendance'), isNull);
+      expect(pageKeyForRoute('/staff/attendance'), isNull);
       expect(pageKeyForRoute('/staff/my-leave'), isNull);
 
       // `/staff/payroll` belongs in this list, not in the `governed` map above,

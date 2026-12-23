@@ -13,6 +13,7 @@ import 'leave_form_widgets.dart';
 import 'leave_history.dart';
 import 'parent_screens.dart' show Meter;
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 final _app = AppState.I;
@@ -171,7 +172,10 @@ class _StaffTicketsScreenState extends State<StaffTicketsScreen> {
         title: 'Tickets',
         sub: _loading ? 'Loading…' : '$open open · whoever answers first picks it up',
         glyph: 'ticket',
-        trailing: GestureDetector(
+        // Raising a ticket needs `helpdesk:edit`, as on the web ("Raise a
+        // ticket" is drawn only when `canEdit(session, 'helpdesk')`). A
+        // view-only login used to fill the form in and be refused.
+        trailing: !_app.can('helpdesk', 'edit') ? null : GestureDetector(
           onTap: _raise,
           child: Container(
             width: 38,
@@ -508,8 +512,12 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
     }
     name.clear();
     contact.clear();
-    _app.notify('Front desk',
-        'Visitor in — ${purposes[purpose]}', 'front-office');
+    // A phone-only alert to the clerk who just did it; the web raises none.
+    // See `web_parity.dart`.
+    if (appOnlyExtras) {
+      _app.notify('Front desk',
+          'Visitor in — ${purposes[purpose]}', 'front-office');
+    }
     await _load();
   }
 
@@ -563,6 +571,11 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
               ]),
             ),
             const SizedBox(height: 14),
+            // Only for a login that may add to the gate log, as the web's
+            // `/front-office/visitors/new` asks `front_office:edit`. A
+            // view-only login used to fill the whole form in and be refused
+            // on the button.
+            if (demo || _app.can('front_office', 'edit')) ...[
             SRCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('Check a visitor in', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
@@ -642,6 +655,7 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
               ]),
             ),
             const SizedBox(height: 14),
+            ],
             SRCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('Visitor log', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
@@ -732,6 +746,9 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
                   ],
               ]),
             ),
+            // Only for a login that may open Admission; a front-office-only
+            // login used to tap through to "Not your screen".
+            if (_app.canRoute('/staff/admission')) ...[
             const SizedBox(height: 14),
             SRCard(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
@@ -758,6 +775,7 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
                 Icon(Icons.chevron_right, size: 18, color: c.faint),
               ]),
             ),
+            ],
           ],
         );
       },
@@ -2352,9 +2370,8 @@ class StaffSection {
   final String route;
   final Tone tone;
 
-  /// Open to the office, not to a class teacher. Shown either way — a door
-  /// you cannot use is still worth knowing about, and hiding it makes the
-  /// module look smaller than it is.
+  /// Open to the office, not to a class teacher. Draws the Office pill; the
+  /// row itself appears only for a login that may open it (`_StaffHub`).
   final bool adminOnly;
 
   /// For a row that only exists at some schools — face attendance, which a
@@ -2487,7 +2504,12 @@ class _StaffHub extends StatelessWidget {
       // FaceAttendance too: the face row appears when its status lands.
       listenable: _hubListenable,
       builder: (context, _) {
-        final shown = [for (final s in sections) if (s.showIf?.call() ?? true) s];
+        // A row this login cannot open is not drawn, as the web's sidebar
+        // drops a link its `canView` refuses. It used to be drawn locked.
+        final shown = [
+          for (final s in sections)
+            if ((s.showIf?.call() ?? true) && _app.canRoute(s.route)) s
+        ];
         return SRScaffold(
           header: PageHead(title: title, sub: sub, glyph: glyph),
           dock: staffDock,

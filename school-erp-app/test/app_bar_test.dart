@@ -72,6 +72,8 @@ void main() {
   group('the bar states where you are', () {
     testWidgets('the school, the login and the role, on an ordinary page',
         (tester) async {
+      await app.switchAccount(1); // the showroom's teacher
+      addTearDown(() => app.switchAccount(0));
       await pump(tester, const HomeScreen());
 
       expect(find.byType(SRAppBar), findsOneWidget);
@@ -82,8 +84,24 @@ void main() {
       expect(
           find.descendant(
               of: find.byType(SRAppBar),
-              matching: find.text('Priya Sharma · Class teacher V A')),
+              matching: find.text('Sunita Nair · Class teacher V A')),
           findsOneWidget);
+    });
+
+    // A family's bar carries their name alone (see `SRAppBar`): who they are
+    // to the child is on Profile and in the account sheet, and the children
+    // have the circle and the home strip.
+    testWidgets('a family login is named, with no role beside it',
+        (tester) async {
+      await pump(tester, const HomeScreen());
+
+      expect(find.text('Greenwood High School'), findsWidgets);
+      expect(
+          find.descendant(
+              of: find.byType(SRAppBar), matching: find.text('Priya Sharma')),
+          findsOneWidget);
+      expect(barText(tester), isNot(contains('Class teacher V A')));
+      expect(barText(tester), isNot(contains('Parent')));
     });
 
     testWidgets('the academic year rides in the bar, not in the page head',

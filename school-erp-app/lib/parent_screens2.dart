@@ -22,6 +22,7 @@ import 'portal_data.dart';
 // needs the SCHOOL's date and not the handset's.
 import 'register_data.dart' show Register;
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 final _app = AppState.I;
@@ -743,6 +744,16 @@ class _LeaveScreenState extends State<LeaveScreen> {
 
     final studentId = _app.child.id;
 
+    // A real login whose child has not been read yet has no row to apply
+    // against. It used to fall into the showroom's branch below, which
+    // throws on the empty record's fixed list: nothing was sent and nothing
+    // said so.
+    if (!_app.isShowroom && studentId == null) {
+      setState(() => refusal =
+          'Your child’s record has not loaded yet. Pull down to refresh, then try again.');
+      return;
+    }
+
     // The showroom has no child row to apply against, so the tour keeps the
     // fixture rather than failing at a database that is not there.
     if (_app.isShowroom || studentId == null) {
@@ -966,10 +977,15 @@ class _LeaveScreenState extends State<LeaveScreen> {
         // form was drawn on `readOnlyYear` alone, so a school that had
         // unticked Submit still got a parent all the way to a toast carrying
         // the database's own refusal.
-        final grantRefusal = parentWriteRefusal(
-          'parent_leave',
-          'leave applications',
-        );
+        //
+        // A pupil's own login reads its leave and applies for none: the web's
+        // `/my/leave` is a read-only list.
+        final grantRefusal = _app.isStudentLogin
+            ? 'Leave is applied for by your parent or guardian. Your applications are listed below.'
+            : parentWriteRefusal(
+                'parent_leave',
+                'leave applications',
+              );
 
         return SRScaffold(
           header: PageHead(
@@ -1106,6 +1122,11 @@ class _LeaveScreenState extends State<LeaveScreen> {
         // Asked BEFORE the dates, because the answer decides whether there
         // is a second date to ask for at all. It used to come after the
         // reason box, below the field it changes.
+        //
+        // Not offered: the web's family leave form is whole days only, and
+        // this wrote the half into the reason text. `span` stays 'full'.
+        // See `web_parity.dart`.
+        if (appOnlyExtras) ...[
         const SizedBox(height: 16),
         KLabel('How much of the day'),
         const SizedBox(height: 8),
@@ -1125,6 +1146,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
             'rather than counted as one.',
             style: TextStyle(fontSize: 11.5, height: 1.4, color: c.faint),
           ),
+        ],
         ],
 
         // ── From and to ─────────────────────────────────────────────────
@@ -1295,7 +1317,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
                   leaveBytesLabel(doc.sizeBytes),
                   style: TextStyle(fontSize: 11, color: c.faint),
                 ),
-                if (waiting)
+                if (waiting && (_app.isShowroom || _app.canEditChildLeave))
                   IconButton(
                     icon: const Icon(Icons.delete_outline, size: 16),
                     color: c.tone[Tone.destructive],
@@ -1440,7 +1462,9 @@ class _LeaveScreenState extends State<LeaveScreen> {
                   _docsOn(c, r.$7, r.$8),
                   // Withdraw, on a request nobody has decided yet. Live rows
                   // only: the showroom has no request id to cancel.
-                  if (live && r.$8 && r.$7.isNotEmpty)
+                  // Only where the web would offer it: the leave edit grant,
+                  // in an open year, and never on a pupil's own login.
+                  if (live && _app.canEditChildLeave && r.$8 && r.$7.isNotEmpty)
                     LeaveCardAction(
                       note: 'Plans changed? Withdraw it before it is decided.',
                       label: withdrawing == r.$7 ? 'Withdrawing…' : 'Withdraw',
@@ -1449,7 +1473,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
                     ),
                   // Cancel, on an APPROVED request that has not started yet —
                   // up to and including its first day (0645).
-                  if (live && r.$9 && r.$7.isNotEmpty)
+                  if (live && _app.canEditChildLeave && r.$9 && r.$7.isNotEmpty)
                     LeaveCardAction(
                       note:
                           'Approved leave can be cancelled up to its first day.',
@@ -1488,7 +1512,8 @@ class _DateBox extends StatelessWidget {
   });
   final String label;
   final String? value;
-  final VoidCallback onTap;
+  /// Null for an answer that can no longer be changed.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -5129,7 +5154,7 @@ class _ParentFormScreenState extends State<ParentFormScreen> {
     FormQKindWire.date => _DateBox(
       label: 'Date',
       value: a.date == null ? null : _dateLabel(a.date!),
-      onTap: _readOnly ? () {} : () => _pickDate(q),
+      onTap: _readOnly ? null : () => _pickDate(q),
     ),
     FormQKindWire.file => _files(c, q, a),
     FormQKindWire.number => Column(
@@ -5284,15 +5309,21 @@ class _ParentFormScreenState extends State<ParentFormScreen> {
                   Expanded(
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: busy ? null : () => _openFile(file),
+                      // The web's form shows the file's name and a remove
+                      // button, with no way to open it again. See
+                      // `web_parity.dart`.
+                      onTap: busy || !appOnlyExtras
+                          ? null
+                          : () => _openFile(file),
                       child: Text(
                         file.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12.5,
-                          color: c.brandInk,
-                          decoration: TextDecoration.underline,
+                          color: appOnlyExtras ? c.brandInk : null,
+                          decoration:
+                              appOnlyExtras ? TextDecoration.underline : null,
                           decorationColor: c.hairline,
                         ),
                       ),
@@ -6258,7 +6289,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         // Android notification permission having failed — and
                         // `PushService` exposes no getter for it. Until it does, a
                         // phone whose permission was declined still reads this line.
-                        if (_remindsOn(e)) ...[
+                        // The phone no longer places these (the web calendar
+                        // has no reminders), so it does not promise them.
+                        if (appOnlyExtras && _remindsOn(e)) ...[
                           Icon(
                             Icons.notifications_active_outlined,
                             size: 13,
@@ -6731,6 +6764,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   _stateOf(d) == DocState.submitted,
             )
             .toList();
+        // Still listed at the foot: the web shows them with the settled rows.
+        // Only the NOT NEEDED count, which the web does not show, was dropped.
         final other = _docs
             .where((d) => _stateOf(d) == DocState.notRequired)
             .toList();
@@ -6755,20 +6790,22 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     '${needed.length}',
                     needed.isEmpty ? Tone.neutral : Tone.warning,
                   ),
-                  _vr(c),
                   // "ON REQUEST" counted [_issued] — four Dart constants — so a
                   // live family's third figure was the same 3 whatever their
-                  // school asks for. A real count of the rows the school marked
-                  // not-required instead; the tour keeps its own.
-                  if (_app.isShowroom)
+                  // school asks for. It became "NOT NEEDED", a count of
+                  // 'not_required' and 'waived' rows — statuses the school's
+                  // checklist does not have (pending, soft copy, collected),
+                  // so it read 0 for everybody. Live families get the two
+                  // figures that are real; the tour keeps its own third.
+                  if (_app.isShowroom) ...[
+                    _vr(c),
                     _figure(
                       c,
                       'ON REQUEST',
                       '${_issued.where((d) => d.available).length}',
                       Tone.info,
-                    )
-                  else
-                    _figure(c, 'NOT NEEDED', '${other.length}', Tone.neutral),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -6927,11 +6964,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
+                        // It said the app could not list signed certificates,
+                        // while Fees → Fee Certificate does exactly that.
                         'Certificates — bonafide, conduct, a fee-payment '
                         'certificate for your tax return — are issued by the '
-                        'office, and this app cannot ask for one or list the '
-                        'ones already signed. Ask at the office, or open the '
-                        'school portal in a browser.',
+                        'office; ask there for a new one. Fee certificates '
+                        'already signed are under Fees → Fee Certificate.',
                         style: TextStyle(
                           fontSize: 11.5,
                           height: 1.5,
@@ -7639,6 +7677,9 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             const SizedBox(height: 14),
 
             // ── answered before it is asked ──
+            // Fixed text written into the app, not the school's own answers,
+            // and the web's Help Desk has no such list. See `web_parity.dart`.
+            if (appOnlyExtras) ...[
             _sectionLabel(c, 'Asked most often'),
             SRCard(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -7697,6 +7738,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
               ),
             ),
             const SizedBox(height: 14),
+            ],
 
             // ── ask ──
             //
@@ -8283,6 +8325,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         // not about "your child": no relation, no child count, no switcher.
         final student = _isStudent;
         final silenced = _app.alertPrefs.entries
+            .where((e) => AppState.showsAlertSwitch(e.key))
             .where((e) => !e.value)
             .map((e) => e.key)
             .toList();
@@ -8439,7 +8482,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ('Sign-in', _signIn, Icons.alternate_email),
                             (
                               'Children',
-                              _app.children.isEmpty
+                              !_app.isShowroom && _app.liveChildren.isEmpty
                                   ? '—'
                                   : '${_app.children.length} on this login',
                               Icons.child_care_outlined,
@@ -8520,15 +8563,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       tone: Tone.success,
                     ),
                   ],
-                  _divider(c),
-                  _row(
-                    c,
-                    Icons.brightness_6_outlined,
-                    'Appearance',
-                    'Follows your phone\'s light or dark setting',
-                    () => _toast('Set in your phone settings'),
-                    tone: Tone.neutral,
-                  ),
+                  // Drawn as a door and only ever answered with a toast; the
+                  // web's family portal has no theme setting. See
+                  // `web_parity.dart`.
+                  if (appOnlyExtras) ...[
+                    _divider(c),
+                    _row(
+                      c,
+                      Icons.brightness_6_outlined,
+                      'Appearance',
+                      'Follows your phone\'s light or dark setting',
+                      () => _toast('Set in your phone settings'),
+                      tone: Tone.neutral,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -8542,9 +8590,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (_app.child.id != null && !student)
               SchoolStudentRecord(studentId: _app.child.id!)
             else if (_app.child.id != null)
-              // The Family group is off: the Guardians card below says the
-              // same three names, with the buttons that act on them.
-              StudentRecord(studentId: _app.child.id, showFamily: false)
+              // The Family group is off while the Guardians card below says
+              // the same three names; with that card hidden (see
+              // `web_parity.dart`) the record carries them itself.
+              StudentRecord(studentId: _app.child.id, showFamily: !appOnlyExtras)
             else
               SRCard(
                 child: Column(
@@ -8556,12 +8605,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             const SizedBox(height: 18),
 
-            _sectionLabel(
-              c,
-              student ? 'Your parents & guardians' : 'Guardians',
-            ),
-            _guardians(c, kid),
-            const SizedBox(height: 18),
+            // Not on the web's profile, and its Call button only raised a
+            // toast. The school's own record above already lists the
+            // family. See `web_parity.dart`.
+            if (appOnlyExtras) ...[
+              _sectionLabel(
+                c,
+                student ? 'Your parents & guardians' : 'Guardians',
+              ),
+              _guardians(c, kid),
+              const SizedBox(height: 18),
+            ],
 
             // ── what the phone may interrupt you for ──
             _sectionLabel(c, 'Notifications'),
@@ -8569,7 +8623,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Column(
                 children: [
-                  for (final (i, k) in _app.alertPrefs.keys.indexed) ...[
+                  for (final (i, k) in _app.alertPrefs.keys.where(AppState.showsAlertSwitch).indexed) ...[
                     if (i > 0) Container(height: 1, color: c.hairline),
                     _toggleRow(c, k),
                   ],

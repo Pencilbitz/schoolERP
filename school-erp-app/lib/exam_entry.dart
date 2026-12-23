@@ -2314,10 +2314,11 @@ class _StaffMarksScreenState extends State<StaffMarksScreen> {
         const SizedBox(width: 9),
         Expanded(
           flex: 2,
+          // The web's words (`marks-workflow-bar.tsx`). "Send back" is the
+          // approver's refusal there, so a teacher resubmitting after one
+          // was handed the approver's verb.
           child: BrandButton(
-            board.batchStatus == 'sent_back'
-                ? 'Send back for review'
-                : 'Submit for review',
+            'Submit for approval',
             onTap: busy ? null : () => _submit(value),
           ),
         ),

@@ -8,6 +8,7 @@ import 'package:schooldemo_mobile/register_data.dart' show Register;
 import 'package:schooldemo_mobile/sessions.dart';
 import 'package:schooldemo_mobile/staff_screens3.dart';
 import 'package:schooldemo_mobile/theme.dart';
+import 'package:schooldemo_mobile/web_parity.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The two leave screens' layout: the staff "My leave" screen with its apply
@@ -179,6 +180,17 @@ void main() {
       final reason = tester.getTopLeft(find.byType(TextField)).dy;
       expect(span, lessThan(dates));
       expect(dates, lessThan(reason));
-    });
+      // The half-day choice is an app-only extra: the web's family form is
+      // whole days only. See `web_parity.dart`.
+    }, skip: !appOnlyExtras);
+
+    testWidgets('whole days only, as on the web: the dates come before the reason',
+        (tester) async {
+      await _pump(tester, const LeaveScreen());
+      expect(find.byType(LeaveSpanPicker), findsNothing);
+      final dates = tester.getTopLeft(find.byType(LeaveDateRow)).dy;
+      final reason = tester.getTopLeft(find.byType(TextField)).dy;
+      expect(dates, lessThan(reason));
+    }, skip: appOnlyExtras);
   });
 }

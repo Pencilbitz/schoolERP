@@ -2603,6 +2603,9 @@ class Portal {
               'created_at, fine_amount, concession_amount, wallet_credit, '
               'deleted_at, cancellation_no')
           .eq('student_id', studentId)
+          // A receipt the school withdrew is not shown, as on the web
+          // (`loadMyChildsReceiptRows`): `deleted_at` is how it is withdrawn.
+          .isFilter('deleted_at', null)
           .order('created_at', ascending: false)
           .limit(60);
 

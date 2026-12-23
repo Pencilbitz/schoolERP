@@ -1050,7 +1050,7 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
             const SizedBox(width: 9),
             Expanded(
               child: Text(
-                  'Reminders are sent from Fees → Dues & defaulters on the web, '
+                  'Reminders are sent from Fees → Unpaid Fees & Reminders on the web, '
                   'where the family, the amount and the channel are chosen.',
                   style: TextStyle(fontSize: 11.5, height: 1.45, color: c.muted)),
             ),

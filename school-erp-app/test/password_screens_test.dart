@@ -37,7 +37,7 @@ void main() {
       expect(find.text('New account? Activate with OTP'), findsNothing);
       expect(find.text('Sign in'), findsOneWidget);
       expect(find.text('Password or OTP'), findsOneWidget);
-      expect(find.text('New account? Enter the OTP your school sent.'), findsOneWidget);
+      expect(find.text('New account? Enter the OTP your school emailed you.'), findsOneWidget);
       // Nothing sends a new account to the code tab any more.
       expect(find.textContaining('Use One-time code'), findsNothing);
 
@@ -49,12 +49,12 @@ void main() {
     testWidgets('the code tab is the ordinary sign-in by code, as before', (tester) async {
       await pumpLogin(tester);
       await tap(tester, 'One-time code');
-      expect(find.text('We send a one-time code — no password needed.'), findsOneWidget);
+      expect(find.text('We email you a one-time code — no password needed.'), findsOneWidget);
       expect(find.text('Send code'), findsOneWidget);
       expect(find.textContaining('New account'), findsNothing);
 
       await tap(tester, 'Send code');
-      expect(find.text('Enter your email address or mobile number first.'), findsOneWidget);
+      expect(find.text('Enter your mobile number, email or username first.'), findsOneWidget);
     });
   });
 

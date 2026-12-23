@@ -18,6 +18,7 @@ import 'push.dart';
 import 'register_data.dart' show Register;
 import 'sessions.dart';
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart' show NavChip;
 
 /// Supabase project (edu-erp, Mumbai). The publishable key is the client key
@@ -712,6 +713,8 @@ const Map<String, String?> routePageKeys = {
   // A shell over two governed halves rather than a screen of its own — see
   // `routeShellPageKeys` below, which is what actually opens it.
   '/communication': null,
+  // The web's `/parent/conduct`: incidents the school shared with the family.
+  '/conduct': 'parent_conduct',
   '/documents': 'parent_documents',
   '/fees': 'parent_fees',
   '/forms': 'parent_forms',
@@ -736,20 +739,18 @@ const Map<String, String?> routePageKeys = {
   // does not grant — closing the queue to exactly the people 0585 opened it
   // for, and now to the certificate a family attached for them to read.
   '/staff/approvals': null,
-  // TODO(handoff): this should be `null`, for the same reason '/staff/leave'
-  // below is. It is a FRAME, and the first row inside it is
-  // `/staff/my-attendance` — deliberately ungoverned, because a teacher's own
-  // biometric record is not a module she runs (0587 built `my_attendance_days()`
-  // for the phone precisely because `staff_attendance_days` sits behind a key
-  // the product's own Teacher template does not grant). Carrying `attendance`
-  // here makes `_guard` answer "Not your screen" to the hub and `_mod(...)`
-  // drop the Attendance tile, so an accountant, a clerk or a driver has no door
-  // to the one row on it that is theirs; the rows inside each lock themselves
-  // against their own destination (`_StaffHub._row` asks `canRoute`), so
-  // opening the frame would expose nothing. Not changed here because
-  // `mobile/test/permissions_test.dart:115` pins this pair inside its
-  // `governed` map and the two have to move together.
-  '/staff/attendance': 'attendance',
+  // Ungoverned, for the same reason '/staff/leave' below is. It is a FRAME,
+  // and the first row inside it is `/staff/my-attendance` — deliberately
+  // ungoverned, because a teacher's own biometric record is not a module she
+  // runs (0587 built `my_attendance_days()` for the phone precisely because
+  // `staff_attendance_days` sits behind a key the product's own Teacher
+  // template does not grant). It carried `attendance`, which made `_guard`
+  // answer "Not your screen" to the hub and `_mod(...)` drop the Attendance
+  // tile, so an accountant, a clerk or a driver had no door to the one row on
+  // it that is theirs — while the web shows every staff member "My
+  // attendance" on their dashboard. The rows inside are drawn only when their
+  // own destination opens (`_StaffHub`), so opening the frame exposes nothing.
+  '/staff/attendance': null,
   '/staff/comms': 'communication',
   // The board is the same module and the same grant: a school that lets
   // somebody read its communication lets them read its notices.
@@ -1855,10 +1856,21 @@ class AppState extends ChangeNotifier {
   /// Empty until `loadLiveExamData()` answers, or when there is no session.
   List<Child> liveChildren = [];
 
-  /// Live when there is anything live to show, the fixtures otherwise, so the
-  /// "Explore with demo data" shell still has a family to render.
-  List<Child> get children =>
-      liveChildren.isNotEmpty ? liveChildren : _demoChildren;
+  /// Stands in under a real login whose children have not been read, whose
+  /// read failed, or which holds nobody in this year: blank rather than a
+  /// name. One entry, not none, because `child` indexes into the list.
+  static const _noChild = [Child('', '', '')];
+
+  /// Live when there is anything live to show. The fixtures only in the
+  /// showroom ("Explore with demo data"), so it still has a family to render.
+  ///
+  /// It fell back to the fixtures under a real login too, so Fees, Exams,
+  /// Library, Leave, Documents, Calendar and Transport headed a real family's
+  /// screens "Aarav Sharma · Class V · A" until their own read answered —
+  /// for ever, when it failed or the login had no child in the year.
+  List<Child> get children => liveChildren.isNotEmpty
+      ? liveChildren
+      : (isShowroom ? _demoChildren : _noChild);
 
   /// What the signed-in guardian IS to the children on this login, in place
   /// of the bare word "Parent": "Father of Aarav", "Mother of Aarav & Diya",
@@ -2929,6 +2941,13 @@ class AppState extends ChangeNotifier {
   /// stable ids make it idempotent.
   Future<void> scheduleCalendarReminders() async {
     if (isShowroom) return;
+    // The web calendar places no reminders, so the phone does not either,
+    // and any it placed in an earlier version are taken back. See
+    // `web_parity.dart`.
+    if (!appOnlyExtras) {
+      await PushService.cancelEventReminders();
+      return;
+    }
     await loadCalendar();
     final events = <({
       DateTime day,
@@ -3451,7 +3470,9 @@ class AppState extends ChangeNotifier {
         ));
       }
       notifyListeners();
-      if (liveSheets.isNotEmpty) {
+      // The phone raised this itself on every load that found a timetable;
+      // nothing on the web sends it. See `web_parity.dart`.
+      if (appOnlyExtras && liveSheets.isNotEmpty) {
         notify('Exams', 'The school published a date sheet — see Exams', 'exams');
       }
     } catch (e) {
@@ -3525,6 +3546,34 @@ class AppState extends ChangeNotifier {
     if (roleKey.isNotEmpty) return roleKey == 'parent' || roleKey == 'student';
     return !isShowroom;
   }
+
+  /// A pupil signed in as themselves, rather than a guardian.
+  bool get isStudentLogin =>
+      (standingDoor?.isStudent ?? false) || roleKey == 'student';
+
+  /// The family screens a pupil's own login may open: the web's student
+  /// menu (`(student)/portal-sidebar.tsx` — Dashboard, Library, Leave,
+  /// Calendar, Notices, Chat, My profile) plus Results, which its dashboard
+  /// links to. `/communication` is the same notice board as `/notices`, and
+  /// is where a notice's push lands. Fees, Attendance, Transport, Messages,
+  /// Forms, Documents and Help Desk are the parent's menu, not the pupil's.
+  static const studentRoutes = {
+    '/library',
+    '/leave',
+    '/calendar',
+    '/notices',
+    '/communication',
+    '/chat',
+    '/profile',
+    '/results',
+  };
+
+  /// May this login apply for, withdraw or cancel a child's leave, or
+  /// remove a document from it? The web's own test (`attendance/page.tsx`,
+  /// `/parent/leave`): the `parent_leave` edit grant, in a year that is not
+  /// closed. A pupil's own leave page on the web is read-only.
+  bool get canEditChildLeave =>
+      !isStudentLogin && can('parent_leave', 'edit') && !activeYearIsHistorical;
 
   /// Whether anybody has actually said which side of the product this is.
   /// A capability set computed while this is false must be recomputed when
@@ -5231,12 +5280,26 @@ class AppState extends ChangeNotifier {
     // every read behind `/staff/transport` is a definer (0663) that scopes
     // the caller to their own run, so opening the door shows them nothing
     // else. See [transportCrew].
-    if (route == '/staff/transport' && transportCrew && !isPortalRole) {
+    //
+    // App-only: the web's bus register asks for the `transport` grant and has
+    // no crew door, so this is off with the other extras (`web_parity.dart`).
+    if (appOnlyExtras &&
+        route == '/staff/transport' &&
+        transportCrew &&
+        !isPortalRole) {
       return true;
     }
     // SchoolDemo Support (0702) is for school staff only; families raise
     // things with their school through Help Desk instead.
-    if (route == '/support') return !isPortalRole;
+    //
+    // Off with the other extras: the web took its support chat out of the
+    // header on 2026-12-12 (`features/support-chat` is no longer mounted).
+    if (route == '/support') return appOnlyExtras && !isPortalRole;
+    // A pupil's own login opens the web's student menu, not the parent's.
+    if (isStudentLogin && !studentRoutes.contains(route)) {
+      final key = pageKeyForRoute(route);
+      if (key != null && key.startsWith('parent_')) return false;
+    }
     final shell = routeShellPageKeys[route];
     if (shell != null) return shell.any((p) => can(p));
     // A screen that serves both sides asks the key for the side this login is
@@ -6452,6 +6515,16 @@ class AppState extends ChangeNotifier {
   bool alertPrefReachesSchool(String bucket) =>
       alertPrefModule(bucket) != null && !isShowroom;
 
+  /// Whether Settings draws this switch at all.
+  ///
+  /// 'Chat' and 'Messages' only ever quieted this phone: the web's
+  /// notification choices have no such topic. They are hidden with the other
+  /// app-only extras (`web_parity.dart`), and a hidden switch is heard as on
+  /// (see [_wantsAlert]), so nobody is left silenced by a control they can no
+  /// longer reach.
+  static bool showsAlertSwitch(String bucket) =>
+      appOnlyExtras || alertPrefModule(bucket) != null;
+
   /// The channels a person may decline (0525). `notice` is deliberately not
   /// one of them: the bell is the RECORD of what a school sent, and switching
   /// it off would leave somebody with no way to find a message they were told
@@ -6687,9 +6760,11 @@ class AppState extends ChangeNotifier {
   /// rather than being swallowed by a key nobody added.
   bool _wantsAlert(String title) {
     if (account.isStaff) {
-      return staffAlertPrefs[_staffBucketOf(title)] != false;
+      final bucket = _staffBucketOf(title);
+      return !showsAlertSwitch(bucket) || staffAlertPrefs[bucket] != false;
     }
-    return alertPrefs[_bucketOf(title)] != false;
+    final bucket = _bucketOf(title);
+    return !showsAlertSwitch(bucket) || alertPrefs[bucket] != false;
   }
 
   /// The staff shell's own five buckets.

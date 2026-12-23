@@ -10,6 +10,7 @@ import 'register_data.dart';
 import 'home_badges.dart';
 import 'parent_screens.dart' show Meter;
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 final _app = AppState.I;
@@ -738,9 +739,13 @@ class _StaffRegisterScreenState extends State<StaffRegisterScreen> with YearAwar
       if (rows.length - expected > 0) ' · ${rows.length - expected} on holiday',
     ].join();
     _toast('Register saved — $present of $expected present$tail');
-    _app.notify('Attendance',
-        '${_dayLabel()} · ${_where()} — $present/$expected present$tail',
-        'attendance');
+    // The toast is what the web shows. This extra alert to the teacher who
+    // just saved was the phone's own. See `web_parity.dart`.
+    if (appOnlyExtras) {
+      _app.notify('Attendance',
+          '${_dayLabel()} · ${_where()} — $present/$expected present$tail',
+          'attendance');
+    }
     // Re-read rather than trusting the write: the row now says `wasMarked`,
     // and the banner at the top changes from "not taken" to "already taken".
     await _loadRoll();

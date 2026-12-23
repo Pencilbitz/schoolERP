@@ -7,6 +7,7 @@ import 'planner_data.dart';
 import 'push.dart';
 import 'register_data.dart';
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 final _app = AppState.I;
@@ -61,8 +62,14 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
   /// The person's own reminders and notes — in the account, or on this phone
   /// where the account cannot hold them. See [PlannerBook].
   final _book = PlannerBook();
-  List<PlannerReminder> get _reminders => _book.reminders;
-  List<PlannerNote> get _notes => _book.notes;
+  // A person's own reminders and notes are not on the web ("nothing in the
+  // product lists it", 0643), so the planner shows the school's calendar and
+  // papers only, unless the app-only extras are on. The rows stay in the
+  // account. See `web_parity.dart`.
+  List<PlannerReminder> get _reminders =>
+      appOnlyExtras ? _book.reminders : const <PlannerReminder>[];
+  List<PlannerNote> get _notes =>
+      appOnlyExtras ? _book.notes : const <PlannerNote>[];
 
   @override
   void initState() {
@@ -546,22 +553,24 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
               active: _show == _Show.exams,
               onTap: () => _toggle(_Show.exams),
             ),
-            const SizedBox(width: 8),
-            _HeroStat(
-              icon: Icons.alarm_outlined,
-              value: _book.loaded ? '$pending' : '–',
-              label: pending == 1 ? 'Reminder' : 'Reminders',
-              active: _show == _Show.reminders,
-              onTap: () => _toggle(_Show.reminders),
-            ),
-            const SizedBox(width: 8),
-            _HeroStat(
-              icon: Icons.sticky_note_2_outlined,
-              value: _book.loaded ? '${notes.length}' : '–',
-              label: notes.length == 1 ? 'Note' : 'Notes',
-              active: _show == _Show.notes,
-              onTap: () => _toggle(_Show.notes),
-            ),
+            if (appOnlyExtras) ...[
+              const SizedBox(width: 8),
+              _HeroStat(
+                icon: Icons.alarm_outlined,
+                value: _book.loaded ? '$pending' : '–',
+                label: pending == 1 ? 'Reminder' : 'Reminders',
+                active: _show == _Show.reminders,
+                onTap: () => _toggle(_Show.reminders),
+              ),
+              const SizedBox(width: 8),
+              _HeroStat(
+                icon: Icons.sticky_note_2_outlined,
+                value: _book.loaded ? '${notes.length}' : '–',
+                label: notes.length == 1 ? 'Note' : 'Notes',
+                active: _show == _Show.notes,
+                onTap: () => _toggle(_Show.notes),
+              ),
+            ],
           ]),
         ]),
       ),
@@ -577,8 +586,8 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
       (_Show.all, 'All', events + papers + reminders + notes),
       (_Show.calendar, 'Calendar', events),
       (_Show.exams, 'Exams', papers),
-      (_Show.reminders, 'Reminders', reminders),
-      (_Show.notes, 'Notes', notes),
+      if (appOnlyExtras) (_Show.reminders, 'Reminders', reminders),
+      if (appOnlyExtras) (_Show.notes, 'Notes', notes),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -632,9 +641,13 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
       List<PlannerReminder> reminders, List<PlannerNote> notes) {
     final showCal = _show == _Show.all || _show == _Show.calendar;
     final showExams = _show == _Show.all || _show == _Show.exams;
-    final showRem = _show == _Show.all || _show == _Show.reminders;
-    final showNotes = _show == _Show.all || _show == _Show.notes;
-    final loading = _eventsLoading || !_papersReady(_day) || !_book.loaded;
+    final showRem =
+        appOnlyExtras && (_show == _Show.all || _show == _Show.reminders);
+    final showNotes =
+        appOnlyExtras && (_show == _Show.all || _show == _Show.notes);
+    final loading = _eventsLoading ||
+        !_papersReady(_day) ||
+        (appOnlyExtras && !_book.loaded);
 
     // Nothing at all, everything read: one calm card, not four empty ones.
     if (_show == _Show.all &&

@@ -12,6 +12,7 @@ import 'record_data.dart' show RecordApi;
 import 'home_badges.dart';
 import 'parent_fees.dart';
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 final _app = AppState.I;
@@ -256,7 +257,11 @@ class _HomeScreenState extends State<HomeScreen> {
   /// the board, then what the calendar holds next.
   List<_RibbonCard> _liveRibbon() {
     final unread = noticeUnread.value;
+    // Each half only where the school lets this family open the screen it
+    // leads to, as the web's home asks `can('parent_notices')` and
+    // `can('parent_calendar')` before drawing those panels.
     final out = <_RibbonCard>[
+      if (_app.canRoute('/notices'))
       for (final n in liveNotices.value.take(3))
         (
           unread.contains(n.id),
@@ -268,7 +273,7 @@ class _HomeScreenState extends State<HomeScreen> {
           '/notices',
         ),
     ];
-    for (final e in _upcoming.take(3)) {
+    for (final e in _app.canRoute('/calendar') ? _upcoming.take(3) : const <Never>[]) {
       out.add((
         false,
         e.tone,
@@ -342,7 +347,9 @@ class _HomeScreenState extends State<HomeScreen> {
             : (_app.d.hasBus
                 ? (hasDrop ? '$busRoute drop' : '$busRoute · no drop time')
                 : 'no bus opted');
-        final next = _app.isShowroom ? null : _upcoming.firstOrNull;
+        final next = _app.isShowroom || !_app.canRoute('/calendar')
+            ? null
+            : _upcoming.firstOrNull;
         return SRScaffold(
           dock: parentDock,
           dockIndex: 0,
@@ -361,27 +368,44 @@ class _HomeScreenState extends State<HomeScreen> {
             // failed, used to be indistinguishable here from a school that
             // holds nothing.
             ...recordGate(context),
-            SRCard(
-              padding: const EdgeInsets.symmetric(vertical: 13),
-              child: Row(children: [
-                _Stat('Today', todayValue, todaySub, todayColor,
-                    onTap: () => Navigator.of(context).pushNamed('/attendance')),
-                _vr(c),
-                _Stat('Fees', feeValue, feeSub, feeColor,
-                    onTap: () => Navigator.of(context).pushNamed('/fees')),
-                _vr(c),
+            // Each figure only where the school lets this family open the
+            // screen behind it, as the web's home gates its panels. With fees
+            // closed, row-level security hides the bills and the Fees figure
+            // used to say "₹0 · nothing billed" in green.
+            //
+            // No Bus figure: the web's home has no transport panel. See
+            // `web_parity.dart`.
+            Builder(builder: (context) {
+              final stats = <Widget>[
+                if (_app.canRoute('/attendance'))
+                  _Stat('Today', todayValue, todaySub, todayColor,
+                      onTap: () => Navigator.of(context).pushNamed('/attendance')),
+                if (_app.canRoute('/fees'))
+                  _Stat('Fees', feeValue, feeSub, feeColor,
+                      onTap: () => Navigator.of(context).pushNamed('/fees')),
                 // Read from the same record as the register tile, so it
                 // waits for it in the same way: "Walker · no bus opted" before
                 // the read lands is a confident answer about a child nobody
                 // has asked about yet.
-                _Stat(
-                    'Bus',
-                    busValue,
-                    busSub,
-                    c.brandInk,
-                    onTap: () => Navigator.of(context).pushNamed('/transport')),
-              ]),
-            ),
+                if (appOnlyExtras && _app.canRoute('/transport'))
+                  _Stat(
+                      'Bus',
+                      busValue,
+                      busSub,
+                      c.brandInk,
+                      onTap: () => Navigator.of(context).pushNamed('/transport')),
+              ];
+              if (stats.isEmpty) return const SizedBox.shrink();
+              return SRCard(
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                child: Row(children: [
+                  for (final (i, s) in stats.indexed) ...[
+                    if (i > 0) _vr(c),
+                    s,
+                  ],
+                ]),
+              );
+            }),
             const SizedBox(height: 12),
             // Today & upcoming rides in its own frosted-glass panel.
             //
@@ -455,6 +479,9 @@ class _HomeScreenState extends State<HomeScreen> {
               _AppTile('Calendar', glyph: 'calendar', route: '/calendar'),
               _AppTile('Transport', glyph: 'transport', route: '/transport'),
               _AppTile('Documents', glyph: 'documents', route: '/documents'),
+              // Drawn only with the `parent_conduct` grant; students never see it
+              // (it is not in `AppState.studentRoutes`, as on the web).
+              _AppTile('Conduct', glyph: 'conduct', route: '/conduct'),
               _AppTile('Chat',
                   glyph: 'chat',
                   route: '/chat',
@@ -1281,8 +1308,10 @@ class _FeeRecordsScreenState extends State<FeeRecordsScreen> {
                     fontWeight: FontWeight.w700,
                     decoration: r.cancelled ? TextDecoration.lineThrough : null,
                     color: r.cancelled ? c.faint : null)),
-            // A cancelled receipt is not a document to hand anybody.
-            if (!r.cancelled)
+            // A cancelled receipt is not a document to hand anybody. And the
+            // copy is offered only where the school allows printing, which is
+            // the web's rule for its receipt download (`parent_fees:print`).
+            if (!r.cancelled && _app.can('parent_fees', 'print'))
               GestureDetector(
                 onTap: () => _share(r),
                 child: Padding(
@@ -1685,12 +1714,20 @@ class _ResultsScreenState extends State<ResultsScreen> {
   }
 
   /// The school's own date sheet (0580) — shown when a real session holds one.
-  List<Widget> _liveTimetable(SRColors c) {
+  ///
+  /// The selected child's papers, one card per assessment, as the web groups
+  /// them. It walked every child on the login and put all of a child's papers
+  /// under the first paper's exam name.
+  List<Widget> _liveTimetable(SRColors c, List<LivePaper> mine) {
     final widgets = <Widget>[];
-    for (final entry in _app.liveSheets.entries) {
-      final label = _app.liveChildLabel[entry.key] ?? 'Your child';
+    final byExam = <String, List<LivePaper>>{};
+    for (final p in mine) {
+      (byExam[p.examName] ??= []).add(p);
+    }
+    final label = _app.liveChildLabel[_app.child.id ?? ''] ?? _app.child.name;
+    for (final entry in byExam.entries) {
       final papers = entry.value;
-      final examName = papers.isNotEmpty ? papers.first.examName : '';
+      final examName = entry.key;
       widgets.addAll([
         SRCard(
           child: Row(children: [
@@ -1765,7 +1802,33 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
   // ── the next exam, paper by paper ──
   List<Widget> _timetable(SRColors c, ChildData d) {
-    if (_app.liveSheets.isNotEmpty) return _liveTimetable(c);
+    // Under a real login: this child's papers only, or the web's own empty
+    // state. It used to fall through to the showroom layout below when the
+    // school had published nothing, which live data never fills — a card
+    // with no title, a "No papers" pill and an empty note.
+    if (!_app.isShowroom) {
+      final mine = _app.liveSheets[_app.child.id ?? ''] ?? const <LivePaper>[];
+      if (mine.isEmpty) {
+        return [
+          SRCard(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const NavChip(glyph: 'exams', size: 42, radius: 13),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('No exam timetable yet',
+                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 3),
+                  Text('The dates appear here once the school publishes them.',
+                      style: TextStyle(fontSize: 12.5, height: 1.5, color: c.muted)),
+                ]),
+              ),
+            ]),
+          ),
+        ];
+      }
+      return _liveTimetable(c, mine);
+    }
     return [
       SRCard(
         child: Row(children: [
@@ -2681,7 +2744,11 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                     ]),
                     const SizedBox(height: 5),
                     Text(note, style: TextStyle(fontSize: 12.5, height: 1.5, color: c.muted)),
-                    if (d.cal[_shown] == 'A') ...[
+                    // The web offers this only with the leave edit grant, in
+                    // an open year (`attendance/page.tsx`).
+                    if (d.cal[_shown] == 'A' &&
+                        (_app.isShowroom ||
+                            (_app.canEditChildLeave && _app.canRoute('/leave')))) ...[
                       const SizedBox(height: 10),
                       BrandButton('Apply leave for this day', ghost: true,
                           onTap: () => Navigator.of(context).pushNamed('/leave')),
@@ -3870,13 +3937,20 @@ class _TransportScreenState extends State<TransportScreen> {
       _ridesLoading = true;
       _ridesFor = id;
     });
-    final results = await Future.wait(
-        [Portal.transport(id), Portal.transportToday(id)]);
+    // Today's trip card (crew phone numbers, boarded or not) is not on the
+    // web's transport page, so it is neither read nor drawn unless the
+    // app-only extras are on. See `web_parity.dart`.
+    final results = await Future.wait([
+      Portal.transport(id),
+      if (appOnlyExtras) Portal.transportToday(id),
+    ]);
     if (!mounted) return;
     setState(() {
       _rides = results[0] as Loaded<List<TransportRide>>;
-      _today = (results[1] as Loaded<List<TransportToday>>).value ??
-          const <TransportToday>[];
+      _today = appOnlyExtras
+          ? (results[1] as Loaded<List<TransportToday>>).value ??
+              const <TransportToday>[]
+          : const <TransportToday>[];
       _ridesLoading = false;
     });
   }
@@ -5816,7 +5890,9 @@ class _NoticeScreenState extends State<NoticeScreen> {
         sub: '${n.from} · ${n.dateLabel}',
         glyph: 'communication',
         tone: n.tone,
-        trailing: GestureDetector(
+        // The bookmark kept nothing past this screen, and the web has no
+        // pinned-notices list for it to promise. See `web_parity.dart`.
+        trailing: !appOnlyExtras ? null : GestureDetector(
           onTap: () {
             setState(() => _saved = !_saved);
             widget.onSave();
@@ -5991,6 +6067,10 @@ class _NoticeScreenState extends State<NoticeScreen> {
         const SizedBox(height: 12),
 
         // ── what else can be done with it ──
+        // Hidden with "Mark unread", its one live row: the web cannot take a
+        // read back, and the delete was refused by row-level security anyway
+        // (`communication_reads` has no delete policy). See `web_parity.dart`.
+        if (appOnlyExtras)
         SRCard(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           child: Column(children: [
@@ -6195,7 +6275,9 @@ class AlertsScreen extends StatelessWidget {
               ),
             ),
           ),
-          dock: parentDock,
+          // Staff land here too (a push whose link has no staff screen), and
+          // the family dock sent them to the parent home.
+          dock: _app.isPortalRole ? parentDock : staffDock,
           children: [
             if (_app.alerts.isEmpty)
               SRCard(
@@ -6285,8 +6367,11 @@ class AlertsScreen extends StatelessWidget {
                 ]),
               ),
               const SizedBox(height: 14),
-              BrandButton('Clear the list',
-                  ghost: true, icon: Icons.delete_outline, onTap: _app.clearAlerts),
+              // The web's bell dismisses one alert at a time and has no "clear
+              // everything". See `web_parity.dart`.
+              if (appOnlyExtras)
+                BrandButton('Clear the list',
+                    ghost: true, icon: Icons.delete_outline, onTap: _app.clearAlerts),
             ],
             const SizedBox(height: 12),
             SRCard(

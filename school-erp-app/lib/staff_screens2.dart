@@ -14,6 +14,7 @@ import 'record_data.dart' show RecordKind;
 import 'record_form.dart';
 import 'parent_screens.dart' show Meter;
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 final _app = AppState.I;
@@ -702,9 +703,8 @@ class _StaffDirectoryScreenState extends State<StaffDirectoryScreen> {
 /// Library — the shelf and what is overdue, read from the module.
 ///
 /// The three overdue rows used to be a `const` list in this build method,
-/// against real-looking children's names. The Issue and Return buttons still
-/// toast "wired when camera lands": a barcode scanner is genuinely not built,
-/// and saying so is better than a button that pretends.
+/// against real-looking children's names. Issue and Return are not offered:
+/// a barcode scanner is not built, and they are done on the web.
 class StaffLibraryScreen extends StatefulWidget {
   const StaffLibraryScreen({super.key});
   @override
@@ -757,20 +757,12 @@ class _StaffLibraryScreenState extends State<StaffLibraryScreen> {
           glyph: 'library'),
       dock: staffDock,
       children: [
-        Row(children: [
-          Expanded(child: BrandButton('Issue', icon: Icons.qr_code_scanner, onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Scanner — wired when camera lands')));
-          })),
-          const SizedBox(width: 9),
-          Expanded(
-              child: BrandButton('Return',
-                  ghost: true,
-                  icon: Icons.assignment_return_outlined, onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Scanner — wired when camera lands')));
-          })),
-        ]),
+        // Issue and Return were two buttons that only toasted "Scanner —
+        // wired when camera lands", under every real login. The work is done
+        // on the web's Issue & Return Desk, so this says where rather than
+        // offering a button that does nothing.
+        Text('Books are issued and returned on the web, at Library → Issue & Return Desk.',
+            style: TextStyle(fontSize: 12, height: 1.45, color: c.muted)),
         const SizedBox(height: 14),
         if (!demo && _loading)
           const Center(
@@ -2021,6 +2013,7 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
             ? _app.approvals.where((a) => a.decision == null).length
             : _app.pendingApprovals;
         final silenced = _app.staffAlertPrefs.entries
+            .where((e) => AppState.showsAlertSwitch(e.key))
             .where((e) => !e.value)
             .map((e) => e.key)
             .toList();
@@ -2162,11 +2155,15 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
                       _app.activeYear?.label ?? '—', () => showYearPicker(context),
                       tone: Tone.success),
                 ],
-                _divider(c),
-                _row(c, Icons.brightness_6_outlined, 'Appearance',
-                    'Follows your phone\'s light or dark setting',
-                    () => _toast('Set in your phone settings'),
-                    tone: Tone.neutral),
+                // Drawn as a door and only ever answered with a toast. See
+                // `web_parity.dart`.
+                if (appOnlyExtras) ...[
+                  _divider(c),
+                  _row(c, Icons.brightness_6_outlined, 'Appearance',
+                      'Follows your phone\'s light or dark setting',
+                      () => _toast('Set in your phone settings'),
+                      tone: Tone.neutral),
+                ],
               ]),
             ),
             const SizedBox(height: 18),
@@ -2176,7 +2173,7 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
             SRCard(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Column(children: [
-                for (final (i, k) in _app.staffAlertPrefs.keys.indexed) ...[
+                for (final (i, k) in _app.staffAlertPrefs.keys.where(AppState.showsAlertSwitch).indexed) ...[
                   if (i > 0) Container(height: 1, color: c.hairline),
                   _toggle(c, k),
                 ],

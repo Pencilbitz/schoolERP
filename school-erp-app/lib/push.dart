@@ -388,6 +388,19 @@ class PushService {
     } catch (_) {}
   }
 
+  /// Takes back every calendar reminder [scheduleEventReminders] placed.
+  ///
+  /// Those take ids from 5001 up; the planner's own reminders start at
+  /// 700000 (`PlannerReminder.notificationId`) and are left alone.
+  static Future<void> cancelEventReminders() async {
+    if (!_localReady) return;
+    try {
+      for (final p in await _local.pendingNotificationRequests()) {
+        if (p.id > 5000 && p.id < 700000) await _local.cancel(id: p.id);
+      }
+    } catch (_) {}
+  }
+
   static int _id = 0;
   static Future<void> showLocal(String title, String body,
       {Map<String, dynamic>? data}) async {

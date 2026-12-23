@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'record_data.dart';
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 /// The child's record on the parent profile, arranged the way THEIR school
@@ -121,8 +122,10 @@ class _SchoolStudentRecordState extends State<SchoolStudentRecord> {
     final c = context.sr;
 
     if (_fallback) {
-      // The Guardians card below already names the family.
-      return StudentRecord(studentId: widget.studentId, showFamily: false);
+      // The Guardians card below already names the family. With the app-only
+      // extras off that card is not drawn, so the record names it, as the web
+      // profile does.
+      return StudentRecord(studentId: widget.studentId, showFamily: !appOnlyExtras);
     }
 
     if (_loading) {

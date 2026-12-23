@@ -57,6 +57,8 @@ IconData navGlyphIcon(String glyph) => switch (glyph) {
       'documents' => Icons.description_outlined,
       'front-office' => Icons.room_service_outlined,
       'ticket' => Icons.headset_mic_outlined,
+      // The web's parent nav draws Conduct with ShieldAlert.
+      'conduct' => Icons.shield_outlined,
       _ => Icons.apps_rounded,
     };
 
