@@ -142,4 +142,7 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // The unbundled face detector — see `configurations.all` above.
     implementation("com.google.android.gms:play-services-mlkit-face-detection:17.1.0")
+    // FileProvider, for handing a downloaded update to the installer
+    // (MainActivity.kt). The plugins bring the same library in already.
+    implementation("androidx.core:core-ktx:1.18.0")
 }

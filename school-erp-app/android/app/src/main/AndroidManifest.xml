@@ -29,6 +29,11 @@
          leaves it to the person under "Alarms & reminders", and until then
          the reminder still rings, only inexactly (PushService.scheduleOne). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- The app's own updates for a phone that installed it from an APK file
+         (lib/app_update.dart): the downloaded update is handed to Android's
+         installer, which asks the person to confirm. Google Play refuses this
+         permission in apps it distributes, so a Play build must drop it. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application
         android:label="VisionBitz"
         android:name="${applicationName}"
@@ -67,6 +72,16 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Shares the downloaded update with the package installer. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
