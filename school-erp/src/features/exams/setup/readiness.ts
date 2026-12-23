@@ -91,7 +91,7 @@ export function buildExamReadiness(input: ExamReadinessInput): ExamSetupStep[] {
       status: input.terms === 0 ? 'todo' : 'done',
       detail:
         input.terms === 0
-          ? 'No terms. Nothing can be filed yet — these are made in Academic Structure.'
+          ? 'No terms. Nothing can be filed yet — these are made in Settings → Terms.'
           : `${input.terms} term${input.terms === 1 ? '' : 's'} in this year.`,
     },
     {

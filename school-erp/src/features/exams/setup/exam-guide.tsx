@@ -32,7 +32,7 @@ import type { ExamSetupKey, ExamSetupStep } from '@/features/exams/setup/readine
 
 const WHERE: Record<ExamSetupKey, { href: string; cta: string }> = {
   scale: { href: '/exams/masters', cta: 'Grading scales' },
-  terms: { href: '/settings/academic-structure', cta: 'Academic structure' },
+  terms: { href: '/settings/terms', cta: 'Terms' },
   assessment: { href: '/exams/new', cta: 'New assessment' },
   subjects: { href: '/exams/hierarchy', cta: 'Exam structure' },
   columns: { href: '/exams/hierarchy', cta: 'Exam structure' },

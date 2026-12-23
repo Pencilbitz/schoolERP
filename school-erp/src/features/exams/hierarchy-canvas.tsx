@@ -671,7 +671,7 @@ export function HierarchyCanvas({
           <EmptyState
             icon={Layers}
             title="This year has no terms yet"
-            description="Terms are created in Academic Structure. Once one exists, everything below it is set up here."
+            description="Terms are created in Settings → Terms. Once one exists, everything below it is set up here."
           />
         ) : (
           <div style={{ width: canvasWidth }}>

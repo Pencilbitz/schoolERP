@@ -216,7 +216,7 @@ export function GraphForm({
                   name="term_ids"
                   label="Terms"
                   options={terms}
-                  empty="This year has no terms yet — they are made in Academic Structure."
+                  empty="This year has no terms yet — they are made in Settings → Terms."
                   disabled={!canEdit}
                 />
                 <SwitchField

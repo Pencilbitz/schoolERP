@@ -1,4 +1,6 @@
 import { networkInterfaces } from 'node:os';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // v11 moved the config wrapper to its own subpath; it is NOT on the root
 // export, where it lived up to v10.
@@ -56,6 +58,17 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseHostname = supabaseUrl ? new URL(supabaseUrl).hostname : undefined;
 
 const nextConfig: NextConfig = {
+  /*
+   * This folder is the project root, whatever sits above it.
+   *
+   * Next works the root out from the nearest lockfile it finds walking UP. A
+   * stray `package-lock.json` in the repository root (an `npm install` run one
+   * folder too high, 2026-12-19) moved the root up a level, so Turbopack began
+   * watching and indexing the whole repository — the Flutter app's build
+   * folders included — and `next dev` died with "memory allocation … failed"
+   * a second after "Ready". Pinned here it cannot be moved again.
+   */
+  turbopack: { root: dirname(fileURLToPath(import.meta.url)) },
   allowedDevOrigins,
   images: {
     remotePatterns: supabaseHostname

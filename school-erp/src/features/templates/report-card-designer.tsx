@@ -2432,7 +2432,7 @@ function BlockSettings({
         <div className="space-y-2">
           <p className="text-xs text-muted-foreground">
             {block.type === 'term_graph'
-              ? 'A bar per term of the year, so a card shows progress rather than one assessment. The terms come from Academic Structure.'
+              ? 'A bar per term of the year, so a card shows progress rather than one assessment. The terms come from Settings → Terms.'
               : 'A bar per subject, drawn in table cells so it prints on paper as well as it looks on screen. It repeats over the same subjects as the marks table.'}
           </p>
           <Labelled

@@ -299,7 +299,7 @@ export function HierarchyWizard({
         <div className="px-6 py-5 text-sm leading-relaxed text-muted-foreground">
           A term is one list the whole school reads. The timetable, the register and the
           fee schedule all file against it. Adding one here would make a
-          second one. Create it in Academic Structure instead, and it appears
+          second one. Create it in Terms instead, and it appears
           in this lane with everything on this screen available to set on it.
         </div>
         <Footer>
@@ -307,7 +307,7 @@ export function HierarchyWizard({
             Close
           </Button>
           <Button asChild>
-            <Link href="/settings/academic-structure">Open Academic Structure</Link>
+            <Link href="/settings/terms">Open Terms</Link>
           </Button>
         </Footer>
       </Shell>

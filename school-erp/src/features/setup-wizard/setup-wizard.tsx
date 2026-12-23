@@ -475,7 +475,7 @@ export function SchoolSetupWizard({
           <>
             <StepHead title="Terms" hint="How the year is divided for exams and report cards. Dates can be left for later." />
             {hasTerms ? (
-              <Already>Already set: {existing.termCount} terms. Change them in Settings → Academic structure.</Already>
+              <Already>Already set: {existing.termCount} terms. Change them in Settings → Terms.</Already>
             ) : (
               <>
                 <div className="flex flex-wrap gap-2">
