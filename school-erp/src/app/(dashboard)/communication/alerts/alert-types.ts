@@ -1,6 +1,10 @@
 import type { AlertChannel } from '@/features/communication/alert-catalogue';
 import { isOfferedChannel } from '@/features/communication/schema';
-import type { CommunicationAlertRuleRow, CommunicationAudience } from '@/types/database';
+import type {
+  CommunicationAlertRuleRow,
+  CommunicationAudience,
+  CommunicationChannel,
+} from '@/types/database';
 
 /**
  * What the screen holds per event, before anything is saved.
@@ -25,11 +29,13 @@ export interface RuleState {
   note: string | null;
 }
 
-/** One alert-bound template, as the screen needs it. */
+/** One alert's words on one channel. A template for two channels is two of these. */
 export interface TemplateFact {
   id: string;
   event_key: string | null;
   channel: string;
+  /** The other channels the same words go out on. Editing them edits all. */
+  alsoFor: CommunicationChannel[];
   title: string;
   body: string;
   is_active: boolean;

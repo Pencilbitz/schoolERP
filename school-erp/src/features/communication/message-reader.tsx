@@ -495,8 +495,8 @@ export function MessageReader({ message }: { message: ReaderMessage }) {
             </h2>
             <p className="text-xs text-muted-foreground tabular-nums">
               <span className="font-semibold text-foreground">{message.delivered ?? 0}</span>{' '}
-              accepted
-              {message.failed ? ` · ${message.failed} failed` : ''}
+              reached
+              {message.failed ? ` · ${message.failed} not reached` : ''}
             </p>
           </div>
           <div className="px-5 py-4 sm:px-7">

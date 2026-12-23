@@ -6,6 +6,7 @@ import { canEdit } from '@/lib/auth/permissions';
 import { requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { alertCoverage } from '@/features/communication/alert-catalogue';
+import { templateChannels } from '@/features/communication/schema';
 import { AutomaticAlertsManager } from './alerts-manager';
 
 export const metadata: Metadata = { title: 'Automatic alerts' };
@@ -53,7 +54,7 @@ export default async function AutomaticAlertsPage() {
      */
     supabase
       .from('communication_templates')
-      .select('id, event_key, channel, title, body, is_active')
+      .select('*')
       .not('event_key', 'is', null),
     supabase.from('departments').select('id, name').order('name'),
     /**
@@ -131,7 +132,18 @@ export default async function AutomaticAlertsPage() {
 
       <AutomaticAlertsManager
         rules={rules ?? []}
-        templates={templates ?? []}
+        templates={(templates ?? []).flatMap((row) => {
+          const channels = templateChannels(row);
+          return channels.map((channel) => ({
+            id: row.id,
+            event_key: row.event_key,
+            channel,
+            alsoFor: channels.filter((other) => other !== channel),
+            title: row.title,
+            body: row.body,
+            is_active: row.is_active,
+          }));
+        })}
         // Newest first from the query, so the first row seen for an event IS
         // its latest firing. Deduplicated here rather than in SQL because
         // PostgREST has no `distinct on`, and eighty-one per-event queries to

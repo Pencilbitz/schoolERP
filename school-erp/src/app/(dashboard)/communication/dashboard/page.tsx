@@ -598,7 +598,7 @@ export default async function CommunicationDashboardPage() {
                     )}
                     {message.failed_count > 0 && (
                       <span className="text-xs text-destructive tabular-nums">
-                        {formatNumber(message.failed_count)} refused
+                        {formatNumber(message.failed_count)} not reached
                       </span>
                     )}
                     <Badge

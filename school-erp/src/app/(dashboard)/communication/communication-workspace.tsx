@@ -40,6 +40,7 @@ import {
   isOfferedChannel,
   type CommunicationInput,
 } from '@/features/communication/schema';
+import { sentSummary } from '@/features/communication/campaign-outcome';
 import { Mailbox } from '@/features/communication/mailbox';
 import { useTransition } from '@/hooks/use-transition';
 import { handleActionResult, toastResult } from '@/lib/forms';
@@ -170,7 +171,7 @@ export function CommunicationWorkspace({
         result,
         result.data.queued
           ? 'Sent for approval. It goes out once somebody signs it off.'
-          : `${result.data.outgoing} on their way.`,
+          : sentSummary(result.data),
       );
       // Over to Sent, where the message now is. This send is fired from a row
       // in Drafts, and refreshing alone made the row disappear out from under

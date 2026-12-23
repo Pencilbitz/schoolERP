@@ -1923,6 +1923,31 @@ export function alertModules(): AlertModule[] {
 }
 
 /**
+ * The modules Communication → Automatic alerts does not offer.
+ *
+ * Only that screen leaves them out. Their events stay in the catalogue: the
+ * modules still fire them (and the help desk rings its own bell regardless),
+ * and the templates screen and the parent's notification choices still read
+ * them. A rule a school switched on before they were taken off the screen is
+ * still on.
+ */
+const OFF_THE_ALERTS_SCREEN: ReadonlySet<AlertModule> = new Set<AlertModule>([
+  'library',
+  'inventory',
+  'helpdesk',
+]);
+
+/** The events Communication → Automatic alerts lists, in catalogue order. */
+export const ALERTS_SCREEN_EVENTS: AlertEvent[] = ALERT_EVENTS.filter(
+  (event) => !OFF_THE_ALERTS_SCREEN.has(event.module),
+);
+
+/** The modules Communication → Automatic alerts lists. */
+export function alertsScreenModules(): AlertModule[] {
+  return alertModules().filter((module) => !OFF_THE_ALERTS_SCREEN.has(module));
+}
+
+/**
  * The default text for one event, the same on every channel for the reason
  * given at the top of this file.
  *
@@ -1950,10 +1975,13 @@ export function defaultTemplateName(event: AlertEvent, channel: AlertChannel): s
   return `${ALERT_MODULE_LABELS[event.module].label} · ${event.title} (${channel})`;
 }
 
-/** How many of the catalogue this build actually fires. Printed on the screen. */
+/**
+ * How many of the alerts screen's events this build actually fires. Printed on
+ * that screen, so it counts only what the screen lists.
+ */
 export function alertCoverage(): { live: number; total: number } {
   return {
-    live: ALERT_EVENTS.filter((event) => event.status === 'live').length,
-    total: ALERT_EVENTS.length,
+    live: ALERTS_SCREEN_EVENTS.filter((event) => event.status === 'live').length,
+    total: ALERTS_SCREEN_EVENTS.length,
   };
 }

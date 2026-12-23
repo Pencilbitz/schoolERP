@@ -184,8 +184,8 @@ export function MessageDetailDialog({
               {row.purpose && <Fact label="Raised by">{row.purpose}</Fact>}
               {row.delivered !== null && (
                 <Fact label="Reached">
-                  {row.delivered} accepted
-                  {row.failed ? ` · ${row.failed} failed` : ''}
+                  {row.delivered} reached
+                  {row.failed ? ` · ${row.failed} not reached` : ''}
                 </Fact>
               )}
             </section>

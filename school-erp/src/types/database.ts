@@ -7343,7 +7343,8 @@ export type CommunicationRow = {
   status: CommunicationStatus;
   sent_at: string | null;
   /**
-   * What a gateway has ACCEPTED. Never meant "the parent read it".
+   * People it reached: a gateway ACCEPTED it, or it is in the app for someone
+   * who was not emailed (0727). Never meant "the parent read it".
    *
    * Filled in by the drain through `refresh_campaign_delivery` (0481) as the
    * messages go out, rather than in the request that queued them — so a campaign
@@ -7353,10 +7354,9 @@ export type CommunicationRow = {
   /** `unreachable_count` plus whatever the gateway refused. Recomputed (0481). */
   failed_count: number;
   /**
-   * People this campaign could not address at all — no dialable number, no
-   * email, no device, or a channel the school has switched off. Set once when the
-   * campaign is queued and never recomputed, because nothing about it will
-   * change; the queue's own refusals are the other half of `failed_count`.
+   * People this campaign left with no copy anywhere: no app login, and no email
+   * written to them. Set once when the campaign is sent and never recomputed;
+   * the queue's own refusals are the other half of `failed_count`.
    */
   unreachable_count: number;
   error: string | null;
@@ -7436,8 +7436,14 @@ export type CommunicationTemplateRow = {
   name: string;
   title: string;
   body: string;
+  /** The first of `channels`, kept in step by a trigger (0728). */
   channel: CommunicationChannel;
+  /** Read through `templateChannels`. */
+  channels: CommunicationChannel[];
+  /** The first of `audiences`, kept in step by a trigger (0728). */
   audience: CommunicationAudience;
+  /** Read through `templateAudiences`. */
+  audiences: CommunicationAudience[];
   dlt_template_id: string | null;
   /** The module this belongs to — fees, students, staff. Free text (0298). */
   category: string;
@@ -13572,7 +13578,7 @@ export type Database = {
       >;
       communication_templates: TableDef<
         CommunicationTemplateRow,
-        | 'channel' | 'audience' | 'dlt_template_id' | 'is_active' | 'sort_order' | 'created_by'
+        | 'channel' | 'channels' | 'audience' | 'audiences' | 'dlt_template_id' | 'is_active' | 'sort_order' | 'created_by'
         // Every column 0298 added carries a database default or is nullable;
         // omitting them from this list would have the typed client reject an
         // insert that the database itself is perfectly happy with.

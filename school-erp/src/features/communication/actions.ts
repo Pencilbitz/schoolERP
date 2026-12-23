@@ -17,8 +17,10 @@ import {
   deliverCampaign,
   deliverSegmented,
 } from '@/features/communication/deliver';
+import { reachNote, sendCounts } from '@/features/communication/campaign-outcome';
 import { isFcmConfigured, sendFcm } from '@/lib/messaging/fcm';
 import { channelReadiness, unsendableReason } from '@/lib/messaging/send';
+import { selectAllIn } from '@/lib/supabase/select-all';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { describeGuardians, identifyRecipients } from '@/features/communication/recipients';
 
@@ -41,6 +43,7 @@ const IDENTITY_KIND: Record<string, 'student' | 'parent' | 'staff'> = {
 import { titleCase } from '@/lib/format';
 
 import {
+  COMMUNICATION_CHANNEL_LABELS,
   communicationSchema,
   communicationTemplateSchema,
   composeSchema,
@@ -49,6 +52,7 @@ import {
   segmentSchema,
   SEGMENT_KINDS,
   audienceForSegments,
+  templateChannels,
 } from '@/features/communication/schema';
 import {
   pushableProfiles,
@@ -323,8 +327,16 @@ export async function sendCommunication(
    * here calls a provider any more (OI-10). It is NOT called `queued`: that field
    * is a boolean and already means "held for approval, nothing attempted", which
    * the composer branches on.
+   *
+   * `inApp` is how many people have it in the app and were not emailed.
    */
-  ActionResult<{ outgoing: number; failed: number; skipped: number; queued?: boolean }>
+  ActionResult<{
+    outgoing: number;
+    failed: number;
+    skipped: number;
+    inApp?: number;
+    queued?: boolean;
+  }>
 > {
   try {
     const session = await requirePage('communication', 'edit');
@@ -511,38 +523,33 @@ export async function sendCommunication(
         pushed = pushResult?.delivered ?? 0;
       }
 
-      /**
-       * Push is the only channel delivered by the time this line runs — the edge
-       * function reports what it actually sent. Everything else is written down
-       * and drained within thirty seconds, and `refresh_campaign_delivery` (0481)
-       * adds it to `delivered_count` as it goes out.
-       */
       const handed = tally.queued + pushed;
+      const counts = sendCounts(tally);
 
       await supabase
         .from('communications')
         .update({
           status: 'sent',
           sent_at: new Date().toISOString(),
-          delivered_count: pushed,
-          // Never addressable, and nothing a retry changes: no number, no
-          // address, no device, or a channel this school has switched off. A
-          // message the queue could not even accept is folded in here for the
-          // same reason — it will not be tried again either.
-          unreachable_count: tally.skipped + tally.failed,
-          failed_count: tally.skipped + tally.failed,
-          // A campaign that reached nobody is still `sent` — it was attempted,
-          // and the log says what happened — but the reason is recorded so the
-          // school is not left reading "0 accepted" with no explanation.
-          error:
-            handed === 0
-              ? `Nobody could be reached: ${tally.unreachable} of ${tally.recipients} have no usable address.`
-              : null,
+          // The copies in the app are there already. Emails are drained within
+          // thirty seconds, and `refresh_campaign_delivery` (0481, 0727) adds
+          // them as they go out.
+          ...counts,
+          delivered_count: Math.max(counts.delivered_count, pushed),
+          // A campaign that reached nobody is still `sent` — it was attempted —
+          // but the reason is recorded, so the school is not left reading a
+          // nought with no explanation.
+          error: reachNote(tally),
         })
         .eq('id', id);
 
       refresh();
-      return ok({ outgoing: handed, failed: tally.failed, skipped: tally.skipped });
+      return ok({
+        outgoing: handed,
+        failed: tally.failed,
+        skipped: tally.skipped,
+        inApp: tally.inApp,
+      });
     }
 
     /* ---- A notice is not delivered anywhere; it is read ------------------ */
@@ -913,8 +920,51 @@ const templates = createCrudActions({
   revalidate: ['/communication', '/communication/templates'],
   label: 'template',
 });
-export const createCommunicationTemplate = templates.create;
-export const updateCommunicationTemplate = templates.update;
+
+/**
+ * An alert has one set of words per channel. The database refuses a second
+ * (0298, 0728); this says which template already holds them.
+ */
+async function alertWordsHeld(
+  input: unknown,
+  exceptId?: string,
+): Promise<ActionResult<never> | null> {
+  await requirePage('communication', 'edit');
+
+  const parsed = communicationTemplateSchema.safeParse(input);
+  if (!parsed.success || !parsed.data.event_key) return null;
+  const wanted: readonly string[] = parsed.data.channels;
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from('communication_templates')
+    .select('*')
+    .eq('event_key', parsed.data.event_key);
+
+  for (const row of data ?? []) {
+    if (row.id === exceptId) continue;
+    const shared = templateChannels(row).filter((channel) => wanted.includes(channel));
+    if (shared.length === 0) continue;
+    const named = shared.map((channel) => COMMUNICATION_CHANNEL_LABELS[channel]).join(' and ');
+    const message = `“${row.name}” already holds this alert's words for ${named}. Edit that template, or choose another channel.`;
+    return fail(message, { channels: [message] });
+  }
+  return null;
+}
+
+export async function createCommunicationTemplate(
+  input: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  return (await alertWordsHeld(input)) ?? templates.create(input);
+}
+
+export async function updateCommunicationTemplate(
+  id: string,
+  input: unknown,
+): Promise<ActionResult<null>> {
+  return (await alertWordsHeld(input, id)) ?? templates.update(id, input);
+}
+
 export const deleteCommunicationTemplate = templates.remove;
 
 /* -------------------------------------------------------------------------- */
@@ -1302,9 +1352,69 @@ export interface ReadReceipt {
   readAt: string;
 }
 
+/** One person's copy in the app, and when they opened it. */
+export interface AppCopy {
+  id: string;
+  name: string;
+  at: string;
+  readAt: string | null;
+}
+
 export interface DeliveryHistory {
   attempts: DeliveryAttempt[];
+  inApp: AppCopy[];
   reads: ReadReceipt[];
+  /** Why it did not go everywhere it was meant to. Null when it did. */
+  note: string | null;
+}
+
+/**
+ * Who has this campaign in the app and who has read it there, with the note
+ * saved when it was sent.
+ *
+ * A person may read only their own notifications, so this needs the service
+ * role. It is asked for a campaign the caller's own session can see, in the
+ * caller's own school, and returns names and times — nothing else of theirs.
+ */
+async function appDelivery(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  communicationId: string,
+  schoolId: string,
+): Promise<{ note: string | null; copies: AppCopy[] }> {
+  const { data: campaign } = await supabase
+    .from('communications')
+    .select('error')
+    .eq('id', communicationId)
+    .maybeSingle();
+  if (!campaign) return { note: null, copies: [] };
+
+  const admin = createAdminClient();
+  const { data: copies } = await admin
+    .from('notifications')
+    .select('id, user_id, created_at, read_at')
+    .eq('school_id', schoolId)
+    .eq('entity_type', 'communications')
+    .eq('entity_id', communicationId)
+    .order('created_at', { ascending: false })
+    .limit(1000);
+  if (!copies?.length) return { note: campaign.error, copies: [] };
+
+  const people = await selectAllIn<{ id: string; full_name: string | null }>(
+    [...new Set(copies.map((row) => row.user_id))],
+    (chunk) => admin.from('profiles').select('id, full_name').in('id', chunk),
+    { label: 'profiles/app-copies' },
+  );
+  const names = new Map(people.map((row) => [row.id, row.full_name]));
+
+  return {
+    note: campaign.error,
+    copies: copies.map((row) => ({
+      id: row.id,
+      name: names.get(row.user_id) ?? 'Someone',
+      at: row.created_at,
+      readAt: row.read_at,
+    })),
+  };
 }
 
 /**
@@ -1329,10 +1439,10 @@ export async function deliveryHistory(
   if (!parsed.success) return invalid(parsed.error);
 
   try {
-    await requirePage('communication');
+    const session = await requirePage('communication');
     const supabase = await createClient();
 
-    const [{ data: log }, { data: reads }] = await Promise.all([
+    const [{ data: log }, { data: reads }, app] = await Promise.all([
       supabase
         .from('message_log')
         .select('id, recipient, recipient_kind, channel, status, provider, provider_ref, error, created_at')
@@ -1346,6 +1456,7 @@ export async function deliveryHistory(
         .eq('communication_id', parsed.data)
         .order('read_at', { ascending: false })
         .limit(1000),
+      appDelivery(supabase, parsed.data, session.schoolId),
     ]);
 
     // Names for the reads, resolved separately: `communication_reads` points at
@@ -1388,6 +1499,8 @@ export async function deliveryHistory(
         at: row.created_at,
         identity: identities.get(row.recipient) ?? null,
       })),
+      inApp: app.copies,
+      note: app.note,
       reads: (reads ?? []).map((row) => ({
         name: names.get(row.profile_id) ?? 'Someone',
         readAt: row.read_at,

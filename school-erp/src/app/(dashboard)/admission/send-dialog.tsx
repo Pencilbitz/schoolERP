@@ -194,7 +194,8 @@ export function SendMessageDialog({
     if (!template) return;
     setSubject(template.title);
     setBody(template.body);
-    if (available[template.channel]) setChosen([template.channel]);
+    const usable = template.channels.filter((channel) => available[channel]);
+    if (usable.length > 0) setChosen(usable);
   }
 
   function send() {
@@ -335,9 +336,9 @@ export function SendMessageDialog({
                         <span className="flex items-center gap-2">
                           {template.name}
                           <span className="text-xs text-muted-foreground">
-                            {ADMISSION_MESSAGE_CHANNEL_LABELS[
-                              template.channel as AdmissionMessageChannel
-                            ] ?? template.channel}
+                            {template.channels
+                              .map((channel) => ADMISSION_MESSAGE_CHANNEL_LABELS[channel])
+                              .join(', ')}
                           </span>
                         </span>
                       </SelectItem>

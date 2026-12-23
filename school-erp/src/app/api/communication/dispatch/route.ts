@@ -12,6 +12,7 @@ import {
 } from '@/features/communication/audience';
 import { channelReadiness, unsendableReason } from '@/lib/messaging/send';
 import { readAttachments } from '@/features/communication/attachments';
+import { reachNote, sendCounts } from '@/features/communication/campaign-outcome';
 import { pushNotice } from '@/features/communication/notice-push';
 import { isOfferedChannel } from '@/features/communication/schema';
 import { createAdminClient } from '@/lib/supabase/server';
@@ -363,13 +364,6 @@ const results: { id: string; channel: string; queued: number; failed: number; sk
         attachments: readAttachments(message.attachments),
       });
 
-      const notes: string[] = [];
-      if (tally.queued === 0) {
-        notes.push(unsendableReason(await readinessOf(message.school_id)));
-      } else if (tally.unreachable > 0) {
-        notes.push(`${tally.unreachable} of ${tally.recipients} had no usable address.`);
-      }
-
       /*
         The MIXED campaign — a notice carried alongside a real delivery.
 
@@ -397,14 +391,13 @@ const results: { id: string; channel: string; queued: number; failed: number; sk
       await admin
         .from('communications')
         .update({
-          status: tally.queued > 0 || carriesNotice ? 'sent' : 'failed',
+          // A copy in the app is a delivery, so it is enough on its own too.
+          status: tally.queued > 0 || tally.inApp > 0 || carriesNotice ? 'sent' : 'failed',
           sent_at: new Date().toISOString(),
-          // The drain fills this in as the gateway accepts each message
-          // (`refresh_campaign_delivery`, 0481). Nothing is accepted yet.
-          delivered_count: 0,
-          unreachable_count: tally.skipped + tally.failed,
-          failed_count: tally.skipped + tally.failed,
-          error: notes.length > 0 ? notes.join(' ') : null,
+          // The drain adds each email as the gateway accepts it
+          // (`refresh_campaign_delivery`, 0481 and 0727).
+          ...sendCounts(tally),
+          error: reachNote(tally),
         })
         .eq('id', message.id);
 

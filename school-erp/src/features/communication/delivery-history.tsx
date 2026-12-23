@@ -85,7 +85,7 @@ function dayOf(iso: string): string {
 export function DeliveryHistoryView({ communicationId }: { communicationId: string }) {
   const [history, setHistory] = useState<DeliveryHistory | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, startLoading] = useTransition();
+  const [, startLoading] = useTransition();
   const [channel, setChannel] = useState('all');
   const [status, setStatus] = useState('all');
 
@@ -140,26 +140,73 @@ export function DeliveryHistoryView({ communicationId }: { communicationId: stri
     [attempts],
   );
 
-  if (loading && !history) {
-    return <p className="py-8 text-center text-sm text-muted-foreground">Loading history…</p>;
-  }
-
   if (error) {
     return <EmptyState icon={AlertTriangle} title="Could not load the history" description={error} />;
   }
 
+  if (!history) {
+    return <p className="py-8 text-center text-sm text-muted-foreground">Loading history…</p>;
+  }
+
+  const { inApp, note, reads } = history;
+
   return (
-    <Tabs defaultValue="attempts" className="space-y-4">
+    <Tabs
+      defaultValue={attempts.length === 0 && inApp.length > 0 ? 'app' : 'attempts'}
+      className="space-y-4"
+    >
+      {note && (
+        <p className="rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-sm">{note}</p>
+      )}
       <TabsList>
+        <TabsTrigger value="app" className="gap-1.5">
+          <Bell className="size-4" aria-hidden />
+          In the app ({inApp.length})
+        </TabsTrigger>
         <TabsTrigger value="attempts" className="gap-1.5">
           <CheckCircle2 className="size-4" aria-hidden />
-          Delivery ({attempts.length})
+          Email and phone ({attempts.length})
         </TabsTrigger>
         <TabsTrigger value="reads" className="gap-1.5">
           <Eye className="size-4" aria-hidden />
-          Opened ({history?.reads.length ?? 0})
+          Notice opens ({reads.length})
         </TabsTrigger>
       </TabsList>
+
+      {/* ---- Who has it in the app ------------------------------------- */}
+      <TabsContent value="app" className="space-y-3">
+        <p className="text-xs text-muted-foreground">
+          Everyone who can sign in gets a copy under the bell, whatever the message was sent by.
+          A copy its owner has removed is no longer listed.
+        </p>
+        {inApp.length === 0 ? (
+          <EmptyState
+            icon={Bell}
+            title="Nobody has this in the app"
+            description="It has not been sent yet, or nobody it was sent to has an app login. A notice is read on the notice board instead."
+          />
+        ) : (
+          <div className="overflow-x-auto rounded-lg border">
+            <table className="w-full text-sm">
+              <tbody>
+                {inApp.map((copy) => (
+                  <tr key={copy.id} className="border-b last:border-0 align-top">
+                    <td className="px-3 py-2.5">
+                      <span className="block font-medium">{copy.name}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        Delivered {formatDateTime(copy.at)}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 text-right text-muted-foreground">
+                      {copy.readAt ? `Read ${formatDateTime(copy.readAt)}` : 'Not read yet'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </TabsContent>
 
       {/* ---- What was attempted ---------------------------------------- */}
       <TabsContent value="attempts" className="space-y-4">
@@ -221,7 +268,9 @@ export function DeliveryHistoryView({ communicationId }: { communicationId: stri
             title="Nothing to show"
             description={
               attempts.length === 0
-                ? 'This campaign has not been sent yet. Or it was a notice — a board the portal shows, not a message that travels.'
+                ? inApp.length > 0
+                  ? 'Nothing went out by email or phone notification. See In the app for who has it.'
+                  : 'Nothing went out by email or phone notification.'
                 : 'No attempt matches these filters.'
             }
           />
@@ -344,17 +393,17 @@ export function DeliveryHistoryView({ communicationId }: { communicationId: stri
           address written to belongs to the account that read it.
         </p>
 
-        {(history?.reads.length ?? 0) === 0 ? (
+        {reads.length === 0 ? (
           <EmptyState
             icon={Eye}
             title="No one has opened it in the portal"
-            description="Only notices read in the parent or student portal are recorded here. This system cannot tell whether an email was opened."
+            description="Only notices opened in the parent or student portal are recorded here. In the app shows who has read their own copy. This system cannot tell whether an email was opened."
           />
         ) : (
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-sm">
               <tbody>
-                {history?.reads.map((read, index) => (
+                {reads.map((read, index) => (
                   <tr key={`${read.name}-${index}`} className="border-b last:border-0">
                     <td className="px-3 py-2.5 font-medium">{read.name}</td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap text-muted-foreground">

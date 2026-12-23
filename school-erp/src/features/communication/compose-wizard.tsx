@@ -71,6 +71,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { fillBlanks, findBlanks, type Blank } from './blanks';
+import { sentSummary } from './campaign-outcome';
 import {
   CHANNEL_META,
   COMMUNICATION_CHIP,
@@ -1080,7 +1081,7 @@ export function ComposeWizard({
               'On the board now. Everybody it is addressed to can read it in the portal.'
             : // Written down, not delivered: the drain sends them within about
               // thirty seconds and the campaign's own counts fill in as it does.
-              `On their way to ${sent.data.outgoing} of ${willReach}.`,
+              sentSummary(sent.data, willReach),
       );
       // Back to the mailbox, where the campaign now has a row. `refresh` alone
       // would leave a sent message sitting in a composer that can only send it

@@ -10,6 +10,7 @@ import {
   TextField,
   type Option,
 } from '@/components/shared/form-fields';
+import { MultiSelectField } from '@/components/shared/multi-select-field';
 import { cn } from '@/lib/utils';
 
 /**
@@ -34,8 +35,19 @@ import { cn } from '@/lib/utils';
 export interface ManagedField<TValues extends FieldValues> {
   name: Path<TValues>;
   label: string;
-  type?: 'text' | 'number' | 'date' | 'email' | 'tel' | 'select' | 'switch' | 'textarea';
+  type?:
+    | 'text'
+    | 'number'
+    | 'date'
+    | 'email'
+    | 'tel'
+    | 'select'
+    | 'multiselect'
+    | 'switch'
+    | 'textarea';
   options?: Option[];
+  /** `multiselect` only: the option that already means all the others. */
+  exclusive?: string;
   placeholder?: string;
   description?: string;
   required?: boolean;
@@ -123,6 +135,15 @@ export function ManagedFields<TValues extends FieldValues>({
                   options={field.options ?? []}
                   allowClear={field.allowClear}
                   clearLabel={field.clearLabel}
+                  className={narrow}
+                />
+              );
+            case 'multiselect':
+              return (
+                <MultiSelectField
+                  {...shared}
+                  options={field.options ?? []}
+                  exclusive={field.exclusive}
                   className={narrow}
                 />
               );

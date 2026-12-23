@@ -19,7 +19,7 @@ import {
 import { defaultAlertRule } from '@/features/communication/alert-defaults';
 import { enqueue, type OutboxMessage } from '@/features/communication/outbox';
 import { alertPriority } from '@/features/communication/priority';
-import { isOfferedChannel } from '@/features/communication/schema';
+import { isOfferedChannel, templateChannels } from '@/features/communication/schema';
 import { getSession } from '@/lib/auth/session';
 import { selectAll, selectAllIn } from '@/lib/supabase/select-all';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
@@ -797,11 +797,13 @@ export async function fireAlert(
     if (!templates) {
       const { data: rows } = await supabase
         .from('communication_templates')
-        .select('channel, title, body')
+        .select('*')
         .eq('event_key', eventKey)
         .eq('school_id', schoolId!);
       templates = new Map(
-        (rows ?? []).map((row) => [row.channel, { title: row.title, body: row.body }]),
+        (rows ?? []).flatMap((row) =>
+          templateChannels(row).map((channel) => [channel, { title: row.title, body: row.body }]),
+        ),
       );
       input.sweep?.templates.set(sweepKey, templates);
     }

@@ -504,7 +504,7 @@ function RecipientsTab({
           title="Departments"
           hint={
             state.department_ids.length === 0
-              ? 'Nothing ticked means every employee — which is rarely what a stores or accounts alert wants.'
+              ? 'Nothing ticked means every employee — which is rarely what a payroll or accounts alert wants.'
               : 'Only these departments hear it.'
           }
         >
@@ -849,6 +849,14 @@ function MessageTab({
             </p>
           </div>
         </div>
+      )}
+
+      {held && held.alsoFor.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          The same words are used for{' '}
+          {held.alsoFor.map((value) => COMMUNICATION_CHANNEL_LABELS[value]).join(' and ')}. Changing
+          them here changes them there too.
+        </p>
       )}
 
       <div className="space-y-1.5">

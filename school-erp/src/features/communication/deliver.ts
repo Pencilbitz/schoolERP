@@ -1,6 +1,11 @@
 import 'server-only';
 
-import { configuredChannels } from '@/lib/messaging/send';
+import { channelReadiness, configuredChannels } from '@/lib/messaging/send';
+import {
+  countReach,
+  type Carrier,
+  type SwitchedOff,
+} from '@/features/communication/campaign-outcome';
 import { enqueue, type OutboxMessage } from '@/features/communication/outbox';
 import {
   isMailable,
@@ -85,7 +90,7 @@ async function ringTheBell(input: {
   title: string;
   body: string;
   recipients: SegmentRecipient[];
-}): Promise<number> {
+}): Promise<ReadonlySet<string>> {
   const profileIds = [
     ...new Set(
       input.recipients
@@ -93,7 +98,7 @@ async function ringTheBell(input: {
         .filter((id): id is string => id !== null),
     ),
   ];
-  if (profileIds.length === 0) return 0;
+  if (profileIds.length === 0) return new Set();
 
   // The service role, and `school_id` stated rather than inferred — see above.
   const admin = createAdminClient();
@@ -116,9 +121,9 @@ async function ringTheBell(input: {
   const { error } = await admin.from('notifications').insert(rows);
   if (error) {
     console.error('notifications insert failed', error.message);
-    return 0;
+    return new Set();
   }
-  return rows.length;
+  return new Set(profileIds);
 }
 
 export interface Recipient {
@@ -405,9 +410,6 @@ function escapeHtml(value: string): string {
  * reaches nobody must say so; that is the failure mode this whole module exists
  * to prevent.
  */
-/** A channel that carries a campaign to a person: the notice board carries nobody. */
-type Carrier = 'email' | 'push';
-
 export function routeCascade(
   people: SegmentRecipient[],
   channels: Carrier[],
@@ -661,6 +663,11 @@ export interface CascadeTally extends DeliveryTally {
   unreachable: number;
   /** Profiles the push channel should target, for the edge function. */
   pushProfileIds: string[];
+  /** People who have it in the app and were not emailed. See `campaign-outcome.ts`. */
+  inApp: number;
+  /** People with no copy anywhere. */
+  missed: number;
+  switchedOff: SwitchedOff[];
 }
 
 /**
@@ -716,6 +723,9 @@ export async function deliverSegmented(input: {
     perChannel: {},
     unreachable: 'unreachable' in routed ? routed.unreachable.length : 0,
     pushProfileIds: [],
+    inApp: 0,
+    missed: 0,
+    switchedOff: [],
   };
 
   /**
@@ -736,10 +746,16 @@ export async function deliverSegmented(input: {
    * sender is shown depends on that. Queue the rows regardless and the clerk is
    * told the campaign is on its way while the drain skips every message.
    */
-  const channelsOn = await configuredChannels(input.schoolId);
+  const readiness = await channelReadiness(input.schoolId);
+  tally.switchedOff = carriers
+    .filter((channel) => readiness[channel] !== 'on')
+    .map((channel) => ({ channel, why: readiness[channel] }));
 
   /** Every channel's messages, queued together in one statement at the end. */
   const messages: OutboxMessage[] = [];
+
+  /** Who each channel has a message for, to tell who is left with no copy at all. */
+  const written = { email: new Set<SegmentRecipient>(), push: new Set<SegmentRecipient>() };
 
   /**
    * The fee figures, but only if the message asks for them.
@@ -812,7 +828,7 @@ export async function deliverSegmented(input: {
        * still takes its place in the cascade rather than handing its people to
        * the next one.
        */
-      if (!channelsOn[channel]) {
+      if (readiness[channel] !== 'on') {
         tally.skipped += 1;
         continue;
       }
@@ -880,6 +896,7 @@ export async function deliverSegmented(input: {
         });
       }
 
+      written[channel].add(person);
       carried += 1;
     }
 
@@ -908,13 +925,22 @@ export async function deliverSegmented(input: {
    * that queued nothing has still been delivered to anyone who can sign in, and
    * returning first would have skipped precisely the case that needed it.
    */
-  await ringTheBell({
+  const told = await ringTheBell({
     schoolId: input.schoolId,
     communicationId: input.communicationId,
     title: input.title,
     body: input.body,
     recipients: input.recipients,
   });
+  Object.assign(
+    tally,
+    countReach({
+      recipients: input.recipients,
+      told,
+      emailed: written.email,
+      pushed: written.push,
+    }),
+  );
 
   if (messages.length === 0) return tally;
 

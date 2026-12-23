@@ -10,6 +10,8 @@ import {
 import {
   COMMUNICATION_AUDIENCE_LABELS,
   COMMUNICATION_CHANNEL_LABELS,
+  templateAudiences,
+  templateChannels,
 } from '@/features/communication/schema';
 import { findCommunicationReport } from './definitions';
 
@@ -278,7 +280,9 @@ interface TemplateRow {
   name: string;
   title: string;
   channel: string;
+  channels?: string[];
   audience: string;
+  audiences?: string[];
   category: string;
   event_key: string | null;
   is_active: boolean;
@@ -289,19 +293,16 @@ async function readTemplates(
   supabase: SupabaseClient,
   filters: ReportFilters,
 ): Promise<TemplateRow[]> {
-  let query = supabase
+  const { data, error } = await supabase
     .from('communication_templates')
-    .select(
-      'id, name, title, channel, audience, category, event_key, is_active, created_at',
-    )
+    .select('*')
     .order('name')
     .limit(MAX_ROWS);
-
-  if (filters.channel) query = query.eq('channel', filters.channel);
-
-  const { data, error } = await query;
   if (error) throw new Error(error.message);
-  return (data ?? []) as TemplateRow[];
+
+  const rows = (data ?? []) as TemplateRow[];
+  const { channel } = filters;
+  return channel ? rows.filter((row) => templateChannels(row).includes(channel)) : rows;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1084,7 +1085,7 @@ async function alertCoverage(
       .select('event_key, is_enabled, channels, audience, lead_days, send_hour'),
     supabase
       .from('communication_templates')
-      .select('event_key, channel, is_active')
+      .select('*')
       .not('event_key', 'is', null),
     readAlertLog(supabase, {}),
   ]);
@@ -1101,9 +1102,9 @@ async function alertCoverage(
   );
 
   const textByKey = new Map<string, number>();
-  for (const template of (templates ?? []) as { event_key: string; is_active: boolean }[]) {
+  for (const template of (templates ?? []) as (TemplateRow & { event_key: string })[]) {
     if (!template.is_active) continue;
-    textByKey.set(template.event_key, (textByKey.get(template.event_key) ?? 0) + 1);
+    textByKey.set(template.event_key, (textByKey.get(template.event_key) ?? 0) + templateChannels(template).length);
   }
 
   // Newest first from the read, so the first row seen for an event is its
@@ -1246,8 +1247,8 @@ async function templateRegister(
     rows: templates.map((row) => ({
       name: row.name,
       title: row.title,
-      channel: channelLabel(row.channel),
-      audience: audienceLabel(row.audience),
+      channel: templateChannels(row).map(channelLabel).join(', '),
+      audience: templateAudiences(row).map(audienceLabel).join(', '),
       module: humanise(row.category),
       alert: row.event_key ? alertTitle(row.event_key).title : '—',
       state: row.is_active ? 'Yes' : 'Hidden',
@@ -1295,7 +1296,7 @@ async function templateUsage(
       const usage = used.get(template.id);
       return {
         name: template.name,
-        channel: channelLabel(template.channel),
+        channel: templateChannels(template).map(channelLabel).join(', '),
         module: humanise(template.category),
         campaigns: usage?.count ?? 0,
         last: usage?.last ?? null,

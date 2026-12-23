@@ -30,6 +30,8 @@ import {
   communicationTemplateSchema,
   isOfferedChannel,
   OFFERED_CHANNELS,
+  templateAudiences,
+  templateChannels,
   type CommunicationTemplateInput,
   type OfferedChannel,
 } from '@/features/communication/schema';
@@ -94,8 +96,27 @@ const FIELDS: ManagedField<CommunicationTemplateInput>[] = [
     section: 'The message',
   },
   { name: 'body', label: 'Message', type: 'textarea', wide: true, required: true, section: 'The message' },
-  { name: 'channel', label: 'Channel', type: 'select', options: CHANNEL_OPTIONS, wide: false, section: 'The message' },
-  { name: 'audience', label: 'Audience', type: 'select', options: AUDIENCE_OPTIONS, wide: false, section: 'The message' },
+  {
+    name: 'channels',
+    label: 'Channel',
+    type: 'multiselect',
+    options: CHANNEL_OPTIONS,
+    placeholder: 'Choose channels',
+    required: true,
+    wide: false,
+    section: 'The message',
+  },
+  {
+    name: 'audiences',
+    label: 'Audience',
+    type: 'multiselect',
+    options: AUDIENCE_OPTIONS,
+    exclusive: 'all',
+    placeholder: 'Choose who it is for',
+    required: true,
+    wide: false,
+    section: 'The message',
+  },
   {
     name: 'category',
     label: 'Module',
@@ -114,7 +135,7 @@ const FIELDS: ManagedField<CommunicationTemplateInput>[] = [
     clearLabel: 'None — composed by hand',
     wide: false,
     description:
-      'Leave this blank for a normal notice. Pick an event to use these words in its automatic message. You can save one set of words for each event and each way you send it.',
+      'Leave this blank for a normal notice. Pick an event to use these words in its automatic message. You can save one set of words for each event and each way you send it. Who gets the alert, and how, is set in Automatic Alerts.',
     section: 'The message',
   },
 
@@ -228,7 +249,9 @@ export function CommunicationTemplatesManager({
   const counts = useMemo(() => {
     const byChannel = new Map<string, number>();
     for (const template of templates) {
-      byChannel.set(template.channel, (byChannel.get(template.channel) ?? 0) + 1);
+      for (const value of templateChannels(template)) {
+        byChannel.set(value, (byChannel.get(value) ?? 0) + 1);
+      }
     }
     return {
       byChannel,
@@ -241,7 +264,7 @@ export function CommunicationTemplatesManager({
   const rows = useMemo(
     () =>
       templates.filter((template) => {
-        if (channel && template.channel !== channel) return false;
+        if (channel && !templateChannels(template).includes(channel)) return false;
         if (only === 'hidden' && template.is_active) return false;
         return true;
       }),
@@ -325,7 +348,11 @@ export function CommunicationTemplatesManager({
               {!t.is_active && <EyeOff className="size-3.5 shrink-0 text-muted-foreground" aria-label="Hidden" />}
             </div>
             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="shrink-0 font-medium">{COMMUNICATION_CHANNEL_LABELS[t.channel]}</span>
+              <span className="shrink-0 font-medium">
+                {templateChannels(t)
+                  .map((value) => COMMUNICATION_CHANNEL_LABELS[value])
+                  .join(', ')}
+              </span>
               <span aria-hidden>·</span>
               <span className="truncate">{t.title}</span>
             </p>
@@ -349,12 +376,12 @@ export function CommunicationTemplatesManager({
         schema={communicationTemplateSchema}
         // Ten fields under two headings: one narrow column was too tall.
         dialogClassName="sm:max-w-2xl"
-        toDefaults={(record) => ({
+        toDefaults={(record): CommunicationTemplateInput => ({
           name: record?.name ?? '',
           title: record?.title ?? '',
           body: record?.body ?? '',
-          channel: record && isOfferedChannel(record.channel) ? record.channel : 'notice',
-          audience: record?.audience ?? 'all',
+          channels: record ? templateChannels(record).filter(isOfferedChannel) : ['notice'],
+          audiences: record ? templateAudiences(record) : ['all'],
           category: record?.category ?? 'general',
           event_key: record?.event_key ?? '',
           is_active: record?.is_active ?? true,
@@ -395,7 +422,11 @@ function SchoolTemplateDetail({
         subtitle={t.title}
         badges={
           <>
-            <Badge variant="outline">{COMMUNICATION_CHANNEL_LABELS[t.channel]}</Badge>
+            {templateChannels(t).map((value) => (
+              <Badge key={value} variant="outline">
+                {COMMUNICATION_CHANNEL_LABELS[value]}
+              </Badge>
+            ))}
             {t.is_active ? <Badge variant="secondary">Active</Badge> : <Badge variant="outline">Hidden</Badge>}
           </>
         }
@@ -438,7 +469,12 @@ function SchoolTemplateDetail({
 
         <DetailFacts
           facts={[
-            { label: 'Audience', value: COMMUNICATION_AUDIENCE_LABELS[t.audience] },
+            {
+              label: 'Audience',
+              value: templateAudiences(t)
+                .map((value) => COMMUNICATION_AUDIENCE_LABELS[value])
+                .join(', '),
+            },
             { label: 'Module', value: moduleLabel },
             {
               label: 'Automatic alert',

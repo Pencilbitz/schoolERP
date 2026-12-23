@@ -122,6 +122,8 @@ interface MailRow {
   /** What the send achieved. Null for an alert, which is one message. */
   delivered: number | null;
   failed: number | null;
+  /** The send left a note, such as a channel it could not use. The history shows it. */
+  hasNote?: boolean;
   /**
    * Why it did not go, in the provider's own words.
    *
@@ -447,6 +449,7 @@ export function Mailbox({
         scheduledFor: message.scheduled_for,
         delivered: message.delivered_count,
         failed: message.failed_count,
+        hasNote: message.status === 'sent' && Boolean(message.error),
         reason: null,
         body: message.body,
         // A campaign has no single recipient — it has a delivery history, which
@@ -1158,6 +1161,7 @@ export function Mailbox({
                           <DeliveryCell
                             delivered={row.delivered}
                             failed={row.failed}
+                            hasNote={row.hasNote}
                             status={row.status}
                             onInspect={message ? () => setHistoryOf(message) : undefined}
                           />
@@ -1402,7 +1406,7 @@ export function Mailbox({
           <DialogHeader>
             <DialogTitle>{historyOf?.title ?? 'Delivery history'}</DialogTitle>
             <DialogDescription>
-              Every attempt this campaign made, and every portal open it produced.
+              Who has this message, and how it reached them.
             </DialogDescription>
           </DialogHeader>
           {/* Keyed on the id so switching rows refetches rather than showing
@@ -1440,11 +1444,13 @@ export function Mailbox({
 function DeliveryCell({
   delivered,
   failed,
+  hasNote,
   status,
   onInspect,
 }: {
   delivered: number | null;
   failed: number | null;
+  hasNote?: boolean;
   status: string;
   /** Opens the per-recipient history, where the reasons actually are. */
   onInspect?: () => void;
@@ -1488,13 +1494,22 @@ function DeliveryCell({
             type="button"
             onClick={onInspect}
             className="mt-0.5 text-xs text-destructive underline-offset-4 tabular-nums hover:underline"
-            title="See why each one failed"
+            title="See why each one was not reached"
           >
-            {failed} failed — see why
+            {failed} not reached — see why
           </button>
         ) : (
-          <p className="mt-0.5 text-xs text-destructive tabular-nums">{failed} failed</p>
+          <p className="mt-0.5 text-xs text-destructive tabular-nums">{failed} not reached</p>
         ))}
+      {!failed && hasNote && onInspect && (
+        <button
+          type="button"
+          onClick={onInspect}
+          className="mt-0.5 text-xs text-muted-foreground underline-offset-4 hover:underline"
+        >
+          See how it went out
+        </button>
+      )}
     </div>
   );
 }

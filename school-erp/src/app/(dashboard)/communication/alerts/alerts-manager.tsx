@@ -35,9 +35,9 @@ import {
   saveAlertRule,
 } from '@/features/communication/alert-actions';
 import {
-  ALERT_EVENTS,
+  ALERTS_SCREEN_EVENTS,
   ALERT_MODULE_LABELS,
-  alertModules,
+  alertsScreenModules,
   type AlertChannel,
   type AlertEvent,
   type AlertModule,
@@ -112,7 +112,7 @@ export function AutomaticAlertsManager({
   const saved = useMemo(() => {
     const byKey = new Map(rules.map((rule) => [rule.event_key, rule]));
     return new Map(
-      ALERT_EVENTS.map((event) => [event.key, initialState(event, byKey.get(event.key))]),
+      ALERTS_SCREEN_EVENTS.map((event) => [event.key, initialState(event, byKey.get(event.key))]),
     );
   }, [rules]);
 
@@ -129,7 +129,7 @@ export function AutomaticAlertsManager({
 
   const dirty = useMemo(
     () =>
-      ALERT_EVENTS.filter((event) => {
+      ALERTS_SCREEN_EVENTS.filter((event) => {
         const next = draft.get(event.key);
         const before = saved.get(event.key);
         return next && before && !sameState(next, before);
@@ -152,13 +152,13 @@ export function AutomaticAlertsManager({
   }
 
   const armed = useMemo(
-    () => ALERT_EVENTS.filter((event) => draft.get(event.key)?.is_enabled).length,
+    () => ALERTS_SCREEN_EVENTS.filter((event) => draft.get(event.key)?.is_enabled).length,
     [draft],
   );
 
   const armedLive = useMemo(
     () =>
-      ALERT_EVENTS.filter(
+      ALERTS_SCREEN_EVENTS.filter(
         (event) => event.status === 'live' && draft.get(event.key)?.is_enabled,
       ).length,
     [draft],
@@ -193,14 +193,14 @@ export function AutomaticAlertsManager({
   );
 
   const needsAttention = useMemo(
-    () => ALERT_EVENTS.filter((event) => broken(event, draft.get(event.key)!)).length,
+    () => ALERTS_SCREEN_EVENTS.filter((event) => broken(event, draft.get(event.key)!)).length,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [draft, textFor],
   );
 
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return ALERT_EVENTS.filter((event) => {
+    return ALERTS_SCREEN_EVENTS.filter((event) => {
       if (module !== 'all' && event.module !== module) return false;
 
       const state = draft.get(event.key)!;
@@ -298,7 +298,7 @@ export function AutomaticAlertsManager({
           index={0}
           label="Switched on"
           value={armed}
-          hint={`of ${ALERT_EVENTS.length} in the catalogue`}
+          hint={`of ${ALERTS_SCREEN_EVENTS.length} in the catalogue`}
           icon={BellRing}
           tone="primary"
         />
@@ -390,12 +390,12 @@ export function AutomaticAlertsManager({
             <RailItem
               active={module === 'all'}
               label="All modules"
-              count={ALERT_EVENTS.length}
+              count={ALERTS_SCREEN_EVENTS.length}
               armed={armed}
               onClick={() => setModule('all')}
             />
-            {alertModules().map((key) => {
-              const events = ALERT_EVENTS.filter((event) => event.module === key);
+            {alertsScreenModules().map((key) => {
+              const events = ALERTS_SCREEN_EVENTS.filter((event) => event.module === key);
               return (
                 <RailItem
                   key={key}
@@ -422,7 +422,7 @@ export function AutomaticAlertsManager({
               }
             />
           ) : (
-            alertModules()
+            alertsScreenModules()
               .filter((key) => shown.some((event) => event.module === key))
               .map((key) => {
                 const meta = ALERT_MODULE_LABELS[key];

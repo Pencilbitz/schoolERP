@@ -137,8 +137,13 @@ export const communicationTemplateSchema = z.object({
   name: z.string().trim().min(2, 'Give the template a name').max(80),
   title: z.string().trim().min(3, 'Give the message a title').max(120),
   body: z.string().trim().min(3, 'Write the message').max(2000),
-  channel: z.enum(OFFERED_CHANNELS).default('notice'),
-  audience: z.enum(COMMUNICATION_AUDIENCES).default('all'),
+  channels: z.array(z.enum(OFFERED_CHANNELS)).min(1, 'Choose at least one channel'),
+  audiences: z
+    .array(z.enum(COMMUNICATION_AUDIENCES))
+    .min(1, 'Choose at least one audience')
+    .refine((values) => !values.includes('all') || values.length === 1, {
+      message: 'Whole school already includes everyone',
+    }),
 
   /** Which module this belongs to. Grouped in the picker, never validated. */
   category: z.string().trim().max(40).default('general'),
@@ -152,6 +157,27 @@ export const communicationTemplateSchema = z.object({
 });
 
 export type CommunicationTemplateInput = z.input<typeof communicationTemplateSchema>;
+
+/**
+ * Every channel a template's words are for.
+ *
+ * Read through this rather than off the column: a database still waiting for
+ * 0728 has only the single `channel`.
+ */
+export function templateChannels<T extends string>(template: {
+  channel: T;
+  channels?: T[] | null;
+}): T[] {
+  return template.channels?.length ? template.channels : [template.channel];
+}
+
+/** Everyone a template's words are for. See `templateChannels`. */
+export function templateAudiences<T extends string>(template: {
+  audience: T;
+  audiences?: T[] | null;
+}): T[] {
+  return template.audiences?.length ? template.audiences : [template.audience];
+}
 
 /* -------------------------------------------------------------------------- */
 /* The composer (0143)                                                        */

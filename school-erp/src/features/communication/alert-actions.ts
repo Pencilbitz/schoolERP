@@ -8,12 +8,17 @@ import { createClient } from '@/lib/supabase/server';
 
 import {
   ALERT_EVENTS,
+  ALERTS_SCREEN_EVENTS,
   alertEvent,
   defaultContent,
   defaultTemplateName,
   type AlertChannel,
 } from '@/features/communication/alert-catalogue';
-import { alertRuleSchema, alertTextSchema } from '@/features/communication/schema';
+import {
+  alertRuleSchema,
+  alertTextSchema,
+  templateChannels,
+} from '@/features/communication/schema';
 import type { CommunicationAudience, TemplateApprovalStatus } from '@/types/database';
 
 const PATHS = ['/communication', '/communication/alerts', '/communication/templates'];
@@ -138,14 +143,14 @@ async function install(
     // seventy bodies failed because of one they wrote last year.
     const { data: existing, error: readError } = await supabase
       .from('communication_templates')
-      .select('name, event_key, channel');
+      .select('*');
 
     if (readError) return failed(readError, { action: 'install' });
 
     const held = new Set(
       (existing ?? [])
         .filter((row) => row.event_key)
-        .map((row) => `${row.event_key}::${row.channel}`),
+        .flatMap((row) => templateChannels(row).map((channel) => `${row.event_key}::${channel}`)),
     );
 
     // Names claimed as we go as well as names already on file: two events in
@@ -263,9 +268,13 @@ export async function installModuleTemplates(
   return install(keys);
 }
 
-/** The whole catalogue. Seventy-odd bodies, none of them armed. */
+/**
+ * Every event the Automatic alerts screen lists, none of them armed. Not the
+ * whole catalogue: text for a module that screen does not offer would only
+ * clutter the templates list.
+ */
 export async function installAllAlertTemplates(): Promise<ActionResult<InstallSummary>> {
-  return install(ALERT_EVENTS.map((event) => event.key));
+  return install(ALERTS_SCREEN_EVENTS.map((event) => event.key));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -303,14 +312,13 @@ export async function saveAlertText(input: unknown): Promise<ActionResult<null>>
     const session = await requirePage('communication', 'edit');
     const supabase = await createClient();
 
-    const { data: existing, error: readError } = await supabase
+    const { data: held, error: readError } = await supabase
       .from('communication_templates')
-      .select('id')
-      .eq('event_key', parsed.data.event_key)
-      .eq('channel', parsed.data.channel)
-      .maybeSingle();
+      .select('*')
+      .eq('event_key', parsed.data.event_key);
 
     if (readError) return failed(readError, { action: 'saveAlertText' });
+    const existing = held.find((row) => templateChannels(row).includes(parsed.data.channel));
 
     /* ── First edit of an alert the school never installed ────────────────
      *

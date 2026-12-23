@@ -7,6 +7,7 @@ import { requirePage } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { isMailable } from '@/features/communication/audience';
 import { renderEmailHtml, renderPlainText } from '@/features/communication/markup';
+import { templateChannels } from '@/features/communication/schema';
 import { channelReadiness, unsendableReason } from '@/lib/messaging/send';
 import { sendEmail } from '@/lib/messaging/send';
 import { ADMISSION_STAGE_LABELS } from '@/features/admission/constants';
@@ -252,7 +253,7 @@ export interface AdmissionMessageTemplate {
   name: string;
   title: string;
   body: string;
-  channel: AdmissionMessageChannel;
+  channels: AdmissionMessageChannel[];
 }
 
 export async function listApplicantTemplates(): Promise<
@@ -264,14 +265,19 @@ export async function listApplicantTemplates(): Promise<
 
     const { data, error } = await supabase
       .from('communication_templates')
-      .select('id, name, title, body, channel')
+      .select('*')
       .eq('is_active', true)
-      .in('channel', [...ADMISSION_MESSAGE_CHANNELS])
       .order('sort_order')
       .order('name');
 
     if (error) return failed(error, { action: 'listApplicantTemplates' });
-    return ok((data ?? []) as AdmissionMessageTemplate[]);
+    return ok(
+      data.flatMap(({ id, name, title, body, ...row }) => {
+        const held: readonly string[] = templateChannels(row);
+        const channels = ADMISSION_MESSAGE_CHANNELS.filter((channel) => held.includes(channel));
+        return channels.length > 0 ? [{ id, name, title, body, channels }] : [];
+      }),
+    );
   } catch (error) {
     return failed(error, { action: 'listApplicantTemplates' });
   }
