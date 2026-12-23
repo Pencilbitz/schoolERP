@@ -30,8 +30,6 @@
  *  --notes "…"     what changed, shown in the app's "Update available" card
  *  --required      no "Later": the app cannot be used until it is updated
  *  --same-version  do not raise the version
- *  --phones-only   leave out x86_64 (emulators and Chromebooks), for a
- *                  smaller file if the storage refuses the full one
  *  --no-publish    build and copy only
  *
  * FLUTTER names the flutter executable when it is not on PATH. Keys are read
@@ -117,7 +115,6 @@ console.log(`▸ ${target}: version ${versionName} (code ${code})`);
 // ── 2. the build ──
 const flutter = process.env.FLUTTER || 'flutter';
 const args = ['build', 'apk', '--release', ...defines.map((d) => `--dart-define=${d}`)];
-if (flag('--phones-only')) args.push('--target-platform', 'android-arm,android-arm64');
 const quote = (s) => `"${s}"`;
 const build = spawnSync([quote(flutter), ...args.map(quote)].join(' '), {
   cwd: appDir,
@@ -176,7 +173,7 @@ if (!upload.ok) {
   const tooBig = upload.status === 413 || /too large|maximum allowed size|exceeded/i.test(text);
   fail(
     tooBig
-      ? `The storage refused a ${(size / 1048576).toFixed(1)} MB file. Run again with --same-version --phones-only for a smaller one.`
+      ? `The storage refused a ${(size / 1048576).toFixed(1)} MB file (the free plan takes 50 MB a file). The build and pubspec.yaml are kept; make the APK smaller and run again with --same-version.`
       : `Uploading the APK failed: ${upload.status} ${text}`,
   );
 }

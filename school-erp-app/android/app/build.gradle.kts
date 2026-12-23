@@ -52,6 +52,12 @@ android {
             // dropped it for the same reason.
             excludes += "**/libtensorflowlite_gpu_jni.so"
 
+            // Compressed inside the APK. Stored raw, the libraries made a 67 MB
+            // file: past the 50 MB a file the release storage accepts
+            // (scripts/release-android.mjs), and a long download on a phone's
+            // data plan. Android unpacks them once, at install.
+            useLegacyPackaging = true
+
             // The x86 excludes are not here: `packaging` is module-wide, so a
             // rule in this block would strip them from a debug build too, and
             // a debug build has to run on the x86_64 emulator. They are applied
