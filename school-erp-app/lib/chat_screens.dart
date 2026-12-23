@@ -14,6 +14,7 @@ import 'chat_data.dart';
 import 'chat_monitor.dart';
 import 'parent_screens.dart' show ShowroomChatHub;
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 /* ==========================================================================
@@ -1038,7 +1039,9 @@ class _LiveChatHubState extends State<LiveChatHub> {
         const SizedBox(height: 12),
 
         // ── shortcuts: what used to hide behind the kebab ──
-        if (_q.isEmpty) ...[
+        // The web keeps Mentions, Starred, Scheduled and Monitored chats in
+        // the chat menu (⋮), and so does this screen; the tile row is extra.
+        if (appOnlyExtras && _q.isEmpty) ...[
           _shortcuts(c),
           const SizedBox(height: 12),
         ],
@@ -1047,7 +1050,13 @@ class _LiveChatHubState extends State<LiveChatHub> {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
-            for (final f in const ['all', 'unread', 'direct', 'groups', 'archived'])
+            // The web's tabs: All, Unread, Archived. Direct and Groups are extra.
+            for (final f in [
+              'all',
+              'unread',
+              if (appOnlyExtras) ...['direct', 'groups'],
+              'archived',
+            ])
               Padding(padding: const EdgeInsets.only(right: 7), child: _tab(c, f)),
           ]),
         ),
@@ -2328,7 +2337,8 @@ class _LiveChatThreadState extends State<LiveChatThread> {
   void _attachMenu() {
     menuSheet(context, title: 'Send a file', sub: 'Up to $maxAttachmentLabel', rows: [
       MenuRow('Photo library', icon: Icons.photo_outlined, onTap: () => _pickImage(ImageSource.gallery)),
-      MenuRow('Take a photograph', icon: Icons.photo_camera_outlined, onTap: () => _pickImage(ImageSource.camera)),
+      if (appOnlyExtras)
+        MenuRow('Take a photograph', icon: Icons.photo_camera_outlined, onTap: () => _pickImage(ImageSource.camera)),
       MenuRow('Document', icon: Icons.description_outlined, note: 'PDF, Word, Excel or plain text', onTap: _pickFile),
     ]);
   }
@@ -2599,7 +2609,7 @@ class _LiveChatThreadState extends State<LiveChatThread> {
                     MenuRow(msg.starred ? 'Unstar' : 'Star',
                         icon: msg.starred ? Icons.star : Icons.star_outline,
                         onTap: () => _toggleStar(msg)),
-                  if (!msg.deleted && (msg.body ?? '').isNotEmpty)
+                  if (appOnlyExtras && !msg.deleted && (msg.body ?? '').isNotEmpty)
                     MenuRow('Copy text', icon: Icons.copy_outlined, onTap: () async {
                       await Clipboard.setData(ClipboardData(text: msg.plain));
                       if (mounted) toast(context, 'Copied');
@@ -2779,6 +2789,16 @@ class _LiveChatThreadState extends State<LiveChatThread> {
       rows: [
         MenuRow(_isGroup ? 'Group info' : 'Contact info',
             icon: Icons.info_outline, onTap: _openInfo),
+        // Inside a chat the web has one Mute switch (its info panel); the
+        // three-way choice and Archive live on the list row, here as there.
+        if (!appOnlyExtras)
+          MenuRow(_conv.notificationPreference == 'muted' ? 'Unmute' : 'Mute',
+              icon: _conv.notificationPreference == 'muted'
+                  ? Icons.notifications_active_outlined
+                  : Icons.notifications_off_outlined,
+              onTap: () => _setThreadPreference(
+                  _conv.notificationPreference == 'muted' ? 'all' : 'muted')),
+        if (appOnlyExtras) ...[
         MenuRow('All notifications',
             icon: Icons.notifications_active_outlined,
             ticked: _conv.notificationPreference == 'all',
@@ -2810,6 +2830,7 @@ class _LiveChatThreadState extends State<LiveChatThread> {
                     }
                     setState(() => _conv.archived = !_conv.archived);
                   }),
+        ],
         if (_caps.block && other != null)
           MenuRow(isBlocked ? 'Unblock ${other.fullName}' : 'Block ${other.fullName}',
               icon: Icons.block,
@@ -5336,8 +5357,9 @@ class _ReportSheetState extends State<ReportSheet> {
 Future<DateTime?> scheduleWhenSheet(BuildContext context) async {
   final now = DateTime.now();
   final options = <(String, String, DateTime)>[
-    ('In an hour', clockOf(now.add(const Duration(hours: 1))),
-        now.add(const Duration(hours: 1))),
+    if (appOnlyExtras)
+      ('In an hour', clockOf(now.add(const Duration(hours: 1))),
+          now.add(const Duration(hours: 1))),
     ('This evening', '6:00 pm',
         DateTime(now.year, now.month, now.day, 18).isAfter(now)
             ? DateTime(now.year, now.month, now.day, 18)
@@ -5583,6 +5605,7 @@ class _ScheduledSheetState extends State<_ScheduledSheet> {
                                   ],
                                   const SizedBox(height: 10),
                                   Row(children: [
+                                    if (appOnlyExtras)
                                     GestureDetector(
                                       onTap: () =>
                                           Navigator.of(context).pop(row.conversationId),

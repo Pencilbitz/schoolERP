@@ -2602,9 +2602,13 @@ class _MessagesPaneState extends State<MessagesPane> {
             children: [
               _figure(c, 'RECEIVED', '$received', Tone.success, null),
               _vr(c),
-              _figure(c, 'IN THE APP', '$inApp', Tone.info, 'app'),
+              // The web's figures are read, not tapped, and it has no Unread
+              // filter; the taps are app-only (`web_parity.dart`).
+              _figure(c, 'IN THE APP', '$inApp', Tone.info,
+                  appOnlyExtras ? 'app' : null),
               _vr(c),
-              _figure(c, 'UNREAD', '$unread', Tone.brand, 'unread'),
+              _figure(c, 'UNREAD', '$unread', Tone.brand,
+                  appOnlyExtras ? 'unread' : null),
             ],
           ),
         ),
@@ -3293,7 +3297,9 @@ class MessageScreen extends StatelessWidget {
           ),
         if (m.reason != null) const SizedBox(height: 12),
 
-        if (m.route != null) ...[
+        // The web's message page has no way on to the screen a message is
+        // about, and no copy button: both are app-only (`web_parity.dart`).
+        if (appOnlyExtras && m.route != null) ...[
           SizedBox(
             width: double.infinity,
             child: BrandButton(
@@ -3314,7 +3320,7 @@ class MessageScreen extends StatelessWidget {
         // other guardian's inbox, and a reply path under every message turned
         // the school's announcements into chat threads. Chat has its own tile
         // for talking to the school.
-        if (m.body != null)
+        if (appOnlyExtras && m.body != null)
           SRCard(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             child: _row(c, Icons.copy_all_outlined, 'Copy the message', () {
@@ -3842,7 +3848,11 @@ class _FormsScreenState extends State<FormsScreen> {
 
   bool _inLens(ParentForm f, String lens) => switch (lens) {
     'all' => true,
-    'open' => _stateOf(f) == ParentFormState.open,
+    // Without the "Opens later" chip a form not open yet is still owed, so
+    // it sits under To answer, as on the web (`forms-browser.tsx`).
+    'open' =>
+      _stateOf(f) == ParentFormState.open ||
+          (!appOnlyExtras && _stateOf(f) == ParentFormState.pending),
     'done' => _stateOf(f) == ParentFormState.submitted,
     'later' => _stateOf(f) == ParentFormState.pending,
     _ => _stateOf(f) == ParentFormState.missed,
@@ -3913,6 +3923,9 @@ class _FormsScreenState extends State<FormsScreen> {
           ),
           dock: parentDock,
           children: [
+            // No figure row on the web's Forms page: each card says its own
+            // state. App-only; see `web_parity.dart`.
+            if (appOnlyExtras) ...[
             SRCard(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
               child: Row(
@@ -3926,6 +3939,7 @@ class _FormsScreenState extends State<FormsScreen> {
               ),
             ),
             const SizedBox(height: 12),
+            ],
 
             // Only once there are enough forms to need it.
             if (_list.length > 3) ...[
@@ -3938,10 +3952,12 @@ class _FormsScreenState extends State<FormsScreen> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.zero,
-                itemCount: 5,
+                // The web's tabs are All, To answer, Answered and Closed;
+                // "Opens later" is app-only (`web_parity.dart`).
+                itemCount: appOnlyExtras ? 5 : 4,
                 separatorBuilder: (_, _) => const SizedBox(width: 7),
                 itemBuilder: (_, i) {
-                  final (key, label) = switch (i) {
+                  final (key, label) = switch (appOnlyExtras || i < 3 ? i : i + 1) {
                     0 => ('all', 'Everything'),
                     1 => ('open', 'To answer'),
                     2 => ('done', 'Answered'),
@@ -5677,6 +5693,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
         dock: parentDock,
         children: [
           // Month | Week | Day
+          //
+          // The web's calendar is a month grid with no week or day view, so
+          // the switch and the two views are app-only (`web_parity.dart`).
+          if (appOnlyExtras) ...[
           Container(
             height: 42,
             padding: const EdgeInsets.all(4),
@@ -5737,9 +5757,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          if (view == 0) ..._month(c),
-          if (view == 1) ..._week(c),
-          if (view == 2) ..._day(c),
+          ],
+          if (view == 0 || !appOnlyExtras) ..._month(c),
+          if (appOnlyExtras && view == 1) ..._week(c),
+          if (appOnlyExtras && view == 2) ..._day(c),
         ],
       ),
     );
@@ -6929,6 +6950,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             ),
             const SizedBox(height: 14),
 
+            // Not on the web's Documents page; app-only (`web_parity.dart`).
+            if (appOnlyExtras) ...[
             _sectionLabel(c, 'Certificates the school issues'),
             if (_app.isShowroom)
               SRCard(
@@ -6981,6 +7004,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 ),
               ),
             const SizedBox(height: 14),
+            ],
 
             if (other.isNotEmpty) ...[
               SRCard(
@@ -8530,6 +8554,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         : Navigator.of(context).pushNamed('/change-password'),
                     tone: Tone.brand,
                   ),
+                  // The web's profile has no Alerts row; the bell is the way
+                  // in. See `web_parity.dart`.
+                  if (appOnlyExtras && _app.canRoute('/alerts')) ...[
                   _divider(c),
                   _row(
                     c,
@@ -8539,6 +8566,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     () => Navigator.of(context).pushNamed('/alerts'),
                     tone: Tone.warning,
                   ),
+                  ],
                   // Same login, more than one school: this is the way across.
                   if (_app.canSwitchDoor) ...[
                     _divider(c),
@@ -8551,8 +8579,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       tone: Tone.info,
                     ),
                   ],
-                  // Only years this family actually has a child in.
-                  if (_app.canSwitchYear) ...[
+                  // Only years this family actually has a child in. Not on a
+                  // pupil's own login: the web's student portal has no year
+                  // switcher.
+                  if (_app.canSwitchYear &&
+                      (appOnlyExtras || !_app.isStudentLogin)) ...[
                     _divider(c),
                     _row(
                       c,

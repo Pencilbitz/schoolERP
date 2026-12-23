@@ -107,6 +107,9 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
   /// Papers are read a month at a time, for every month the week strip and
   /// the "coming up" list can show.
   void _ensurePapers() {
+    // The web's calendar does not read the date sheet, so neither does this
+    // one unless the app-only extras are on. See `web_parity.dart`.
+    if (!appOnlyExtras) return;
     final monday = _weekStart(_day);
     for (final d in [monday, monday.add(const Duration(days: 6)), _day.add(const Duration(days: 7))]) {
       final key = _monthKey(d);
@@ -141,6 +144,7 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
       ]..sort((a, b) => (b.closesSchool ? 1 : 0).compareTo(a.closesSchool ? 1 : 0));
 
   List<PlannerPaper> _papersOn(DateTime day) => [
+        if (appOnlyExtras)
         for (final p in _papers[_monthKey(day)] ?? const <PlannerPaper>[])
           if (_same(p.date, day)) p,
       ];
@@ -159,7 +163,8 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
           if (_same(n.date, day)) n,
       ];
 
-  bool _papersReady(DateTime day) => _papers.containsKey(_monthKey(day));
+  bool _papersReady(DateTime day) =>
+      !appOnlyExtras || _papers.containsKey(_monthKey(day));
 
   // ── Moving through time ──
 
@@ -213,7 +218,8 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
 
     return SRScaffold(
       header: PageHead(
-        title: 'Planner',
+        // The web's name for the module: Calendar & Events.
+        title: 'Calendar & Events',
         sub: total == 0
             ? '${_wkLong[_day.weekday - 1]} ${_day.day} ${_monShort[_day.month - 1]} · nothing planned'
             : '${_wkLong[_day.weekday - 1]} ${_day.day} ${_monShort[_day.month - 1]} · '
@@ -253,10 +259,14 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
             children: [
               _hero(c, events, papers, reminders, notes),
               const SizedBox(height: 14),
-              _filters(c, events.length, papers.length, reminders.length, notes.length),
-              const SizedBox(height: 14),
+              // The filter chips and the week ahead are not on the web's
+              // calendar. See `web_parity.dart`.
+              if (appOnlyExtras) ...[
+                _filters(c, events.length, papers.length, reminders.length, notes.length),
+                const SizedBox(height: 14),
+              ],
               ..._body(c, events, papers, reminders, notes),
-              if (_show == _Show.all) ..._comingUp(c),
+              if (appOnlyExtras && _show == _Show.all) ..._comingUp(c),
             ],
           ),
         ),
@@ -505,6 +515,9 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
             const SizedBox(width: 6),
             _HeroArrow(icon: Icons.chevron_right, onTap: () => _go(_day.add(const Duration(days: 1)))),
           ]),
+          // The relative-day pill, the day's status and the stat toggles are
+          // not on the web's calendar. See `web_parity.dart`.
+          if (appOnlyExtras) ...[
           const SizedBox(height: 12),
           Row(children: [
             Container(
@@ -572,6 +585,7 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
               ),
             ],
           ]),
+          ],
         ]),
       ),
     );
@@ -640,7 +654,8 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
   List<Widget> _body(SRColors c, List<PlannerEvent> events, List<PlannerPaper> papers,
       List<PlannerReminder> reminders, List<PlannerNote> notes) {
     final showCal = _show == _Show.all || _show == _Show.calendar;
-    final showExams = _show == _Show.all || _show == _Show.exams;
+    final showExams =
+        appOnlyExtras && (_show == _Show.all || _show == _Show.exams);
     final showRem =
         appOnlyExtras && (_show == _Show.all || _show == _Show.reminders);
     final showNotes =
@@ -663,8 +678,8 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
         _EmptyDay(
           weekend: _day.weekday >= 6,
           label: '${_wkLong[_day.weekday - 1]} ${_day.day} ${_monLong[_day.month - 1]}',
-          onAdd: () => _editReminder(),
-          onAddNote: () => _editNote(),
+          onAdd: appOnlyExtras ? () => _editReminder() : null,
+          onAddNote: appOnlyExtras ? () => _editNote() : null,
         ),
         const SizedBox(height: 16),
       ];
@@ -1896,7 +1911,10 @@ class _EmptyDay extends StatelessWidget {
   });
   final bool weekend;
   final String label;
-  final VoidCallback onAdd, onAddNote;
+
+  /// Null when the app-only extras are off: a person's own reminders and
+  /// notes are not on the web. See `web_parity.dart`.
+  final VoidCallback? onAdd, onAddNote;
 
   @override
   Widget build(BuildContext context) {
@@ -1915,12 +1933,17 @@ class _EmptyDay extends StatelessWidget {
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
         Text(
-          weekend
-              ? 'No school events, exams, reminders or notes on $label.'
-              : 'No calendar entries, papers, reminders or notes on $label — a regular school day.',
+          onAdd == null
+              ? (weekend
+                  ? 'No school events on $label.'
+                  : 'Nothing on the school calendar on $label.')
+              : weekend
+                  ? 'No school events, exams, reminders or notes on $label.'
+                  : 'No calendar entries, papers, reminders or notes on $label — a regular school day.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12.5, height: 1.45, color: c.muted),
         ),
+        if (onAdd != null && onAddNote != null) ...[
         const SizedBox(height: 16),
         Row(children: [
           Expanded(
@@ -1931,6 +1954,7 @@ class _EmptyDay extends StatelessWidget {
             child: BrandButton('Note', ghost: true, icon: Icons.edit_note_outlined, onTap: onAddNote),
           ),
         ]),
+        ],
       ]),
     );
   }

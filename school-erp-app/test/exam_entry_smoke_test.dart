@@ -70,7 +70,8 @@ void main() {
     testWidgets('the list names both pages', (tester) async {
       await pumpAt(tester, const StaffExamsHubScreen());
       expect(tester.takeException(), isNull);
-      expect(find.text('Exams'), findsOneWidget);
+      // The web's menu name for the module.
+      expect(find.text('Exams & Results'), findsOneWidget);
       expect(find.text('Mark entry'), findsOneWidget);
       expect(find.text('Remark entry'), findsOneWidget);
     });

@@ -487,6 +487,9 @@ class _StaffDirectoryScreenState extends State<StaffDirectoryScreen> {
               if (picked != null) _apply(f.withDepartment(picked.value));
             },
           ),
+        // The web's staff list filters by department and status only
+        // (`staff-table.tsx`). See `web_parity.dart`.
+        if (appOnlyExtras)
         FilterSlot(
           label: 'Gender',
           value: f.gender,
@@ -2060,6 +2063,9 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
                         ]),
                   ),
                 ]),
+                // The web's profile has no figures (`settings/profile/page.tsx`).
+                // See `web_parity.dart`.
+                if (appOnlyExtras) ...[
                 const SizedBox(height: 16),
                 Container(height: 1, color: c.hairline),
                 const SizedBox(height: 12),
@@ -2073,6 +2079,7 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
                   _vr(c),
                   _fig(c, 'YEAR', _app.activeYear?.label ?? '—', Tone.neutral),
                 ]),
+                ],
               ]),
             ),
             const SizedBox(height: 18),
@@ -2105,11 +2112,16 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
                   const Pill('Kept by the office', tone: Tone.neutral),
                 ]),
                 const SizedBox(height: 14),
+                // The web's profile shows the sign-in email and phone; the
+                // staff code, designation, department and joining date are on
+                // the office's staff form only. See `web_parity.dart`.
                 _detailGrid(c, [
-                  ('Staff code', _staffCode, Icons.badge_outlined),
-                  ('Designation', _field('designation'), Icons.work_outline),
-                  ('Department', _field('department'), Icons.apartment_outlined),
-                  ('Joined', _joined, Icons.event_outlined),
+                  if (appOnlyExtras) ...[
+                    ('Staff code', _staffCode, Icons.badge_outlined),
+                    ('Designation', _field('designation'), Icons.work_outline),
+                    ('Department', _field('department'), Icons.apartment_outlined),
+                    ('Joined', _joined, Icons.event_outlined),
+                  ],
                   ('Email', _email, Icons.alternate_email),
                   ('Phone', _field('phone'), Icons.phone_outlined),
                 ]),
@@ -2201,7 +2213,9 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
             // Only the year is shown: it is the one fact here that is actually
             // read from the school. Claims about configuration nothing reads
             // are worse than a missing row.
-            if (_app.activeYear != null) ...[
+            //
+            // Not on the web's profile. See `web_parity.dart`.
+            if (appOnlyExtras && _app.activeYear != null) ...[
               _label(c, 'How the school is set up'),
               SRCard(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -2468,7 +2482,7 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
                 // Which switches stop the email and which only quiet the phone.
                 // 'Messages' has no module in the catalogue, so its row would
                 // otherwise imply a reach it does not have.
-                if (!_app.alertPrefReachesSchool(key)) ...[
+                if (appOnlyExtras && !_app.alertPrefReachesSchool(key)) ...[
                   const SizedBox(width: 7),
                   const Pill('This phone only', tone: Tone.neutral),
                 ],

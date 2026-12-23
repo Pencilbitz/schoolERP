@@ -7,6 +7,7 @@ import 'home_badges.dart';
 import 'parent_screens.dart';
 import 'parent_screens2.dart';
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 /// Which half of Communication a deep link names.
@@ -54,13 +55,16 @@ class ParentMessagesScreen extends StatelessWidget {
   const ParentMessagesScreen({super.key, this.box});
   final MsgBox? box;
 
+  // The web's Messages page is the list itself (`/parent/messages`): no hub
+  // of folders in front of it. The hub is an app-only extra; see
+  // `web_parity.dart`.
   @override
-  Widget build(BuildContext context) => box == null
+  Widget build(BuildContext context) => box == null && appOnlyExtras
       ? const _ParentMessagesHub()
       : _PortalCommsFrame(
-          key: ValueKey(box),
+          key: ValueKey(box ?? MsgBox.inbox),
           tab: CommsTab.messages,
-          box: box!,
+          box: box ?? MsgBox.inbox,
         );
 }
 
@@ -514,6 +518,14 @@ class _PortalCommsFrameState extends State<_PortalCommsFrame> {
                   sub: 'What the school has put up',
                   glyph: 'communication',
                 )
+              // Without the hub the inbox IS Messages, named as the web
+              // names it.
+              : !appOnlyExtras && widget.box == MsgBox.inbox
+              ? const PageHead(
+                  title: 'Messages',
+                  sub: 'Every email and app notification the school sent you',
+                  glyph: 'messages',
+                )
               : PageHead(
                   title: box.label,
                   sub: box.hint,
@@ -529,7 +541,8 @@ class _PortalCommsFrameState extends State<_PortalCommsFrame> {
             // than no link.
             // A folder page is one step down from the hub, which already
             // names the board; only the board itself links back across.
-            if (both && notices) ...[
+            // App-only: the web's board has no card across to Messages.
+            if (appOnlyExtras && both && notices) ...[
               _crossLink(context, toNotices: !notices),
               const SizedBox(height: 14),
             ],

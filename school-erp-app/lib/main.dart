@@ -301,7 +301,9 @@ class SchoolDemoApp extends StatelessWidget {
             _guard('/change-password', const ChangePasswordScreen()),
         '/home': (_) => _guard('/home', const HomeScreen()),
         '/fees': (_) => _guard('/fees', const FeesScreen()),
-        '/results': (_) => _guard('/results', const ResultsScreen()),
+        // Two pages, as the web's family menu has them.
+        '/results': (_) => _guard('/results', const ResultsScreen(only: 1)),
+        '/exams': (_) => _guard('/exams', const ResultsScreen(only: 0)),
         '/attendance': (_) => _guard('/attendance', const AttendanceScreen()),
         '/chat': (_) => _guard('/chat', const ChatHubScreen()),
         '/transport': (_) => _guard('/transport', const TransportScreen()),
@@ -349,6 +351,8 @@ class SchoolDemoApp extends StatelessWidget {
         // and the post it sends. `/staff/comms` is kept as the messages door
         // because that is the half holding the Inbox, and every deep link and
         // notification tap written before the split names it.
+        '/staff/communication': (_) =>
+            _guard('/staff/communication', const StaffCommunicationHubScreen()),
         '/staff/comms': (_) =>
             _guard('/staff/comms', const StaffMessagesScreen()),
         '/staff/notices': (_) =>

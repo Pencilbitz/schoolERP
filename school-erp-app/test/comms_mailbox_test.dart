@@ -4,6 +4,7 @@ import 'package:schooldemo_mobile/comms_compose.dart';
 import 'package:schooldemo_mobile/comms_data.dart';
 import 'package:schooldemo_mobile/comms_mailbox.dart';
 import 'package:schooldemo_mobile/theme.dart';
+import 'package:schooldemo_mobile/web_parity.dart';
 
 /// The staff side of Communication used to be an OUTBOX wearing the word
 /// mailbox: one flat list of campaigns, newest first, and no answer anywhere
@@ -44,9 +45,10 @@ void main() {
       expect(find.text('Waiting approval'), findsOneWidget);
 
       // The other door is named, because nothing else on this screen would
-      // tell somebody it exists.
+      // tell somebody it exists. App-only: the web's menu names both pages.
       await toBottom(tester);
-      expect(find.text('Notice board'), findsOneWidget);
+      expect(find.text('Notice board'),
+          appOnlyExtras ? findsOneWidget : findsNothing);
     });
 
     testWidgets('Inbox and Sent pages carry the channel tabs', (tester) async {
@@ -66,7 +68,9 @@ void main() {
           host(const StaffMessagesScreen(folder: MailFolder.drafts)));
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('Notification'), findsNothing);
-      expect(find.text('Sent back'), findsOneWidget);
+      // The lens chips are app-only (`web_parity.dart`).
+      expect(find.text('Sent back'),
+          appOnlyExtras ? findsOneWidget : findsNothing);
     });
 
     testWidgets('the board has no inbox, and says "on the board"',
@@ -83,7 +87,9 @@ void main() {
       // Post arrives as post and is read under Messages. There is no second
       // inbox here.
       expect(find.text('Inbox'), findsNothing);
-      expect(find.text('Messages'), findsOneWidget);
+      // The cross-link to Messages is app-only.
+      expect(find.text('Messages'),
+          appOnlyExtras ? findsOneWidget : findsNothing);
     });
 
     testWidgets('the notices-or-messages lens is gone — the screen IS the split',
@@ -108,7 +114,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       // Its own page, with that folder's own options and empty sentence.
-      expect(find.text('Unread only'), findsOneWidget);
+      // The lens chips are app-only (`web_parity.dart`).
+      expect(find.text('Unread only'),
+          appOnlyExtras ? findsOneWidget : findsNothing);
       expect(find.text('Nothing has been sent to you yet'), findsOneWidget);
     });
 

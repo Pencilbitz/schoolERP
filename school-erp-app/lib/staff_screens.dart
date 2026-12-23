@@ -131,36 +131,40 @@ class StaffHomeScreen extends StatelessWidget {
             listenable: Listenable.merge(
                 [HomeBadges.staffNotices, HomeBadges.staffMessages, HomeBadges.chat]),
             builder: (context, _) => ResponsiveGrid(children: [
+            // The web's sidebar, in its order and under its names
+            // (`PRIMARY_NAV` in `school-erp/src/lib/navigation.ts`), with
+            // Settings last, as there. Tasks, Front Office, Library and Help
+            // Desk have no row in the web's menu ("hidden from the menu"), so
+            // their tiles are app-only extras (`web_parity.dart`); their
+            // screens still open from a notification, as the web's pages do
+            // from a link.
             for (final t in <Widget?>[
-            _mod(context, 'Attendance', 'attendance', '/staff/attendance'),
-            _mod(context, 'Leave', 'leave', '/staff/leave'),
-            _mod(context, 'Tasks', 'tasks', '/staff/tasks'),
-            _mod(context, 'Exams', 'exams', '/staff/exams'),
-            _mod(context, 'Fees', 'fees', '/staff/fees'),
+            _mod(context, 'Admissions', 'admission', '/staff/admission'),
             _mod(context, 'Students', 'students', '/staff/students'),
-            _mod(context, 'Staff', 'staff', '/staff/staff'),
-            // Two tiles, not one. A notice and a message are different acts
-            // with different consequences — one is a page that costs nothing,
-            // the other leaves the building and cannot be recalled — and the
-            // family portal has named them separately all along.
-            // Unread notices for staff on Notices. Somebody who cannot open the
-            // board reads those notices in their inbox, so they count there.
-            _mod(context, 'Notices', 'communication', '/staff/notices',
-                badge: HomeBadges.label(HomeBadges.staffNotices.value)),
-            _mod(context, 'Messages', 'messages', '/staff/comms',
-                badge: HomeBadges.label(HomeBadges.staffMessages.value +
-                    (_app.canRoute('/staff/notices')
-                        ? 0
-                        : HomeBadges.staffNotices.value))),
-            _mod(context, 'Front desk', 'front-office', '/staff/frontdesk'),
-            _mod(context, 'Tickets', 'ticket', '/staff/tickets'),
-            _mod(context, 'Forms', 'forms', '/staff/forms'),
-            _mod(context, 'Library', 'library', '/staff/library'),
+            _mod(context, 'Staff Management', 'staff', '/staff/staff'),
+            _mod(context, 'Attendance', 'attendance', '/staff/attendance'),
+            // The web files leave under Students and Staff Management (Student
+            // Leave, Staff Leave, Leave Approvals); one door here, beside them.
+            _mod(context, 'Leave', 'leave', '/staff/leave'),
+            _mod(context, 'Exams & Results', 'exams', '/staff/exams'),
+            _mod(context, 'Calendar & Events', 'calendar', '/staff/planner'),
+            _mod(context, 'Fees & Payments', 'fees', '/staff/fees'),
             _mod(context, 'Transport', 'transport', '/staff/transport'),
-            _mod(context, 'Payroll', 'payroll', '/staff/payroll'),
-            _mod(context, 'Admission', 'admission', '/staff/admission'),
-            _mod(context, 'Chat', 'chat', '/chat',
+            _mod(context, 'Chat Room', 'chat', '/chat',
                 badge: HomeBadges.label(HomeBadges.chat.value)),
+            // One module, as on the web: messages, the notice board and forms
+            // are all Communication there, behind the one `communication`
+            // grant. Its badge is everything unread across the three.
+            _mod(context, 'Communication', 'communication', '/staff/communication',
+                badge: HomeBadges.label(
+                    HomeBadges.staffMessages.value + HomeBadges.staffNotices.value)),
+            _mod(context, 'Payroll & Salary', 'payroll', '/staff/payroll'),
+            if (appOnlyExtras) ...[
+              _mod(context, 'Tasks', 'tasks', '/staff/tasks'),
+              _mod(context, 'Front Office', 'front-office', '/staff/frontdesk'),
+              _mod(context, 'Library', 'library', '/staff/library'),
+              _mod(context, 'Help Desk', 'ticket', '/staff/tickets'),
+            ],
             _mod(context, 'Settings', 'settings', '/staff/settings'),
             // School ERP's own support team (0702) — its own icon, so it is
             // not mistaken for the school's Front desk. Staff only.
@@ -2141,6 +2145,10 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
       dock: staffDock,
       dockIndex: 2,
       children: [
+        // The figures that switch the list are not on the web's approvals
+        // page, which lists what waits and then what was recently decided.
+        // See `web_parity.dart`.
+        if (appOnlyExtras) ...[
         SRCard(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
           child: Row(children: [
@@ -2157,6 +2165,7 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
           ]),
         ),
         const SizedBox(height: 14),
+        ],
 
         if (_loading)
           const Center(
@@ -2175,7 +2184,7 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
               BrandButton('Try again', ghost: true, icon: Icons.refresh, onTap: _load),
             ]),
           )
-        else if (shown.isEmpty)
+        else if ((appOnlyExtras ? shown : waiting).isEmpty)
           SRCard(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 26),
             child: Column(children: [
@@ -2222,7 +2231,8 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
               const SizedBox(height: 12),
             ],
           ],
-          if (notYetMine.isNotEmpty) ...[
+          // The web leaves these out of its queue. See `web_parity.dart`.
+          if (appOnlyExtras && notYetMine.isNotEmpty) ...[
             _sectionHead(c, 'Not yet yours',
                 'Still open, and not yours to answer: an earlier level has it, '
                 'or it is your own application.',
@@ -2242,6 +2252,25 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
                 pending: notYetMine.contains(d)),
             const SizedBox(height: 12),
           ],
+
+        // Without the figures to switch to them, the answered rows follow the
+        // queue, as the web's "Recently decided" does.
+        if (!appOnlyExtras &&
+            !_loading &&
+            _q.error == null &&
+            decided.isNotEmpty) ...[
+          if (waiting.isEmpty) const SizedBox(height: 14),
+          _sectionHead(c, 'Recently decided',
+              'Leave you were asked to approve, already settled.',
+              decided.length,
+              pill: '${decided.length} shown',
+              tone: Tone.success),
+          const SizedBox(height: 11),
+          for (final d in decided) ...[
+            _liveCard(c, d, false),
+            const SizedBox(height: 12),
+          ],
+        ],
 
         Center(
           child: Text(

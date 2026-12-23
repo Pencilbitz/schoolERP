@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'theme.dart';
+import 'web_parity.dart';
 
 /// The web app's `.nav-chip`: a lit gradient tile in the tone's hue with a
 /// white stroke glyph (see [LitChip]). A module passes its [glyph] name and is
@@ -393,7 +394,8 @@ const parentDock = [
 /// "Settings": it is titled "My profile", and the tab now says what it opens.
 const staffDock = [
   DockItem('Home', Icons.home_outlined, '/staff', glyph: 'dashboard'),
-  DockItem('Planner', Icons.calendar_month_outlined, '/staff/planner',
+  // 'Calendar', after the web's Calendar & Events.
+  DockItem('Calendar', Icons.calendar_month_outlined, '/staff/planner',
       glyph: 'calendar'),
   DockItem('Chat', Icons.forum_outlined, '/chat', glyph: 'chat'),
   DockItem('Approvals', Icons.fact_check_outlined, '/staff/approvals',
@@ -1077,6 +1079,11 @@ class YearChip extends StatelessWidget {
         final app = AppState.I;
         final year = app.activeYear;
         if (year == null) return const SizedBox.shrink();
+        // The web's student portal shows no year (only the parent header
+        // carries a switcher), so a pupil's own login has no chip.
+        if (app.isStudentLogin && !appOnlyExtras) {
+          return const SizedBox.shrink();
+        }
         final c = context.sr;
         final switchable = app.canSwitchYear;
         final past = !year.isCurrent;

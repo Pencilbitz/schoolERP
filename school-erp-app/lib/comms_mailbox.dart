@@ -448,6 +448,11 @@ class _MailboxState extends State<_Mailbox> {
   /// no author to delete it and without the override those rows are permanent.
   bool get _isAdmin => _app.roleKey == 'admin' || _app.roleKey == 'super_admin';
 
+  /// May this reader see everyone's notices on the board? The web's rule
+  /// (`communication/page.tsx`): an administrator, or the communication
+  /// approve grant.
+  bool get _seesEveryone => _isAdmin || _app.can('communication', 'approve');
+
   /// Whether this particular one may be deleted from here.
   bool _mayDelete(Campaign campaign) =>
       _app.can('communication', 'edit') &&
@@ -759,8 +764,9 @@ class _MailboxState extends State<_Mailbox> {
         //
         // One line, because the two halves are separate screens now and
         // nothing else on this one would tell somebody the other exists.
-        _crossLink(c),
-        const SizedBox(height: 12),
+        // The web has no such link; the Communication hub names both. See
+        // `web_parity.dart`.
+        if (appOnlyExtras) ...[_crossLink(c), const SizedBox(height: 12)],
 
         _folderStrip(c),
 
@@ -793,7 +799,8 @@ class _MailboxState extends State<_Mailbox> {
         // their Inbox, and "3 waiting to be signed off" is the thing they came
         // for. A notice names no gateway and never needs approval, so that
         // half keeps nothing.
-        if (_policy.isEnabled && !widget.notices) _approvalCard(c),
+        if (appOnlyExtras && _policy.isEnabled && !widget.notices)
+          _approvalCard(c),
       ],
     );
   }
@@ -824,8 +831,12 @@ class _MailboxState extends State<_Mailbox> {
         ],
 
         // ── the three numbers somebody opens Messages to learn ──
-        _hubHero(c, waiting),
-        const SizedBox(height: 18),
+        // Not on the web, whose mailbox has no such figures. See
+        // `web_parity.dart`.
+        if (appOnlyExtras) ...[
+          _hubHero(c, waiting),
+          const SizedBox(height: 18),
+        ],
 
         _sectionLabel(c, 'Received'),
         SRCard(
@@ -857,9 +868,10 @@ class _MailboxState extends State<_Mailbox> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
-
-        _crossLink(c),
+        if (appOnlyExtras) ...[
+          const SizedBox(height: 16),
+          _crossLink(c),
+        ],
         if (_error != null && !_app.isShowroom) ...[
           const SizedBox(height: 12),
           Text(
@@ -1001,7 +1013,8 @@ class _MailboxState extends State<_Mailbox> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 11.5, color: c.muted),
                   ),
-                  if (top.isNotEmpty) ...[
+                  // App-only: the web's folders carry no channel mix.
+                  if (appOnlyExtras && top.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Wrap(
                       spacing: 5,
@@ -1096,7 +1109,11 @@ class _MailboxState extends State<_Mailbox> {
       ),
       dock: staffDock,
       children: [
-        if (!_loading) ...[_pageFigures(c), const SizedBox(height: 14)],
+        // App-only: the web's folders have no figure row.
+        if (appOnlyExtras && !_loading) ...[
+          _pageFigures(c),
+          const SizedBox(height: 14),
+        ],
         if (_hasChannelTabs) ...[_channelStrip(c), const SizedBox(height: 10)],
         ..._pageOptions(c),
         if (tags.isNotEmpty) ...[
@@ -1263,6 +1280,8 @@ class _MailboxState extends State<_Mailbox> {
                     color: on ? Colors.white : c.ink,
                   ),
                 ),
+                // App-only: the web's channel select shows no counts.
+                if (appOnlyExtras) ...[
                 const SizedBox(width: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -1284,6 +1303,7 @@ class _MailboxState extends State<_Mailbox> {
                     ),
                   ),
                 ),
+                ],
               ],
             ),
           ),
@@ -1322,6 +1342,23 @@ class _MailboxState extends State<_Mailbox> {
       ],
       _ => const <Widget>[],
     };
+    // The lens chips are app-only: the web's mailbox filters by search,
+    // channel, author, module, tag and date (`mailbox.tsx`). Its "Mark all
+    // read" is kept. `_lens` is only ever set by these chips, so it stays
+    // null with them hidden. See `web_parity.dart`.
+    if (!appOnlyExtras) {
+      if (_folder != MailFolder.inbox || _unread == 0) return const [];
+      return [
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: _markAllRead,
+            icon: const Icon(Icons.done_all, size: 16),
+            label: const Text('Mark all read'),
+          ),
+        ),
+      ];
+    }
     if (row.isEmpty) return const [];
 
     return [
@@ -1837,14 +1874,18 @@ class _MailboxState extends State<_Mailbox> {
               _mineOnly,
               () => setState(() => _mineOnly = true),
             ),
-            const SizedBox(width: 8),
-            _scopeChip(
-              c,
-              'Everyone',
-              shown.length,
-              !_mineOnly,
-              () => setState(() => _mineOnly = false),
-            ),
+            // The web offers "Everyone" only to a reader who sees everyone
+            // (`notice-feed.tsx`).
+            if (appOnlyExtras || _seesEveryone) ...[
+              const SizedBox(width: 8),
+              _scopeChip(
+                c,
+                'Everyone',
+                shown.length,
+                !_mineOnly,
+                () => setState(() => _mineOnly = false),
+              ),
+            ],
           ],
         ),
         const SizedBox(height: 6),
@@ -2423,7 +2464,9 @@ class _MailboxState extends State<_Mailbox> {
                   // `Comms.approvalPolicy`. A policy saved for SMS and
                   // WhatsApp alone therefore names nothing, and says so
                   // rather than printing "Approval is on for".
-                  !_policy.isEnabled
+                  // The policy line is app-only; the web's queue page does
+                  // not restate it (`web_parity.dart`).
+                  !appOnlyExtras || !_policy.isEnabled
                       ? 'Open the approval queue'
                       : _policy.channels.isEmpty
                       ? 'Approval is on'
@@ -2440,7 +2483,7 @@ class _MailboxState extends State<_Mailbox> {
                       // messages stuck in a queue needs to know that before it
                       // needs the rule restated.
                       ? '$waiting waiting to be signed off'
-                      : !_policy.isEnabled
+                      : !appOnlyExtras || !_policy.isEnabled
                       ? 'Approved, sent back and waiting — the full history'
                       : _policy.channels.isEmpty
                       ? 'It names no channel the school still sends on, so '

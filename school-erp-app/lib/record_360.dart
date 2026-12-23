@@ -6,6 +6,7 @@ import 'portal_data.dart' show rupees;
 import 'record_data.dart';
 import 'record_form.dart';
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 /// A student's 360 and a colleague's 360 — the web's student page, on a phone.
@@ -574,7 +575,9 @@ class _RecordTab extends StatefulWidget {
 }
 
 class _RecordTabState extends State<_RecordTab> {
-  bool _all = false;
+  // The web's form shows every field, filled in or not, and has no switch.
+  // See `web_parity.dart`.
+  bool _all = !appOnlyExtras;
 
   @override
   Widget build(BuildContext context) {
@@ -586,8 +589,10 @@ class _RecordTabState extends State<_RecordTab> {
           child: Text('The school\'s own form, as on the web.',
               style: TextStyle(fontSize: 12, color: c.muted)),
         ),
-        Text('Show empty', style: TextStyle(fontSize: 12, color: c.muted)),
-        Switch(value: _all, onChanged: (v) => setState(() => _all = v)),
+        if (appOnlyExtras) ...[
+          Text('Show empty', style: TextStyle(fontSize: 12, color: c.muted)),
+          Switch(value: _all, onChanged: (v) => setState(() => _all = v)),
+        ],
       ]),
       const SizedBox(height: 6),
       for (final g in widget.groups) ...[
@@ -941,7 +946,10 @@ class Staff360Screen extends StatefulWidget {
 
 class _Staff360ScreenState extends State<Staff360Screen> {
   Loaded360? _res;
-  String _tab = 'dashboard';
+  // The web's staff page is the record form (`staff/[id]/page.tsx`), with no
+  // dashboard or leave tab, so the record opens on the form. See
+  // `web_parity.dart`.
+  String _tab = appOnlyExtras ? 'dashboard' : 'record';
 
   @override
   void initState() {
@@ -1026,9 +1034,9 @@ class _Staff360ScreenState extends State<Staff360Screen> {
             value: _tab,
             onChanged: (t) => setState(() => _tab = t),
             tabs: [
-              ('dashboard', 'Dashboard'),
+              if (appOnlyExtras) ('dashboard', 'Dashboard'),
               ('record', 'Record'),
-              ('leave', _count('Leave', _list(o['leave']).length)),
+              if (appOnlyExtras) ('leave', _count('Leave', _list(o['leave']).length)),
               ('documents', _count('Documents', _list(o['documents']).length)),
             ],
           ),

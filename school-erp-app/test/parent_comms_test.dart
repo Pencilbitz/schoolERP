@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:schooldemo_mobile/parent_comms.dart';
 import 'package:schooldemo_mobile/parent_screens.dart';
 import 'package:schooldemo_mobile/theme.dart';
+import 'package:schooldemo_mobile/web_parity.dart';
 
 /// The portal's Notices and Messages have been three shapes: two launcher
 /// tiles, then one screen with a switcher, then two tiles again.
@@ -35,7 +36,9 @@ void main() {
     expect(find.text('What the school has put up'), findsOneWidget);
 
     // And the board's own control survives the head it used to hang off.
-    expect(find.text('Mark all read'), findsOneWidget);
+    // App-only: the web marks the board read as it is viewed.
+    expect(find.text('Mark all read'),
+        appOnlyExtras ? findsOneWidget : findsNothing);
 
     // Messages is not on this screen — it is the other door.
     expect(find.text('Sent to you'), findsNothing);
@@ -47,7 +50,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Messages'), findsWidgets);
-    expect(find.text('What the school sent you'), findsOneWidget);
+    // The hub is app-only; the web opens on the list itself.
+    expect(
+        find.text(appOnlyExtras
+            ? 'What the school sent you'
+            : 'Every email and app notification the school sent you'),
+        findsOneWidget);
     // The board's figures and its control belong to the other screen.
     expect(find.text('Mark all read'), findsNothing);
   });
@@ -66,7 +74,7 @@ void main() {
     await tester.drag(find.byType(ListView).last, const Offset(0, -1400));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Notice board'), findsOneWidget);
-  });
+  }, skip: !appOnlyExtras);
 
   testWidgets('Messages opens on a list of every folder', (tester) async {
     await tester.pumpWidget(host(const ParentMessagesScreen()));
@@ -76,7 +84,7 @@ void main() {
     expect(find.text('Inbox'), findsOneWidget);
     expect(find.text('From the school'), findsOneWidget);
     expect(find.text('Alerts'), findsOneWidget);
-  });
+  }, skip: !appOnlyExtras);
 
   testWidgets('a hub tile opens its folder, with the channel tabs',
       (tester) async {
@@ -94,7 +102,22 @@ void main() {
     // SMS and WhatsApp were withdrawn on 2026-12-18 and have no tab.
     expect(find.text('SMS'), findsNothing);
     expect(find.text('WhatsApp'), findsNothing);
-  });
+  }, skip: !appOnlyExtras);
+
+  // The web's Messages page is the list, with its channel tabs, at once.
+  testWidgets('Messages opens straight on the list, with the channel tabs',
+      (tester) async {
+    await tester.pumpWidget(host(const ParentMessagesScreen()));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // No hub of folders in front of it.
+    expect(find.text('From the school'), findsNothing);
+    expect(find.text('Notification'), findsWidgets);
+    expect(find.text('Email'), findsWidgets);
+    expect(find.text('SMS'), findsNothing);
+    expect(find.text('WhatsApp'), findsNothing);
+  }, skip: appOnlyExtras);
 
   testWidgets('a link written before the split still lands on the board',
       (tester) async {
@@ -120,7 +143,7 @@ void main() {
     // the home launcher both print it, and a set mutated in place would tell
     // neither.
     expect(noticeUnread.value, isEmpty);
-  });
+  }, skip: !appOnlyExtras);
 
   testWidgets('nothing is left to mark once everything is read',
       (tester) async {

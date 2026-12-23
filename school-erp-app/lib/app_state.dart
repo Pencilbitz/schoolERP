@@ -725,6 +725,8 @@ const Map<String, String?> routePageKeys = {
   '/notices': 'parent_notices',
   '/profile': 'parent_profile',
   '/results': 'parent_results',
+  // The web's "Exam timetable" (`/parent/exams`), on the same grant.
+  '/exams': 'parent_results',
   '/transport': 'parent_transport',
 
   // ── Staff shell ──
@@ -751,6 +753,9 @@ const Map<String, String?> routePageKeys = {
   // attendance" on their dashboard. The rows inside are drawn only when their
   // own destination opens (`_StaffHub`), so opening the frame exposes nothing.
   '/staff/attendance': null,
+  // The Communication hub: messages, notice board and forms, as the web's
+  // one Communication module. Each row also asks its own key.
+  '/staff/communication': 'communication',
   '/staff/comms': 'communication',
   // The board is the same module and the same grant: a school that lets
   // somebody read its communication lets them read its notices.
@@ -802,11 +807,11 @@ const Map<String, String?> routePageKeys = {
   // is no row here that is not the caller's own, exactly like
   // '/staff/my-attendance' below.
   '/staff/payroll': null,
-  // The day's calendar, papers and the person's own reminders. Ungoverned
-  // like the home screen it sits beside in the dock: each read behind it is
-  // gated where it lives (`holidays` by the timetable grant, the date sheet
-  // by the exams grant), and the reminders are this phone's own.
-  '/staff/planner': null,
+  // Calendar & Events. The web's menu entry asks for the `timetable` grant
+  // (`navigation.ts`), so this does too, and the dock tab goes with it. The
+  // reminders, notes and date-sheet papers are app-only extras
+  // (`web_parity.dart`).
+  '/staff/planner': 'timetable',
   '/staff/register': 'attendance',
   // NOT the `settings` module key. The web's `settings` grant governs the
   // school's configuration — roles, subjects, localisation. THIS screen is
@@ -2756,7 +2761,8 @@ class AppState extends ChangeNotifier {
   void submitForm(String formId, String title, String whenLabel) {
     formSubmitted[formId] = whenLabel;
     notifyListeners();
-    notify('Forms', 'Answer sent — $title', 'admission');
+    // The web confirms on the page and raises no notification for it.
+    if (appOnlyExtras) notify('Forms', 'Answer sent — $title', 'admission');
   }
 
   /// Forms whose answer the family has asked to change in this sitting.
@@ -3971,7 +3977,11 @@ class AppState extends ChangeNotifier {
     }
 
     final route = appRouteForLink(data['link']);
-    nav.pushNamed(route != null && canRoute(route) ? route : '/alerts');
+    nav.pushNamed(route != null && canRoute(route)
+        ? route
+        : canRoute('/alerts')
+            ? '/alerts'
+            : '/home');
   }
 
   /// A push that arrived with the app open.
@@ -5295,6 +5305,10 @@ class AppState extends ChangeNotifier {
     // Off with the other extras: the web took its support chat out of the
     // header on 2026-12-12 (`features/support-chat` is no longer mounted).
     if (route == '/support') return appOnlyExtras && !isPortalRole;
+    // The web's student portal has no notification bell or list
+    // (`(student)/my/layout.tsx` shows live toasts only), so a pupil's own
+    // login has no Alerts screen either. Off with the other extras.
+    if (isStudentLogin && route == '/alerts') return appOnlyExtras;
     // A pupil's own login opens the web's student menu, not the parent's.
     if (isStudentLogin && !studentRoutes.contains(route)) {
       final key = pageKeyForRoute(route);
@@ -6196,7 +6210,7 @@ class AppState extends ChangeNotifier {
       AppAlert('Fees', 'Term 2 instalment of ₹12,500 is due 15 November',
           'fees', '9:02 am', accountId: 'ac-parent', route: '/fees'),
       AppAlert('Exams', 'Unit Test 2 timetable published — from 10 November',
-          'exams', '9:04 am', accountId: 'ac-parent', route: '/results'),
+          'exams', '9:04 am', accountId: 'ac-parent', route: '/exams'),
       // The two that used to be a hard-coded `unread: 2` on the showroom's
       // teacher, with nothing behind them to open.
       AppAlert('Approvals', 'Leave application from R. Mehta — 2 days',

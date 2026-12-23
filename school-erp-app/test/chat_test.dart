@@ -7,6 +7,7 @@ import 'package:schooldemo_mobile/chat_data.dart';
 import 'package:schooldemo_mobile/chat_monitor.dart';
 import 'package:schooldemo_mobile/chat_screens.dart';
 import 'package:schooldemo_mobile/theme.dart';
+import 'package:schooldemo_mobile/web_parity.dart';
 
 /// The parts of chat that are pure, and are shared with the web app by
 /// agreement rather than by code.
@@ -344,7 +345,28 @@ void _screens() {
       // No database, so nothing to watch, so no Monitor tile.
       expect(find.text('Monitor'), findsNothing);
       AppState.I.roleKey = '';
-    });
+    }, skip: !appOnlyExtras);
+
+    // The web's chat list: All, Unread and Archived, and the lists reached
+    // from the ⋮ menu rather than a row of tiles.
+    testWidgets('the hub draws the web\'s list: no shortcut tiles, three filters',
+        (tester) async {
+      AppState.I.roleKey = 'parent';
+      await tester.pumpWidget(MaterialApp(
+        theme: srTheme(Brightness.light),
+        home: const LiveChatHub(),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Mentions'), findsNothing);
+      expect(find.text('Starred'), findsNothing);
+      for (final f in const ['All', 'Unread', 'Archived']) {
+        expect(find.text(f), findsOneWidget, reason: f);
+      }
+      for (final f in const ['Direct', 'Groups']) {
+        expect(find.text(f), findsNothing, reason: f);
+      }
+      AppState.I.roleKey = '';
+    }, skip: appOnlyExtras);
 
     test('a family is never asked what it may monitor', () async {
       AppState.I.roleKey = 'parent';

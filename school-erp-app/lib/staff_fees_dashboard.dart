@@ -7,6 +7,7 @@ import 'app_state.dart';
 import 'parent_screens.dart' show Meter;
 import 'portal_data.dart' show schoolToday;
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 final _app = AppState.I;
@@ -53,7 +54,15 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _app.loadFeesDashboard());
+    // With the filter bar hidden (`web_parity.dart`) nothing could take a
+    // filter off again, so the board opens on the web's whole-year read.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!appOnlyExtras && _app.feesFiltered) {
+        _app.clearFeesFilters();
+      } else {
+        _app.loadFeesDashboard();
+      }
+    });
   }
 
   @override
@@ -73,8 +82,12 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
           dock: staffDock,
           children: [
             _hero(context, loading, year),
-            const SizedBox(height: 14),
-            _filterBar(context),
+            // The filter bar is app-only: the web's fee dashboard reads
+            // `fees_dashboard` with no filters. See `web_parity.dart`.
+            if (appOnlyExtras) ...[
+              const SizedBox(height: 14),
+              _filterBar(context),
+            ],
             if (_app.feesBoardError != null) ...[
               const SizedBox(height: 14),
               _errorCard(context),
@@ -121,10 +134,12 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
                     letterSpacing: 0.8,
                     color: white.withValues(alpha: 0.75))),
           ),
-          _RefreshButton(
-            busy: _app.feesBoardLoading,
-            onTap: _app.loadFeesDashboard,
-          ),
+          // App-only: the web page has no refresh button.
+          if (appOnlyExtras)
+            _RefreshButton(
+              busy: _app.feesBoardLoading,
+              onTap: _app.loadFeesDashboard,
+            ),
         ]),
         const SizedBox(height: 2),
         if (loading)
@@ -256,7 +271,7 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
             value: inr(challanAmt),
             sub: '$challanN issued, not paid',
             loading: loading,
-            onTap: () => setState(() => _challanStatus = 'issued'),
+            onTap: appOnlyExtras ? () => setState(() => _challanStatus = 'issued') : null,
           ),
         ),
       ]),
@@ -270,7 +285,7 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
             value: inr(refundAmt),
             sub: '$refundN awaiting approval',
             loading: loading,
-            onTap: () => setState(() => _refundStatus = 'pending'),
+            onTap: appOnlyExtras ? () => setState(() => _refundStatus = 'pending') : null,
           ),
         ),
         const SizedBox(width: 12),
@@ -317,7 +332,9 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
         _CardHead(
           title: 'Collection trend',
           sub: 'Money receipted month by month',
-          trailing: _Segmented<_Period>(
+          // App-only: the web draws the whole year with no period choice, which
+          // is `_Period.year`, the default.
+          trailing: !appOnlyExtras ? null : _Segmented<_Period>(
             value: _period,
             options: const [(_Period.m3, '3M'), (_Period.m6, '6M'), (_Period.year, 'All')],
             onChanged: (p) => setState(() {
@@ -335,6 +352,9 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
           Text('No months to show for this year yet.',
               style: TextStyle(fontSize: 12.5, color: c.muted))
         else ...[
+          // The period figures, the month banner and the bar taps are
+          // app-only (`web_parity.dart`).
+          if (appOnlyExtras) ...[
           Row(children: [
             _MiniStat(label: 'Period total', value: inr(total)),
             _MiniStat(label: 'Monthly avg', value: inr(avg)),
@@ -345,7 +365,8 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
             ),
           ]),
           const SizedBox(height: 14),
-          if (sel != null)
+          ],
+          if (appOnlyExtras && sel != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
@@ -375,12 +396,14 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
                         fontSize: 14, fontWeight: FontWeight.w700, color: c.brandInk)),
               ]),
             ),
-          const SizedBox(height: 12),
+          if (appOnlyExtras) const SizedBox(height: 12),
           _BarChart(
             key: ValueKey(_period),
             rows: rows,
-            selected: sel,
-            onSelect: (i) => setState(() => _month = i),
+            selected: appOnlyExtras ? sel : null,
+            onSelect: (i) {
+              if (appOnlyExtras) setState(() => _month = i);
+            },
           ),
           if (change != null) ...[
             const SizedBox(height: 12),
@@ -427,10 +450,12 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
         _Segmented<_Split>(
           expand: true,
           value: _split,
-          options: const [
+          // Collector totals come only with a filter, and the filters are
+          // app-only, so Collector goes with them (`web_parity.dart`).
+          options: [
             (_Split.mode, 'Mode'),
             (_Split.klass, 'Class'),
-            (_Split.collector, 'Collector'),
+            if (appOnlyExtras) (_Split.collector, 'Collector'),
           ],
           onChanged: (s) => setState(() => _split = s),
         ),
@@ -536,6 +561,8 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
     final top = rows.fold<int>(0, (a, r) => r.$2 > a ? r.$2 : a);
     final shown = rows.fold<int>(0, (a, r) => a + r.$2);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // App-only: the web lists classes highest first, with no sort choice.
+      if (appOnlyExtras) ...[
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final (s, label) in const [
           (_ClassSort.high, 'Highest'),
@@ -549,6 +576,7 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
           ),
       ]),
       const SizedBox(height: 12),
+      ],
       for (var i = 0; i < rows.length; i++)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -611,12 +639,14 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Collector totals come with a filter.',
             style: TextStyle(fontSize: 12.5, color: c.muted)),
-        const SizedBox(height: 10),
-        _FilterChip(
-          label: 'Show this year by collector',
-          on: false,
-          onTap: () => _applyRange(_seasonStart(), schoolToday()),
-        ),
+        if (appOnlyExtras) ...[
+          const SizedBox(height: 10),
+          _FilterChip(
+            label: 'Show this year by collector',
+            on: false,
+            onTap: () => _applyRange(_seasonStart(), schoolToday()),
+          ),
+        ],
       ]);
     }
     final rows = [
@@ -641,7 +671,7 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             // Tapping a person narrows the whole board to them.
-            onTap: r.id == null
+            onTap: !appOnlyExtras || r.id == null
                 ? null
                 : () => _app.setFeesFilters(
                       from: _app.feesFrom,
@@ -971,6 +1001,11 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
         const SizedBox(height: 16),
         KLabel('Challans by status'),
         const SizedBox(height: 8),
+        // The status chips are app-only; without them each status is a plain
+        // row, as the web lists them. See `web_parity.dart`.
+        if (!appOnlyExtras)
+          _bucketRows(c, 'challans', _challanStates, loading)
+        else ...[
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final (key, label, _) in _challanStates)
             _FilterChip(
@@ -991,9 +1026,13 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
           }}',
           loading: loading,
         ),
+        ],
         const SizedBox(height: 16),
         KLabel('Refunds'),
         const SizedBox(height: 8),
+        if (!appOnlyExtras)
+          _bucketRows(c, 'refunds', _refundStates, loading)
+        else ...[
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final (key, label, _) in _refundStates)
             _FilterChip(
@@ -1013,6 +1052,7 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
           }}',
           loading: loading,
         ),
+        ],
         const SizedBox(height: 16),
         Container(height: 1, color: c.hairline),
         const SizedBox(height: 12),
@@ -1059,6 +1099,33 @@ class _StaffFeesScreenState extends State<StaffFeesScreen> {
       ]),
     );
   }
+
+  /// Every status of one bucket as a plain row — dot, name, count, amount —
+  /// for when the status chips are hidden (`web_parity.dart`).
+  Widget _bucketRows(SRColors c, String bucket,
+          List<(String, String, Tone)> states, bool loading) =>
+      Column(children: [
+        for (final (key, label, tone) in states)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(children: [
+              Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(color: c.tone[tone], shape: BoxShape.circle)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(label, style: const TextStyle(fontSize: 12.5))),
+              Text(loading ? '—' : '${_app.feesBucket(bucket, key).$1}',
+                  style: TextStyle(fontSize: 12, color: c.muted)),
+              SizedBox(
+                width: 96,
+                child: Text(loading ? '' : inr(_app.feesBucket(bucket, key).$2),
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+              ),
+            ]),
+          ),
+      ]);
 
   Widget _legendDot(SRColors c, Color color, String text) => Flexible(
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1679,7 +1746,9 @@ class _BarChart extends StatelessWidget {
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
-                                colors: i == selected
+                                // Null is no selection: every bar at full
+                                // strength.
+                                colors: selected == null || i == selected
                                     ? [c.brandSolid, c.brandSolid2]
                                     : [
                                         c.brandSolid.withValues(alpha: 0.32),

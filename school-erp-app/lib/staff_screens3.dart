@@ -195,10 +195,12 @@ class _StaffTicketsScreenState extends State<StaffTicketsScreen> {
         TicketTabs(
           value: _lens,
           onPick: (k) => setState(() => _lens = k),
+          // The web's tabs (`helpdesk/tabs.ts`) have no Finished tab and
+          // no sort. See `web_parity.dart`.
           tabs: [
-            for (final (key, label) in const [
+            for (final (key, label) in [
               ('open', 'Open'),
-              ('done', 'Finished'),
+              if (appOnlyExtras) ('done', 'Finished'),
               ('mine', 'Mine'),
               ('all', 'All'),
             ])
@@ -222,6 +224,7 @@ class _StaffTicketsScreenState extends State<StaffTicketsScreen> {
               active: _priority != 'all',
               onTap: () => _pick('Priority', _priorities, _priority, (v) => _priority = v),
             ),
+            if (appOnlyExtras) ...[
             const SizedBox(width: 7),
             TicketFilterChip(
               icon: Icons.sort,
@@ -229,6 +232,7 @@ class _StaffTicketsScreenState extends State<StaffTicketsScreen> {
               active: false,
               onTap: () => _pick('Sort by', _sorts, _sort, (v) => _sort = v),
             ),
+            ],
             if (_filtered) ...[
               const SizedBox(width: 7),
               Center(
@@ -447,6 +451,22 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
   int purpose = 0;
   static const purposes = ['Admission enquiry', 'Fee counter', 'Meet a teacher', 'Delivery'];
 
+  /// The web's form takes the purpose as free text ("Purpose of Visit",
+  /// `register-visitor-form.tsx`), at least two characters. The fixed chips
+  /// above are app-only (`web_parity.dart`); this field stands in for them.
+  final purposeText = TextEditingController();
+
+  String get _purpose =>
+      appOnlyExtras ? purposes[purpose] : purposeText.text.trim();
+
+  @override
+  void dispose() {
+    name.dispose();
+    contact.dispose();
+    purposeText.dispose();
+    super.dispose();
+  }
+
   /* ── the live gate log ───────────────────────────────────────────────── */
   //
   // Three `const` visitors used to live in `AppState`, and the strip above
@@ -493,15 +513,21 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
               'keyed on it')));
       return;
     }
+    if (_purpose.length < 2) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Give the purpose of visit')));
+      return;
+    }
     if (_app.isShowroom) {
-      _app.checkInVisitor(name.text, purposes[purpose]);
+      _app.checkInVisitor(name.text, _purpose);
       name.clear();
+      purposeText.clear();
       return;
     }
     setState(() => _busy = true);
     final message = await StaffModules.checkIn(
         name: name.text,
-        purpose: purposes[purpose],
+        purpose: _purpose,
         contact: contact.text);
     if (!mounted) return;
     setState(() => _busy = false);
@@ -510,13 +536,15 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
           .showSnackBar(SnackBar(content: Text(message)));
       return;
     }
+    final purposeSent = _purpose;
     name.clear();
     contact.clear();
+    purposeText.clear();
     // A phone-only alert to the clerk who just did it; the web raises none.
     // See `web_parity.dart`.
     if (appOnlyExtras) {
       _app.notify('Front desk',
-          'Visitor in — ${purposes[purpose]}', 'front-office');
+          'Visitor in — $purposeSent', 'front-office');
     }
     await _load();
   }
@@ -550,9 +578,11 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
                 _mini(c, '$inside', 'Inside', c.brandInk),
                 Container(width: 1, height: 40, color: c.hairline),
                 _mini(c, '$today', 'Today', c.tone[Tone.info]!),
-                Container(width: 1, height: 40, color: c.hairline),
                 // Counted off the log's own purposes. These two used to be
-                // the literals `3` and `2`.
+                // the literals `3` and `2`. Not on the web's front office,
+                // which counts no purposes. See `web_parity.dart`.
+                if (appOnlyExtras) ...[
+                Container(width: 1, height: 40, color: c.hairline),
                 _mini(
                     c,
                     demo
@@ -568,6 +598,7 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
                         : '${live.where((v) => v.purpose.toLowerCase().contains('deliver') || v.purpose.toLowerCase().contains('post')).length}',
                     'Deliveries',
                     c.tone[Tone.success]!),
+                ],
               ]),
             ),
             const SizedBox(height: 14),
@@ -617,6 +648,25 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
+                if (!appOnlyExtras)
+                TextField(
+                  controller: purposeText,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    hintText: 'Purpose of visit',
+                    hintStyle: TextStyle(fontSize: 13.5, color: c.faint),
+                    filled: true,
+                    fillColor: c.canvas,
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+                    enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+                    focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: c.brandSolid, width: 1.5)),
+                  ),
+                ),
+                if (appOnlyExtras)
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final (i, p) in purposes.indexed)
                     GestureDetector(
@@ -748,7 +798,9 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
             ),
             // Only for a login that may open Admission; a front-office-only
             // login used to tap through to "Not your screen".
-            if (_app.canRoute('/staff/admission')) ...[
+            //
+            // Not on the web's front office page. See `web_parity.dart`.
+            if (appOnlyExtras && _app.canRoute('/staff/admission')) ...[
             const SizedBox(height: 14),
             SRCard(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
@@ -940,17 +992,26 @@ class _StaffMyAttendanceScreenState extends State<StaffMyAttendanceScreen> with 
                   _f(c, 'ABSENT', '$absent', c.tone[Tone.destructive]!),
                   Container(width: 1, height: 38, color: c.hairline),
                 ],
-                _f(c, 'LATE', '$late', c.tone[Tone.warning]!),
-                Container(width: 1, height: 38, color: c.hairline),
+                // The web's month (`my-month.tsx`) counts no late days and no
+                // percentage. See `web_parity.dart`.
+                if (appOnlyExtras) ...[
+                  _f(c, 'LATE', '$late', c.tone[Tone.warning]!),
+                  Container(width: 1, height: 38, color: c.hairline),
+                ],
                 _f(c, 'ON LEAVE', '$leave', c.tone[Tone.info]!),
-                Container(width: 1, height: 38, color: c.hairline),
-                _f(c, 'MONTH', '$pct%', c.brandInk),
+                if (appOnlyExtras) ...[
+                  Container(width: 1, height: 38, color: c.hairline),
+                  _f(c, 'MONTH', '$pct%', c.brandInk),
+                ],
               ]),
             ),
             const SizedBox(height: 14),
             SRCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // The web shows this month only, with no way to page or to
+                // open a day. See `web_parity.dart`.
                 Row(children: [
+                  if (appOnlyExtras) ...[
                   GestureDetector(
                     onTap: _demo
                         ? null
@@ -962,6 +1023,7 @@ class _StaffMyAttendanceScreenState extends State<StaffMyAttendanceScreen> with 
                         size: 20, color: _demo ? c.faint : c.brandInk),
                   ),
                   const SizedBox(width: 6),
+                  ],
                   Expanded(
                       child: Text('${_monthNames[_month]} $_year',
                           style: const TextStyle(
@@ -973,9 +1035,10 @@ class _StaffMyAttendanceScreenState extends State<StaffMyAttendanceScreen> with 
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: c.brandSolid),
                     )
-                  else
+                  else if (appOnlyExtras)
                     Text('tap a day',
                         style: TextStyle(fontSize: 11, color: c.faint)),
+                  if (appOnlyExtras) ...[
                   const SizedBox(width: 6),
                   GestureDetector(
                     onTap: _demo || _isNowMonth
@@ -988,6 +1051,7 @@ class _StaffMyAttendanceScreenState extends State<StaffMyAttendanceScreen> with 
                         size: 20,
                         color: _demo || _isNowMonth ? c.faint : c.brandInk),
                   ),
+                  ],
                 ]),
                 const SizedBox(height: 10),
                 // Nothing at all for the month is a real answer — a school
@@ -1010,6 +1074,7 @@ class _StaffMyAttendanceScreenState extends State<StaffMyAttendanceScreen> with 
                 ]),
               ]),
             ),
+            if (appOnlyExtras) ...[
             const SizedBox(height: 12),
             SRCard(
               accent: c.tone[tone],
@@ -1036,6 +1101,7 @@ class _StaffMyAttendanceScreenState extends State<StaffMyAttendanceScreen> with 
                 ),
               ]),
             ),
+            ],
             const SizedBox(height: 14),
             SizedBox(
               width: double.infinity,
@@ -1105,7 +1171,7 @@ class _StaffMyAttendanceScreenState extends State<StaffMyAttendanceScreen> with 
     final on = _sel == d;
     final blank = st == null;
     return GestureDetector(
-      onTap: () => setState(() => _tapped = d),
+      onTap: appOnlyExtras ? () => setState(() => _tapped = d) : null,
       child: Container(
         width: 40,
         height: 40,
@@ -2438,6 +2504,30 @@ const _examSections = [
       Icons.rate_review_outlined, '/staff/remarks', tone: Tone.info),
 ];
 
+/// The web's Communication module, whose mailbox, notice board and forms are
+/// three tiles' worth of screens here. All three sit behind `communication`,
+/// as `/communication`, its notice channel and `/communication/forms` do
+/// there.
+const _communicationSections = [
+  StaffSection('Messages', 'Compose, send and read the school’s messages',
+      Icons.mail_outline_rounded, '/staff/comms'),
+  StaffSection('Notice board', 'What the school has posted',
+      Icons.campaign_outlined, '/staff/notices', tone: Tone.info),
+  StaffSection('Forms', 'Forms the school sends, and the answers',
+      Icons.assignment_outlined, '/staff/forms', tone: Tone.success),
+];
+
+class StaffCommunicationHubScreen extends StatelessWidget {
+  const StaffCommunicationHubScreen({super.key});
+  @override
+  Widget build(BuildContext context) => _StaffHub(
+        title: 'Communication',
+        sub: 'Messages, the notice board and forms',
+        glyph: 'communication',
+        sections: _communicationSections,
+      );
+}
+
 /// The Exams tile used to open mark entry itself.
 ///
 /// Two things were wrong with that. A teacher looking for remarks had no way
@@ -2452,7 +2542,7 @@ class StaffExamsHubScreen extends StatelessWidget {
   const StaffExamsHubScreen({super.key});
   @override
   Widget build(BuildContext context) => _StaffHub(
-        title: 'Exams',
+        title: 'Exams & Results',
         sub: 'Marks and remarks, for the classes you teach',
         glyph: 'exams',
         sections: _examSections,

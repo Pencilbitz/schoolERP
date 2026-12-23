@@ -357,7 +357,12 @@ class _HomeScreenState extends State<HomeScreen> {
             WorkspaceGreeting(
               date: _app.todayLabel,
               name: _app.account.name,
-              trailing: _Bell(onTap: () => Navigator.of(context).pushNamed('/alerts')),
+              // No bell where there is no Alerts screen: a pupil's own login,
+              // as on the web's student portal. See [AppState.canRoute].
+              trailing: _app.canRoute('/alerts')
+                  ? _Bell(
+                      onTap: () => Navigator.of(context).pushNamed('/alerts'))
+                  : null,
             ),
             // The children, right under the greeting — tap one to switch.
             const ChildStrip(),
@@ -377,7 +382,9 @@ class _HomeScreenState extends State<HomeScreen> {
             // `web_parity.dart`.
             Builder(builder: (context) {
               final stats = <Widget>[
-                if (_app.canRoute('/attendance'))
+                // The web's home shows the month's attendance, not today's
+                // mark. See `web_parity.dart`.
+                if (appOnlyExtras && _app.canRoute('/attendance'))
                   _Stat('Today', todayValue, todaySub, todayColor,
                       onTap: () => Navigator.of(context).pushNamed('/attendance')),
                 if (_app.canRoute('/fees'))
@@ -447,9 +454,14 @@ class _HomeScreenState extends State<HomeScreen> {
               builder: (context, _) {
                 final unread = noticeUnread.value;
                 return _AppGrid(items: [
+              // The web's family menu, in its order and under its names
+              // (`school-erp/src/app/(parent)/parent-nav.ts`).
               _AppTile('Attendance', glyph: 'attendance', route: '/attendance'),
-              _AppTile('Exams', glyph: 'exams', route: '/results'),
-              _AppTile('Fees', glyph: 'fees', route: '/fees', badge: _feeBadge),
+              _AppTile('Results', glyph: 'exams', route: '/results'),
+              _AppTile('Exam timetable', glyph: 'calendar', route: '/exams'),
+              // Badges as the web's menu has them: Notices and Chat only.
+              _AppTile('Fees',
+                  glyph: 'fees', route: '/fees', badge: appOnlyExtras ? _feeBadge : null),
               _AppTile('Library', glyph: 'library', route: '/library'),
               _AppTile('Leave', glyph: 'leave', route: '/leave'),
               // Two tiles, because they are two different things — a page the
@@ -465,23 +477,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   glyph: 'communication',
                   route: '/notices',
                   badge: unread.isEmpty ? null : '${unread.length}'),
+              // Drawn only with the `parent_conduct` grant; students never see it
+              // (it is not in `AppState.studentRoutes`, as on the web).
+              _AppTile('Conduct', glyph: 'conduct', route: '/conduct'),
               // Messages: new since the family last opened the screen (a text
               // has no read receipt, so the device remembers the visit).
               // Forms: open forms nobody has answered yet.
               _AppTile('Messages',
                   glyph: 'messages',
                   route: '/messages',
-                  badge: HomeBadges.label(HomeBadges.familyMessages.value)),
+                  badge: appOnlyExtras
+                      ? HomeBadges.label(HomeBadges.familyMessages.value)
+                      : null),
               _AppTile('Forms',
                   glyph: 'forms',
                   route: '/forms',
-                  badge: HomeBadges.label(HomeBadges.familyForms.value)),
+                  badge: appOnlyExtras
+                      ? HomeBadges.label(HomeBadges.familyForms.value)
+                      : null),
               _AppTile('Calendar', glyph: 'calendar', route: '/calendar'),
               _AppTile('Transport', glyph: 'transport', route: '/transport'),
               _AppTile('Documents', glyph: 'documents', route: '/documents'),
-              // Drawn only with the `parent_conduct` grant; students never see it
-              // (it is not in `AppState.studentRoutes`, as on the web).
-              _AppTile('Conduct', glyph: 'conduct', route: '/conduct'),
               _AppTile('Chat',
                   glyph: 'chat',
                   route: '/chat',
@@ -490,7 +506,9 @@ class _HomeScreenState extends State<HomeScreen> {
               _AppTile('Help Desk',
                   glyph: 'ticket',
                   route: '/helpdesk',
-                  badge: HomeBadges.label(HomeBadges.familyHelpdesk.value)),
+                  badge: appOnlyExtras
+                      ? HomeBadges.label(HomeBadges.familyHelpdesk.value)
+                      : null),
               _AppTile('Profile', glyph: 'students', route: '/profile'),
               ]);
               },
@@ -1574,13 +1592,19 @@ class _FeeLine extends StatelessWidget {
 }
 
 class ResultsScreen extends StatefulWidget {
-  const ResultsScreen({super.key});
+  const ResultsScreen({super.key, this.only});
+
+  /// Which half to show on its own, as the web's two family pages do:
+  /// 0 is `/parent/exams` (Exam timetable), 1 is `/parent/results`. Null
+  /// keeps the Timetable | Results toggle.
+  final int? only;
+
   @override
   State<ResultsScreen> createState() => _ResultsScreenState();
 }
 
 class _ResultsScreenState extends State<ResultsScreen> {
-  int view = 0; // 0 timetable · 1 results
+  late int view = widget.only ?? 0; // 0 timetable · 1 results
 
   /// Which released exam the panel is showing, newest first. Clamped where it
   /// is read, so switching to a sibling with fewer releases cannot leave it
@@ -1642,13 +1666,18 @@ class _ResultsScreenState extends State<ResultsScreen> {
         final d = _app.d;
         return SRScaffold(
           header: PageHead(
-              title: 'Exams',
+              title: switch (widget.only) {
+                0 => 'Exam timetable',
+                1 => 'Results',
+                _ => 'Exams',
+              },
               sub: '${_app.child.name} \u00b7 ${_app.child.klass}',
               glyph: 'exams'),
           dock: parentDock,
           children: [
             ...recordGate(context),
-            // Timetable | Results
+            // Timetable | Results, only where one screen holds both.
+            if (widget.only == null) ...[
             Container(
               height: 42,
               padding: const EdgeInsets.all(4),
@@ -1692,6 +1721,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               ]),
             ),
             const SizedBox(height: 14),
+            ],
             if (view == 0) ..._timetable(c, d) else ..._results(c, d),
           ],
         );
@@ -2592,12 +2622,43 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                       Text(
                           'The class teacher has not filled the register for '
                           'this month.'
-                          '${d.termPct == '—' ? '' : ' Across the year so far, ${_app.child.first} has attended ${d.termPct} of the school days marked.'}',
+                          // The year's figure is not on the web's page.
+                          '${!appOnlyExtras || d.termPct == '—' ? '' : ' Across the year so far, ${_app.child.first} has attended ${d.termPct} of the school days marked.'}',
                           style: TextStyle(
                               fontSize: 12.5, height: 1.5, color: c.muted)),
                     ]),
               )
             else ...[
+              // The web's four tiles (`parent/attendance/page.tsx`):
+              // Attendance %, Present (on time), Absent and Late.
+              if (!appOnlyExtras)
+                SRCard(
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  child: Row(children: [
+                    _Head(
+                        value: '$monthPct%',
+                        label: 'Attendance',
+                        color: monthPct < _expectedPercent
+                            ? c.tone[Tone.destructive]
+                            : c.tone[Tone.success]),
+                    Container(width: 1, height: 40, color: c.hairline),
+                    _Head(
+                        value: '${counts['P'] ?? 0}',
+                        label: 'Present',
+                        color: c.tone[Tone.success]),
+                    Container(width: 1, height: 40, color: c.hairline),
+                    _Head(
+                        value: '${counts['A'] ?? 0}',
+                        label: 'Absent',
+                        color: c.tone[Tone.destructive]),
+                    Container(width: 1, height: 40, color: c.hairline),
+                    _Head(
+                        value: '${counts['T'] ?? 0}',
+                        label: 'Late',
+                        color: c.tone[Tone.warning]),
+                  ]),
+                )
+              else
               SRCard(
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 child: Row(children: [
@@ -2640,7 +2701,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                     if (monthPct < _expectedPercent)
                       'That is under the $_expectedPercent% the school looks '
                           'for — the class teacher can tell you more.',
-                    if (d.termPct != '—')
+                    if (appOnlyExtras && d.termPct != '—')
                       'Across the year so far, ${d.termPct}.',
                   ].join(' '),
                   style: TextStyle(fontSize: 12, height: 1.5, color: c.muted)),
@@ -5343,6 +5404,27 @@ class _NoticesPaneState extends State<NoticesPane> {
   String _lens = 'all';
   String _q = '';
 
+  /// What was new when the board was opened. The web marks the whole board
+  /// read as it is viewed (`notice-list.tsx`) and has no "Mark all read"
+  /// button, so this does the same: the reads are written and the badge
+  /// clears, and the dots stay on what was new for the rest of this visit.
+  Set<int> _seenNew = {};
+  bool _markedOnView = false;
+
+  void _markBoardReadOnView() {
+    if (appOnlyExtras || _app.isShowroom || _markedOnView) return;
+    if (!liveNoticesLoaded.value) return;
+    _markedOnView = true;
+    final unread = {..._unread};
+    if (unread.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _seenNew = unread;
+      markLiveNoticesRead(unread);
+      _setUnread(<int>{});
+    });
+  }
+
   @override
   void dispose() {
     _search.dispose();
@@ -5418,7 +5500,7 @@ class _NoticesPaneState extends State<NoticesPane> {
   DateTime? _sentOn(Notice n) => _liveSentAt[n.id];
 
   void _open(Notice n) {
-    final wasUnread = _unread.contains(n.id);
+    final wasUnread = _unread.contains(n.id) || _seenNew.remove(n.id);
     _setUnread({..._unread}..remove(n.id));
     if (!_app.isShowroom) {
       markLiveNoticeRead(n.id);
@@ -5444,6 +5526,7 @@ class _NoticesPaneState extends State<NoticesPane> {
   @override
   Widget build(BuildContext context) {
     final c = context.sr;
+    _markBoardReadOnView();
     final shown = [
       for (final n in _board)
         if (_inLens(n, _lens) && _inSearch(n)) n,
@@ -5494,7 +5577,7 @@ class _NoticesPaneState extends State<NoticesPane> {
         //
         // Its one control survives, because the heading was never what it was
         // for.
-        if (unreadCount > 0)
+        if (appOnlyExtras && unreadCount > 0)
           Align(
             alignment: Alignment.centerRight,
             child: BrandButton('Mark all read',
@@ -5523,9 +5606,13 @@ class _NoticesPaneState extends State<NoticesPane> {
                   );
                 }),
           ),
-        if (unreadCount > 0) const SizedBox(height: 12),
+        if (appOnlyExtras && unreadCount > 0) const SizedBox(height: 12),
 
         // ── the board at a glance; each figure is also a lens ──
+        // The figure strip, the search box and the filter chips are not on the
+        // web's board, which lists the notices as they are. See
+        // `web_parity.dart`.
+        if (appOnlyExtras) ...[
         SRCard(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
           child: Row(children: [
@@ -5602,6 +5689,7 @@ class _NoticesPaneState extends State<NoticesPane> {
           );
         }),
         const SizedBox(height: 14),
+        ],
 
         if (shown.isEmpty)
           SRCard(
@@ -5736,7 +5824,7 @@ class _NoticesPaneState extends State<NoticesPane> {
   }
 
   Widget _noticeCard(SRColors c, Notice n) {
-    final unread = _unread.contains(n.id);
+    final unread = _unread.contains(n.id) || _seenNew.contains(n.id);
     return SRCard(
       accent: unread ? c.tone[n.tone] : null,
       onTap: () => _open(n),
@@ -5751,8 +5839,15 @@ class _NoticesPaneState extends State<NoticesPane> {
             ),
             const SizedBox(width: 7),
           ],
-          Pill(n.category, tone: n.tone),
-          if (n.pinned) ...[
+          // The web's post opens "School notice" and carries no tag or pin
+          // (`notice-post.tsx`). See `web_parity.dart`.
+          if (appOnlyExtras)
+            Pill(n.category, tone: n.tone)
+          else
+            Text('School notice',
+                style: TextStyle(
+                    fontSize: 12, fontWeight: FontWeight.w600, color: c.muted)),
+          if (appOnlyExtras && n.pinned) ...[
             const SizedBox(width: 6),
             Icon(Icons.push_pin, size: 13, color: c.faint),
           ],
@@ -5885,9 +5980,13 @@ class _NoticeScreenState extends State<NoticeScreen> {
     final n = widget.notice;
 
     return SRScaffold(
+      // The web's notice page is the post alone: "School notice", when it
+      // was sent and to whom, then the words (`notice-post.tsx`).
       header: PageHead(
-        title: n.category,
-        sub: '${n.from} · ${n.dateLabel}',
+        title: appOnlyExtras ? n.category : 'School notice',
+        sub: appOnlyExtras
+            ? '${n.from} · ${n.dateLabel}'
+            : '${n.dateLabel} · ${n.audience}',
         glyph: 'communication',
         tone: n.tone,
         // The bookmark kept nothing past this screen, and the web has no
@@ -5918,6 +6017,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
       children: [
         SRCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (appOnlyExtras) ...[
             Row(children: [
               Pill(n.category, tone: n.tone),
               if (n.pinned) ...[
@@ -5926,9 +6026,11 @@ class _NoticeScreenState extends State<NoticeScreen> {
               ],
             ]),
             const SizedBox(height: 10),
+            ],
             Text(n.title,
                 style: const TextStyle(
                     fontSize: 19, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
+            if (appOnlyExtras) ...[
             const SizedBox(height: 12),
             Container(height: 1, color: c.hairline),
             const SizedBox(height: 12),
@@ -5937,6 +6039,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
             _meta(c, Icons.person_outline, 'From', n.from),
             const SizedBox(height: 7),
             _meta(c, Icons.schedule, 'Posted', n.dateLabel),
+            ],
             const SizedBox(height: 14),
             Text(n.body, style: TextStyle(fontSize: 13.5, height: 1.65, color: c.ink)),
             // ── like and views, under the post as in a feed ──────────────

@@ -4,6 +4,7 @@ import 'package:schooldemo_mobile/record_360.dart';
 import 'package:schooldemo_mobile/record_data.dart';
 import 'package:schooldemo_mobile/record_form.dart';
 import 'package:schooldemo_mobile/theme.dart';
+import 'package:schooldemo_mobile/web_parity.dart';
 
 /// The staff side's student 360, colleague 360 and record form.
 ///
@@ -199,7 +200,18 @@ void main() {
       await tester.tap(find.byType(Switch));
       await tester.pump();
       expect(find.text('MIDDLE NAME'), findsOneWidget);
-    });
+    }, skip: !appOnlyExtras);
+
+    testWidgets('the record shows every field, as the web form does',
+        (tester) async {
+      await pumpPhone(
+          tester, Student360Screen(id: 's1', name: 'Asha Rao', preloaded: Loaded360(overview: studentOverview())));
+
+      await openTab(tester, 'Record');
+      expect(find.text('FIRST NAME'), findsOneWidget);
+      expect(find.text('MIDDLE NAME'), findsOneWidget);
+      expect(find.byType(Switch), findsNothing);
+    }, skip: appOnlyExtras);
 
     testWidgets('a server older than the app says so instead of failing', (tester) async {
       await pumpPhone(
@@ -228,7 +240,19 @@ void main() {
 
       await openTab(tester, 'Leave (1)');
       expect(find.text('Pending'), findsOneWidget);
-    });
+    }, skip: !appOnlyExtras);
+
+    // The web's staff page is the record form and nothing else.
+    testWidgets('a staff record opens on its record, with no dashboard',
+        (tester) async {
+      await pumpPhone(
+          tester, Staff360Screen(id: 't1', name: 'Deepa Nair', preloaded: Loaded360(overview: staffOverview())));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Dashboard'), findsNothing);
+      expect(find.text('Leave (1)'), findsNothing);
+      expect(find.text('98.1%'), findsNothing);
+    }, skip: appOnlyExtras);
   });
 
   group('record form', () {

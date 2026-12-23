@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'chat_data.dart';
 import 'chat_screens.dart' show toast, fieldDeco, listStamp, dayLabel, clockOf;
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 /* ==========================================================================
@@ -266,6 +267,8 @@ class _MonitoredChatsScreenState extends State<MonitoredChatsScreen> {
               ),
             ]),
           ),
+          // The web's monitor list has no refresh control.
+          if (appOnlyExtras)
           GestureDetector(
             onTap: () => _load(),
             child: Container(
@@ -596,6 +599,8 @@ class _MonitoredThreadScreenState extends State<MonitoredThreadScreen> {
 
   /// The list is reversed, so "near the top" is near the END of the scroll.
   void _onScroll() {
+    // The web shows a watched chat's latest page only. See `web_parity.dart`.
+    if (!appOnlyExtras) return;
     if (!_hasMore || _loadingOlder || _msgs.isEmpty) return;
     if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) _loadOlder();
   }
@@ -916,7 +921,12 @@ class _MonitoredThreadScreenState extends State<MonitoredThreadScreen> {
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2, color: c.brandSolid),
                     )
-                  : Text(_hasMore ? 'Scroll up for older messages' : 'Start of the conversation',
+                  : Text(
+                      _hasMore
+                          ? (appOnlyExtras
+                              ? 'Scroll up for older messages'
+                              : 'Showing the latest messages')
+                          : 'Start of the conversation',
                       style: TextStyle(fontSize: 11, color: c.faint)),
             ),
           );

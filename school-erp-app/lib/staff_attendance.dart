@@ -5,6 +5,7 @@ import 'app_state.dart';
 import 'portal_data.dart' show isoDay, reasonOf;
 import 'register_data.dart' show Register;
 import 'theme.dart';
+import 'web_parity.dart';
 import 'widgets.dart';
 
 /// The staffroom's day, as the web's Staff attendance page shows it.
@@ -440,6 +441,11 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
         SRCard(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Row(children: [
+            // The web's staffroom day has a date field and no day arrows, so
+            // the picker below is the way to another day unless the app-only
+            // extras are on. See `web_parity.dart`.
+            if (!appOnlyExtras) const SizedBox(height: 48),
+            if (appOnlyExtras)
             IconButton(
               tooltip: 'Previous day',
               onPressed: () => _go(DateTime(_day.year, _day.month, _day.day - 1)),
@@ -460,6 +466,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                 ]),
               ),
             ),
+            if (appOnlyExtras)
             IconButton(
               tooltip: 'Next day',
               onPressed: _day == Register.schoolToday
@@ -502,6 +509,9 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           const SizedBox(height: 12),
 
           // ── Filter chips ──
+          // Not on the web's staffroom day, which has the tally and the search
+          // only; `_filter` stays on All. See `web_parity.dart`.
+          if (appOnlyExtras) ...[
           SizedBox(
             height: 34,
             child: ListView.separated(
@@ -534,6 +544,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
             ),
           ),
           const SizedBox(height: 10),
+          ],
 
           TextField(
             onChanged: (v) => setState(() => _q = v.trim()),
