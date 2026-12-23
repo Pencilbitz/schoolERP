@@ -4,13 +4,12 @@
  * copies offer by themselves (lib/app_update.dart).
  *
  *   node scripts/release-android.mjs webdb [options]
- *   node scripts/release-android.mjs production [options]
  *
  * Run from school-erp-app/. It:
  *  1. Raises the version in pubspec.yaml (1.0.7+8 → 1.0.8+9). Android
  *     installs an update only over a lower version code, so an unraised build
- *     is never offered. `--same-version` skips this, for building the second
- *     target of one release.
+ *     is never offered. `--same-version` skips this, for rebuilding a release
+ *     that did not publish.
  *  2. Builds the release APK and copies it over
  *     build/app/outputs/flutter-apk/app-release-<target>.apk, in place.
  *  3. Uploads it to that database's public `app-releases` bucket as
@@ -18,13 +17,11 @@
  *     android/latest.json, which is what the phones read. The manifest goes
  *     last, so it never names a file that is not there yet.
  *
- * Targets:
- *  webdb       the database in ../school-erp/.env.local, with web links to
- *              --portal (default http://192.168.1.48:3000).
- *  production  the app's built-in defaults (www.schooldemo.com). Publishing
- *              needs that project's service role key in
- *              PROD_SUPABASE_SERVICE_ROLE_KEY; without it the APK is built and
- *              copied but not published.
+ * The one build, `webdb`: the database in ../school-erp/.env.local, with web
+ * links and the web's own forms at --portal (default: the Vercel deployment,
+ * which reads the same database). A LAN address such as
+ * http://192.168.1.48:3000 works only on that Wi-Fi. The old `production`
+ * build (the qyjg… database) is no longer made: nothing serves its web side.
  *
  * Options:
  *  --notes "…"     what changed, shown in the app's "Update available" card
@@ -55,8 +52,8 @@ function fail(message) {
 // ── arguments ──
 const argv = process.argv.slice(2);
 const target = argv[0];
-if (target !== 'webdb' && target !== 'production') {
-  fail('Say which build: `node scripts/release-android.mjs webdb` or `… production`.');
+if (target !== 'webdb') {
+  fail('The one build is webdb: `node scripts/release-android.mjs webdb`.');
 }
 const flag = (name) => argv.includes(name);
 const option = (name) => {
@@ -64,7 +61,7 @@ const option = (name) => {
   return i > 0 && i + 1 < argv.length ? argv[i + 1] : undefined;
 };
 const notes = option('--notes') ?? '';
-const portal = option('--portal') ?? 'http://192.168.1.48:3000';
+const portal = option('--portal') ?? 'https://school-erp-d6qr.vercel.app';
 
 /** KEY=value lines, quotes and stray carriage returns dropped. */
 function readEnv(file) {
@@ -78,23 +75,12 @@ function readEnv(file) {
 }
 
 // ── where this build points, and who may publish to it ──
-let supabaseUrl;
-let serviceKey;
-const defines = [];
-if (target === 'webdb') {
-  const env = readEnv(join(webDir, '.env.local'));
-  supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !anon) fail('../school-erp/.env.local has no Supabase URL or anon key.');
-  defines.push(`SUPABASE_URL=${supabaseUrl}`, `SUPABASE_ANON_KEY=${anon}`, `PORTAL_URL=${portal}`);
-} else {
-  // The app's own default, so the two cannot drift apart.
-  const source = readFileSync(join(appDir, 'lib', 'app_state.dart'), 'utf8');
-  supabaseUrl = source.match(/'SUPABASE_URL',\s*defaultValue:\s*'([^']+)'/)?.[1];
-  serviceKey = process.env.PROD_SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl) fail('Could not read the default SUPABASE_URL from lib/app_state.dart.');
-}
+const env = readEnv(join(webDir, '.env.local'));
+const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
+const anon = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+if (!supabaseUrl || !anon) fail('../school-erp/.env.local has no Supabase URL or anon key.');
+const defines = [`SUPABASE_URL=${supabaseUrl}`, `SUPABASE_ANON_KEY=${anon}`, `PORTAL_URL=${portal}`];
 const publish = !flag('--no-publish') && Boolean(serviceKey);
 
 // ── 1. the version ──
@@ -133,7 +119,7 @@ if (!publish) {
   console.log(
     flag('--no-publish')
       ? '▸ Not published (--no-publish).'
-      : '▸ Not published: set PROD_SUPABASE_SERVICE_ROLE_KEY to publish the production build.',
+      : '▸ Not published: ../school-erp/.env.local has no SUPABASE_SERVICE_ROLE_KEY.',
   );
   process.exit(0);
 }

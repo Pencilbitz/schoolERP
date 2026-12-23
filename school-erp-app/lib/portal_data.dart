@@ -2959,11 +2959,11 @@ class Portal {
 /// Where the school's own web portal lives.
 ///
 /// Overridable per build (`--dart-define=PORTAL_URL=https://…`) because a
-/// school on its own domain is not on the product's. The default is the
-/// product's canonical host, which is what `robots.ts` publishes.
+/// school on its own domain is not on the product's. The default is the web
+/// app's Vercel deployment; www.schooldemo.com is not used.
 const portalBaseUrl = String.fromEnvironment(
   'PORTAL_URL',
-  defaultValue: 'https://www.schooldemo.com',
+  defaultValue: 'https://school-erp-d6qr.vercel.app',
 );
 
 /// The page that takes a payment for one child, or null when no host is known.
