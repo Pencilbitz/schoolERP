@@ -268,9 +268,11 @@ export function RecordManager<TRecord extends { id: string }, TValues extends Fi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columns, canEdit, onDelete, onArchive, onRestore, isArchived, lockRecord, labels.singular]);
 
+  // Sized like the table's search box it sits beside: 36px, and 44px on a
+  // phone, where the Columns button below it is 44px too.
   const addButton = (
     <Button
-      size="sm"
+      className="min-h-11 sm:min-h-0"
       onClick={() => {
         setDialog({ open: true, record: null });
         setDialogSeq((n) => n + 1);

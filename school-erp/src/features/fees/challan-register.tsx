@@ -391,7 +391,10 @@ function Filters({ classes }: { classes: { id: string; name: string }[] }) {
         setParam('q', term.trim() || null);
       }}
     >
-      <div className="space-y-1">
+      {/* flex + gap, not space-y: inside a form, Radix puts a hidden native
+          <select> after the trigger, and space-y then gave the trigger a 4px
+          bottom margin, so these columns sat 4px off the search column. */}
+      <div className="flex flex-col gap-1">
         <Label className="text-xs text-muted-foreground">Status</Label>
         <Select
           value={params.get('status') ?? 'issued'}
@@ -410,7 +413,7 @@ function Filters({ classes }: { classes: { id: string; name: string }[] }) {
         </Select>
       </div>
 
-      <div className="space-y-1">
+      <div className="flex flex-col gap-1">
         <Label className="text-xs text-muted-foreground">Class</Label>
         <Select
           value={params.get('class') ?? '__all__'}
@@ -430,7 +433,7 @@ function Filters({ classes }: { classes: { id: string; name: string }[] }) {
         </Select>
       </div>
 
-      <div className="min-w-56 flex-1 space-y-1">
+      <div className="flex min-w-56 flex-1 flex-col gap-1">
         <Label className="text-xs text-muted-foreground">Search</Label>
         <div className="relative">
           <Search

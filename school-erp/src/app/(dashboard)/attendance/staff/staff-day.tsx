@@ -352,7 +352,7 @@ export function StaffDayView({
         </div>
 
         {canEdit && (
-          <Button variant="outline" size="sm" onClick={() => setHolidayOpen(true)}>
+          <Button variant="outline" onClick={() => setHolidayOpen(true)}>
             <CalendarOff className="size-4" /> Declare a holiday
           </Button>
         )}

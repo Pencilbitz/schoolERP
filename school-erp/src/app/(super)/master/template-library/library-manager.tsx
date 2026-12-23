@@ -139,8 +139,8 @@ export function LibraryManager({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tabs value={filter} onValueChange={(next) => setFilter(next as TemplateKind | 'all')}>
-          <TabsList variant="line" className="overflow-x-auto">
+        <Tabs className="min-w-0 max-w-full" value={filter} onValueChange={(next) => setFilter(next as TemplateKind | 'all')}>
+          <TabsList variant="line" className="max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="all">All ({templates.length})</TabsTrigger>
             {present.map((kind) => (
               <TabsTrigger key={kind} value={kind}>

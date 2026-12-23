@@ -60,7 +60,7 @@ export default function Loading() {
         ))}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] px-3 py-2.5">
             <Skeleton className="h-7 w-56" />

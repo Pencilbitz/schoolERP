@@ -63,7 +63,7 @@ export function TransportManagerCard({
         ))}
       </select>
       {canEdit && (
-        <Button size="sm" onClick={save} disabled={isPending || value === (current ?? '')}>
+        <Button onClick={save} disabled={isPending || value === (current ?? '')}>
           {isPending && <Loader2 className="size-3.5 animate-spin" />}
           Save
         </Button>

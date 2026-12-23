@@ -186,7 +186,6 @@ export function IncidentEscalationPanel({
                   />
                 </div>
                 <Button
-                  size="sm"
                   disabled={pending || !ackNote.trim()}
                   onClick={() =>
                     startTransition(async () => {

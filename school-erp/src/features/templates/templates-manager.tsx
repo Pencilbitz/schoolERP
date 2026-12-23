@@ -911,7 +911,10 @@ export function TemplatesManager({
             )}
           </p>
 
-          <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+          {/* One height for the row: pages pass in their own create button as
+              createSlot, some at the default size and some at sm, and it sat
+              4px off "Start from a design" beside it. */}
+          <div className="flex flex-1 flex-wrap items-center justify-end gap-2 [&>a]:h-8 [&>button]:h-8">
             {templates.length > 1 && (
               <div className="relative min-w-[12rem] flex-1 sm:max-w-xs">
                 <Search
@@ -924,7 +927,9 @@ export function TemplatesManager({
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={`Find a design by name, ${words.one} or register…`}
                   aria-label="Find a template"
-                  className="h-9 pl-8"
+                  // h-8: the buttons on this row, and the ones pages pass in
+                  // as createSlot, are all size="sm".
+                  className="h-8 pl-8"
                 />
               </div>
             )}

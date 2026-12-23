@@ -319,7 +319,7 @@ export function RemarkCategoriesWorkspace({
               />
             </div>
 
-            <Button size="sm" onClick={handleOpenAdd}>
+            <Button onClick={handleOpenAdd}>
               <Plus aria-hidden />
               Add category
             </Button>

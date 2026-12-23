@@ -176,7 +176,19 @@ export function GlassPanel({
         </div>
       )}
 
-      <div className={cn('flex-1', !flush && 'px-5 pb-5', flush && 'pb-0', bodyClassName)}>
+      {/* `pt-5` when there is no header: the header's own padding was the
+          only thing above the body, so an untitled panel (the warning strips
+          on every module dashboard) drew its first line flush against the top
+          edge, and some callers had patched that with a `pt-4` of their own. */}
+      <div
+        className={cn(
+          'flex-1',
+          !flush && 'px-5 pb-5',
+          !flush && !(title || aside) && 'pt-5',
+          flush && 'pb-0',
+          bodyClassName,
+        )}
+      >
         {children}
       </div>
 

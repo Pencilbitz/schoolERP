@@ -387,7 +387,7 @@ export function AssignStudents({
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border">
+        <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-sm">
             <thead className="bg-surface text-xs text-muted-foreground">
               <tr>

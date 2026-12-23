@@ -85,7 +85,9 @@ export function LedgerFooter({
           ))}
       </p>
 
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Whatever comes in as `secondary` (a Cancel) stands as tall as the
+          save button beside it, not 8px shorter. */}
+      <div className="flex flex-wrap items-center gap-2 [&>*]:min-h-11">
         {secondary}
         <Button type="submit" disabled={busy} className="min-h-11">
           {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}

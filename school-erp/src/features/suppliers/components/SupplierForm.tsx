@@ -93,7 +93,7 @@ export function SupplierForm({ mode, initialData }: { mode: 'create' | 'edit', i
         <form onSubmit={methods.handleSubmit(onSubmit, onError)}>
           <Tabs defaultValue="basic" className="w-full">
             <div className="border-b px-6 pt-2">
-              <TabsList className="bg-transparent h-12 w-full justify-start gap-6 rounded-none p-0">
+              <TabsList className="no-scrollbar bg-transparent h-12 w-full justify-start gap-6 overflow-x-auto overflow-y-hidden rounded-none p-0 [&>button]:flex-none">
                 <TabsTrigger 
                   value="basic" 
                   className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 data-[state=active]:shadow-none data-[state=active]:bg-transparent pb-3 pt-4 px-1 shadow-none"

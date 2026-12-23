@@ -37,7 +37,10 @@ export function StudentRecordTabs({
         router.replace(`?${query.toString()}`, { scroll: false });
       }}
     >
-      <TabsList>
+      {/* The eight tabs do not fit a phone: the strip scrolls sideways rather
+          than pushing the page about 290px wider. Start-aligned, so the first tab is
+          never scrolled out of reach on the left. */}
+      <TabsList className="no-scrollbar max-w-full justify-start overflow-x-auto">
         {tabs.map((tab) => (
           <TabsTrigger key={tab.value} value={tab.value}>
             {tab.label}

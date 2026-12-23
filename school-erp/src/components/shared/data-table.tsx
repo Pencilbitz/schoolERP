@@ -263,7 +263,9 @@ export function DataTable<TData>({
           {!hideColumnToggle && hideableColumns.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="min-h-11 w-full sm:min-h-0 sm:w-auto">
+                {/* Default size, so it stands as tall as the search box (sm:h-9)
+                    on the same toolbar instead of 4px shorter. */}
+                <Button variant="outline" className="min-h-11 w-full sm:min-h-0 sm:w-auto">
                   <SlidersHorizontal className="size-4" aria-hidden />
                   Columns
                 </Button>
@@ -425,7 +427,10 @@ function DataTablePagination<TData>({
           value={String(pageSize)}
           onValueChange={(value) => table.setPageSize(Number(value))}
         >
-          <SelectTrigger size="sm" className="h-11 w-[6.5rem] text-sm sm:h-8" aria-label="Rows per page">
+          {/* w-32 fits "100 / page" beside the chevron; at 6.5rem it showed
+              "25 / pag". min-h-11, not h-11: the trigger's data-[size=sm]:h-8
+              outranks a plain h-11, so phones got 32px instead of 44px. */}
+          <SelectTrigger size="sm" className="min-h-11 w-32 text-sm sm:min-h-0" aria-label="Rows per page">
             <SelectValue>{pageSize} / page</SelectValue>
           </SelectTrigger>
           <SelectContent>

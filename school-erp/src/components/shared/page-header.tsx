@@ -83,8 +83,12 @@ export function PageHeader({
             )}
           </div>
         </div>
+        {/* A <Button> that opens a dialog or menu (`asChild` under a trigger)
+            carries the trigger's data-slot, `dialog-trigger` and the like,
+            not `button`; it gets the same 44px on a phone, or it stands 12px
+            shorter than the buttons beside it. */}
         {actions && (
-          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 max-sm:[&_[data-slot=button]]:min-h-11">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 max-sm:[&_[data-slot=button]]:min-h-11 max-sm:[&_[data-slot$=-trigger]]:min-h-11">
             {actions}
           </div>
         )}

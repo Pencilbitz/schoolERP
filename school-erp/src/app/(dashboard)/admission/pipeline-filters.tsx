@@ -450,7 +450,7 @@ export function PipelineFilterButton({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant={count > 0 ? 'secondary' : 'outline'} size="sm">
+        <Button variant={count > 0 ? 'secondary' : 'outline'}>
           <Filter className="size-4" aria-hidden />
           Filters
           {count > 0 && (

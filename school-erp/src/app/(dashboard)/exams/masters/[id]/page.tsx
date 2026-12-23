@@ -111,7 +111,7 @@ export default async function GradingScalePage({
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:items-start">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:items-start">
         <div className="space-y-5 lg:order-1">
           <GradeScaleEditor
             key={scale.id}

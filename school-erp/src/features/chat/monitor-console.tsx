@@ -216,7 +216,7 @@ export function MonitorConsole({
           </p>
         </div>
       ) : (
-        <ul className="grid gap-2.5 xl:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2.5 xl:grid-cols-2">
           {rows.map((row) => (
             <li key={row.conversationId}>
               <Link

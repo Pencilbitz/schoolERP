@@ -662,7 +662,7 @@ export default async function InventoryDashboardPage() {
 
       {analytics.capped && (
         <GlassPanel tone="warning">
-          <p className="pt-4 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             More than 4,000 stock movements were recorded in the last {WINDOW_DAYS} days. The
             movement charts are built from the most recent of them, so they are a floor rather than
             a total.

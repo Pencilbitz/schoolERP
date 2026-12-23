@@ -166,7 +166,6 @@ export function TimetableWorkspace({
                       )}
                     </th>
                   ))}
-                  {canEdit && <th className="w-12" />}
                 </tr>
               </thead>
               <tbody>
@@ -232,8 +231,9 @@ export function TimetableWorkspace({
                         </td>
                       );
                     })}
-
-                    {canEdit && <td />}
+                    {/* No empty trailing column: it held nothing, and the
+                        Break rows and the cards stopped 48px short of the
+                        header row's right edge because of it. */}
                   </tr>
                 ))}
               </tbody>
@@ -268,7 +268,6 @@ export function TimetableWorkspace({
                         />
                       </td>
                     ))}
-                    <td />
                   </tr>
                 </tfoot>
               )}

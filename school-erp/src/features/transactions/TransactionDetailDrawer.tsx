@@ -72,7 +72,7 @@ export function TransactionDetailDrawer({ transaction, open, onOpenChange }: Tra
           {/* Items Mock for now since we don't fetch relations in this view */}
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Items</h3>
-            <div className="rounded-lg border bg-white overflow-hidden">
+            <div className="rounded-lg border bg-white overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-muted/50 border-b">
                   <tr>

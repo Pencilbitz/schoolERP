@@ -235,7 +235,7 @@ export function DeliveryHistoryView({ communicationId }: { communicationId: stri
                     {rows.length} {rows.length === 1 ? 'attempt' : 'attempts'}
                   </span>
                 </p>
-                <div className="overflow-hidden rounded-lg border">
+                <div className="overflow-x-auto rounded-lg border">
                   <table className="w-full text-sm">
                     <tbody>
                       {rows.map((attempt) => {
@@ -351,7 +351,7 @@ export function DeliveryHistoryView({ communicationId }: { communicationId: stri
             description="Only notices read in the parent or student portal are recorded here. This system cannot tell whether an email was opened."
           />
         ) : (
-          <div className="overflow-hidden rounded-lg border">
+          <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-sm">
               <tbody>
                 {history?.reads.map((read, index) => (

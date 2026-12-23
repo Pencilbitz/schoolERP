@@ -678,7 +678,7 @@ export default async function CommunicationDashboardPage() {
       {/* Looking at a year after the active one, where today's messages are not. */}
       {filedUnder && year.selected && (
         <GlassPanel tone="warning">
-          <div className="flex items-start gap-3 pt-4">
+          <div className="flex items-start gap-3">
             <CalendarDays className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
             <div className="min-w-0">
               <p className="font-medium">
@@ -696,7 +696,7 @@ export default async function CommunicationDashboardPage() {
 
       {unconfigured.length > 0 && (
         <GlassPanel tone="destructive">
-          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <p className="font-medium">
                 {unconfigured.map((row) => titleCase(row.name)).join(' and ')} has been used with no

@@ -53,12 +53,12 @@ export function PhysicalVerificationForm({ assetId }: { assetId?: string }) {
           
           {/* Location */}
           <div className="flex flex-col gap-4 p-4 border rounded-lg bg-slate-50 dark:bg-slate-900/50">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 className="font-semibold">Location</h4>
                 <p className="text-sm text-muted-foreground">Expected: Head Office → Floor 2 → IT Room</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button 
                   variant={isLocationConfirmed === true ? "default" : "outline"} 
                   className={isLocationConfirmed === true ? "bg-green-600 hover:bg-green-700" : ""}
@@ -94,12 +94,12 @@ export function PhysicalVerificationForm({ assetId }: { assetId?: string }) {
 
           {/* Custodian */}
           <div className="flex flex-col gap-4 p-4 border rounded-lg bg-slate-50 dark:bg-slate-900/50">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 className="font-semibold">Custodian</h4>
                 <p className="text-sm text-muted-foreground">Expected: Sanjai</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button 
                   variant={isCustodianConfirmed === true ? "default" : "outline"} 
                   className={isCustodianConfirmed === true ? "bg-green-600 hover:bg-green-700" : ""}
@@ -127,12 +127,12 @@ export function PhysicalVerificationForm({ assetId }: { assetId?: string }) {
 
           {/* Serial Number */}
           <div className="flex flex-col gap-4 p-4 border rounded-lg bg-slate-50 dark:bg-slate-900/50">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 className="font-semibold">Serial Number</h4>
                 <p className="text-sm text-muted-foreground">Expected: SN-8K92XX</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button 
                   variant={isSerialConfirmed === true ? "default" : "outline"} 
                   className={isSerialConfirmed === true ? "bg-green-600 hover:bg-green-700" : ""}
@@ -190,7 +190,7 @@ export function PhysicalVerificationForm({ assetId }: { assetId?: string }) {
           </div>
 
         </CardContent>
-        <CardFooter className="flex items-center justify-between p-6 bg-slate-50 dark:bg-slate-900">
+        <CardFooter className="flex flex-wrap items-center justify-between gap-3 p-6 bg-slate-50 dark:bg-slate-900">
           <div className="flex flex-col">
             <span className="text-sm font-semibold">Verification Result</span>
             {isLocationConfirmed === false || isCustodianConfirmed === false || isSerialConfirmed === false ? (
@@ -199,7 +199,7 @@ export function PhysicalVerificationForm({ assetId }: { assetId?: string }) {
               <Badge className="mt-1 bg-green-600 hover:bg-green-700">Ready to Verify</Badge>
             )}
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline">Cancel</Button>
             <Button>Complete Verification</Button>
           </div>

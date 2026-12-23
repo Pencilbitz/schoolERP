@@ -142,7 +142,7 @@ async function TrendReport({
         </CardContent>
       </Card>
 
-      <section className="grid gap-4 xl:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Monthly Breakdown</CardTitle>

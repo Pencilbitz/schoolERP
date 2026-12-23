@@ -1316,7 +1316,9 @@ function Picker({
         {label}
       </Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger id={id} size="sm" className="h-9 w-44">
+        {/* Default size is h-9, the search box's height. size="sm" with an
+            h-9 class rendered h-8: the trigger's data-[size=sm]:h-8 wins. */}
+        <SelectTrigger id={id} className="w-44">
           <SelectValue>{current?.label ?? all}</SelectValue>
         </SelectTrigger>
         <SelectContent>

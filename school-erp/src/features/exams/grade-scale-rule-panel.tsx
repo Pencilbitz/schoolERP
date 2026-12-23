@@ -161,13 +161,17 @@ export function GradeScaleRulePanel({
                     : 'border-border hover:border-violet-400/60',
                 )}
               >
-                <span className="flex items-center gap-2 font-medium">
-                  {busy === 'inherit' && pending ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden />
-                  ) : (
-                    <Undo2 className="size-4 text-muted-foreground" aria-hidden />
-                  )}
-                  Follow {inheritsFrom}
+                {/* The icon is centred on the first line of the title, not on
+                    the whole of it: on a phone the title runs to two lines. */}
+                <span className="flex items-start gap-2 font-medium">
+                  <span className="flex h-[1lh] shrink-0 items-center">
+                    {busy === 'inherit' && pending ? (
+                      <Loader2 className="size-4 animate-spin" aria-hidden />
+                    ) : (
+                      <Undo2 className="size-4 text-muted-foreground" aria-hidden />
+                    )}
+                  </span>
+                  <span>Follow {inheritsFrom}</span>
                 </span>
                 <span className="mt-1.5 block text-xs leading-snug text-muted-foreground">
                   {inherited

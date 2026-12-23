@@ -121,12 +121,27 @@ function StatusRow({ status, onDone }: { status?: TaskStatusOption; onDone?: () 
     <div className={cn('grid gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_12rem_5rem_6rem_7rem] md:items-center', status && !status.isActive && 'bg-muted/20')}>
       <div className="flex items-center gap-2">
         <span className={cn('size-2 shrink-0 rounded-full', STAGE_DOT[stage])} aria-hidden />
-        <Input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} placeholder="Waiting for approval" aria-label="Status name" autoFocus={!status} />
-        {status?.isDefault && (
-          <span className="shrink-0 rounded-md bg-primary-subtle px-1.5 py-0.5 text-[11px] font-medium text-primary-subtle-foreground" title="New tasks start in this status">
-            Start
-          </span>
-        )}
+        {/* The Start badge sits inside the box, so this name box is as wide as
+            every other row's and the column keeps one right edge. */}
+        <div className="relative min-w-0 flex-1">
+          <Input
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            maxLength={40}
+            placeholder="Waiting for approval"
+            aria-label="Status name"
+            autoFocus={!status}
+            className={cn(status?.isDefault && 'pr-16')}
+          />
+          {status?.isDefault && (
+            <span
+              className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md bg-primary-subtle px-1.5 py-0.5 text-[11px] font-medium text-primary-subtle-foreground"
+              title="New tasks start in this status"
+            >
+              Start
+            </span>
+          )}
+        </div>
       </div>
 
       {/* The starting status must stay open work, so its picker offers only the open stages. */}
@@ -176,11 +191,11 @@ function StatusRow({ status, onDone }: { status?: TaskStatusOption; onDone?: () 
           />
         )}
         {!status && (
-          <Button size="sm" variant="ghost" onClick={onDone} disabled={pending}>
+          <Button variant="ghost" onClick={onDone} disabled={pending}>
             Cancel
           </Button>
         )}
-        <Button size="sm" onClick={() => save()} disabled={pending || !dirty || !label.trim()}>
+        <Button onClick={() => save()} disabled={pending || !dirty || !label.trim()}>
           {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {status ? 'Save' : 'Add'}
         </Button>

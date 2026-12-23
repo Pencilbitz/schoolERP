@@ -34,9 +34,10 @@ export function TemplateSettingsClient() {
             </Select>
           </div>
 
-          <div className="mx-auto max-w-4xl bg-gray-50/50 p-8 flex flex-col items-center">
-            {/* Template Canvas */}
-            <div className="relative w-full max-w-3xl bg-white aspect-[1/1.414] border-2 border-dashed border-amber-400 p-12 shadow-sm">
+          <div className="mx-auto w-full max-w-4xl overflow-x-auto bg-gray-50/50 p-4 sm:p-8">
+            {/* Template Canvas. A printed page keeps its proportions: on a phone it
+                scrolls sideways inside this box instead of widening the page. */}
+            <div className="relative mx-auto w-full max-w-3xl min-w-[36rem] bg-white aspect-[1/1.414] border-2 border-dashed border-amber-400 p-12 shadow-sm">
               <div className="flex flex-col items-center justify-center space-y-4">
                 <div className="h-16 w-16 bg-amber-500 rounded-full flex items-center justify-center text-white mb-2">
                    {/* Placeholder for Logo */}
@@ -113,7 +114,7 @@ export function TemplateSettingsClient() {
             </div>
 
             {/* Template Footer Action Bar */}
-            <div className="w-full max-w-3xl bg-[#333333] text-gray-200 flex items-center justify-between px-4 py-2 mt-2 rounded-sm shadow-sm">
+            <div className="mx-auto w-full max-w-3xl min-w-[36rem] bg-[#333333] text-gray-200 flex items-center justify-between px-4 py-2 mt-2 rounded-sm shadow-sm">
               <span className="text-sm font-medium mx-auto relative left-3">Template 1</span>
               <button className="p-1 hover:bg-white/10 rounded-full transition-colors">
                 <MoreVertical className="w-4 h-4" />

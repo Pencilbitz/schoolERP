@@ -825,7 +825,9 @@ export function FuelLogManager({
             </div>
           )}
 
-          <div className="ml-auto flex items-center gap-2">
+          {/* Export is a shared size="sm" button; on this row the filters and
+              Add fuel entry are h-9, so it is lifted to match. */}
+          <div className="ml-auto flex items-center gap-2 [&>button]:h-9">
             <ExportCsvButton
               filename="fuel-log"
               headers={[

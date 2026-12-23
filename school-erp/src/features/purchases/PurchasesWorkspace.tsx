@@ -32,8 +32,8 @@ export function PurchasesWorkspace({ data }: PurchasesWorkspaceProps) {
   return (
     <div className="space-y-4">
       {/* Toolbar - Matching Image Exactly */}
-      <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+        <div className="flex flex-wrap items-center gap-4">
           <Button variant="ghost" className="text-blue-600 font-medium px-2 hover:bg-blue-50">
             <Filter className="mr-2 h-4 w-4" />
             Filters
@@ -50,12 +50,12 @@ export function PurchasesWorkspace({ data }: PurchasesWorkspaceProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+        <div className="flex w-full items-center gap-4 sm:w-auto">
+          <div className="relative min-w-0 flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input 
               placeholder="Search" 
-              className="pl-9 w-64 h-10 border-slate-200 rounded-full bg-slate-50 shadow-none focus-visible:ring-blue-500"
+              className="pl-9 w-full sm:w-64 h-10 border-slate-200 rounded-full bg-slate-50 shadow-none focus-visible:ring-blue-500"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -64,7 +64,7 @@ export function PurchasesWorkspace({ data }: PurchasesWorkspaceProps) {
           </div>
 
           <Button 
-            className="h-10 rounded-full bg-[#0066FF] hover:bg-[#0052CC] px-6 shadow-sm"
+            className="h-10 shrink-0 rounded-full bg-[#0066FF] hover:bg-[#0052CC] px-6 shadow-sm"
             onClick={() => router.push('/purchases/requirements/new')}
           >
             <Plus className="mr-2 h-4 w-4" />

@@ -289,9 +289,9 @@ export function ItemDetailsForm({ categories, subCategories, grades, taxRates }:
       </div>
 
       {/* Action Bar */}
-      <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between rounded-b-lg shadow-[0_-4px_6px_-1px_rgb(0,0,0,0.05)] mt-8">
+      <div className="sticky bottom-0 bg-white border-t p-4 flex flex-wrap items-center justify-between gap-2 rounded-b-lg shadow-[0_-4px_6px_-1px_rgb(0,0,0,0.05)] mt-8">
         <Button variant="outline" type="button" onClick={() => router.back()}>Cancel</Button>
-        <div className="space-x-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button variant="secondary" type="button">Save as Draft</Button>
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting ? 'Saving Item...' : 'Save Item'}

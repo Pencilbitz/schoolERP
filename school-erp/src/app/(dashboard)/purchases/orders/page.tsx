@@ -107,7 +107,7 @@ export default async function PurchaseOrdersPage({
 
   return (
     <div className="flex h-full flex-col bg-[#f8fafc] text-sm">
-      <div className="flex items-center justify-between px-8 py-6 bg-white border-b border-slate-200">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-8 bg-white border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2 text-slate-500 mb-1 text-xs">
             <Link href="/purchases" className="hover:text-slate-900">Purchases</Link>
@@ -117,7 +117,7 @@ export default async function PurchaseOrdersPage({
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Purchase Orders</h1>
           <p className="text-slate-500 mt-1">Create, manage and track purchase orders from suppliers.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" className="gap-2 bg-white">
             <Download className="h-4 w-4" />
             Export
@@ -197,7 +197,7 @@ export default async function PurchaseOrdersPage({
         </div>
 
         {/* Table */}
-        <div className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
               <tr>

@@ -53,7 +53,7 @@ export default async function CreateRequirementPage() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-border">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-border">
             <Button variant="outline">Cancel</Button>
             <Button variant="secondary">Save Draft</Button>
             <Button className="bg-blue-600 hover:bg-blue-700">Submit for Approval</Button>

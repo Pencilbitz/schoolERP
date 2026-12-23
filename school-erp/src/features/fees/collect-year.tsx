@@ -77,7 +77,12 @@ export function CollectListYear({
       <CalendarRange className="size-4 shrink-0 text-surface-foreground" aria-hidden />
       <div className="leading-tight">
         <p className="text-xs font-medium text-surface-foreground">Academic year</p>
-        <p className="text-[0.7rem] text-muted-foreground">This list only</p>
+        {/* The caption doubles as the loading line. A separate "Loading…"
+            after the picker held its width even while invisible, so the
+            picker stopped short of the card's right edge. */}
+        <p aria-live="polite" className="text-[0.7rem] text-muted-foreground">
+          {pending ? 'Loading…' : 'This list only'}
+        </p>
       </div>
       <Select value={value} onValueChange={choose}>
         {/* Label passed as children — a trigger left to fill itself from an
@@ -94,12 +99,6 @@ export function CollectListYear({
           ))}
         </SelectContent>
       </Select>
-      <span
-        aria-live="polite"
-        className={cn('text-xs text-muted-foreground', !pending && 'invisible')}
-      >
-        Loading…
-      </span>
     </div>
   );
 }

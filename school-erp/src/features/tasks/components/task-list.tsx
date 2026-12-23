@@ -80,7 +80,7 @@ export function TaskList({
 
       {/* ── Desk ──────────────────────────────────────────────────────────── */}
       <div className="hidden overflow-x-auto md:block">
-        <div className="surface-card min-w-full overflow-hidden">
+        <div className="surface-card min-w-full overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40 text-left">

@@ -2911,7 +2911,7 @@ export default async function SchoolOverviewPage({
 
       {!activeSession && canView(ctx, 'academics') && (
         <GlassPanel tone="warning">
-          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-medium">No active academic session</p>
               <p className="text-sm text-muted-foreground">

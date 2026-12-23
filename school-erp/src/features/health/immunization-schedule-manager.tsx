@@ -108,7 +108,6 @@ export function ImmunizationScheduleManager({
           <Input id="new-age" type="number" min="0" value={ageMonths} onChange={(e) => setAgeMonths(e.target.value)} />
         </div>
         <Button
-          size="sm"
           disabled={pending || !name.trim()}
           onClick={() =>
             startTransition(async () => {

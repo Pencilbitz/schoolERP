@@ -404,7 +404,7 @@ export function RoutesManager({
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* View Mode Toggle */}
           <div className={viewSwitchFrame}>
             <button

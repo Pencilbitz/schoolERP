@@ -784,7 +784,7 @@ export function ReportCardDesigner({
                   disabled={past.length === 0}
                   title="Undo (⌘Z)"
                   aria-label="Undo"
-                  className="flex size-8 items-center justify-center rounded-l-lg text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
+                  className="flex h-[2.125rem] w-8 items-center justify-center rounded-l-lg text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
                 >
                   <Undo2 className="size-4" aria-hidden />
                 </button>
@@ -794,7 +794,7 @@ export function ReportCardDesigner({
                   disabled={future.length === 0}
                   title="Redo (⇧⌘Z)"
                   aria-label="Redo"
-                  className="flex size-8 items-center justify-center rounded-r-lg border-l border-input text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
+                  className="flex h-[2.125rem] w-8 items-center justify-center rounded-r-lg border-l border-input text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
                 >
                   <Redo2 className="size-4" aria-hidden />
                 </button>
@@ -807,7 +807,7 @@ export function ReportCardDesigner({
                   onClick={() => setZoom((z) => Math.max(50, z - 10))}
                   disabled={zoom <= 50}
                   aria-label="Zoom out"
-                  className="flex size-8 items-center justify-center rounded-l-lg text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:opacity-40"
+                  className="flex h-[2.125rem] w-8 items-center justify-center rounded-l-lg text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:opacity-40"
                 >
                   <Minus className="size-3.5" aria-hidden />
                 </button>
@@ -824,7 +824,7 @@ export function ReportCardDesigner({
                   onClick={() => setZoom((z) => Math.min(150, z + 10))}
                   disabled={zoom >= 150}
                   aria-label="Zoom in"
-                  className="flex size-8 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:opacity-40"
+                  className="flex h-[2.125rem] w-8 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:opacity-40"
                 >
                   <Plus className="size-3.5" aria-hidden />
                 </button>
@@ -832,9 +832,11 @@ export function ReportCardDesigner({
             </>
           )}
 
+          {/* One height across the row: these two at the default 36px, and the
+              undo and zoom groups 34px inside their 1px border. They were 40,
+              32 and 34. */}
           {canEdit && (
             <Button
-              size="lg"
               disabled={pending || !dirty || problems.length > 0}
               onClick={() => save()}
               title={
@@ -855,7 +857,6 @@ export function ReportCardDesigner({
             <Button
               type="button"
               variant="outline"
-              size="sm"
               disabled={pending || !dirty || problems.length > 0}
               onClick={() => save(true)}
             >

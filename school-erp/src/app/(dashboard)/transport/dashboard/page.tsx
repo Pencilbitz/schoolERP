@@ -1534,7 +1534,7 @@ export default async function TransportDashboardPage() {
 
       {overloaded.length > 0 && (
         <GlassPanel tone="destructive">
-          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <p className="font-medium">
                 {formatNumber(overloaded.length)}{' '}

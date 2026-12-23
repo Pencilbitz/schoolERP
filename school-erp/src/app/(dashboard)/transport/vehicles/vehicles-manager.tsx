@@ -331,17 +331,21 @@ export function VehiclesManager({
       {/* ── Toolbar ─────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-end justify-between gap-4 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-4">
         <div className="flex flex-1 flex-wrap items-end gap-3">
-          <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
+          <div className="min-w-[200px] flex-1 sm:max-w-xs">
             <Label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Search
             </Label>
-            <Search className="pointer-events-none absolute left-2.5 top-[30px] size-3.5 text-muted-foreground" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Registration, name, route or IMEI"
-              className="h-9 bg-muted/20 pl-8 text-xs"
-            />
+            {/* The icon is centred on the input itself, not placed a fixed
+                30px below the label, which only held for one label height. */}
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Registration, name, route or IMEI"
+                className="h-9 bg-muted/20 pl-8 text-xs"
+              />
+            </div>
           </div>
 
           <div className="w-36 space-y-1.5">

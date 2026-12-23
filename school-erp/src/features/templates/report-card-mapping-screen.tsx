@@ -396,7 +396,9 @@ export function ReportCardMappingScreen({
                         return (
                           <td
                             key={column.id}
-                            className="px-3 py-2.5 text-center text-xs text-muted-foreground/40"
+                            /* Left, like the column's name and the card names
+                               above and below it, not centred under them. */
+                            className="px-3 py-2.5 text-left text-xs text-muted-foreground/40"
                             title={`${row.examName} does not examine ${column.name}`}
                           >
                             —

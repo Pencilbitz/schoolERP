@@ -889,13 +889,14 @@ export function StaffRemarksWorkspace({
         {/* Toolbar */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-card-border bg-card shadow-[var(--card-shadow)] p-2.5">
           <Tabs
+            className="min-w-0 max-w-full"
             value={viewMode}
             onValueChange={(val) => {
               setViewMode(val as 'remarks' | 'staff');
               setPage(1);
             }}
           >
-            <TabsList>
+            <TabsList className="no-scrollbar max-w-full justify-start overflow-x-auto">
               <TabsTrigger value="remarks">
                 <ListFilter aria-hidden />
                 Remarks log
@@ -929,7 +930,7 @@ export function StaffRemarksWorkspace({
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setFilterOpen(true)}>
               <Filter aria-hidden />
               Filters

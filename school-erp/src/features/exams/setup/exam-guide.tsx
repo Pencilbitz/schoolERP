@@ -93,7 +93,7 @@ export function ExamSetupGuide({
                 {at + 1}
               </span>
 
-              <span className="min-w-0 flex-1">
+              <span className="min-w-48 flex-1">
                 <span className="block text-sm font-medium">{step.title}</span>
                 <span className="block text-xs text-muted-foreground">
                   {step.description}

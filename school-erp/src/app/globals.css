@@ -3032,6 +3032,18 @@ html:has(.app-canvas) {
     overflow: hidden;
   }
 
+  /* A sideways-scrolling box that holds a table is the containing block for
+     what is absolutely placed inside it (2026-12-22). Without this, a table's
+     `sr-only` labels (and Radix's hidden native <select>) are positioned
+     against an ancestor OUTSIDE the scroller, so the scroller does not contain
+     them: on a phone, a label at the end of a 56rem table widened the whole
+     page and the phone zoomed out (/fees/challans, /communication). The shared
+     <Table> already does this with `relative`; this covers the hand-built
+     wrappers. A `sticky` or `absolute` utility on the box still wins. */
+  :where(.overflow-x-auto, .overflow-auto, .overflow-x-scroll):has(table) {
+    position: relative;
+  }
+
   /* ===========================================================================
      Record surfaces (2026-12-15)
 

@@ -650,7 +650,7 @@ export default async function ConsoleOverviewPage() {
           {navGroups.map((group) => (
             <div key={group.label} className="space-y-2">
               <p className="eyebrow">{group.label}</p>
-              <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-fill-4">
+              <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-fill-4">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const hue = CONSOLE_HUES[item.module];

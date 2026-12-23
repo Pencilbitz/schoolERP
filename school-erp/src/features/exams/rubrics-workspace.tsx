@@ -124,7 +124,7 @@ export function RubricsWorkspace({
             className="h-9 max-w-md text-sm"
             aria-label="A statement to judge against"
           />
-          <Button size="sm" onClick={addStatement} disabled={!adding.trim() || pending}>
+          <Button onClick={addStatement} disabled={!adding.trim() || pending}>
             <Plus className="size-3.5" aria-hidden />
             Add statement
           </Button>

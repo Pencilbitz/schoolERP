@@ -652,7 +652,7 @@ export default async function ExamsDashboardPage() {
 
       {locked > 0 && (
         <GlassPanel tone="warning">
-          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-medium">
                 {formatNumber(locked)} {locked === 1 ? 'exam is' : 'exams are'} locked but not
@@ -672,7 +672,7 @@ export default async function ExamsDashboardPage() {
 
       {analytics.capped && (
         <GlassPanel tone="warning">
-          <p className="pt-4 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             This session holds more than 8,000 marks. The distribution and the per-subject averages
             are built from the most recent of them, so they describe a sample rather than the whole
             session.

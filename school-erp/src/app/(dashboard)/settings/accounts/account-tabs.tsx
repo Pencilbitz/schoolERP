@@ -157,7 +157,7 @@ export function AccountTabs({
         role="tablist"
         aria-label="Account desks"
         onKeyDown={onKeyDown}
-        className="grid gap-3 sm:grid-cols-2"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
       >
         {desks.map((desk, index) => {
           const open = desk.key === tab;

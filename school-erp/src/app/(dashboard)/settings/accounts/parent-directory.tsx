@@ -1023,9 +1023,9 @@ function Segmented({
   options: { value: string; label: string; count?: number }[];
 }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
       <span className="eyebrow shrink-0">{label}</span>
-      <div role="radiogroup" aria-label={label} className="inline-flex gap-1 rounded-lg bg-muted p-1">
+      <div role="radiogroup" aria-label={label} className="inline-flex max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1">
         {options.map((option) => {
           const active = option.value === value;
           return (

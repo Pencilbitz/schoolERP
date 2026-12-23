@@ -199,7 +199,7 @@ export function BarcodeWorkbench({
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <Select value={libraryFilter} onValueChange={setLibraryFilter}>
-              <SelectTrigger size="sm" className="w-48">
+              <SelectTrigger className="w-48">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

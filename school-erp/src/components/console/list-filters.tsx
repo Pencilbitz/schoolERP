@@ -221,7 +221,7 @@ export function FilterBar({
             value={get(filter.key) || 'all'}
             onValueChange={(value) => set(filter.key, value)}
           >
-            <SelectTrigger size="sm" className="w-auto min-w-[8.5rem]" aria-label={filter.label}>
+            <SelectTrigger className="w-auto min-w-[8.5rem]" aria-label={filter.label}>
               <Filter className="size-3.5 text-muted-foreground" aria-hidden />
               {/* Same reason as `SortSelect` below: the value slot is empty
                   until the menu has been opened once. */}
@@ -341,7 +341,7 @@ export function SortSelect({
     <div className="flex items-center gap-1.5">
       <span className="hidden text-xs text-muted-foreground sm:inline">{label}</span>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger size="sm" className="w-auto min-w-[9rem]" aria-label={label}>
+        <SelectTrigger className="w-auto min-w-[9rem]" aria-label={label}>
           <ArrowDownUp className="size-3.5 text-muted-foreground" aria-hidden />
           {/* The label is passed as children, never left to `<SelectValue />`
               alone: with this Radix build nothing registers in the value slot

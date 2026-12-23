@@ -126,7 +126,7 @@ export function PurchaseRequestsClient() {
 
   return (
     <div className="flex flex-col h-full w-full bg-slate-50/50">
-      <div className="flex-none bg-white border-b px-6 py-4 flex items-center justify-between z-10">
+      <div className="flex-none bg-white border-b px-6 py-4 flex flex-wrap items-center justify-between gap-3 z-10">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-xl font-semibold text-gray-900 tracking-tight">Purchase Requests</h1>
@@ -137,7 +137,7 @@ export function PurchaseRequestsClient() {
             <span className="text-gray-900 font-medium">Purchase Requests</span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={fetchData} className="h-9"><RefreshCw className="h-4 w-4 mr-2" />Refresh</Button>
           <Button size="sm" className="h-9" asChild><Link href="/inventory/purchase-request/new"><Plus className="h-4 w-4 mr-2" />New Request</Link></Button>
         </div>

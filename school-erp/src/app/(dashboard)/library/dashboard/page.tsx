@@ -552,7 +552,7 @@ export default async function LibraryDashboardPage() {
 
       {analytics.capped && (
         <GlassPanel tone="warning">
-          <p className="pt-4 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             This library has moved more than 4,000 books in the last {WINDOW_DAYS} days. The lists
             below are built from the most recent of them, so they are a floor rather than a total.
           </p>

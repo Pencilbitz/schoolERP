@@ -200,7 +200,7 @@ export function PurchaseTaxClient({ schoolName }: { schoolName?: string }) {
   return (
     <div className="flex flex-col h-full w-full">
       {/* 1. PAGE HEADER */}
-      <div className="flex-none rounded-t-2xl border border-card-border bg-paper px-6 py-4 flex items-center justify-between z-10">
+      <div className="flex-none rounded-t-2xl border border-card-border bg-paper px-6 py-4 flex flex-wrap items-center justify-between gap-3 z-10">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-xl font-semibold text-foreground tracking-tight">Purchase Tax Report</h1>
@@ -213,7 +213,7 @@ export function PurchaseTaxClient({ schoolName }: { schoolName?: string }) {
             <span className="text-foreground font-medium">Purchase Tax Report</span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={fetchData} className="h-9"><RefreshCw className="h-4 w-4 mr-2" />Refresh</Button>
           {/* PDF, Excel and Print — all three were rendered with no `onClick`
               at all from the day this page was written, so "Export Excel" had

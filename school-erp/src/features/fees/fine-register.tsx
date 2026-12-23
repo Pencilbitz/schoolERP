@@ -158,8 +158,10 @@ export function FineRegister({
                     states the rate, not left to the editor.
                   */}
                   {ratedClassCount > 0 && (
-                    <p className="mt-1 inline-flex items-center gap-1 rounded-sm bg-info-subtle/60 px-1.5 py-0.5 text-xs font-medium text-info-strong">
-                      <Layers className="size-3" aria-hidden />
+                    <p className="mt-1 inline-flex items-start gap-1 rounded-sm bg-info-subtle/60 px-1.5 py-0.5 text-xs font-medium text-info-strong">
+                      {/* Top-aligned to the first line: in this narrow column
+                          the label wraps, and a centred icon sat between lines. */}
+                      <Layers className="mt-0.5 size-3 shrink-0" aria-hidden />
                       {ratedClassCount} {ratedClassCount === 1 ? 'class pays' : 'classes pay'}{' '}
                       differently
                     </p>

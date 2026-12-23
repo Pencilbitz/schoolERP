@@ -296,7 +296,7 @@ export function GradeScaleWizard({
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
       <div className="space-y-4">
         {/* The step rail. Numbered pills joined by a rule that fills in behind
             you, so "how much is left" is readable without counting. */}

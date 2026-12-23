@@ -369,7 +369,7 @@ export function AutomaticAlertsManager({
         </Select>
 
         {canEdit && (
-          <Button size="sm" variant="outline" disabled={pending} onClick={() => install()}>
+          <Button variant="outline" disabled={pending} onClick={() => install()}>
             {pending ? (
               <Loader2 className="size-4 animate-spin" aria-hidden />
             ) : (
@@ -382,7 +382,10 @@ export function AutomaticAlertsManager({
 
       {/* ── The rail, and the list ──────────────────────────────────────── */}
       <div className="grid gap-4 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
-        <nav className="lg:sticky lg:top-4 lg:self-start">
+        {/* min-w-0: below lg the rail is a grid item, and without it the row of
+            module buttons sets the column's width (about 1,800px) instead of
+            scrolling inside it, so a phone zooms the whole page out. */}
+        <nav className="min-w-0 lg:sticky lg:top-4 lg:self-start">
           <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
             <RailItem
               active={module === 'all'}
