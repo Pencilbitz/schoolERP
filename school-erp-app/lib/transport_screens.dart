@@ -317,15 +317,7 @@ class _StaffTransportScreenState extends State<StaffTransportScreen> {
     );
   }
 
-  Widget _sectionLabel(SRColors c, String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-        child: Text(text,
-            style: TextStyle(
-                fontSize: 11.5,
-                letterSpacing: 0.6,
-                fontWeight: FontWeight.w700,
-                color: c.faint)),
-      );
+  Widget _sectionLabel(SRColors c, String text) => SectionLabel(text);
 
   Widget _emptyCard(SRColors c, bool crewOnly, bool isToday) => SRCard(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 26),

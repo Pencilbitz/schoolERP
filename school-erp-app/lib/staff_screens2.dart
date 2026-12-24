@@ -2033,11 +2033,38 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
           children: [
             // ── who this is, at a glance ──
             SRCard(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+              padding: EdgeInsets.zero,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(SRGap.card),
+                child: DecoratedBox(
+                  // A wash of the brand blue behind the person, fading into
+                  // the card: the header is where the page says who this is.
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        c.toneBg[Tone.brand]!.withValues(alpha: 0.85),
+                        c.card,
+                      ],
+                      stops: const [0, 0.75],
+                    ),
+                  ),
+                  child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 20, 18, 16),
               child: Column(children: [
                 Row(children: [
-                  Avatar(AppState.initialsOf(_app.myName), size: 60, hueShift: 1),
-                  const SizedBox(width: 14),
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                          color: c.brandSolid.withValues(alpha: 0.55), width: 1.6),
+                    ),
+                    child: Avatar(AppState.initialsOf(_app.myName),
+                        size: 64, hueShift: 1),
+                  ),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2081,8 +2108,11 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
                 ]),
                 ],
               ]),
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 22),
 
             // ── account: first, because it is what this screen is for ──
             //
@@ -2251,6 +2281,7 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
 
             // Signs THIS account out and no other. Another login on the
             // phone stays signed in and the app lands in it.
+            const AccordionBreak(),
             BrandButton('Sign out', ghost: true, icon: Icons.logout, onTap: () async {
               final name = _app.account.name;
               final next = await _app.signOutAccount();
@@ -2310,14 +2341,7 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
         ]),
       );
 
-  Widget _label(SRColors c, String text) => Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 8),
-        child: Row(children: [
-          KLabel(text),
-          const SizedBox(width: 8),
-          Expanded(child: Container(height: 1, color: c.hairline)),
-        ]),
-      );
+  Widget _label(SRColors c, String text) => SectionLabel(text);
 
   Widget _divider(SRColors c) => Padding(
         padding: const EdgeInsets.only(left: 58),

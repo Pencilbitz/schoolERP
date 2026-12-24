@@ -348,7 +348,7 @@ class TaskDashboardBody extends StatelessWidget {
 
     void tile(String box, String stage, [String? due]) => onTile?.call(box, stage, due);
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: foldSections([
       if (school) ...[
         _heading(c, 'Whole school', 'Every task, whoever holds it'),
         _statRow(c, [
@@ -450,16 +450,11 @@ class TaskDashboardBody extends StatelessWidget {
             ],
           ]),
         ),
-    ]);
+    ]));
   }
 
-  Widget _heading(SRColors c, String title, [String? sub]) => Padding(
-        padding: const EdgeInsets.only(left: 2, bottom: 9),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-          if (sub != null) Text(sub, style: TextStyle(fontSize: 11.5, color: c.muted)),
-        ]),
-      );
+  Widget _heading(SRColors c, String title, [String? sub]) =>
+      SectionLabel(title, hint: sub);
 
   Widget _quiet(SRColors c, String text) => SRCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),

@@ -973,43 +973,17 @@ class _LiveChatHubState extends State<LiveChatHub> {
     final portal = _app.isPortalRole;
 
     return SRScaffold(
-      header: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 2),
-        child: Row(children: [
-          GestureDetector(
-            onTap: () => Navigator.of(context).maybePop(),
-            child: Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: c.hairline),
-              ),
-              child: Icon(Icons.chevron_left, size: 20, color: c.muted),
-            ),
-          ),
-          const SizedBox(width: 12),
-          const NavChip(glyph: 'chat', size: 40, radius: 13),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Chat',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
-              Text(
-                _loading
-                    ? 'Opening your conversations…'
-                    : _totalUnread > 0
-                        ? '$_totalUnread unread'
-                        : 'All caught up',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12.5, color: c.muted),
-              ),
-            ]),
-          ),
+      header: PageHead(
+        title: 'Chat',
+        sub: _loading
+            ? 'Opening your conversations…'
+            : _totalUnread > 0
+                ? '$_totalUnread unread'
+                : 'All caught up',
+        glyph: 'chat',
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           _headerButton(c, Icons.more_vert, _optionsMenu),
-          const SizedBox(width: 7),
+          const SizedBox(width: 8),
           _headerButton(c, Icons.add, _newMenu, filled: true),
         ]),
       ),
@@ -1024,7 +998,7 @@ class _LiveChatHubState extends State<LiveChatHub> {
           decoration: fieldDeco(
             c,
             'Search conversations and messages',
-            prefix: Icon(Icons.search, size: 18, color: c.faint),
+            prefix: Icon(Icons.search_rounded, size: 20, color: c.faint),
             suffix: _q.isEmpty
                 ? null
                 : GestureDetector(
@@ -1034,9 +1008,22 @@ class _LiveChatHubState extends State<LiveChatHub> {
                     },
                     child: Icon(Icons.close, size: 18, color: c.faint),
                   ),
+          ).copyWith(
+            fillColor: c.card,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SRGap.control + 2),
+                borderSide: BorderSide(color: c.cardLine.withValues(alpha: 0.8))),
+            enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SRGap.control + 2),
+                borderSide: BorderSide(color: c.cardLine.withValues(alpha: 0.8))),
+            focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SRGap.control + 2),
+                borderSide: BorderSide(color: c.brandSolid, width: 1.5)),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
 
         // ── shortcuts: what used to hide behind the kebab ──
         // The web keeps Mentions, Starred, Scheduled and Monitored chats in
@@ -1060,7 +1047,7 @@ class _LiveChatHubState extends State<LiveChatHub> {
               Padding(padding: const EdgeInsets.only(right: 7), child: _tab(c, f)),
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
 
         if (_error != null)
           SRCard(
@@ -1085,23 +1072,18 @@ class _LiveChatHubState extends State<LiveChatHub> {
         else if (shown.isEmpty)
           _emptyState(c)
         else ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Row(children: [
-              Expanded(
-                child: KLabel(switch (_filter) {
-                  'unread' => 'Unread',
-                  'direct' => 'Direct chats',
-                  'groups' => 'Groups',
-                  'archived' => 'Archived',
-                  _ => _q.isEmpty ? 'Recent conversations' : 'Matching conversations',
-                }),
-              ),
-              Text('${shown.length}', style: TextStyle(fontSize: 11, color: c.faint)),
-            ]),
+          SectionLabel(
+            switch (_filter) {
+              'unread' => 'Unread',
+              'direct' => 'Direct chats',
+              'groups' => 'Groups',
+              'archived' => 'Archived',
+              _ => _q.isEmpty ? 'Recent conversations' : 'Matching conversations',
+            },
+            count: shown.length,
           ),
           SRCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Column(children: [
               for (final (i, conv) in shown.indexed) ...[
                 if (i > 0) Container(height: 1, color: c.hairline.withValues(alpha: 0.7)),
@@ -1119,6 +1101,7 @@ class _LiveChatHubState extends State<LiveChatHub> {
         ],
 
         // ── what was SAID, under the names: the common question first ──
+        const AccordionBreak(),
         if (_q.length >= 2) ...[
           const SizedBox(height: 14),
           _hitList(c),
@@ -1132,15 +1115,16 @@ class _LiveChatHubState extends State<LiveChatHub> {
       GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 34,
-          height: 34,
+          width: 40,
+          height: 40,
           decoration: BoxDecoration(
             color: filled ? null : c.card,
             gradient: filled ? LinearGradient(colors: [c.brandSolid, c.brandSolid2]) : null,
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: filled ? Colors.transparent : c.hairline),
+            borderRadius: BorderRadius.circular(SRGap.control),
+            border: Border.all(
+                color: filled ? Colors.transparent : c.cardLine.withValues(alpha: 0.7)),
           ),
-          child: Icon(icon, size: 19, color: filled ? Colors.white : c.muted),
+          child: Icon(icon, size: 21, color: filled ? Colors.white : c.muted),
         ),
       );
 
@@ -1159,19 +1143,20 @@ class _LiveChatHubState extends State<LiveChatHub> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: active ? c.brandSolid : c.card,
           borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: active ? c.brandSolid : c.hairline),
+          border: Border.all(
+              color: active ? c.brandSolid : c.cardLine.withValues(alpha: 0.7)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 14, color: active ? Colors.white : c.muted),
-          const SizedBox(width: 5),
+          Icon(icon, size: 16, color: active ? Colors.white : c.muted),
+          const SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: active ? Colors.white : c.muted,
             ),
@@ -1278,10 +1263,10 @@ class _LiveChatHubState extends State<LiveChatHub> {
       onTap: () => _open(conv),
       onLongPress: () => _rowMenu(conv),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 11),
+        padding: const EdgeInsets.symmetric(vertical: 13),
         child: Row(children: [
           ChatFace(conv: conv, online: online),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [

@@ -134,7 +134,15 @@ class _AppUpdateGateState extends State<AppUpdateGate>
     _check();
   }
 
+  /// Set at build time with `--dart-define=NO_UPDATE_PROMPT=true` for a test
+  /// build signed with the debug key: the published release is signed with a
+  /// different key, so Android refuses to install it over such a build and the
+  /// prompt could only ever end in "App not installed". Off by default, so a
+  /// real release always checks.
+  static const _promptOff = bool.fromEnvironment('NO_UPDATE_PROMPT');
+
   Future<void> _check() async {
+    if (_promptOff) return;
     if (!Platform.isAndroid || _checking || _prompting || _progress != null) {
       return;
     }

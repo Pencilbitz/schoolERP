@@ -57,6 +57,272 @@ class NavChip extends StatelessWidget {
   }
 }
 
+/// The redesign's spacing and shape scale. Every screen draws from these so
+/// the app reads as one system: cards 20, controls 14, chips 12, pills round.
+class SRGap {
+  SRGap._();
+  static const double xs = 4, sm = 8, md = 12, lg = 16, xl = 24;
+  static const double card = 20, control = 14, chip = 12, page = 20;
+}
+
+/// A section's caption: small caps label, a rule, and an optional count or
+/// trailing widget. One look for "ACCOUNT", "RECENT CONVERSATIONS" and the like.
+class SectionLabel extends StatelessWidget {
+  const SectionLabel(this.text,
+      {super.key,
+      this.trailing,
+      this.count,
+      this.hint,
+      this.pill,
+      this.pillTone = Tone.warning});
+  final String text;
+  final Widget? trailing;
+  final int? count;
+
+  /// A sentence for the top of the section, and a status pill beside its
+  /// title. Drawn only when the section becomes an [AccordionSection].
+  final String? hint, pill;
+  final Tone pillTone;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sr;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 2, 2, 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          KLabel(text),
+          const SizedBox(width: 10),
+          Expanded(child: Container(height: 1, color: c.hairline)),
+          if (count != null) ...[
+            const SizedBox(width: 10),
+            Text('$count',
+                style: TextStyle(
+                    fontSize: 11, fontWeight: FontWeight.w600, color: c.faint)),
+          ],
+          if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+        ]),
+        if (hint != null && hint!.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(hint!, style: TextStyle(fontSize: 11.5, color: c.muted)),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Ends the accordion section above it. [SRScaffold] folds everything between
+/// one [SectionLabel] and the next into that section; put this where the
+/// section should stop and loose content (a Sign out button, a footnote) begin.
+class AccordionBreak extends StatelessWidget {
+  const AccordionBreak({super.key});
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// A collapsible section: a header bar that opens and closes its body.
+///
+/// Only the layout changes — the body is whatever the screen already drew, so
+/// every tap, route and read inside it behaves exactly as before. Whether a
+/// section is open is remembered for the session, per page and title, so a
+/// rebuild (a refresh, a switch back) does not snap it shut.
+class AccordionSection extends StatefulWidget {
+  const AccordionSection({
+    super.key,
+    required this.title,
+    required this.children,
+    this.icon,
+    this.count,
+    this.pill,
+    this.pillTone = Tone.warning,
+    this.hint,
+    this.alert = false,
+    this.initiallyOpen = true,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final IconData? icon;
+  final int? count;
+  final String? pill, hint;
+  final Tone pillTone;
+
+  /// A small red dot on the header — something inside wants attention, which
+  /// matters most when the section is closed.
+  final bool alert;
+  final bool initiallyOpen;
+
+  static final Map<String, bool> _memory = {};
+
+  @override
+  State<AccordionSection> createState() => _AccordionSectionState();
+}
+
+class _AccordionSectionState extends State<AccordionSection> {
+  late bool _open = widget.initiallyOpen;
+  String? _key;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final k = '${ModalRoute.of(context)?.settings.name}|${widget.title}';
+    if (_key == null) {
+      _key = k;
+      _open = AccordionSection._memory[k] ?? widget.initiallyOpen;
+    }
+  }
+
+  void _toggle() {
+    setState(() => _open = !_open);
+    AccordionSection._memory[_key ?? widget.title] = _open;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sr;
+    final body = [
+      if (widget.hint != null && widget.hint!.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+          child: Text(widget.hint!,
+              style: TextStyle(fontSize: 12, height: 1.4, color: c.muted)),
+        ),
+      ...widget.children,
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(
+          button: true,
+          expanded: _open,
+          label: widget.title,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _toggle,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+              decoration: BoxDecoration(
+                color: _open ? c.toneBg[Tone.brand]!.withValues(alpha: 0.55) : c.card,
+                borderRadius: BorderRadius.circular(SRGap.control + 2),
+                border: Border.all(
+                    color: _open
+                        ? c.tone[Tone.brand]!.withValues(alpha: 0.30)
+                        : c.cardLine.withValues(alpha: 0.7)),
+              ),
+              child: Row(children: [
+                if (widget.icon != null) ...[
+                  Icon(widget.icon, size: 19, color: c.brandInk),
+                  const SizedBox(width: 10),
+                ],
+                Flexible(
+                  child: Text(widget.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
+                ),
+                if (widget.alert) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                        color: Color(0xFFD64545), shape: BoxShape.circle),
+                  ),
+                ],
+                const Spacer(),
+                if (widget.pill != null) ...[
+                  const SizedBox(width: 8),
+                  Pill(widget.pill!, tone: widget.pillTone),
+                ] else if (widget.count != null) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 22),
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: c.card,
+                      borderRadius: BorderRadius.circular(99),
+                      border: Border.all(color: c.cardLine.withValues(alpha: 0.6)),
+                    ),
+                    child: Text('${widget.count}',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 11.5, fontWeight: FontWeight.w700, color: c.muted)),
+                  ),
+                ],
+                const SizedBox(width: 4),
+                AnimatedRotation(
+                  turns: _open ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  child: Icon(Icons.keyboard_arrow_down_rounded,
+                      size: 24, color: c.muted),
+                ),
+              ]),
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: _open
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ]),
+    );
+  }
+}
+
+/// The launcher, as accordion groups. Each [ModuleTile] keeps its own label,
+/// badge and `onTap`; this only decides which group it sits under.
+class LauncherAccordions extends StatelessWidget {
+  const LauncherAccordions({super.key, required this.tiles});
+  final List<ModuleTile> tiles;
+
+  static const _groups = [
+    ('People', Icons.groups_outlined,
+        {'admission', 'students', 'staff'}),
+    ('Academics', Icons.school_outlined,
+        {'attendance', 'exams', 'calendar', 'leave', 'library', 'conduct'}),
+    ('Fees & finance', Icons.account_balance_wallet_outlined,
+        {'fees', 'payroll', 'transport'}),
+    ('Communication', Icons.forum_outlined,
+        {'chat', 'communication', 'messages', 'forms', 'ticket'}),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final used = <ModuleTile>{};
+    final sections = <Widget>[];
+    void add(String title, IconData icon, List<ModuleTile> list) {
+      if (list.isEmpty) return;
+      sections.add(AccordionSection(
+        title: title,
+        icon: icon,
+        count: list.length,
+        alert: list.any((t) => t.badge != null),
+        children: [ResponsiveGrid(children: list)],
+      ));
+    }
+
+    for (final (title, icon, glyphs) in _groups) {
+      final list = [for (final t in tiles) if (glyphs.contains(t.glyph)) t];
+      used.addAll(list);
+      add(title, icon, list);
+    }
+    add('Office & settings', Icons.tune_rounded,
+        [for (final t in tiles) if (!used.contains(t)) t]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections);
+  }
+}
+
 class SRCard extends StatelessWidget {
   const SRCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.accent});
   final Widget child;
@@ -71,27 +337,27 @@ class SRCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: c.card,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: c.cardLine),
+        borderRadius: BorderRadius.circular(SRGap.card),
+        border: Border.all(color: c.cardLine.withValues(alpha: 0.85)),
         boxShadow: [
-          // the key light…
+          // One soft lift and a hairline contact shadow: a card sits on the
+          // page, it does not float over it.
           BoxShadow(
-            blurRadius: 26,
-            offset: const Offset(0, 12),
-            color: c.brandSolid2.withValues(alpha: 0.10),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+            color: c.brandSolid2.withValues(alpha: 0.08),
           ),
-          // …and the contact shadow that seats the card
           BoxShadow(
-            blurRadius: 3,
+            blurRadius: 2,
             offset: const Offset(0, 1),
-            color: c.brandSolid2.withValues(alpha: 0.06),
+            color: c.brandSolid2.withValues(alpha: 0.05),
           ),
         ],
       ),
       foregroundDecoration: accent == null
           ? null
           : BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(SRGap.card),
               border: Border(left: BorderSide(color: accent!, width: 3.5)),
             ),
       child: child,
@@ -173,9 +439,12 @@ class _BrandButtonState extends State<BrandButton> {
         duration: const Duration(milliseconds: 110),
         curve: Curves.easeOut,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+          // One height for every button, so Approve | Reject and Add | Sign
+          // out sit level whichever of them is filled and whichever outlined.
+          constraints: const BoxConstraints(minHeight: 50),
+          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 18),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(SRGap.control),
             gradient: ghost
                 ? null
                 : LinearGradient(
@@ -312,7 +581,7 @@ class Hero1 extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.sr;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(SRGap.card),
       child: Container(
         padding: padding,
         decoration: BoxDecoration(
@@ -405,7 +674,7 @@ const staffDock = [
 ];
 
 /// Launcher grid that re-counts its columns from the width it actually gets:
-/// 4 on phones, up to 6 on tablets/landscape.
+/// 4 on phones, up to 6 on tablets/landscape. Every cell is the same size.
 class ResponsiveGrid extends StatelessWidget {
   const ResponsiveGrid({super.key, required this.children});
   final List<Widget> children;
@@ -413,20 +682,22 @@ class ResponsiveGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
-      final cols = (box.maxWidth / 92).floor().clamp(4, 6);
+      final cols = (box.maxWidth / 88).floor().clamp(4, 6);
       return GridView.count(
         crossAxisCount: cols,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 16,
+        mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: 0.82,
+        childAspectRatio: 0.78,
         children: children,
       );
     });
   }
 }
 
+/// A module on the launcher: a card with the lit chip over its name. The card
+/// is what gives the grid its rhythm — equal cells, equal gaps, one baseline.
 class ModuleTile extends StatelessWidget {
   const ModuleTile({
     super.key,
@@ -447,46 +718,103 @@ class ModuleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(children: [
-        Stack(clipBehavior: Clip.none, children: [
-          icon != null ? NavChip(icon: icon) : NavChip(glyph: glyph),
-          if (badge != null)
-            Positioned(
-              top: -4,
-              right: -4,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD64545),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  badge!,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
+    final c = context.sr;
+    return Semantics(
+      button: true,
+      label: badge == null ? label : '$label, $badge new',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+          decoration: BoxDecoration(
+            color: c.card.withValues(alpha: 0.72),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: c.cardLine.withValues(alpha: 0.55)),
+          ),
+          child: Column(children: [
+            Stack(clipBehavior: Clip.none, children: [
+              icon != null
+                  ? NavChip(icon: icon, size: 44, radius: 14)
+                  : NavChip(glyph: glyph, size: 44, radius: 14),
+              if (badge != null)
+                Positioned(
+                  top: -6,
+                  right: -8,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 18),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD64545),
+                      borderRadius: BorderRadius.circular(99),
+                      border: Border.all(color: c.canvas, width: 1.5),
+                    ),
+                    child: Text(
+                      badge!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-        ]),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 11,
-            height: 1.15,
-            fontWeight: FontWeight.w500,
-          ),
+            ]),
+            const SizedBox(height: 8),
+            Expanded(child: Center(child: _TileLabel(label))),
+          ]),
         ),
-      ]),
+      ),
     );
+  }
+}
+
+/// A launcher label that never breaks a word in half: it wraps to two lines at
+/// spaces and, when one word is still wider than the tile ("Communication"),
+/// steps the type down until it fits.
+class _TileLabel extends StatelessWidget {
+  const _TileLabel(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sr;
+    final scaler = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(builder: (context, box) {
+      // One size for every tile; only a word that cannot fit steps it down.
+      final base = DefaultTextStyle.of(context).style;
+      var size = 10.5;
+      final words = text.split(RegExp(r'\s+'));
+      while (size > 9) {
+        final widest = words.fold<double>(0, (m, w) {
+          final tp = TextPainter(
+            text: TextSpan(
+                text: w,
+                style: base.copyWith(fontSize: size, fontWeight: FontWeight.w500)),
+            textDirection: TextDirection.ltr,
+            textScaler: scaler,
+          )..layout();
+          return tp.width > m ? tp.width : m;
+        });
+        if (widest <= box.maxWidth) break;
+        size -= 0.5;
+      }
+      return Text(
+        text,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: size,
+          height: 1.18,
+          fontWeight: FontWeight.w500,
+          color: c.ink.withValues(alpha: 0.92),
+        ),
+      );
+    });
   }
 }
 
@@ -521,17 +849,36 @@ class WorkspaceGreeting extends StatelessWidget {
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           KLabel(date),
+          const SizedBox(height: 3),
           Text(
             firstName.isEmpty ? greeting : '$greeting, $firstName',
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+                fontSize: 25, height: 1.15, fontWeight: FontWeight.w700, letterSpacing: -0.5),
           ),
-          if (subtitle case final line? when line.isNotEmpty)
-            Text(
-              line,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: c.muted),
+          if (subtitle case final line? when line.isNotEmpty) ...[
+            const SizedBox(height: 7),
+            // The role is a tag, not a sentence: it names who is looking.
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
+              decoration: BoxDecoration(
+                color: c.toneBg[Tone.brand],
+                borderRadius: BorderRadius.circular(999),
+                border:
+                    Border.all(color: c.tone[Tone.brand]!.withValues(alpha: 0.18)),
+              ),
+              child: Text(
+                line,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: c.tone[Tone.brand]),
+              ),
             ),
+          ],
         ]),
       ),
       ?trailing,
@@ -585,7 +932,14 @@ class SRScaffold extends StatelessWidget {
     activeTab ??= dockIndex >= 0 && dockIndex < tabs.length
         ? tabs[dockIndex]
         : null;
-    final bottomPadding = visibleTabs.isNotEmpty || bottom != null ? 120.0 : 28.0;
+    // Clear of the docked bar (62) and the home indicator, or of the floating
+    // composer (76 + margin) — and a little air under the last card.
+    final inset = MediaQuery.of(context).padding.bottom;
+    final bottomPadding = visibleTabs.isNotEmpty
+        ? 62.0 + inset + 28
+        : bottom != null
+            ? 120.0
+            : 28.0;
 
     return Scaffold(
       backgroundColor: c.canvas,
@@ -645,7 +999,7 @@ class SRScaffold extends StatelessWidget {
                                 bottomPadding,
                               ),
                               children: [
-                                for (final (i, child) in children.indexed)
+                                for (final (i, child) in foldSections(children).indexed)
                                   _Entrance(index: i, child: child),
                               ],
                             ),
@@ -679,6 +1033,45 @@ class SRScaffold extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Folds every [SectionLabel] and the widgets after it — up to the next
+/// label, an [AccordionBreak], or the end — into one [AccordionSection].
+/// Spacers at either end of a section are dropped (the section brings its own
+/// gaps); every other widget is kept, in order, untouched.
+List<Widget> foldSections(List<Widget> kids) {
+  bool spacer(Widget w) => w is SizedBox && w.child == null;
+  final out = <Widget>[];
+  var i = 0;
+  while (i < kids.length) {
+    final k = kids[i];
+    if (k is! SectionLabel) {
+      if (k is! AccordionBreak) out.add(k);
+      i++;
+      continue;
+    }
+    final body = <Widget>[];
+    i++;
+    while (i < kids.length && kids[i] is! SectionLabel && kids[i] is! AccordionBreak) {
+      body.add(kids[i]);
+      i++;
+    }
+    while (body.isNotEmpty && spacer(body.last)) {
+      body.removeLast();
+    }
+    while (body.isNotEmpty && spacer(body.first)) {
+      body.removeAt(0);
+    }
+    out.add(AccordionSection(
+      title: k.text,
+      count: k.pill == null ? k.count : null,
+      pill: k.pill,
+      pillTone: k.pillTone,
+      hint: k.hint,
+      children: body,
+    ));
+  }
+  return out;
 }
 
 /// The dock's colours, taken from the background it floats over: light mint
@@ -719,7 +1112,7 @@ class _DockLook {
     final c = context.sr;
     if (Theme.of(context).brightness == Brightness.light) {
       return _DockLook(
-        bar: const [Color(0xE8F4F9FF), Color(0xF0DBEEFF)],
+        bar: const [Color(0xF7FFFFFF), Color(0xFAEEF6FF)],
         edge: c.brandSolid.withValues(alpha: 0.38),
         sheen: Colors.white.withValues(alpha: 0.55),
         rim: Colors.white,
@@ -751,13 +1144,13 @@ class _DockLook {
         ],
         halo: const Color(0xFF88D4FF).withValues(alpha: 0.55),
         ink: c.muted,
-        inkActive: c.brandInk,
+        inkActive: c.brandSolid2,
         ring: c.cardLine.withValues(alpha: 0.55),
         ringActive: c.brandInk,
       );
     }
     return _DockLook(
-      bar: const [Color(0xD6182E5C), Color(0xE80A1836)],
+      bar: const [Color(0xF2142B58), Color(0xFA0B1A3B)],
       edge: Colors.white.withValues(alpha: 0.13),
       sheen: Colors.white.withValues(alpha: 0.10),
       rim: Colors.white.withValues(alpha: 0.38),
@@ -804,77 +1197,78 @@ class _GlassBar extends StatelessWidget {
   const _GlassBar({required this.child, this.smoked = false});
   final Widget child;
 
-  /// The tab dock: frosted glass the colour of the page behind it (see
-  /// [_DockLook]), with a sheen and a bright top rim, so the bar reads as
-  /// one object floating over whatever scrolls beneath. The chat composer
-  /// keeps the plain page glass, because its text field is written in the
-  /// page's own ink.
+  /// The tab dock: a bar fixed to the bottom edge of the screen, full width,
+  /// one hairline above it and the home-indicator inset beneath its tabs. The
+  /// chat composer keeps the plain floating page glass, because its text field
+  /// is written in the page's own ink.
   final bool smoked;
+
+  /// The height of the tab row, above the safe-area inset.
+  static const double dockHeight = 62;
 
   @override
   Widget build(BuildContext context) {
     final c = context.sr;
     final look = _DockLook.of(context);
-    final radius = BorderRadius.circular(smoked ? 28 : 26);
-    final Widget glass = ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: smoked ? 26 : 20,
-          sigmaY: smoked ? 26 : 20,
-        ),
-        child: smoked
-            ? Container(
-                height: 66,
-                decoration: BoxDecoration(
-                  borderRadius: radius,
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: look.bar,
-                  ),
-                  border: Border.all(color: look.edge),
+    final inset = MediaQuery.of(context).padding.bottom;
+
+    if (smoked) {
+      return Positioned(
+        left: 0,
+        right: 0,
+        bottom: 0,
+        child: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: Container(
+              padding: EdgeInsets.only(bottom: inset),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: look.bar,
                 ),
-                child: Stack(children: [
-                  // The sheen: light catching the top half of the glass.
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.center,
-                            colors: [look.sheen, look.sheen.withValues(alpha: 0)],
-                          ),
-                        ),
-                      ),
+                border: Border(top: BorderSide(color: look.edge)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 18,
+                    offset: const Offset(0, -4),
+                  ),
+                ],
+              ),
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: SizedBox(
+                    height: dockHeight,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: child,
                     ),
                   ),
-                  // A bright rim along the top edge, brightest at the middle.
-                  Positioned(
-                    top: 0,
-                    left: 28,
-                    right: 28,
-                    height: 1,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: [
-                            look.rim.withValues(alpha: 0),
-                            look.rim,
-                            look.rim.withValues(alpha: 0),
-                          ]),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: child,
-                  ),
-                ]),
-              )
-            : Container(
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final radius = BorderRadius.circular(26);
+    return Positioned(
+      left: 14,
+      right: 14,
+      bottom: inset + 10,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 572),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
                 height: 76,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: BoxDecoration(
@@ -882,30 +1276,14 @@ class _GlassBar extends StatelessWidget {
                   borderRadius: radius,
                   border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
                 ),
-                // The bar already sits above the home indicator (see the
-                // Positioned below), so a SafeArea inside it must not add the
-                // inset again — that squeezed a form's Cancel/Add out of view.
-                child: MediaQuery.removePadding(context: context, removeBottom: true, child: child),
+                // The bar already sits above the home indicator, so a SafeArea
+                // inside it must not add the inset again — that squeezed a
+                // form's Cancel/Add out of view.
+                child: MediaQuery.removePadding(
+                    context: context, removeBottom: true, child: child),
               ),
-      ),
-    );
-    return Positioned(
-      left: 14,
-      right: 14,
-      bottom: MediaQuery.of(context).padding.bottom + 10,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 572),
-          // The lift is drawn outside the clip; inside, the clip would cut it.
-          child: smoked
-              ? DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: radius,
-                    boxShadow: look.lift,
-                  ),
-                  child: glass,
-                )
-              : glass,
+            ),
+          ),
         ),
       ),
     );
@@ -920,9 +1298,12 @@ class _DockTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = _DockLook.of(context);
+    final ink = active ? look.inkActive : look.ink;
     return Semantics(
       button: true,
       selected: active,
+      label: item.label,
+      excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
@@ -937,86 +1318,34 @@ class _DockTab extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Every tab's art in its own colours. The open one grows, and
-            // sits in a glowing glass pane with a soft light behind it. The
-            // slot is the open pane's height for every tab, so the labels
-            // stay on one line.
+            // Every tab has the same 24dp icon in the same slot. The open tab
+            // is told apart by colour alone: its icon and label go dark (the
+            // brand ink), the others stay muted. No pill, no border.
             SizedBox(
-              height: 42,
+              width: 56,
+              height: 32,
               child: Center(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 260),
-                  curve: Curves.easeOutCubic,
-                  width: active ? 60 : 46,
-                  height: active ? 42 : 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    gradient: active
-                        ? LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: look.pane,
-                          )
-                        : null,
-                    border: Border.all(
-                      color: active
-                          ? look.paneEdge
-                          : look.paneEdge.withValues(alpha: 0),
-                    ),
-                    boxShadow: active ? look.paneGlow : null,
-                  ),
-                  child: Stack(alignment: Alignment.center, children: [
-                    AnimatedOpacity(
-                      duration: const Duration(milliseconds: 260),
-                      opacity: active ? 1 : 0,
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [look.halo, look.halo.withValues(alpha: 0)],
-                          ),
-                        ),
+                child: item.avatar
+                    ? _DockAvatar(active: active)
+                    : Icon(
+                        item.glyph != null ? navGlyphIcon(item.glyph!) : item.icon,
+                        size: 24,
+                        color: active ? look.inkActive : look.ink,
                       ),
-                    ),
-                    AnimatedScale(
-                      scale: active ? 1.24 : 1,
-                      duration: const Duration(milliseconds: 280),
-                      curve: Curves.easeOutBack,
-                      child: item.avatar
-                          ? _DockAvatar(active: active)
-                          : item.glyph != null
-                              // The open tab wears its module's chip; the
-                              // others are the same glyph as a bare stroke.
-                              ? active
-                                  ? NavChip(glyph: item.glyph, size: 28, radius: 9)
-                                  : Icon(navGlyphIcon(item.glyph!),
-                                      size: 23, color: look.ink)
-                              : Icon(item.icon,
-                                  size: 22,
-                                  color: active ? look.inkActive : look.ink),
-                    ),
-                  ]),
-                ),
               ),
             ),
-            const SizedBox(height: 2),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 180),
+            const SizedBox(height: 3),
+            Text(
+              item.label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.fade,
               style: TextStyle(
-                fontFamily: 'Outfit',
-                fontSize: 10.5,
+                fontSize: 11,
+                height: 1.1,
                 letterSpacing: 0.1,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                color: active ? look.inkActive : look.ink,
-              ),
-              child: Text(
-                item.label,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.fade,
+                fontWeight: FontWeight.w500,
+                color: ink,
               ),
             ),
           ],
@@ -1050,7 +1379,7 @@ class _DockAvatar extends StatelessWidget {
               color: active ? look.ringActive : look.ring,
             ),
           ),
-          child: Avatar(a.initials, size: 24, hueShift: a.hueShift),
+          child: Avatar(a.initials, size: 21, hueShift: a.hueShift),
         );
       },
     );
@@ -1093,18 +1422,19 @@ class YearChip extends StatelessWidget {
         return GestureDetector(
           onTap: switchable ? () => showYearPicker(context) : null,
           child: Container(
-            padding: EdgeInsets.fromLTRB(9, 4, switchable ? 5 : 9, 4),
+            padding: EdgeInsets.fromLTRB(11, 6, switchable ? 7 : 11, 6),
             decoration: BoxDecoration(
               color: c.toneBg[tone],
               borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: c.tone[tone]!.withValues(alpha: 0.22)),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(short ? year.shortLabel : year.label,
                   style: TextStyle(
-                      fontSize: 11.5, fontWeight: FontWeight.w600, color: c.tone[tone])),
+                      fontSize: 12, fontWeight: FontWeight.w700, color: c.tone[tone])),
               if (switchable) ...[
-                const SizedBox(width: 1),
-                Icon(Icons.expand_more, size: 14, color: c.tone[tone]),
+                const SizedBox(width: 2),
+                Icon(Icons.expand_more, size: 16, color: c.tone[tone]),
               ],
             ]),
           ),
@@ -1143,47 +1473,87 @@ Future<void> showYearPicker(BuildContext context) async {
               style: TextStyle(fontSize: 12.5, color: c.muted)),
           const SizedBox(height: 14),
           for (final y in app.years) ...[
-            GestureDetector(
+            _YearOption(
+              label: y.label,
+              note: y.isCurrent
+                  ? 'The year running now'
+                  : (y.isClosed ? 'Closed — a record only' : 'Not the current year'),
+              current: y.isCurrent,
+              selected: y.id == app.activeYearId,
               onTap: () {
                 app.selectYear(y.id);
                 Navigator.of(sheet).pop();
               },
-              behavior: HitTestBehavior.opaque,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                decoration: BoxDecoration(
-                  color: c.card,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                      color: y.id == app.activeYearId ? c.brandSolid : c.hairline,
-                      width: y.id == app.activeYearId ? 1.6 : 1),
-                ),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(y.label,
-                          style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
-                      Text(
-                          y.isCurrent
-                              ? 'The year running now'
-                              : (y.isClosed ? 'Closed — a record only' : 'Not the current year'),
-                          style: TextStyle(fontSize: 11.5, color: c.muted)),
-                    ]),
-                  ),
-                  if (y.isCurrent) const Pill('Now', tone: Tone.success),
-                  if (y.id == app.activeYearId) ...[
-                    const SizedBox(width: 8),
-                    Icon(Icons.check_circle, size: 19, color: c.brandSolid),
-                  ],
-                ]),
-              ),
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: 10),
           ],
         ]),
       ),
     ),
   );
+}
+
+/// One academic year in the picker. The chosen year is filled and ringed in the
+/// brand blue with a ticked radio; the running year carries a "Now" pill.
+class _YearOption extends StatelessWidget {
+  const _YearOption({
+    required this.label,
+    required this.note,
+    required this.current,
+    required this.selected,
+    required this.onTap,
+  });
+  final String label, note;
+  final bool current, selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sr;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: selected ? c.toneBg[Tone.brand] : c.card,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+              color: selected ? c.brandSolid : c.cardLine.withValues(alpha: 0.7),
+              width: selected ? 1.6 : 1),
+        ),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.1)),
+              const SizedBox(height: 2),
+              Text(note, style: TextStyle(fontSize: 12, color: c.muted)),
+            ]),
+          ),
+          if (current) ...[
+            const Pill('Now', tone: Tone.success, dot: true),
+            const SizedBox(width: 10),
+          ],
+          Container(
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: selected ? c.brandSolid : Colors.transparent,
+              border: Border.all(
+                  color: selected ? c.brandSolid : c.cardLine, width: 1.6),
+            ),
+            child: selected
+                ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
+                : null,
+          ),
+        ]),
+      ),
+    );
+  }
 }
 
 // ═══════════════════════ The fixed app bar ═══════════════════════
@@ -1270,7 +1640,7 @@ class SRAppBar extends StatelessWidget {
         return Container(
           width: double.infinity,
           alignment: Alignment.center,
-          padding: const EdgeInsets.fromLTRB(14, 8, 14, 9),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           decoration: BoxDecoration(
             // A tinted sheet rather than the flat canvas: the bar is a
             // surface the page runs under, and an edge is what says so.
@@ -1278,11 +1648,11 @@ class SRAppBar extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                c.card.withValues(alpha: 0.92),
-                c.card.withValues(alpha: 0.62),
+                c.card.withValues(alpha: 0.94),
+                c.card.withValues(alpha: 0.70),
               ],
             ),
-            border: Border(bottom: BorderSide(color: c.hairline)),
+            border: Border(bottom: BorderSide(color: c.cardLine.withValues(alpha: 0.6))),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 572),
@@ -1306,7 +1676,7 @@ class SRAppBar extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontSize: 13.5,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -0.2,
                                 height: 1.2)),
@@ -1314,7 +1684,7 @@ class SRAppBar extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                fontSize: 10.5, height: 1.25, color: c.muted)),
+                                fontSize: 11.5, height: 1.3, color: c.muted)),
                       ]),
                 ),
               ),
@@ -1606,23 +1976,28 @@ class PageHead extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.sr;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 11, 20, 2),
+      padding: const EdgeInsets.fromLTRB(SRGap.page, 14, SRGap.page, 4),
       child: Row(children: [
-        GestureDetector(
-          onTap: () => Navigator.of(context).maybePop(),
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: c.card,
-              borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: c.hairline),
+        Semantics(
+          button: true,
+          label: 'Back',
+          child: GestureDetector(
+            onTap: () => Navigator.of(context).maybePop(),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: c.card,
+                borderRadius: BorderRadius.circular(SRGap.control),
+                border: Border.all(color: c.cardLine.withValues(alpha: 0.7)),
+              ),
+              child: Icon(Icons.chevron_left, size: 24, color: c.muted),
             ),
-            child: Icon(Icons.chevron_left, size: 20, color: c.muted),
           ),
         ),
         const SizedBox(width: 12),
-        NavChip(glyph: glyph, icon: icon, tone: tone, size: 40, radius: 13),
+        NavChip(glyph: glyph, icon: icon, tone: tone, size: 44, radius: 14),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1630,18 +2005,22 @@ class PageHead extends StatelessWidget {
               header: true,
               child: Text(
                 title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 22,
+                  height: 1.15,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.4,
                 ),
               ),
             ),
+            const SizedBox(height: 1),
             Text(
               sub,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12.5, color: c.muted),
+              style: TextStyle(fontSize: 13, color: c.muted),
             ),
           ]),
         ),
@@ -2373,10 +2752,10 @@ class _SheetRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 11),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(children: [
           leading,
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [

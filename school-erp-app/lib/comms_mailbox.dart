@@ -883,18 +883,8 @@ class _MailboxState extends State<_Mailbox> {
     );
   }
 
-  Widget _sectionLabel(SRColors c, String text) => Padding(
-    padding: const EdgeInsets.only(left: 4, bottom: 8),
-    child: Text(
-      text.toUpperCase(),
-      style: TextStyle(
-        fontSize: 10.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1,
-        color: c.faint,
-      ),
-    ),
-  );
+  Widget _sectionLabel(SRColors c, String text) =>
+      SectionLabel(text.toUpperCase());
 
   Widget _hubHero(SRColors c, int waiting) {
     Widget figure(String label, int n, Tone tone, MailFolder f) => Expanded(

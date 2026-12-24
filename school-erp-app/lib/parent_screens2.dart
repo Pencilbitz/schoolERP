@@ -7097,16 +7097,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     ),
   );
 
-  Widget _sectionLabel(SRColors c, String text) => Padding(
-    padding: const EdgeInsets.only(left: 4, bottom: 8),
-    child: Row(
-      children: [
-        KLabel(text),
-        const SizedBox(width: 8),
-        Expanded(child: Container(height: 1, color: c.hairline)),
-      ],
-    ),
-  );
+  Widget _sectionLabel(SRColors c, String text) => SectionLabel(text);
 
   Widget _docCard(SRColors c, SchoolDoc d, {Widget? action}) {
     final st = _stateOf(d);
@@ -8138,16 +8129,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     );
   }
 
-  Widget _sectionLabel(SRColors c, String text) => Padding(
-    padding: const EdgeInsets.only(left: 4, bottom: 8),
-    child: Row(
-      children: [
-        KLabel(text),
-        const SizedBox(width: 8),
-        Expanded(child: Container(height: 1, color: c.hairline)),
-      ],
-    ),
-  );
+  Widget _sectionLabel(SRColors c, String text) => SectionLabel(text);
 
   Widget _field(
     SRColors c,
@@ -8703,6 +8685,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 18),
+            const AccordionBreak(),
 
             // Signs THIS account out and no other. Another login on the
             // phone stays signed in and the app lands in it.
@@ -8745,16 +8728,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // ── pieces ──
 
-  Widget _sectionLabel(SRColors c, String text) => Padding(
-    padding: const EdgeInsets.only(left: 4, bottom: 8),
-    child: Row(
-      children: [
-        KLabel(text),
-        const SizedBox(width: 8),
-        Expanded(child: Container(height: 1, color: c.hairline)),
-      ],
-    ),
-  );
+  Widget _sectionLabel(SRColors c, String text) => SectionLabel(text);
 
   Widget _kv(SRColors c, String k, String v) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 7),

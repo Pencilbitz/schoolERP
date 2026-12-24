@@ -236,18 +236,7 @@ class _ParentMessagesHubState extends State<_ParentMessagesHub> {
     );
   }
 
-  Widget _label(SRColors c, String text) => Padding(
-    padding: const EdgeInsets.only(left: 4, bottom: 8),
-    child: Text(
-      text.toUpperCase(),
-      style: TextStyle(
-        fontSize: 10.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1,
-        color: c.faint,
-      ),
-    ),
-  );
+  Widget _label(SRColors c, String text) => SectionLabel(text);
 
   Widget _heroFigure(SRColors c, String label, int? n, Tone tone, MsgBox b) =>
       Expanded(

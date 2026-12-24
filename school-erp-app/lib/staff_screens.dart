@@ -34,103 +34,18 @@ class StaffHomeScreen extends StatelessWidget {
             name: _app.account.name,
             subtitle: _app.myRoleLine,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
           // Punching in with your face (0646), first because it is the first
           // thing a morning asks for. Draws nothing — and takes no space — at a
           // school with face attendance off, which is every school by default.
           const FaceAttendanceCard(),
-          // The stat strip is gated the same way the tiles are. These are not
-          // decoration: "Collected ₹84,250 · 14 receipts" is the day's takings,
-          // and a teacher with no fee grant should no more read it here than
-          // on the screen behind it.
-          Builder(builder: (context) {
-            // Live figures when there is a session behind them, the demo
-            // fixtures in the showroom. Never the fixtures under a real login.
-            //
-            // `isShowroom`, not `session == null`: an account restored on a
-            // dead network has no session for a moment, and showing Greenwood
-            // High's fixtures there would be exactly the lie this guards.
-            final live = !_app.isShowroom;
-            final waiting = live
-                ? _app.pendingApprovals
-                : _app.approvals.where((a) => a.decision == null).length;
-            final stats = <StaffStat>[
-              if (_app.canRoute('/staff/register'))
-                // School-wide, and it now says so.
-                //
-                // `attendance_dashboard`'s `marked_today` counts every
-                // `attendance` row the school wrote today, with no class
-                // filter (0461:50-63) — so "Marked · 240 of 480 on roll" is
-                // the building's figure, not this teacher's class. Read on a
-                // tile headed "Register today" on her own home screen, it
-                // said her register was done when it was somebody else's.
-                // Whether HER class is marked is a question only the register
-                // screen behind this tile can answer.
-                StaffStat(
-                  label: 'Register today',
-                  value: live
-                      ? (_app.registerTaken ? 'Marked' : 'Unmarked')
-                      : (_app.regSubmitted ? 'Marked' : 'Unmarked'),
-                  sub: live
-                      // Not "school-wide": a narrow tile broke that at its
-                      // hyphen ("school-" over "wide"), and Outfit has no
-                      // non-breaking hyphen to stop it. This wraps at a space.
-                      ? '${_app.markedToday} of ${_app.rollToday}, whole school'
-                      : '${_app.reg.length} students',
-                  tone: (live ? _app.registerTaken : _app.regSubmitted)
-                      ? Tone.success
-                      : Tone.warning,
-                  onTap: () => Navigator.of(context).pushNamed('/staff/register'),
-                ),
-              if (_app.canRoute('/staff/approvals'))
-                StaffStat(
-                  label: 'Approvals',
-                  value: '$waiting waiting',
-                  sub: live ? 'leave, staff and students' : 'oldest 2 days',
-                  // Red is for a queue with something in it. An empty queue
-                  // painted the same alarm colour as a full one.
-                  tone: waiting > 0 ? Tone.destructive : Tone.success,
-                  onTap: () => Navigator.of(context).pushNamed('/staff/approvals'),
-                ),
-              if (_app.canRoute('/staff/fees'))
-                // A loading board is not a board of zeroes.
-                //
-                // `feesNum` reads a null `feesBoard` as 0, which is the state
-                // on first paint after a cold start and after an account or
-                // school switch — so the first thing an accountant read on
-                // opening the app was "Collected ₹0 · 0 today", which then
-                // changed under them. The Fees screen behind this tile was
-                // given a skeleton for exactly that reason and this one was
-                // not. A failed read is not a zero either: the figure waits
-                // and the screen behind it carries the retry.
-                StaffStat(
-                  label: 'Collected',
-                  value: !live
-                      ? '₹84,250'
-                      : _app.feesBoard == null
-                          ? '—'
-                          : inr(_app.feesNum('today')),
-                  sub: !live
-                      ? 'today, 14 receipts'
-                      : _app.feesBoard == null
-                          ? (_app.feesBoardLoading ? 'reading…' : 'not read yet')
-                          : _receipts(_app.feesNum('today_receipts')),
-                  tone: Tone.brand,
-                  // Reading the day's takings, not opening the till: taking
-                  // money is a web-only act now.
-                  onTap: () => Navigator.of(context).pushNamed('/staff/fees'),
-                ),
-            ];
-            if (stats.isEmpty) return const SizedBox.shrink();
-            return StaffStatStrip(stats: stats);
-          }),
-          const SizedBox(height: 16),
+          const SizedBox(height: 22),
           // Counts what is new and unread for the tiles below.
           const HomeBadgeKick(),
           ListenableBuilder(
             listenable: Listenable.merge(
                 [HomeBadges.staffNotices, HomeBadges.staffMessages, HomeBadges.chat]),
-            builder: (context, _) => ResponsiveGrid(children: [
+            builder: (context, _) => LauncherAccordions(tiles: [
             // The web's sidebar, in its order and under its names
             // (`PRIMARY_NAV` in `school-erp/src/lib/navigation.ts`), with
             // Settings last, as there. Tasks, Front Office, Library and Help
@@ -138,7 +53,7 @@ class StaffHomeScreen extends StatelessWidget {
             // their tiles are app-only extras (`web_parity.dart`); their
             // screens still open from a notification, as the web's pages do
             // from a link.
-            for (final t in <Widget?>[
+            for (final t in <ModuleTile?>[
             _mod(context, 'Admissions', 'admission', '/staff/admission'),
             _mod(context, 'Students', 'students', '/staff/students'),
             _mod(context, 'Staff Management', 'staff', '/staff/staff'),
@@ -208,7 +123,7 @@ class StaffHomeScreen extends StatelessWidget {
   /// A launcher tile, or nothing at all when this login lacks the grant that
   /// opens it. The key comes from the route (see `routePageKeys`), so the
   /// tile and the guard behind it cannot drift apart.
-  Widget? _mod(BuildContext context, String label, String glyph, String route,
+  ModuleTile? _mod(BuildContext context, String label, String glyph, String route,
       {String? badge, IconData? icon}) {
     if (!_app.canRoute(route)) return null;
     return ModuleTile(
@@ -220,9 +135,6 @@ class StaffHomeScreen extends StatelessWidget {
     );
   }
 }
-
-/// "0 today" said nothing about what there were none of.
-String _receipts(num n) => n == 1 ? '1 receipt today' : '$n receipts today';
 
 /// The day at a glance above the launcher: one compact card, one column per
 /// figure.
@@ -241,55 +153,42 @@ class StaffStatStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.sr;
-    return SRCard(
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
-        child: DecoratedBox(
-          // A faint wash of the brand green across the card.
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [c.card, c.washA.withValues(alpha: 0.35)],
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-            // The columns' tap ripple needs a Material under it, and the
-            // card is not one.
-            child: Material(
-              type: MaterialType.transparency,
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, stat) in stats.indexed) ...[
-                      if (i > 0)
-                        // A rule that fades out at both ends.
-                        Container(
-                          width: 1,
-                          margin: const EdgeInsets.symmetric(vertical: 6),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                c.hairline.withValues(alpha: 0),
-                                c.hairline,
-                                c.hairline.withValues(alpha: 0),
-                              ],
-                            ),
-                          ),
-                        ),
-                      Expanded(child: stat),
-                    ],
+    // Three equal cards in a row rather than one card cut by rules: each
+    // figure is its own tappable surface, with its own tone along the top.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, stat) in stats.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: c.card,
+                  borderRadius: BorderRadius.circular(SRGap.card - 2),
+                  border: Border.all(color: c.cardLine.withValues(alpha: 0.85)),
+                  boxShadow: [
+                    BoxShadow(
+                      blurRadius: 14,
+                      offset: const Offset(0, 5),
+                      color: c.brandSolid2.withValues(alpha: 0.08),
+                    ),
                   ],
+                ),
+                // The tap ripple needs a Material under it, and the card is
+                // not one.
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(children: [
+                    Container(height: 3, color: c.tone[stat.tone]),
+                    Expanded(child: stat),
+                  ]),
                 ),
               ),
             ),
-          ),
-        ),
+          ],
+        ],
       ),
     );
   }
@@ -313,9 +212,8 @@ class StaffStat extends StatelessWidget {
     final c = context.sr;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+        padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
         child: Column(children: [
           // A long label shrinks rather than wrapping.
           FittedBox(fit: BoxFit.scaleDown, child: KLabel(label)),
@@ -2272,6 +2170,7 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
           ],
         ],
 
+        const AccordionBreak(),
         Center(
           child: Text(
             'Decisions sign under your key — the audit trail shows who and when.',
@@ -2311,22 +2210,13 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
   /// before they start scrolling. The browser's approvals screens do the same.
   Widget _sectionHead(SRColors c, String title, String hint, int count,
           {String? pill, Tone tone = Tone.warning}) =>
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 2),
-              Text(hint,
-                  style: TextStyle(fontSize: 12, height: 1.4, color: c.muted)),
-            ]),
-          ),
-          const SizedBox(width: 10),
-          Pill(pill ?? '$count waiting', tone: tone),
-        ],
-      );
+      // An accordion header (see `SRScaffold`): the title, its count pill and
+      // one sentence of what the section holds.
+      SectionLabel(title,
+          count: count,
+          pill: pill ?? '$count waiting',
+          pillTone: tone,
+          hint: hint);
 
   /// [waiting] is "yours to answer now"; [pending] is "open, but not yours
   /// yet". A row that is neither is answered. The three were two, and a
@@ -2513,10 +2403,12 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
         ),
 
         if (waiting && !open) ...[
-          const SizedBox(height: 11),
+          const SizedBox(height: 8),
+          Container(height: 1, color: c.hairline),
+          const SizedBox(height: 14),
           Row(children: [
             Expanded(child: BrandButton('Approve', onTap: () => _openLive(d, true))),
-            const SizedBox(width: 9),
+            const SizedBox(width: 10),
             Expanded(
                 child: BrandButton('Reject',
                     ghost: true, onTap: () => _openLive(d, false))),

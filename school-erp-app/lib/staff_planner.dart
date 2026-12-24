@@ -300,7 +300,7 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
               child: Text(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
             ),
             const SizedBox(width: 3),
             Icon(Icons.expand_more_rounded, size: 20, color: c.brandInk),
@@ -351,7 +351,7 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
         _go(_day.add(Duration(days: v < 0 ? 7 : -7)));
       },
       child: SRCard(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
         child: Row(children: [
           for (var i = 0; i < 7; i++)
             Expanded(child: _dayCell(c, monday.add(Duration(days: i)))),
@@ -397,10 +397,10 @@ class _StaffPlannerScreenState extends State<StaffPlannerScreen>
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 240),
           curve: Curves.easeOutCubic,
-          margin: const EdgeInsets.symmetric(horizontal: 2.5),
-          padding: const EdgeInsets.symmetric(vertical: 9),
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(SRGap.control),
             gradient: selected
                 ? LinearGradient(
                     begin: Alignment.topLeft,
@@ -1456,14 +1456,14 @@ class _IconBtn extends StatelessWidget {
     final btn = GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 36,
-        height: 36,
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
           color: c.card,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: c.hairline),
+          borderRadius: BorderRadius.circular(SRGap.control),
+          border: Border.all(color: c.cardLine.withValues(alpha: 0.7)),
         ),
-        child: Icon(icon, size: 20, color: c.brandInk),
+        child: Icon(icon, size: 22, color: c.brandInk),
       ),
     );
     return tooltip == null ? btn : Tooltip(message: tooltip!, child: btn);

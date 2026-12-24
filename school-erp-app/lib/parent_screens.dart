@@ -827,8 +827,8 @@ class _AppGrid extends StatelessWidget {
       for (final t in items)
         if (_app.canRoute(t.route)) t,
     ];
-    return ResponsiveGrid(
-      children: [
+    return LauncherAccordions(
+      tiles: [
         for (final tile in visible)
           ModuleTile(
             label: tile.label,
