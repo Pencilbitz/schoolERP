@@ -342,17 +342,6 @@
   background: var(--line);
 }
 
-.legal {
-  text-align: center;
-  color: var(--muted);
-  font-size: max(11px, calc(13 * var(--u)));
-  margin-top: calc(6 * var(--u));
-}
-
-.legal a {
-  text-decoration: underline;
-}
-
 /* ---- Phones ------------------------------------------------------------- */
 
 @media (max-width: 519.98px) {

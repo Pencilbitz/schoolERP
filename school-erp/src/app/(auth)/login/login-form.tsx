@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, ShieldCheck } from '@/components/icon-set';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm, type Control } from 'react-hook-form';
@@ -193,51 +192,11 @@ export function LoginForm({
 
       <PasswordForm banner={banner} next={landing} />
 
-      <div className="space-y-1">
-        <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground [@media(max-width:639.98px)_and_(max-height:760px)]:hidden">
-          <ShieldCheck className="size-3.5 text-primary-strong" aria-hidden />
-          No public sign-up. Your school issues accounts.
-        </p>
-        <LegalConsent />
-      </div>
+      <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground [@media(max-width:639.98px)_and_(max-height:760px)]:hidden">
+        <ShieldCheck className="size-3.5 text-primary-strong" aria-hidden />
+        No public sign-up. Your school issues accounts.
+      </p>
     </div>
-  );
-}
-
-/**
- * What signing in agrees to, and where to read it.
- *
- * It is the last thing on the card, under the form.
- *
- * Both pages are already written and public — `/terms` and `/privacy` under
- * `(marketing)` — and they are the same two links the landing page's footer
- * carries, so this is a route into documents that exist rather than a promise
- * of some. They open in place: a new tab would leave a half-typed password
- * behind a window somebody then has to find their way back to.
- *
- * It is the quietest type on the card on purpose. Nobody is being asked to
- * make a decision here — they are being told what the button above already
- * means — and anything louder would compete with the button itself.
- */
-function LegalConsent() {
-  return (
-    <p className="text-center text-xs leading-relaxed text-muted-foreground">
-      By signing in you agree to our{' '}
-      <Link
-        href="/terms"
-        className="rounded font-medium whitespace-nowrap text-primary-strong underline underline-offset-4 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        Terms &amp; Conditions
-      </Link>{' '}
-      and{' '}
-      <Link
-        href="/privacy"
-        className="rounded font-medium whitespace-nowrap text-primary-strong underline underline-offset-4 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        Privacy Policy
-      </Link>
-      .
-    </p>
   );
 }
 

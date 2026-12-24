@@ -2,12 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_state.dart';
 import 'brand.dart';
 import 'doors.dart';
-import 'record_data.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -315,16 +314,20 @@ class _LoginScreenState extends State<LoginScreen> {
   final _newPassFocus = FocusNode();
   final _confirmFocus = FocusNode();
 
-  /// 0 password · 1 ask for a sign-in code · 2 prove it ·
-  /// 3 forgotten password · 4 prove that code · 5 choose the new password
+  /// 0 sign in · 1 forgotten password · 2 prove the reset code ·
+  /// 3 choose the new password
   ///
-  /// A NEW login has no step and no tab of its own (2026-12-05): it types
-  /// its username or mobile and the school's OTP into step 0's own two
-  /// fields. The server tries six digits as the school's OTP for a login that
-  /// has no password yet, and the session it mints is held on "Set your
-  /// password" by `_guard` until one is chosen; then the app opens.
+  /// Step 0 is the website's form (`school-erp/src/app/(signin)/login`): the
+  /// identifier, the password, "Remember me" and "Forgot password?". There is
+  /// no sign-in by emailed code on it, as there is none on the website.
   ///
-  /// One screen rather than six routes, because what is carried between the
+  /// A NEW login has no step of its own (2026-12-05): it types its username
+  /// or mobile and the school's OTP into step 0's own two fields. The server
+  /// tries six digits as the school's OTP for a login that has no password
+  /// yet, and the session it mints is held on "Set your password" by `_guard`
+  /// until one is chosen; then the app opens.
+  ///
+  /// One screen rather than four routes, because what is carried between the
   /// steps is a challenge id and a ticket, and neither belongs anywhere
   /// durable: the right to set a password should die with the screen that was
   /// granted it. Held in state, it does.
@@ -338,9 +341,16 @@ class _LoginScreenState extends State<LoginScreen> {
   /// session: proving a mailbox is not the same as having chosen a password.
   ResetTicket? _ticket;
   String? error, notice;
+
+  /// The website's field errors, said under the field they are about.
+  String? _idError, _passError;
   bool busy = false;
   bool _showPass = false;
-  bool _reduce = false;
+
+  /// "Remember me": the website's checkbox. It keeps the identifier on this
+  /// phone for the next sign-in, never the password.
+  bool _remember = false;
+  static const _rememberKey = 'sr.login.remembered.v1';
 
   /// The form sits on the web's light card in both themes, as the website's
   /// does, so its pieces read the light tokens whatever the phone is set to.
@@ -369,11 +379,38 @@ class _LoginScreenState extends State<LoginScreen> {
       password.text = devPassword;
     }
     // END TEMP-DRIVER-PREFILL
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _reduce = MediaQuery.of(context).disableAnimations;
-      setState(() {});
-    });
+    unawaited(_loadRemembered());
+  }
+
+  /// The identifier "Remember me" kept, ticked again as the website does.
+  /// Never over something already in the field.
+  Future<void> _loadRemembered() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final saved = p.getString(_rememberKey);
+      if (!mounted || saved == null || saved.isEmpty || email.text.isNotEmpty) return;
+      setState(() {
+        email.text = saved;
+        _remember = true;
+      });
+    } catch (e) {
+      // Storage unreadable: the form simply starts empty.
+      debugPrint('remembered login read failed: $e');
+    }
+  }
+
+  Future<void> _saveRemembered(String identifier) async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (_remember) {
+        await p.setString(_rememberKey, identifier);
+      } else {
+        await p.remove(_rememberKey);
+      }
+    } catch (e) {
+      // Storage blocked: signing in still goes ahead.
+      debugPrint('remembered login save failed: $e');
+    }
   }
 
   @override
@@ -395,8 +432,24 @@ class _LoginScreenState extends State<LoginScreen> {
   /// several open the chooser. `postSignInRoute` is where that is decided —
   /// this screen only navigates to whatever it answers.
   Future<void> _signIn() async {
+    // The website's two checks (`loginSchema`), said under their fields
+    // before anything is sent.
+    final idError = email.text.trim().isEmpty ? 'Enter your email or username' : null;
+    final passError =
+        password.text.length < 6 ? 'Password must be at least 6 characters' : null;
+    if (idError != null || passError != null) {
+      setState(() {
+        _idError = idError;
+        _passError = passError;
+        error = null;
+        notice = null;
+      });
+      return;
+    }
     setState(() {
       busy = true;
+      _idError = null;
+      _passError = null;
       error = null;
       notice = null;
     });
@@ -406,6 +459,8 @@ class _LoginScreenState extends State<LoginScreen> {
       busy = false;
       error = err;
     });
+    if (err == null) await _saveRemembered(email.text.trim());
+    if (!mounted) return;
     // `...AndRemoveUntil`, not `pushReplacement`: this screen is also the
     // "Add another account" door, reached by a push from inside a shell. A
     // replacement there left the previous account's screens underneath, and
@@ -416,21 +471,16 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  /* ---- the two code flows ---------------------------------------------- */
+  /* ---- the forgotten password ------------------------------------------- */
 
-  /// What the current step is for. The server keeps the two kinds of challenge
-  /// apart (a reset code cannot be walked into a sign-in), so every call has
-  /// to say which it means.
-  String get _purpose => mode >= 3 ? 'password_reset' : 'sign_in';
-
-  /// Ask for a code, for whichever of the two reasons we are here.
+  /// Ask for a reset code.
   ///
-  /// The identifier is the same field the password form uses, because the
+  /// The identifier is the same field the sign-in form uses, because the
   /// server resolves a mobile number, an address OR a username, and mails the
   /// code to the real address on that person's record — which is the whole
   /// point: most logins here are not mailboxes, and a parent only ever knows
   /// their number.
-  Future<void> _sendCode({String? schoolId}) async {
+  Future<void> _sendCode() async {
     final who = email.text.trim();
     if (who.isEmpty) {
       setState(() => error = 'Enter your mobile number, email or username first.');
@@ -441,18 +491,8 @@ class _LoginScreenState extends State<LoginScreen> {
       error = null;
       notice = null;
     });
-    final result = mode >= 3
-        ? await _app.startPasswordReset(who)
-        : await _app.requestSignInCode(who, schoolId: schoolId);
+    final result = await _app.startPasswordReset(who);
     if (!mounted) return;
-    // Linked to more than one school: nothing was sent. Ask which, and send
-    // through that school only.
-    if (result.needsSchool) {
-      setState(() => busy = false);
-      final picked = await _pickSchool(result.schools);
-      if (picked != null && mounted) await _sendCode(schoolId: picked.id);
-      return;
-    }
     setState(() {
       busy = false;
       if (!result.ok) {
@@ -460,10 +500,10 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
       /*
-        The mailed-link ending, and only a reset can reach it: an account that
-        belongs to no school has no school to send a code from, so the server
-        falls back to Supabase's own mailer. There is no code to type, so the
-        screen says where to go and looks and stops here.
+        The mailed-link ending: an account that belongs to no school has no
+        school to send a code from, so the server falls back to Supabase's own
+        mailer. There is no code to type, so the screen says where to go and
+        looks and stops here.
       */
       if (result.isLink) {
         _challenge = null;
@@ -474,66 +514,10 @@ class _LoginScreenState extends State<LoginScreen> {
       }
       _challenge = result;
       otp.clear();
-      final reset = mode >= 3;
-      mode = reset ? 4 : 2;
-      // "The latest code", not "a code was just sent": for a login the school
-      // has just created the server hands back the OTP the school already
-      // emailed rather than sending a second one, and the answer is
-      // deliberately the same shape either way.
-      notice = reset
-          ? 'We emailed a code to ${result.sentTo} — '
-              'it expires in ${result.expiresInMinutes} minutes.'
-          : 'Enter the latest code emailed to ${result.sentTo} — '
-              'it works for ${result.expiresInMinutes} minutes.';
+      mode = 2;
+      notice = 'We emailed a code to ${result.sentTo} — '
+          'it expires in ${result.expiresInMinutes} minutes.';
     });
-  }
-
-  /// "Which school?" — for a number, address or username linked to several.
-  /// Null if dismissed.
-  Future<LinkedSchool?> _pickSchool(List<LinkedSchool> schools) {
-    return showModalBottomSheet<LinkedSchool>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) {
-        final c = sheet.sr;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Which school?',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Text('This is linked to more than one school. '
-                    'Choose one and we will email the code from it.',
-                    style: TextStyle(fontSize: 12.5, color: c.muted)),
-                const SizedBox(height: 12),
-                Flexible(
-                  child: ListView(
-                    shrinkWrap: true,
-                    children: [
-                      for (final s in schools)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Avatar(AppState.initialsOf(s.name), size: 40, hueShift: 2),
-                          title: Text(s.name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                          trailing: Icon(Icons.chevron_right, color: c.faint),
-                          onTap: () => Navigator.of(sheet).pop(s),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
   }
 
   /// It did not arrive. The same challenge gets a new code, so this screen
@@ -546,46 +530,13 @@ class _LoginScreenState extends State<LoginScreen> {
       error = null;
       notice = null;
     });
-    final err = await _app.resendCode(_purpose, id);
+    final err = await _app.resendCode('password_reset', id);
     if (!mounted) return;
     setState(() {
       busy = false;
       error = err;
       notice = err == null ? 'A new code is on its way to ${_challenge!.sentTo}.' : null;
     });
-  }
-
-  /// Prove a sign-in code. The session it mints has already entered the single
-  /// door, server-side, so this lands where a password sign-in lands.
-  ///
-  /// A new login lands there too, proved by the school's OTP — and the guard
-  /// draws "Set your password" in that route's place (`firstPassword`) until
-  /// the password is saved, then lets the app open where it was going.
-  Future<void> _verifyOtp() async {
-    final id = _challenge?.challengeId;
-    if (id == null) {
-      setState(() => error = 'Ask for a new code.');
-      return;
-    }
-    if (otp.text.trim().length < 6) {
-      setState(() => error = 'Enter the 6-digit code.');
-      return;
-    }
-    setState(() {
-      busy = true;
-      error = null;
-      notice = null;
-    });
-    final err = await _app.verifySignInCode(id, otp.text.trim());
-    if (!mounted) return;
-    setState(() {
-      busy = false;
-      error = err;
-    });
-    if (err == null) {
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil(_app.postSignInRoute, (_) => false);
-    }
   }
 
   /// Prove a reset code. What comes back is the ticket, and the next screen.
@@ -613,7 +564,7 @@ class _LoginScreenState extends State<LoginScreen> {
         _ticket = result;
         newPass.clear();
         confirmPass.clear();
-        mode = 5;
+        mode = 3;
       }
     });
   }
@@ -674,13 +625,15 @@ class _LoginScreenState extends State<LoginScreen> {
         mode = m;
         error = null;
         notice = null;
+        _idError = null;
+        _passError = null;
         otp.clear();
-        // Never 5: that step is only reached by proving a code, never by a tap.
-        if (m < 2 || m == 3) {
+        // Never 3: that step is only reached by proving a code, never by a tap.
+        if (m < 2) {
           _challenge = null;
           _ticket = null;
         }
-        if (m != 5) {
+        if (m != 3) {
           newPass.clear();
           confirmPass.clear();
         }
@@ -694,10 +647,12 @@ class _LoginScreenState extends State<LoginScreen> {
     required FocusNode focus,
     required String label,
     String? hint,
-    required IconData icon,
+    IconData? icon,
+    String? errorText,
     bool obscure = false,
     Widget? suffix,
     TextInputType? keyboard,
+    Iterable<String>? autofillHints,
     void Function(String)? onSubmitted,
   }) =>
       _authField(
@@ -708,9 +663,11 @@ class _LoginScreenState extends State<LoginScreen> {
         label: label,
         hint: hint,
         icon: icon,
+        errorText: errorText,
         obscure: obscure,
         suffix: suffix,
         keyboard: keyboard,
+        autofillHints: autofillHints,
         onSubmitted: onSubmitted,
       );
 
@@ -729,13 +686,12 @@ class _LoginScreenState extends State<LoginScreen> {
     final expiry = 'set it now, this step expires in $minutes '
         '${minutes == 1 ? 'minute' : 'minutes'}.';
     final (String title, String lead, int back) = switch (mode) {
-      2 => ('Enter the code', 'Sent to $sentTo', 1),
-      3 => (
+      1 => (
           'Forgot your password?',
           'We email a 6-digit code to the address on your record.',
           0
         ),
-      4 => ('Enter the code', 'Sent to $sentTo', 3),
+      2 => ('Enter the code', 'Sent to $sentTo', 1),
       _ => ('Choose a new password', 'Code verified — $expiry', 0),
     };
 
@@ -769,94 +725,27 @@ class _LoginScreenState extends State<LoginScreen> {
     ]);
   }
 
-  /* ---- the one button, on six steps ------------------------------------- */
+  /* ---- the one button, on four steps ------------------------------------ */
 
   String get _actionLabel => switch (mode) {
         0 => 'Sign In',
-        1 => 'Send code',
-        2 => 'Verify & sign in',
-        3 => 'Send me a code',
-        4 => 'Verify code',
+        1 => 'Send me a code',
+        2 => 'Verify code',
         _ => 'Update password',
       };
 
   IconData get _actionIcon => switch (mode) {
         0 => Icons.login,
-        2 => Icons.login_outlined,
-        5 => Icons.lock_reset,
+        3 => Icons.lock_reset,
         _ => Icons.send_outlined,
       };
 
   VoidCallback get _action => switch (mode) {
         0 => _signIn,
-        1 || 3 => _sendCode,
-        2 => _verifyOtp,
-        4 => _verifyResetCode,
+        1 => _sendCode,
+        2 => _verifyResetCode,
         _ => _setPassword,
       };
-
-  /// Password ⇄ OTP as a segmented track with a sliding thumb, instead of a
-  /// text link that read as fine print.
-  Widget _modeToggle() {
-    final c = _c;
-    Widget half(int m, String label, IconData icon) {
-      final on = mode == m;
-      return Expanded(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: busy || on ? null : () => _switchMode(m),
-          child: Center(
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 15, color: on ? c.brandInk : c.muted),
-              const SizedBox(width: 7),
-              Text(label,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-                      color: on ? c.brandInk : c.muted)),
-            ]),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      height: 44,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: c.page,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: c.hairline),
-      ),
-      child: Stack(children: [
-        AnimatedAlign(
-          alignment: mode == 0 ? Alignment.centerLeft : Alignment.centerRight,
-          duration: Duration(milliseconds: _reduce ? 0 : 240),
-          curve: Curves.easeOutCubic,
-          child: FractionallySizedBox(
-            widthFactor: 0.5,
-            heightFactor: 1,
-            child: Container(
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(11),
-                boxShadow: [
-                  BoxShadow(
-                      blurRadius: 9,
-                      offset: const Offset(0, 2),
-                      color: c.brandSolid2.withValues(alpha: 0.15)),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Row(children: [
-          half(0, 'Password', Icons.lock_outline),
-          half(1, 'One-time code', Icons.mail_outline),
-        ]),
-      ]),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -903,11 +792,12 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  /// What the card holds: password, or an OTP in two steps, or a reset.
+  /// What the card holds: the website's sign-in form, or a reset in three
+  /// steps.
   Widget _form() {
     final c = _c;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (mode < 2) ...[
+      if (mode == 0) ...[
         // The web card's own heading and line.
         const Text('Sign in',
             style: TextStyle(
@@ -917,62 +807,51 @@ class _LoginScreenState extends State<LoginScreen> {
                 letterSpacing: -0.3,
                 color: kSignInNavy)),
         const SizedBox(height: 3),
-        Text(
-            mode == 0
-                ? 'Access your $kBrandName account'
-                : 'We email you a one-time code — no password needed.',
+        Text('Access your $kBrandName account',
             style: TextStyle(fontSize: 13.5, color: c.muted)),
-        const SizedBox(height: 16),
-        _modeToggle(),
+        const SizedBox(height: 4),
       ] else
         _stepHeader(),
       const SizedBox(height: 16),
       /*
-       * The one field the password form asks, asked again by both code
-       * flows — because the server resolves a MOBILE NUMBER, an ADDRESS or a
-       * USERNAME out of it, the same way on all three, and a parent only
-       * ever knows the number.
+       * The one field the sign-in form asks, asked again by the reset —
+       * because the server resolves a MOBILE NUMBER, an ADDRESS or a
+       * USERNAME out of it, the same way on both, and a parent only ever
+       * knows the number.
        *
        * A bare username works because `candidateEmails` slugifies whatever
        * is typed and matches it against every tenant's synthetic
        * `…@<code>.staff.local` / `.student.local` / `.parent.local`
        * address, which is how a teacher signs in with her employee id. On
-       * a code step the code then goes to the real address on her record,
+       * the reset the code then goes to the real address on her record,
        * never to what she typed (2026-12-18) — which is what the footnote
        * says.
        */
-      if (mode == 0 || mode == 1 || mode == 3) ...[
+      if (mode == 0) ...[
+        // The website's two fields, worded as it words them.
         _field(
           controller: email,
           focus: _emailFocus,
-          label: mode == 0 ? 'Email, username or mobile' : 'Mobile number, email or username',
-          hint: mode == 0
-              ? 'Enter your email, username or mobile'
-              : 'Mobile number, email or username',
+          label: 'Email, username or mobile',
+          hint: 'Enter your email, username or mobile',
           icon: Icons.mail_outline,
+          errorText: _idError,
           keyboard: TextInputType.emailAddress,
-          onSubmitted: mode == 0 ? null : (_) => busy ? null : _sendCode(),
+          autofillHints: const [AutofillHints.username],
+          onSubmitted: (_) => _passFocus.requestFocus(),
         ),
-        const SizedBox(height: 7),
-        Text(
-            switch (mode) {
-              0 => 'Parents: use your mobile number.',
-              _ => 'The code goes to the email address on your record.',
-            },
-            style: TextStyle(fontSize: 11.5, height: 1.35, color: c.faint)),
-      ],
-      if (mode == 0) ...[
         const SizedBox(height: 14),
-        // "or OTP": a login the school has just created has no password
-        // yet, and the OTP the school sent goes in this same field — the
-        // server signs it in and the app asks for its password next.
+        // A login the school has just created has no password yet, and the
+        // OTP the school sent goes in this same field — the server signs it
+        // in and the app asks for its password next.
         _field(
           controller: password,
           focus: _passFocus,
-          label: 'Password or OTP',
+          label: 'Password',
           hint: 'Enter your password',
-          icon: Icons.lock_outline,
+          errorText: _passError,
           obscure: !_showPass,
+          autofillHints: const [AutofillHints.password],
           onSubmitted: (_) => busy ? null : _signIn(),
           suffix: IconButton(
             onPressed: () => setState(() => _showPass = !_showPass),
@@ -981,17 +860,41 @@ class _LoginScreenState extends State<LoginScreen> {
             tooltip: _showPass ? 'Hide password' : 'Show password',
           ),
         ),
-        const SizedBox(height: 9),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SizedBox(height: 10),
+        // The website's row: "Remember me" on the left, the way into a reset
+        // on the right.
+        Row(children: [
           Expanded(
-            child: Text('New account? Enter the OTP your school emailed you.',
-                style: TextStyle(fontSize: 11.5, height: 1.35, color: c.faint)),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: busy ? null : () => setState(() => _remember = !_remember),
+              child: Row(children: [
+                SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: Checkbox(
+                    value: _remember,
+                    onChanged: busy ? null : (v) => setState(() => _remember = v ?? false),
+                    activeColor: kSignInNavy,
+                    side: const BorderSide(color: kSignInNavy, width: 1.4),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                const SizedBox(width: 9),
+                const Flexible(
+                  child: Text('Remember me',
+                      style: TextStyle(
+                          fontSize: 12.5, fontWeight: FontWeight.w700, color: kSignInNavy)),
+                ),
+              ]),
+            ),
           ),
           const SizedBox(width: 10),
           GestureDetector(
             // Step one of a reset, not a mailed link: the code goes to
             // whichever of the two this account can actually be reached on.
-            onTap: busy ? null : () => _switchMode(3),
+            onTap: busy ? null : () => _switchMode(1),
             child: const Text('Forgot password?',
                 style: TextStyle(
                     fontSize: 12.5,
@@ -1001,7 +904,21 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ]),
       ],
-      if (mode == 2 || mode == 4) ...[
+      if (mode == 1) ...[
+        _field(
+          controller: email,
+          focus: _emailFocus,
+          label: 'Mobile number, email or username',
+          hint: 'Mobile number, email or username',
+          icon: Icons.mail_outline,
+          keyboard: TextInputType.emailAddress,
+          onSubmitted: (_) => busy ? null : _sendCode(),
+        ),
+        const SizedBox(height: 7),
+        Text('The code goes to the email address on your record.',
+            style: TextStyle(fontSize: 11.5, height: 1.35, color: c.faint)),
+      ],
+      if (mode == 2) ...[
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
@@ -1035,7 +952,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   borderRadius: BorderRadius.circular(12),
                   borderSide: const BorderSide(color: kSignInSky)),
             ),
-            onSubmitted: (_) => busy ? null : (mode == 2 ? _verifyOtp() : _verifyResetCode()),
+            onSubmitted: (_) => busy ? null : _verifyResetCode(),
           ),
         ),
         const SizedBox(height: 9),
@@ -1043,8 +960,7 @@ class _LoginScreenState extends State<LoginScreen> {
           alignment: Alignment.centerRight,
           child: GestureDetector(
             // The same challenge, a new code — so this screen does not
-            // restart and the id it is holding stays good. For the
-            // school's OTP the server resends on the school's own row.
+            // restart and the id it is holding stays good.
             onTap: busy ? null : _resendCode,
             child: const Text('Resend code',
                 style: TextStyle(
@@ -1055,7 +971,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ],
-      if (mode == 5) ...[
+      if (mode == 3) ...[
         _field(
           controller: newPass,
           focus: _newPassFocus,
@@ -1089,7 +1005,7 @@ class _LoginScreenState extends State<LoginScreen> {
       // Said BEFORE the password is typed, not after it is refused.
       // The phone can only hold so many signed-in logins, and finding
       // that out at the end of a form is finding it out too late.
-      if (mode < 3 && !_app.canAddAccount && !_app.isShowroom) ...[
+      if (mode == 0 && !_app.canAddAccount && !_app.isShowroom) ...[
         const SizedBox(height: 12),
         _Banner(
             message: AppState.accountsFullMessage,
@@ -1138,8 +1054,6 @@ class _LoginScreenState extends State<LoginScreen> {
       // No "Activate with OTP" button here any more (2026-12-05): a login
       // the school has just created types the school's OTP into the
       // password field above, and is asked for its password right after.
-      const SizedBox(height: 14),
-      const _LegalLine(),
     ]);
   }
 }
@@ -1208,32 +1122,6 @@ class _SignInCard extends StatelessWidget {
   }
 }
 
-/// "By signing in you agree to our Terms and Privacy Policy." — the web card's
-/// last line, its two links opening the website's own pages.
-class _LegalLine extends StatelessWidget {
-  const _LegalLine();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = SRColors.light;
-    final style = TextStyle(fontSize: 11.5, height: 1.4, color: c.muted);
-    Widget link(String label, String path) => GestureDetector(
-          onTap: () => launchUrl(Uri.parse('${RecordApi.baseUrl}$path'),
-              mode: LaunchMode.externalApplication),
-          child: Text(label,
-              style: style.copyWith(
-                  decoration: TextDecoration.underline, decorationColor: c.muted)),
-        );
-    return Wrap(alignment: WrapAlignment.center, children: [
-      Text('By signing in you agree to our ', style: style),
-      link('Terms', '/terms'),
-      Text(' and ', style: style),
-      link('Privacy Policy', '/privacy'),
-      Text('.', style: style),
-    ]);
-  }
-}
-
 /// A field as the website draws one: its label above it, a red asterisk for
 /// a field the form needs, a white well with the icon in it, and a sky ring
 /// round the well while it holds focus (`signin.module.css` `.field`).
@@ -1244,13 +1132,17 @@ class _LegalLine extends StatelessWidget {
 ///
 /// [colors] pins the tokens: the sign-in card is light in both themes, so it
 /// passes [SRColors.light]; everything else reads the theme's.
+///
+/// No [icon] draws the well as the website's password well: the text from
+/// its left edge. [errorText] is said in red under the well, and rims it red.
 Widget _authField(
   BuildContext context, {
   required TextEditingController controller,
   required FocusNode focus,
   required String label,
   String? hint,
-  required IconData icon,
+  IconData? icon,
+  String? errorText,
   SRColors? colors,
   bool obscure = false,
   Widget? suffix,
@@ -1263,6 +1155,8 @@ Widget _authField(
   final on = focus.hasFocus;
   // The web's field ink is its navy; on a dark card that would vanish.
   final ink = light ? c.brandSolid2 : c.brandInk;
+  final bad = c.tone[Tone.destructive]!;
+  final rest = errorText != null ? bad : (light ? _fieldLine : c.hairline);
   OutlineInputBorder ring(Color color) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: color));
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1305,17 +1199,21 @@ Widget _authField(
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(fontSize: 14, color: c.muted),
-          prefixIcon: Icon(icon, size: 19, color: ink),
+          prefixIcon: icon == null ? null : Icon(icon, size: 19, color: ink),
           suffixIcon: suffix,
           filled: true,
           fillColor: light ? Colors.white : c.card,
-          contentPadding: const EdgeInsets.fromLTRB(2, 15, 14, 15),
-          border: ring(light ? _fieldLine : c.hairline),
-          enabledBorder: ring(light ? _fieldLine : c.hairline),
-          focusedBorder: ring(kSignInSky),
+          contentPadding: EdgeInsets.fromLTRB(icon == null ? 14 : 2, 15, 14, 15),
+          border: ring(rest),
+          enabledBorder: ring(rest),
+          focusedBorder: ring(errorText != null ? bad : kSignInSky),
         ),
       ),
     ),
+    if (errorText != null) ...[
+      const SizedBox(height: 4),
+      Text(errorText, style: TextStyle(fontSize: 12, color: bad)),
+    ],
   ]);
 }
 

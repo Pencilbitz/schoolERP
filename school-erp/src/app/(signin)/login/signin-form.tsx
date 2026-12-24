@@ -192,11 +192,6 @@ export function SignInForm({
 
       <p className={styles.or}>or</p>
       <GoogleButton className={styles.google} label="Continue with Google" />
-
-      <p className={styles.legal}>
-        By signing in you agree to our <Link href="/terms">Terms</Link> and{' '}
-        <Link href="/privacy">Privacy Policy</Link>.
-      </p>
     </div>
   );
 }

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:schooldemo_mobile/splash_login.dart';
 import 'package:schooldemo_mobile/theme.dart';
 
-/// A new login's first sign-in, and the app's half of the web's
-/// `/change-password`.
+/// The sign-in form, a new login's first sign-in, and the app's half of the
+/// web's `/change-password`.
 ///
 /// Nothing here reaches a network: every assertion is about which step is on
 /// screen and what the form refuses before it would send anything. The server
@@ -30,30 +31,48 @@ void main() {
     await tester.pump();
   }
 
-  group("a new login signs in with the school's OTP, in the same two fields", () {
-    testWidgets('the password field takes the OTP: no activation step, no other tab',
+  group("the website's sign-in form", () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    testWidgets('two fields, Remember me and Forgot password: no code tab, no terms',
         (tester) async {
       await pumpLogin(tester);
-      expect(find.text('New account? Activate with OTP'), findsNothing);
       expect(find.text('Sign in'), findsOneWidget);
-      expect(find.text('Password or OTP'), findsOneWidget);
-      expect(find.text('New account? Enter the OTP your school emailed you.'), findsOneWidget);
-      // Nothing sends a new account to the code tab any more.
-      expect(find.textContaining('Use One-time code'), findsNothing);
+      expect(find.text('Email, username or mobile'), findsOneWidget);
+      expect(find.text('Password'), findsOneWidget);
+      expect(find.text('Remember me'), findsOneWidget);
+      expect(find.text('Forgot password?'), findsOneWidget);
+      expect(find.text('Sign In'), findsOneWidget);
 
-      await tap(tester, 'Forgot password?');
-      expect(find.text('Forgot your password?'), findsOneWidget);
-      expect(find.text('I already have an OTP'), findsNothing);
+      expect(find.text('One-time code'), findsNothing);
+      expect(find.text('Password or OTP'), findsNothing);
+      expect(find.textContaining('New account'), findsNothing);
+      expect(find.textContaining('Parents:'), findsNothing);
+      expect(find.textContaining('agree to our'), findsNothing);
     });
 
-    testWidgets('the code tab is the ordinary sign-in by code, as before', (tester) async {
+    testWidgets("the website's checks, said under their fields", (tester) async {
       await pumpLogin(tester);
-      await tap(tester, 'One-time code');
-      expect(find.text('We email you a one-time code — no password needed.'), findsOneWidget);
-      expect(find.text('Send code'), findsOneWidget);
-      expect(find.textContaining('New account'), findsNothing);
+      await tap(tester, 'Sign In');
+      expect(find.text('Enter your email or username'), findsOneWidget);
+      expect(find.text('Password must be at least 6 characters'), findsOneWidget);
+    });
 
-      await tap(tester, 'Send code');
+    testWidgets('Remember me brings the identifier back, ticked', (tester) async {
+      SharedPreferences.setMockInitialValues({'sr.login.remembered.v1': '9876543210'});
+      await pumpLogin(tester);
+      await tester.pump();
+      expect(find.text('9876543210'), findsOneWidget);
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    });
+
+    testWidgets('Forgot password is a reset by emailed code', (tester) async {
+      await pumpLogin(tester);
+      await tap(tester, 'Forgot password?');
+      expect(find.text('Forgot your password?'), findsOneWidget);
+      expect(find.text('Send me a code'), findsOneWidget);
+
+      await tap(tester, 'Send me a code');
       expect(find.text('Enter your mobile number, email or username first.'), findsOneWidget);
     });
   });
