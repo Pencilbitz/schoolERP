@@ -8343,7 +8343,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             glyph: 'students',
           ),
           dock: parentDock,
-          dockIndex: 3,
+          dockIndex: 4,
           children: [
             ...recordGate(context),
 
@@ -8685,7 +8685,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            const AccordionBreak(),
+            const SectionBreak(),
 
             // Signs THIS account out and no other. Another login on the
             // phone stays signed in and the app lands in it.

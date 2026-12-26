@@ -1,8 +1,10 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import 'app_state.dart';
+import 'home_badges.dart' show HomeBadges;
 import 'theme.dart';
 import 'web_parity.dart';
 
@@ -58,15 +60,24 @@ class NavChip extends StatelessWidget {
 }
 
 /// The redesign's spacing and shape scale. Every screen draws from these so
-/// the app reads as one system: cards 20, controls 14, chips 12, pills round.
+/// the app reads as one system: cards 22, controls 14, chips 12, pills round.
 class SRGap {
   SRGap._();
   static const double xs = 4, sm = 8, md = 12, lg = 16, xl = 24;
-  static const double card = 20, control = 14, chip = 12, page = 20;
+  static const double card = 22, control = 14, chip = 12, page = 20;
 }
 
-/// A section's caption: small caps label, a rule, and an optional count or
-/// trailing widget. One look for "ACCOUNT", "RECENT CONVERSATIONS" and the like.
+/// The page's side margin for a body of [width]: 20 on a phone, and on a
+/// tablet whatever centres a 600dp column. The band, the hero and the list
+/// all use it, so their edges line up.
+double pageSide(double width) => width > 640 ? (width - 600) / 2 + 20 : 20;
+
+/// A section's heading: its title in sentence case, an optional count, a
+/// status pill and a sentence under it.
+///
+/// Inside an [SRScaffold] a label and everything after it, up to the next
+/// label or a [SectionBreak], become one [PageSection]. Anywhere else it draws
+/// on its own as the same heading.
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text,
       {super.key,
@@ -79,211 +90,164 @@ class SectionLabel extends StatelessWidget {
   final Widget? trailing;
   final int? count;
 
-  /// A sentence for the top of the section, and a status pill beside its
-  /// title. Drawn only when the section becomes an [AccordionSection].
+  /// A sentence under the title, and a status pill beside it.
   final String? hint, pill;
   final Tone pillTone;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.sr;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 2, 2, 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          KLabel(text),
-          const SizedBox(width: 10),
-          Expanded(child: Container(height: 1, color: c.hairline)),
-          if (count != null) ...[
-            const SizedBox(width: 10),
-            Text('$count',
-                style: TextStyle(
-                    fontSize: 11, fontWeight: FontWeight.w600, color: c.faint)),
-          ],
-          if (trailing != null) ...[const SizedBox(width: 10), trailing!],
-        ]),
-        if (hint != null && hint!.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Text(hint!, style: TextStyle(fontSize: 11.5, color: c.muted)),
-        ],
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: SectionHeading(
+          title: text,
+          count: pill == null ? count : null,
+          pill: pill,
+          pillTone: pillTone,
+          hint: hint,
+          trailing: trailing,
+        ),
+      );
 }
 
-/// Ends the accordion section above it. [SRScaffold] folds everything between
-/// one [SectionLabel] and the next into that section; put this where the
-/// section should stop and loose content (a Sign out button, a footnote) begin.
-class AccordionBreak extends StatelessWidget {
-  const AccordionBreak({super.key});
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
-/// A collapsible section: a header bar that opens and closes its body.
-///
-/// Only the layout changes — the body is whatever the screen already drew, so
-/// every tap, route and read inside it behaves exactly as before. Whether a
-/// section is open is remembered for the session, per page and title, so a
-/// rebuild (a refresh, a switch back) does not snap it shut.
-class AccordionSection extends StatefulWidget {
-  const AccordionSection({
+/// The one heading every section in the app wears: title, count chip, status
+/// pill, a control of its own, and a sentence under it.
+class SectionHeading extends StatelessWidget {
+  const SectionHeading({
     super.key,
     required this.title,
-    required this.children,
-    this.icon,
     this.count,
     this.pill,
     this.pillTone = Tone.warning,
     this.hint,
-    this.alert = false,
-    this.initiallyOpen = true,
+    this.trailing,
   });
 
   final String title;
-  final List<Widget> children;
-  final IconData? icon;
   final int? count;
   final String? pill, hint;
   final Tone pillTone;
-
-  /// A small red dot on the header — something inside wants attention, which
-  /// matters most when the section is closed.
-  final bool alert;
-  final bool initiallyOpen;
-
-  static final Map<String, bool> _memory = {};
-
-  @override
-  State<AccordionSection> createState() => _AccordionSectionState();
-}
-
-class _AccordionSectionState extends State<AccordionSection> {
-  late bool _open = widget.initiallyOpen;
-  String? _key;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final k = '${ModalRoute.of(context)?.settings.name}|${widget.title}';
-    if (_key == null) {
-      _key = k;
-      _open = AccordionSection._memory[k] ?? widget.initiallyOpen;
-    }
-  }
-
-  void _toggle() {
-    setState(() => _open = !_open);
-    AccordionSection._memory[_key ?? widget.title] = _open;
-  }
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final c = context.sr;
-    final body = [
-      if (widget.hint != null && widget.hint!.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-          child: Text(widget.hint!,
-              style: TextStyle(fontSize: 12, height: 1.4, color: c.muted)),
-        ),
-      ...widget.children,
-    ];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Semantics(
-          button: true,
-          expanded: _open,
-          label: widget.title,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _toggle,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-              decoration: BoxDecoration(
-                color: _open ? c.toneBg[Tone.brand]!.withValues(alpha: 0.55) : c.card,
-                borderRadius: BorderRadius.circular(SRGap.control + 2),
-                border: Border.all(
-                    color: _open
-                        ? c.tone[Tone.brand]!.withValues(alpha: 0.30)
-                        : c.cardLine.withValues(alpha: 0.7)),
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(
+          child: Row(children: [
+            Flexible(
+              child: Semantics(
+                header: true,
+                child: Text(title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 16,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                        color: c.ink)),
               ),
-              child: Row(children: [
-                if (widget.icon != null) ...[
-                  Icon(widget.icon, size: 19, color: c.brandInk),
-                  const SizedBox(width: 10),
-                ],
-                Flexible(
-                  child: Text(widget.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
-                ),
-                if (widget.alert) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                        color: Color(0xFFD64545), shape: BoxShape.circle),
-                  ),
-                ],
-                const Spacer(),
-                if (widget.pill != null) ...[
-                  const SizedBox(width: 8),
-                  Pill(widget.pill!, tone: widget.pillTone),
-                ] else if (widget.count != null) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    constraints: const BoxConstraints(minWidth: 22),
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: c.card,
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: c.cardLine.withValues(alpha: 0.6)),
-                    ),
-                    child: Text('${widget.count}',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 11.5, fontWeight: FontWeight.w700, color: c.muted)),
-                  ),
-                ],
-                const SizedBox(width: 4),
-                AnimatedRotation(
-                  turns: _open ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  child: Icon(Icons.keyboard_arrow_down_rounded,
-                      size: 24, color: c.muted),
-                ),
-              ]),
             ),
-          ),
+            if (count != null) ...[
+              const SizedBox(width: 8),
+              CountChip(count!),
+            ],
+          ]),
         ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: _open
-              ? Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
-                )
-              : const SizedBox(width: double.infinity),
+        if (pill != null) ...[
+          const SizedBox(width: 8),
+          Pill(pill!, tone: pillTone),
+        ],
+        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+      ]),
+      if (hint != null && hint!.isNotEmpty) ...[
+        const SizedBox(height: 3),
+        Text(hint!, style: TextStyle(fontSize: 12.5, height: 1.4, color: c.muted)),
+      ],
+    ]);
+  }
+}
+
+/// A small rounded count beside a heading.
+class CountChip extends StatelessWidget {
+  const CountChip(this.count, {super.key});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sr;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: c.toneBg[Tone.brand],
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text('$count',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              fontSize: 11.5, fontWeight: FontWeight.w700, color: c.tone[Tone.brand])),
+    );
+  }
+}
+
+/// Ends the section above it. [SRScaffold] gathers everything between one
+/// [SectionLabel] and the next into that section; put this where the section
+/// should stop and loose content (a Sign out button, a footnote) begin.
+class SectionBreak extends StatelessWidget {
+  const SectionBreak({super.key});
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// One section of a page: its heading, then its contents, always open.
+///
+/// Only the layout is the section's — the body is whatever the screen already
+/// drew, so every tap, route and read inside it behaves exactly as before.
+class PageSection extends StatelessWidget {
+  const PageSection({
+    super.key,
+    required this.title,
+    required this.children,
+    this.count,
+    this.pill,
+    this.pillTone = Tone.warning,
+    this.hint,
+    this.trailing,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final int? count;
+  final String? pill, hint;
+  final Tone pillTone;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SectionHeading(
+          title: title,
+          count: count,
+          pill: pill,
+          pillTone: pillTone,
+          hint: hint,
+          trailing: trailing,
         ),
+        const SizedBox(height: 12),
+        ...children,
       ]),
     );
   }
 }
 
-/// The launcher, as accordion groups. Each [ModuleTile] keeps its own label,
-/// badge and `onTap`; this only decides which group it sits under.
-class LauncherAccordions extends StatelessWidget {
-  const LauncherAccordions({super.key, required this.tiles});
+/// The launcher: every module the login may open, in titled groups that are
+/// always open — nothing is folded away behind a tap. Each [ModuleTile] keeps
+/// its own label, badge and `onTap`; this only decides which group it sits in.
+class LauncherGroups extends StatelessWidget {
+  const LauncherGroups({super.key, required this.tiles});
   final List<ModuleTile> tiles;
 
   static const _groups = [
@@ -300,16 +264,10 @@ class LauncherAccordions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final used = <ModuleTile>{};
-    final sections = <Widget>[];
+    final groups = <Widget>[];
     void add(String title, IconData icon, List<ModuleTile> list) {
       if (list.isEmpty) return;
-      sections.add(AccordionSection(
-        title: title,
-        icon: icon,
-        count: list.length,
-        alert: list.any((t) => t.badge != null),
-        children: [ResponsiveGrid(children: list)],
-      ));
+      groups.add(_LauncherGroup(title: title, icon: icon, tiles: list));
     }
 
     for (final (title, icon, glyphs) in _groups) {
@@ -319,7 +277,118 @@ class LauncherAccordions extends StatelessWidget {
     }
     add('Office & settings', Icons.tune_rounded,
         [for (final t in tiles) if (!used.contains(t)) t]);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: groups);
+  }
+}
+
+/// One launcher group: a small heading with the group's icon and how many
+/// modules it holds, over a white card of tiles.
+class _LauncherGroup extends StatelessWidget {
+  const _LauncherGroup({required this.title, required this.icon, required this.tiles});
+  final String title;
+  final IconData icon;
+  final List<ModuleTile> tiles;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sr;
+    final waiting = tiles.any((t) => t.badge != null);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+          child: Row(children: [
+            Icon(icon, size: 18, color: c.brandInk),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Semantics(
+                header: true,
+                child: Text(title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 15.5, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
+              ),
+            ),
+            const SizedBox(width: 8),
+            CountChip(tiles.length),
+            const Spacer(),
+            // Something inside wants attention; the tile itself carries the
+            // count.
+            if (waiting)
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                    color: Color(0xFFD64545), shape: BoxShape.circle),
+              ),
+          ]),
+        ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(8, 16, 8, 6),
+          decoration: cardDecoration(c),
+          child: ResponsiveGrid(children: tiles),
+        ),
+      ]),
+    );
+  }
+}
+
+/// The surface every card in the app is drawn on: white, rounded, a hairline
+/// rim and one soft lift. Exposed so a screen's own container can match.
+BoxDecoration cardDecoration(SRColors c, {double radius = SRGap.card}) => BoxDecoration(
+      color: c.card,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: c.hairline),
+      boxShadow: [
+        BoxShadow(
+          blurRadius: 24,
+          offset: const Offset(0, 8),
+          color: c.brandSolid2.withValues(alpha: 0.07),
+        ),
+        BoxShadow(
+          blurRadius: 3,
+          offset: const Offset(0, 1),
+          color: c.brandSolid2.withValues(alpha: 0.04),
+        ),
+      ],
+    );
+
+/// Shrinks a touch while it is held, so a tap on a tile or a tab is felt.
+class PressScale extends StatefulWidget {
+  const PressScale({super.key, required this.child, this.onTap, this.scale = 0.94});
+  final Widget child;
+  final VoidCallback? onTap;
+  final double scale;
+
+  @override
+  State<PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<PressScale> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.onTap != null;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.onTap,
+      onTapDown: enabled ? (_) => _set(true) : null,
+      onTapUp: enabled ? (_) => _set(false) : null,
+      onTapCancel: enabled ? () => _set(false) : null,
+      child: AnimatedScale(
+        scale: _down ? widget.scale : 1,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        child: widget.child,
+      ),
+    );
   }
 }
 
@@ -335,25 +404,9 @@ class SRCard extends StatelessWidget {
     final c = context.sr;
     final card = Container(
       padding: padding,
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(SRGap.card),
-        border: Border.all(color: c.cardLine.withValues(alpha: 0.85)),
-        boxShadow: [
-          // One soft lift and a hairline contact shadow: a card sits on the
-          // page, it does not float over it.
-          BoxShadow(
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-            color: c.brandSolid2.withValues(alpha: 0.08),
-          ),
-          BoxShadow(
-            blurRadius: 2,
-            offset: const Offset(0, 1),
-            color: c.brandSolid2.withValues(alpha: 0.05),
-          ),
-        ],
-      ),
+      // One soft lift and a hairline rim: a card sits on the page, it does
+      // not float over it. See [cardDecoration].
+      decoration: cardDecoration(c),
       foregroundDecoration: accent == null
           ? null
           : BoxDecoration(
@@ -429,6 +482,7 @@ class _BrandButtonState extends State<BrandButton> {
     final c = context.sr;
     final ghost = widget.ghost;
     final enabled = widget.onTap != null;
+    final ink = ghost ? (enabled ? c.brandInk : c.faint) : Colors.white;
     return GestureDetector(
       onTap: widget.onTap,
       onTapDown: enabled ? (_) => setState(() => _down = true) : null,
@@ -442,29 +496,23 @@ class _BrandButtonState extends State<BrandButton> {
           // One height for every button, so Approve | Reject and Add | Sign
           // out sit level whichever of them is filled and whichever outlined.
           constraints: const BoxConstraints(minHeight: 50),
-          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 18),
+          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 20),
+          // A pill, filled flat in the brand blue; a ghost is the card with a
+          // brand rim.
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(SRGap.control),
-            gradient: ghost
-                ? null
-                : LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      c.brandSolid.withValues(alpha: enabled ? 1 : 0.55),
-                      c.brandSolid2.withValues(alpha: enabled ? 1 : 0.55),
-                    ],
-                  ),
-            color: ghost ? c.card : null,
+            borderRadius: BorderRadius.circular(999),
+            color: ghost
+                ? c.card
+                : c.brandSolid.withValues(alpha: enabled ? 1 : 0.5),
             // A ghost button with no `onTap` used to look exactly like one
-            // that worked: the solid variant dims its gradient, the ghost
-            // variant dimmed nothing and kept its brand-ink label. Anywhere
-            // a ghost button is conditionally enabled that was a control
-            // that simply ignored taps.
+            // that worked: the solid variant dims its fill, the ghost variant
+            // dimmed nothing and kept its brand-ink label. Anywhere a ghost
+            // button is conditionally enabled that was a control that simply
+            // ignored taps.
             border: ghost
                 ? Border.all(
                     color: enabled
-                        ? c.brandInk.withValues(alpha: 0.55)
+                        ? c.brandInk.withValues(alpha: 0.45)
                         : c.hairline,
                     width: 1.3)
                 : null,
@@ -472,47 +520,31 @@ class _BrandButtonState extends State<BrandButton> {
                 ? null
                 : [
                     BoxShadow(
-                        blurRadius: _down ? 10 : 18,
-                        offset: Offset(0, _down ? 4 : 8),
-                        color: c.brandSolid.withValues(alpha: 0.4)),
+                        blurRadius: _down ? 8 : 16,
+                        offset: Offset(0, _down ? 3 : 6),
+                        color: c.brandSolid.withValues(alpha: 0.32)),
                   ],
           ),
-          child: Stack(alignment: Alignment.center, children: [
-            if (!ghost)
-              Positioned(
-                left: 10, right: 10, top: -14,
-                child: Container(
-                  height: 1,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(99),
-                    color: Colors.white.withValues(alpha: 0.35),
-                  ),
+          child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.icon != null) ...[
+                  Icon(widget.icon, size: 18, color: ink),
+                  const SizedBox(width: 8),
+                ],
+                Flexible(
+                  child: Text(widget.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        letterSpacing: 0.1,
+                        color: ink,
+                      )),
                 ),
-              ),
-            Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-              if (widget.icon != null) ...[
-                Icon(widget.icon,
-                    size: 17,
-                    color: ghost
-                        ? (enabled ? c.brandInk : c.faint)
-                        : Colors.white),
-                const SizedBox(width: 8),
-              ],
-              Flexible(
-                child: Text(widget.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15,
-                      letterSpacing: 0.1,
-                      color: ghost
-                          ? (enabled ? c.brandInk : c.faint)
-                          : Colors.white,
-                    )),
-              ),
-            ]),
-          ]),
+              ]),
         ),
       ),
     );
@@ -571,7 +603,9 @@ class Avatar extends StatelessWidget {
   }
 }
 
-/// Emerald gradient hero (the fees/transport headline card).
+/// The headline card a page leads with (fees due, the bus today): the band's
+/// navy, with two soft rings in its corner. Whatever sits on it is drawn in
+/// the band's colours ([OnBand]), so its text is white.
 class Hero1 extends StatelessWidget {
   const Hero1({super.key, required this.child, this.padding = const EdgeInsets.all(18)});
   final Widget child;
@@ -579,63 +613,163 @@ class Hero1 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.sr;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(SRGap.card),
-      child: Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [c.brandSolid, c.brandSolid2],
-          ),
+    final c = context.srBase;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(SRGap.card),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [c.bandA, c.bandB],
         ),
-        child: Stack(children: [
-          Positioned(
-            right: -56,
-            top: -62,
-            child: Container(
-              width: 200,
-              height: 200,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.12),
-              ),
-            ),
+        boxShadow: [
+          BoxShadow(
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+            color: c.bandA.withValues(alpha: 0.22),
           ),
-          Positioned(
-            right: 10,
-            bottom: -70,
-            child: Container(
-              width: 130,
-              height: 130,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.07),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 8, right: 8, top: 0,
-            child: Container(
-              height: 1,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(99),
-                color: Colors.white.withValues(alpha: 0.3),
-              ),
-            ),
-          ),
-          child,
-        ]),
+        ],
       ),
+      child: Stack(children: [
+        const Positioned(right: -56, top: -70, child: _Ring(190, 0.10)),
+        const Positioned(right: 36, bottom: -84, child: _Ring(140, 0.06)),
+        Padding(padding: padding, child: OnBand(child: child)),
+      ]),
     );
+  }
+}
+
+/// A soft white disc, for the rings on the band and the headline cards.
+class _Ring extends StatelessWidget {
+  const _Ring(this.size, this.alpha);
+  final double size, alpha;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: alpha),
+        ),
+      );
+}
+
+/// Draws [child] in the band's colours: white ink, frosted panes, white
+/// brand pills. See [SRBandScope].
+class OnBand extends StatelessWidget {
+  const OnBand({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final band = context.srBase.onBand();
+    return SRBandScope(
+      colors: band,
+      child: DefaultTextStyle.merge(style: TextStyle(color: band.ink), child: child),
+    );
+  }
+}
+
+/// Steps back off the band: [child] is drawn in the page's own colours —
+/// the white card that straddles the hero's lower edge.
+class OffBand extends StatelessWidget {
+  const OffBand({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = context.srBase;
+    return SRBandScope(
+      colors: null,
+      child: DefaultTextStyle.merge(style: TextStyle(color: base.ink), child: child),
+    );
+  }
+}
+
+/// The band's navy: a left-to-right gradient, so the pinned band and the
+/// hero under it are the same colour at every height and meet without a seam.
+class _BandPaint extends StatelessWidget {
+  const _BandPaint({this.rounded = false, this.rings = false, this.shadow = false});
+  final bool rounded, rings, shadow;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.srBase;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [c.bandA, c.bandB]),
+        borderRadius: rounded
+            ? const BorderRadius.vertical(bottom: Radius.circular(_Band.radius))
+            : BorderRadius.zero,
+        boxShadow: shadow
+            ? [
+                BoxShadow(
+                  color: c.bandA.withValues(alpha: 0.22),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ]
+            : null,
+      ),
+      // Anchored to the foot, never the top: the hero meets the pinned band
+      // along its top edge, and a ring cut off there reads as a seam.
+      child: rings
+          ? const Stack(children: [
+              Positioned(right: -70, bottom: -140, child: _Ring(220, 0.06)),
+              Positioned(left: -60, bottom: -150, child: _Ring(200, 0.045)),
+            ])
+          : null,
+    );
+  }
+}
+
+/// The top of a home screen: the band's navy carried on down the page with
+/// the greeting on it, and an optional white card ([floating]) that straddles
+/// its lower edge — the day's figures.
+///
+/// It scrolls with the page and slides up under the pinned band, which is the
+/// same gradient, so the two never show a seam.
+class HeroHeader extends StatelessWidget {
+  const HeroHeader({super.key, required this.child, this.floating});
+  final Widget child;
+  final Widget? floating;
+
+  /// How far [floating] hangs below the navy.
+  static const double _overlap = 40;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, box) {
+      final side = pageSide(box.maxWidth);
+      return Stack(children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: floating == null ? 0 : _overlap,
+          child: const _BandPaint(rounded: true, rings: true),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(side, 4, side, floating == null ? 28 : 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            OnBand(child: child),
+            if (floating != null) ...[
+              const SizedBox(height: 20),
+              OffBand(child: floating!),
+            ],
+          ]),
+        ),
+      ]);
+    });
   }
 }
 
 class DockItem {
   const DockItem(this.label, this.icon, this.route,
-      {this.glyph, this.avatar = false});
+      {this.glyph, this.avatar = false, this.also = const {}});
   final String label;
 
   /// The flat fallback, drawn only when the tab has neither [glyph] nor
@@ -644,18 +778,28 @@ class DockItem {
   final String? route;
 
   /// A module name (see `navGlyphIcon`): the same glyph the launcher's
-  /// tiles wear, so a tab looks like the module it opens.
+  /// tiles wear, so a tab looks like the module it opens. A tab whose glyph
+  /// is `chat` is drawn as the bar's raised centre button.
   final String? glyph;
 
   /// Draws the signed-in account's own avatar, the one at the right of
   /// [SRAppBar], so the Profile tab is recognisably you.
   final bool avatar;
+
+  /// Other addresses that open the same screen, so the tab is lit there too
+  /// (`/communication` is the notice board under its older name).
+  final Set<String> also;
 }
 
+/// Chat in the middle, as the raised button, with two tabs either side.
+/// Notices is the family's most-read page and the board their unread count is
+/// about, so it has a tab of its own.
 const parentDock = [
   DockItem('Home', Icons.home_outlined, '/home', glyph: 'dashboard'),
   DockItem('Fees', Icons.account_balance_wallet_outlined, '/fees', glyph: 'fees'),
   DockItem('Chat', Icons.forum_outlined, '/chat', glyph: 'chat'),
+  DockItem('Notices', Icons.campaign_outlined, '/notices',
+      glyph: 'communication', also: {'/communication'}),
   DockItem('Profile', Icons.person_outline_rounded, '/profile', avatar: true),
 ];
 
@@ -687,8 +831,11 @@ class ResponsiveGrid extends StatelessWidget {
         crossAxisCount: cols,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
+        // Zero, not the default: a grid left to pick its own padding takes
+        // the window's safe-area insets, and a launcher card is not a window.
+        padding: EdgeInsets.zero,
         mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
+        crossAxisSpacing: 4,
         childAspectRatio: 0.78,
         children: children,
       );
@@ -696,8 +843,8 @@ class ResponsiveGrid extends StatelessWidget {
   }
 }
 
-/// A module on the launcher: a card with the lit chip over its name. The card
-/// is what gives the grid its rhythm — equal cells, equal gaps, one baseline.
+/// A module on the launcher: the lit chip with its name under it, no card of
+/// its own — the group's card is the surface, so the grid reads as one set.
 class ModuleTile extends StatelessWidget {
   const ModuleTile({
     super.key,
@@ -723,53 +870,54 @@ class ModuleTile extends StatelessWidget {
       button: true,
       label: badge == null ? label : '$label, $badge new',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: PressScale(
         onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
-          decoration: BoxDecoration(
-            color: c.card.withValues(alpha: 0.72),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: c.cardLine.withValues(alpha: 0.55)),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 4),
           child: Column(children: [
             Stack(clipBehavior: Clip.none, children: [
               icon != null
-                  ? NavChip(icon: icon, size: 44, radius: 14)
-                  : NavChip(glyph: glyph, size: 44, radius: 14),
+                  ? NavChip(icon: icon, size: 50, radius: 17)
+                  : NavChip(glyph: glyph, size: 50, radius: 17),
               if (badge != null)
-                Positioned(
-                  top: -6,
-                  right: -8,
-                  child: Container(
-                    constraints: const BoxConstraints(minWidth: 18),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD64545),
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: c.canvas, width: 1.5),
-                    ),
-                    child: Text(
-                      badge!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
+                Positioned(top: -5, right: -8, child: CountBubble(badge!, ring: c.card)),
             ]),
-            const SizedBox(height: 8),
-            Expanded(child: Center(child: _TileLabel(label))),
+            const SizedBox(height: 7),
+            Expanded(
+                child: Align(alignment: Alignment.topCenter, child: _TileLabel(label))),
           ]),
         ),
       ),
     );
   }
+}
+
+/// The red unread count on a tile, a tab or an avatar, ringed in the colour
+/// of what it sits on so it reads as cut out of it.
+class CountBubble extends StatelessWidget {
+  const CountBubble(this.text, {super.key, required this.ring});
+  final String text;
+  final Color ring;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minWidth: 19),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+        decoration: BoxDecoration(
+          color: const Color(0xFFD64545),
+          borderRadius: BorderRadius.circular(99),
+          border: Border.all(color: ring, width: 1.5),
+        ),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
 }
 
 /// A launcher label that never breaks a word in half: it wraps to two lines at
@@ -786,14 +934,14 @@ class _TileLabel extends StatelessWidget {
     return LayoutBuilder(builder: (context, box) {
       // One size for every tile; only a word that cannot fit steps it down.
       final base = DefaultTextStyle.of(context).style;
-      var size = 10.5;
+      var size = 11.0;
       final words = text.split(RegExp(r'\s+'));
       while (size > 9) {
         final widest = words.fold<double>(0, (m, w) {
           final tp = TextPainter(
             text: TextSpan(
                 text: w,
-                style: base.copyWith(fontSize: size, fontWeight: FontWeight.w500)),
+                style: base.copyWith(fontSize: size, fontWeight: FontWeight.w600)),
             textDirection: TextDirection.ltr,
             textScaler: scaler,
           )..layout();
@@ -810,14 +958,16 @@ class _TileLabel extends StatelessWidget {
         style: TextStyle(
           fontSize: size,
           height: 1.18,
-          fontWeight: FontWeight.w500,
-          color: c.ink.withValues(alpha: 0.92),
+          fontWeight: FontWeight.w600,
+          color: c.ink.withValues(alpha: 0.9),
         ),
       );
     });
   }
 }
 
+/// The greeting at the top of a home screen's hero: the date, "Good morning,
+/// Priya", and the login's role as a tag. Drawn on the navy, so in white.
 class WorkspaceGreeting extends StatelessWidget {
   const WorkspaceGreeting({
     super.key,
@@ -845,23 +995,23 @@ class WorkspaceGreeting extends StatelessWidget {
         : 'Good evening';
     final firstName = name.trim().split(RegExp(r'\s+')).first;
 
-    return Row(children: [
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           KLabel(date),
-          const SizedBox(height: 3),
+          const SizedBox(height: 4),
           Text(
             firstName.isEmpty ? greeting : '$greeting, $firstName',
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-                fontSize: 25, height: 1.15, fontWeight: FontWeight.w700, letterSpacing: -0.5),
+                fontSize: 27, height: 1.15, fontWeight: FontWeight.w700, letterSpacing: -0.6),
           ),
           if (subtitle case final line? when line.isNotEmpty) ...[
-            const SizedBox(height: 7),
+            const SizedBox(height: 9),
             // The role is a tag, not a sentence: it names who is looking.
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
               decoration: BoxDecoration(
                 color: c.toneBg[Tone.brand],
                 borderRadius: BorderRadius.circular(999),
@@ -886,13 +1036,18 @@ class WorkspaceGreeting extends StatelessWidget {
   }
 }
 
-/// Page scaffold: the washed canvas (globals.css radial washes), an optional
-/// header, the scrolling body, and the glass dock floating over it.
+/// Page scaffold: the navy band pinned at the top (who, where, which year —
+/// and the page's own title), the scrolling body on the light canvas, and the
+/// floating tab bar over it.
+///
+/// A home screen passes a [hero] instead of a header: the band's navy carried
+/// on into the top of the scroll, holding the greeting and the day's figures.
 class SRScaffold extends StatelessWidget {
   const SRScaffold({
     super.key,
     required this.children,
     this.header,
+    this.hero,
     this.dock,
     this.dockIndex = -1,
     this.bottom,
@@ -900,7 +1055,13 @@ class SRScaffold extends StatelessWidget {
   });
 
   final List<Widget> children;
+
+  /// The page's title row, drawn on the band under the identity bar.
   final Widget? header;
+
+  /// A home screen's [HeroHeader]: full width at the top of the scroll, and
+  /// carried away with the page.
+  final Widget? hero;
   final List<DockItem>? dock;
   final int dockIndex;
   final Widget? bottom; // replaces the dock (chat composer)
@@ -927,118 +1088,165 @@ class SRScaffold extends StatelessWidget {
     // address.
     DockItem? activeTab;
     for (final tab in tabs) {
-      if (tab.route != null && tab.route == currentRoute) activeTab = tab;
+      if (tab.route != null &&
+          (tab.route == currentRoute || tab.also.contains(currentRoute))) {
+        activeTab = tab;
+      }
     }
     activeTab ??= dockIndex >= 0 && dockIndex < tabs.length
         ? tabs[dockIndex]
         : null;
-    // Clear of the docked bar (62) and the home indicator, or of the floating
-    // composer (76 + margin) — and a little air under the last card.
-    final inset = MediaQuery.of(context).padding.bottom;
+    final media = MediaQuery.of(context);
+    final banded = bar || header != null;
+    // Clear of the floating bar (and its raised button) and the home
+    // indicator, or of the floating composer — and a little air under the
+    // last card.
     final bottomPadding = visibleTabs.isNotEmpty
-        ? 62.0 + inset + 28
+        ? FloatingDock.reach + media.padding.bottom + 26
         : bottom != null
             ? 120.0
-            : 28.0;
+            : 28.0 + media.padding.bottom;
 
-    return Scaffold(
-      backgroundColor: c.canvas,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0.9, -1),
-                  radius: 1.1,
-                  colors: [c.washA, c.canvas],
-                  stops: const [0, 0.7],
-                ),
-              ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(-1.2, 0.1),
-                    radius: 1.2,
-                    colors: [
-                      c.washB.withValues(alpha: 0.5),
-                      c.washB.withValues(alpha: 0),
-                    ],
-                    stops: const [0, 0.7],
-                  ),
-                ),
-              ),
-            ),
+    // The band handles the status bar itself; nothing under it should pad for
+    // it again (a grid left to its own padding would).
+    final body = MediaQuery.removePadding(
+      context: context,
+      removeTop: true,
+      child: LayoutBuilder(builder: (context, box) {
+        final side = pageSide(box.maxWidth);
+        return ListView(
+          padding: EdgeInsets.only(
+            top: hero != null
+                ? 0
+                : banded
+                    ? 18
+                    : media.padding.top + 12,
+            bottom: bottomPadding,
           ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                // OUTSIDE the 600dp content column on purpose. The bar paints a
-                // tinted sheet and a bottom rule — chrome that reads as part of
-                // the window — and constrained to the column it became a slab
-                // floating in the middle of a tablet with the rule stopping in
-                // mid-air. Its own CONTENTS are still held to 600dp, so the text
-                // lines up with the page beneath it.
-                if (bar) const SRAppBar(),
-                Expanded(
-                  child: Center(
-                    child: ConstrainedBox(
-                      // Phone-first content column; tablets and landscape get the same
-                      // column centered rather than stretched lines.
-                      constraints: const BoxConstraints(maxWidth: 600),
-                      child: Column(
+          children: [
+            if (hero != null) ...[hero!, const SizedBox(height: 22)],
+            for (final (i, child) in foldSections(children).indexed)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: side),
+                child: _Entrance(index: i, child: child),
+              ),
+          ],
+        );
+      }),
+    );
+
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Light status-bar icons over the navy band; dark ones over the bare
+      // light canvas of the sign-in screens.
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness:
+            banded || dark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: banded || dark ? Brightness.dark : Brightness.light,
+      ),
+      child: Scaffold(
+        backgroundColor: c.canvas,
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: banded
+                    ? CustomMultiChildLayout(
+                        delegate: _BandLayout(),
                         children: [
-                          ?header,
-                          Expanded(
-                            child: ListView(
-                              padding: EdgeInsets.fromLTRB(
-                                20,
-                                12,
-                                20,
-                                bottomPadding,
-                              ),
-                              children: [
-                                for (final (i, child) in foldSections(children).indexed)
-                                  _Entrance(index: i, child: child),
-                              ],
+                          // The list first and the band second, so the
+                          // band's shadow falls on the page.
+                          LayoutId(id: _BandSlot.body, child: body),
+                          LayoutId(
+                            id: _BandSlot.band,
+                            child: _Band(
+                              rounded: hero == null,
+                              children: [if (bar) const SRAppBar(), ?header],
                             ),
                           ),
                         ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (bottom != null)
-            _GlassBar(child: bottom!)
-          else if (visibleTabs.isNotEmpty)
-            _GlassBar(
-              smoked: true,
-              child: Row(
-                children: [
-                  for (final tab in visibleTabs)
-                    Expanded(
-                      child: _DockTab(
-                        item: tab,
-                        active: identical(tab, activeTab),
-                      ),
-                    ),
-                ],
+                      )
+                    : body,
               ),
-            ),
-        ],
+              if (bottom != null)
+                _ComposerBar(child: bottom!)
+              else if (visibleTabs.isNotEmpty)
+                FloatingDock(tabs: visibleTabs, active: activeTab),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Folds every [SectionLabel] and the widgets after it — up to the next
-/// label, an [AccordionBreak], or the end — into one [AccordionSection].
-/// Spacers at either end of a section are dropped (the section brings its own
-/// gaps); every other widget is kept, in order, untouched.
+enum _BandSlot { body, band }
+
+/// The band at its own height across the top, and the list in the rest.
+///
+/// The list starts at the band's foot, never under it: "scroll this into
+/// view" (a tab strip, a focused text field) aligns to the list's top edge,
+/// and anything parked beneath the band there could be neither seen nor
+/// tapped. The band is still laid out second in paint order, so its shadow
+/// falls on the page rather than under it.
+class _BandLayout extends MultiChildLayoutDelegate {
+  @override
+  void performLayout(Size size) {
+    final band = layoutChild(
+      _BandSlot.band,
+      BoxConstraints(minWidth: size.width, maxWidth: size.width, maxHeight: size.height),
+    );
+    positionChild(_BandSlot.band, Offset.zero);
+    final top = band.height.clamp(0.0, size.height);
+    layoutChild(_BandSlot.body, BoxConstraints.tight(Size(size.width, size.height - top)));
+    positionChild(_BandSlot.body, Offset(0, top));
+  }
+
+  @override
+  bool shouldRelayout(_BandLayout old) => false;
+}
+
+/// The navy band pinned at the top of every signed-in page: the identity bar,
+/// then the page's title. Its lower edge is curved, unless a hero carries the
+/// navy on below it.
+class _Band extends StatelessWidget {
+  const _Band({required this.children, required this.rounded});
+  static const double radius = 28;
+  final List<Widget> children;
+  final bool rounded;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    return Stack(children: [
+      Positioned.fill(child: _BandPaint(rounded: rounded, shadow: rounded)),
+      Padding(
+        padding: EdgeInsets.only(top: top, bottom: rounded ? 8 : 0),
+        child: OnBand(
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// Gathers every [SectionLabel] and the widgets after it — up to the next
+/// label, a [SectionBreak], or the end — into one [PageSection]. Spacers at
+/// either end of a section are dropped (the section brings its own gaps);
+/// every other widget is kept, in order, untouched.
 List<Widget> foldSections(List<Widget> kids) {
   bool spacer(Widget w) => w is SizedBox && w.child == null;
   final out = <Widget>[];
@@ -1046,13 +1254,13 @@ List<Widget> foldSections(List<Widget> kids) {
   while (i < kids.length) {
     final k = kids[i];
     if (k is! SectionLabel) {
-      if (k is! AccordionBreak) out.add(k);
+      if (k is! SectionBreak) out.add(k);
       i++;
       continue;
     }
     final body = <Widget>[];
     i++;
-    while (i < kids.length && kids[i] is! SectionLabel && kids[i] is! AccordionBreak) {
+    while (i < kids.length && kids[i] is! SectionLabel && kids[i] is! SectionBreak) {
       body.add(kids[i]);
       i++;
     }
@@ -1062,200 +1270,29 @@ List<Widget> foldSections(List<Widget> kids) {
     while (body.isNotEmpty && spacer(body.first)) {
       body.removeAt(0);
     }
-    out.add(AccordionSection(
+    out.add(PageSection(
       title: k.text,
       count: k.pill == null ? k.count : null,
       pill: k.pill,
       pillTone: k.pillTone,
       hint: k.hint,
+      trailing: k.trailing,
       children: body,
     ));
   }
   return out;
 }
 
-/// The dock's colours, taken from the background it floats over: light mint
-/// glass, the page's own wash, in the light theme, and the dark page's smoke
-/// in the dark one.
-class _DockLook {
-  const _DockLook({
-    required this.bar,
-    required this.edge,
-    required this.sheen,
-    required this.rim,
-    required this.lift,
-    required this.pane,
-    required this.paneEdge,
-    required this.paneGlow,
-    required this.halo,
-    required this.ink,
-    required this.inkActive,
-    required this.ring,
-    required this.ringActive,
-  });
-
-  /// The bar's glass, top to bottom, and the line round it.
-  final List<Color> bar;
-  final Color edge, sheen, rim;
-  final List<BoxShadow> lift;
-
-  /// The pane the active tab sits in, the glow it throws, and the soft
-  /// light behind its art.
-  final List<Color> pane;
-  final Color paneEdge, halo;
-  final List<BoxShadow> paneGlow;
-
-  /// Labels (and a flat fallback icon); the avatar's ring.
-  final Color ink, inkActive, ring, ringActive;
-
-  factory _DockLook.of(BuildContext context) {
-    final c = context.sr;
-    if (Theme.of(context).brightness == Brightness.light) {
-      return _DockLook(
-        bar: const [Color(0xF7FFFFFF), Color(0xFAEEF6FF)],
-        edge: c.brandSolid.withValues(alpha: 0.38),
-        sheen: Colors.white.withValues(alpha: 0.55),
-        rim: Colors.white,
-        lift: [
-          BoxShadow(
-            color: c.brandSolid.withValues(alpha: 0.16),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-        pane: const [Color(0xFFFFFFFF), Color(0xFFE8F5FF)],
-        paneEdge: c.brandSolid.withValues(alpha: 0.34),
-        paneGlow: [
-          BoxShadow(
-            color: const Color(0xFF4AAAF3).withValues(alpha: 0.45),
-            blurRadius: 20,
-            spreadRadius: 1,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: const Color(0xFF88D4FF).withValues(alpha: 0.55),
-            blurRadius: 8,
-          ),
-        ],
-        halo: const Color(0xFF88D4FF).withValues(alpha: 0.55),
-        ink: c.muted,
-        inkActive: c.brandSolid2,
-        ring: c.cardLine.withValues(alpha: 0.55),
-        ringActive: c.brandInk,
-      );
-    }
-    return _DockLook(
-      bar: const [Color(0xF2142B58), Color(0xFA0B1A3B)],
-      edge: Colors.white.withValues(alpha: 0.13),
-      sheen: Colors.white.withValues(alpha: 0.10),
-      rim: Colors.white.withValues(alpha: 0.38),
-      lift: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.26),
-          blurRadius: 26,
-          offset: const Offset(0, 12),
-        ),
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.14),
-          blurRadius: 8,
-          offset: const Offset(0, 3),
-        ),
-      ],
-      pane: [
-        const Color(0xFF9DD9FF).withValues(alpha: 0.26),
-        const Color(0xFF1B76B8).withValues(alpha: 0.24),
-      ],
-      paneEdge: const Color(0xFF9DD9FF).withValues(alpha: 0.55),
-      paneGlow: [
-        BoxShadow(
-          color: const Color(0xFF50AFF8).withValues(alpha: 0.55),
-          blurRadius: 22,
-          spreadRadius: 1,
-          offset: const Offset(0, 3),
-        ),
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.25),
-          blurRadius: 8,
-          offset: const Offset(0, 3),
-        ),
-      ],
-      halo: const Color(0xFF88D4FF).withValues(alpha: 0.40),
-      ink: Colors.white.withValues(alpha: 0.64),
-      inkActive: Colors.white,
-      ring: Colors.white.withValues(alpha: 0.40),
-      ringActive: Colors.white.withValues(alpha: 0.95),
-    );
-  }
-}
-
-class _GlassBar extends StatelessWidget {
-  const _GlassBar({required this.child, this.smoked = false});
+/// The chat composer's bar: frosted glass floating over the foot of the page,
+/// in the page's own ink.
+class _ComposerBar extends StatelessWidget {
+  const _ComposerBar({required this.child});
   final Widget child;
-
-  /// The tab dock: a bar fixed to the bottom edge of the screen, full width,
-  /// one hairline above it and the home-indicator inset beneath its tabs. The
-  /// chat composer keeps the plain floating page glass, because its text field
-  /// is written in the page's own ink.
-  final bool smoked;
-
-  /// The height of the tab row, above the safe-area inset.
-  static const double dockHeight = 62;
 
   @override
   Widget build(BuildContext context) {
     final c = context.sr;
-    final look = _DockLook.of(context);
-    final inset = MediaQuery.of(context).padding.bottom;
-
-    if (smoked) {
-      return Positioned(
-        left: 0,
-        right: 0,
-        bottom: 0,
-        child: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-            child: Container(
-              padding: EdgeInsets.only(bottom: inset),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: look.bar,
-                ),
-                border: Border(top: BorderSide(color: look.edge)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.18),
-                    blurRadius: 18,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-              child: Center(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 600),
-                  child: SizedBox(
-                    height: dockHeight,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: child,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
+    final inset = MediaQuery.paddingOf(context).bottom;
     final radius = BorderRadius.circular(26);
     return Positioned(
       left: 14,
@@ -1264,29 +1301,130 @@ class _GlassBar extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 572),
-          child: ClipRRect(
-            borderRadius: radius,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: Container(
-                height: 76,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: c.glass,
-                  borderRadius: radius,
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              boxShadow: [
+                BoxShadow(
+                  color: c.bandA.withValues(alpha: 0.14),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
                 ),
-                // The bar already sits above the home indicator, so a SafeArea
-                // inside it must not add the inset again — that squeezed a
-                // form's Cancel/Add out of view.
-                child: MediaQuery.removePadding(
-                    context: context, removeBottom: true, child: child),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: radius,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                child: Container(
+                  height: 76,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: c.glass,
+                    borderRadius: radius,
+                    border: Border.all(color: c.hairline),
+                  ),
+                  // The bar already sits above the home indicator, so a
+                  // SafeArea inside it must not add the inset again — that
+                  // squeezed a form's Cancel/Add out of view.
+                  child: MediaQuery.removePadding(
+                      context: context, removeBottom: true, child: child),
+                ),
               ),
             ),
           ),
         ),
       ),
     );
+  }
+}
+
+/// The tab bar: a rounded card floating over the foot of the page, with Chat
+/// raised out of its middle as a round button. The open tab sits in a soft
+/// brand pill.
+class FloatingDock extends StatelessWidget {
+  const FloatingDock({super.key, required this.tabs, required this.active});
+  final List<DockItem> tabs;
+  final DockItem? active;
+
+  /// The bar's own height, and how far the raised button stands above it.
+  static const double barHeight = 64, rise = 20;
+  static const double reach = barHeight + rise;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sr;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inset = MediaQuery.paddingOf(context).bottom;
+    return Positioned(
+      left: 14,
+      right: 14,
+      bottom: inset + 10,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: SizedBox(
+            height: reach,
+            child: Stack(children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: barHeight,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.card,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                        color: dark ? Colors.white.withValues(alpha: 0.08) : c.hairline),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (dark ? Colors.black : c.bandA)
+                            .withValues(alpha: dark ? 0.35 : 0.14),
+                        blurRadius: 26,
+                        offset: const Offset(0, 10),
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    for (final tab in tabs)
+                      Expanded(
+                        child: tab.glyph == 'chat'
+                            ? _RaisedTab(item: tab, active: identical(tab, active))
+                            : SizedBox(
+                                height: barHeight,
+                                child: _DockTab(item: tab, active: identical(tab, active)),
+                              ),
+                      ),
+                  ]),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens a tab's screen in place of this one — unless this is it already.
+void _openTab(BuildContext context, DockItem item) {
+  if (item.route == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${item.label} — not built yet')),
+    );
+  } else if (ModalRoute.of(context)?.settings.name != item.route) {
+    Navigator.of(context).pushReplacementNamed(item.route!);
   }
 }
 
@@ -1297,40 +1435,36 @@ class _DockTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = _DockLook.of(context);
-    final ink = active ? look.inkActive : look.ink;
+    final c = context.sr;
+    final ink = active ? c.brandInk : c.muted;
     return Semantics(
       button: true,
       selected: active,
       label: item.label,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          if (item.route == null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('${item.label} — not built yet')),
-            );
-          } else if (ModalRoute.of(context)?.settings.name != item.route) {
-            Navigator.of(context).pushReplacementNamed(item.route!);
-          }
-        },
+      child: PressScale(
+        onTap: () => _openTab(context, item),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Every tab has the same 24dp icon in the same slot. The open tab
-            // is told apart by colour alone: its icon and label go dark (the
-            // brand ink), the others stay muted. No pill, no border.
-            SizedBox(
-              width: 56,
-              height: 32,
+            // Every tab has the same icon in the same slot; the open one sits
+            // in a soft brand pill and its label goes bold.
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              width: 50,
+              height: 30,
+              decoration: BoxDecoration(
+                color: active ? c.toneBg[Tone.brand] : Colors.transparent,
+                borderRadius: BorderRadius.circular(99),
+              ),
               child: Center(
                 child: item.avatar
                     ? _DockAvatar(active: active)
                     : Icon(
                         item.glyph != null ? navGlyphIcon(item.glyph!) : item.icon,
-                        size: 24,
-                        color: active ? look.inkActive : look.ink,
+                        size: 22,
+                        color: ink,
                       ),
               ),
             ),
@@ -1343,11 +1477,94 @@ class _DockTab extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 height: 1.1,
-                letterSpacing: 0.1,
-                fontWeight: FontWeight.w500,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                 color: ink,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Chat, raised out of the middle of the bar: a lit round button ringed in
+/// the bar's own colour, with the unread count on it.
+class _RaisedTab extends StatelessWidget {
+  const _RaisedTab({required this.item, required this.active});
+  final DockItem item;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sr;
+    final lit = LitChip.of(Tone.brand);
+    final ink = active ? c.brandInk : c.muted;
+    return Semantics(
+      button: true,
+      selected: active,
+      label: item.label,
+      excludeSemantics: true,
+      child: PressScale(
+        onTap: () => _openTab(context, item),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Stack(clipBehavior: Clip.none, children: [
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [lit.top, lit.bottom],
+                  ),
+                  border: Border.all(color: c.card, width: 4),
+                  boxShadow: [
+                    BoxShadow(
+                      color: lit.glow.withValues(alpha: active ? 0.5 : 0.35),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  item.glyph != null ? navGlyphIcon(item.glyph!) : item.icon,
+                  size: 24,
+                  color: Colors.white,
+                ),
+              ),
+              Positioned(
+                top: -2,
+                right: -6,
+                child: ValueListenableBuilder<int>(
+                  valueListenable: HomeBadges.chat,
+                  builder: (context, n, _) {
+                    final label = HomeBadges.label(n);
+                    return label == null
+                        ? const SizedBox.shrink()
+                        : CountBubble(label, ring: c.card);
+                  },
+                ),
+              ),
+            ]),
+            const SizedBox(height: 2),
+            Text(
+              item.label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.fade,
+              style: TextStyle(
+                fontSize: 11,
+                height: 1.1,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                color: ink,
+              ),
+            ),
+            const SizedBox(height: 9),
           ],
         ),
       ),
@@ -1368,7 +1585,7 @@ class _DockAvatar extends StatelessWidget {
       listenable: app,
       builder: (context, _) {
         final a = app.account;
-        final look = _DockLook.of(context);
+        final c = context.sr;
         return AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           padding: const EdgeInsets.all(1.5),
@@ -1376,10 +1593,10 @@ class _DockAvatar extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(
               width: 1.5,
-              color: active ? look.ringActive : look.ring,
+              color: active ? c.brandInk : c.cardLine,
             ),
           ),
-          child: Avatar(a.initials, size: 21, hueShift: a.hueShift),
+          child: Avatar(a.initials, size: 20, hueShift: a.hueShift),
         );
       },
     );
@@ -1448,7 +1665,9 @@ class YearChip extends StatelessWidget {
 Future<void> showYearPicker(BuildContext context) async {
   final app = AppState.I;
   if (!app.canSwitchYear) return;
-  final c = context.sr;
+  // The theme's colours, not the band's: the chip that opens this sits on
+  // the navy, and the sheet does not.
+  final c = context.srBase;
   await showModalBottomSheet<void>(
     context: context,
     backgroundColor: c.canvas,
@@ -1637,23 +1856,12 @@ class SRAppBar extends StatelessWidget {
         // account sheet.
         if (family) roles = '';
         final kids = app.children;
+        // Drawn straight on the navy band (see `_Band`): no sheet of its own,
+        // and every colour here is the band's.
         return Container(
           width: double.infinity,
           alignment: Alignment.center,
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          decoration: BoxDecoration(
-            // A tinted sheet rather than the flat canvas: the bar is a
-            // surface the page runs under, and an edge is what says so.
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                c.card.withValues(alpha: 0.94),
-                c.card.withValues(alpha: 0.70),
-              ],
-            ),
-            border: Border(bottom: BorderSide(color: c.cardLine.withValues(alpha: 0.6))),
-          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 572),
             child: Column(children: [
@@ -1745,11 +1953,13 @@ class _SchoolMark extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [c.brandSolid, c.brandSolid2],
         ),
+        // A light rim, so the crest stands off the navy it sits on.
+        border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
         boxShadow: [
           BoxShadow(
               blurRadius: 8,
               offset: const Offset(0, 3),
-              color: c.brandSolid.withValues(alpha: 0.22)),
+              color: Colors.black.withValues(alpha: 0.18)),
         ],
       ),
       child: url.isEmpty
@@ -1812,7 +2022,7 @@ class _ChildCircle extends StatelessWidget {
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: c.brandSolid, width: 1.6),
+                      border: Border.all(color: c.brandInk, width: 1.6),
                     ),
                     child: Avatar(kid.initials, size: 30, hueShift: at + 1),
                   ),
@@ -1956,6 +2166,10 @@ class _ChildPill extends StatelessWidget {
   }
 }
 
+/// A page's title row, on the navy band under the identity bar: a round back
+/// button, the module's glyph on a frosted tile, the title and the line under
+/// it, and an optional trailing control that belongs to this page and nowhere
+/// else. Who and which year are [SRAppBar]'s job, one row above.
 class PageHead extends StatelessWidget {
   const PageHead({
     super.key,
@@ -1976,28 +2190,26 @@ class PageHead extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.sr;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(SRGap.page, 14, SRGap.page, 4),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
       child: Row(children: [
-        Semantics(
-          button: true,
-          label: 'Back',
-          child: GestureDetector(
-            onTap: () => Navigator.of(context).maybePop(),
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(SRGap.control),
-                border: Border.all(color: c.cardLine.withValues(alpha: 0.7)),
-              ),
-              child: Icon(Icons.chevron_left, size: 24, color: c.muted),
-            ),
-          ),
-        ),
+        BandBackButton(onTap: () => Navigator.of(context).maybePop()),
         const SizedBox(width: 12),
-        NavChip(glyph: glyph, icon: icon, tone: tone, size: 44, radius: 14),
+        // A module's glyph on a frosted tile; a page that carries a meaning
+        // of its own (a warning) keeps its lit chip in that tone.
+        if (tone == Tone.brand)
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: c.card,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: c.hairline),
+            ),
+            child: Icon(glyph != null ? navGlyphIcon(glyph!) : (icon ?? Icons.apps_rounded),
+                size: 21, color: c.ink),
+          )
+        else
+          NavChip(glyph: glyph, icon: icon, tone: tone, size: 42, radius: 14),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2007,25 +2219,57 @@ class PageHead extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 22,
+                style: TextStyle(
+                  fontSize: 21,
                   height: 1.15,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.4,
+                  color: c.ink,
                 ),
               ),
             ),
-            const SizedBox(height: 1),
+            const SizedBox(height: 2),
             Text(
               sub,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, color: c.muted),
+              style: TextStyle(fontSize: 12.5, color: c.muted),
             ),
           ]),
         ),
         if (trailing != null) ...[const SizedBox(width: 8), trailing!],
       ]),
+    );
+  }
+}
+
+/// The round back button on the band. Shared with the screens that build a
+/// header of their own (a chat thread, the monitor), so every page goes back
+/// from the same place.
+class BandBackButton extends StatelessWidget {
+  const BandBackButton({super.key, required this.onTap, this.size = 40});
+  final VoidCallback onTap;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sr;
+    return Semantics(
+      button: true,
+      label: 'Back',
+      child: PressScale(
+        onTap: onTap,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: c.card,
+            shape: BoxShape.circle,
+            border: Border.all(color: c.hairline),
+          ),
+          child: Icon(Icons.arrow_back_rounded, size: size * 0.5, color: c.ink),
+        ),
+      ),
     );
   }
 }
@@ -2096,39 +2340,6 @@ class PaneHead extends StatelessWidget {
           ),
         ],
       ]),
-    );
-  }
-}
-
-/// Frosted panel — the dock's glass, as an in-page container.
-class GlassPanel extends StatelessWidget {
-  const GlassPanel({super.key, required this.child, this.padding = const EdgeInsets.symmetric(vertical: 13)});
-  final Widget child;
-  final EdgeInsets padding;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.sr;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: c.glass,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-            boxShadow: [
-              BoxShadow(
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
-                  color: c.brandSolid2.withValues(alpha: 0.12)),
-            ],
-          ),
-          child: child,
-        ),
-      ),
     );
   }
 }
@@ -2309,7 +2520,9 @@ Widget _sheetFrame(
 }
 
 Future<void> _showSRSheet(BuildContext context, WidgetBuilder builder) {
-  final c = context.sr;
+  // The theme's colours: the avatar and the child circle that open these
+  // sheets sit on the navy band, and a sheet is a surface of its own.
+  final c = context.srBase;
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: c.canvas,

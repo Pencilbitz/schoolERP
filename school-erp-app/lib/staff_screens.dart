@@ -28,24 +28,25 @@ class StaffHomeScreen extends StatelessWidget {
       builder: (context, _) => SRScaffold(
         dock: staffDock,
         dockIndex: 0,
-        children: [
-          WorkspaceGreeting(
+        // The greeting rides on the navy, carried down from the band.
+        hero: HeroHeader(
+          child: WorkspaceGreeting(
             date: _app.todayLabel,
             name: _app.account.name,
             subtitle: _app.myRoleLine,
           ),
-          const SizedBox(height: 18),
+        ),
+        children: [
           // Punching in with your face (0646), first because it is the first
           // thing a morning asks for. Draws nothing — and takes no space — at a
           // school with face attendance off, which is every school by default.
-          const FaceAttendanceCard(),
-          const SizedBox(height: 22),
+          const FaceAttendanceCard(padding: EdgeInsets.only(bottom: 22)),
           // Counts what is new and unread for the tiles below.
           const HomeBadgeKick(),
           ListenableBuilder(
             listenable: Listenable.merge(
                 [HomeBadges.staffNotices, HomeBadges.staffMessages, HomeBadges.chat]),
-            builder: (context, _) => LauncherAccordions(tiles: [
+            builder: (context, _) => LauncherGroups(tiles: [
             // The web's sidebar, in its order and under its names
             // (`PRIMARY_NAV` in `school-erp/src/lib/navigation.ts`), with
             // Settings last, as there. Tasks, Front Office, Library and Help
@@ -2170,7 +2171,7 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
           ],
         ],
 
-        const AccordionBreak(),
+        const SectionBreak(),
         Center(
           child: Text(
             'Decisions sign under your key — the audit trail shows who and when.',
@@ -2210,7 +2211,7 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
   /// before they start scrolling. The browser's approvals screens do the same.
   Widget _sectionHead(SRColors c, String title, String hint, int count,
           {String? pill, Tone tone = Tone.warning}) =>
-      // An accordion header (see `SRScaffold`): the title, its count pill and
+      // A section heading (see `SRScaffold`): the title, its count pill and
       // one sentence of what the section holds.
       SectionLabel(title,
           count: count,

@@ -85,9 +85,16 @@ class SRColors extends ThemeExtension<SRColors> {
     required this.chipTop,
     required this.chipBot,
     required this.chipInk,
+    required this.bandA,
+    required this.bandB,
   });
 
   final Color canvas, page, card, hairline, ink, muted, faint;
+
+  /// The navy band every signed-in page wears at the top, and the home hero
+  /// that continues it: a left-to-right gradient, so a band and the hero
+  /// under it meet without a seam at any height.
+  final Color bandA, bandB;
 
   /// The rim around a card, and deliberately NOT `hairline`.
   ///
@@ -111,11 +118,13 @@ class SRColors extends ThemeExtension<SRColors> {
   // neutrals its blue-grey. Green survives only where it MEANS something —
   // Tone.success, "present", "paid".
   static const light = SRColors(
-    canvas: Color(0xFFEDF2F8),
-    page: Color(0xFFE8EDF5),
+    canvas: Color(0xFFF1F4F9),
+    page: Color(0xFFE9EEF5),
     card: Color(0xFFFFFFFF),
-    hairline: Color(0xFFD8DFE9),
-    cardLine: Color(0xFF959FAF),
+    hairline: Color(0xFFDCE3EC),
+    cardLine: Color(0xFFC9D3DF),
+    bandA: Color(0xFF0C3558),
+    bandB: Color(0xFF1A649F),
     ink: Color(0xFF1F252D),
     muted: Color(0xFF5F6671),
     faint: Color(0xFF81878F),
@@ -175,6 +184,10 @@ class SRColors extends ThemeExtension<SRColors> {
     card: Color(0xFF122854),
     hairline: Color(0xFF1E3566),
     cardLine: Color(0xFF27427A),
+    // Clearly lighter and bluer than the dark page, so the band and the hero
+    // still read as a surface of their own.
+    bandA: Color(0xFF10305E),
+    bandB: Color(0xFF1D5592),
     ink: Color(0xFFE8EBF4),
     muted: Color(0xFFB4BED8),
     faint: Color(0xFF7F8BAD),
@@ -226,6 +239,45 @@ class SRColors extends ThemeExtension<SRColors> {
     },
   );
 
+  /// The same tokens restated for something drawn ON the navy band: ink goes
+  /// white, a "card" is a pane of frosted white, and a brand pill is white on
+  /// white. Meaningful tones (warning, success, destructive…) keep their
+  /// light pills, which read clearly against navy and still say what they say.
+  ///
+  /// Never put in a [Theme]: see [SRBandScope] for why.
+  SRColors onBand() {
+    const white = Colors.white;
+    final pane = white.withValues(alpha: 0.14);
+    return SRColors(
+      canvas: bandA,
+      page: bandA,
+      card: pane,
+      hairline: white.withValues(alpha: 0.18),
+      cardLine: white.withValues(alpha: 0.24),
+      ink: white,
+      muted: white.withValues(alpha: 0.76),
+      faint: white.withValues(alpha: 0.6),
+      brandInk: white,
+      brandSolid: brandSolid,
+      brandSolid2: brandSolid2,
+      washA: washA,
+      washB: washB,
+      glass: pane,
+      tone: {...tone, Tone.brand: white, Tone.info: white, Tone.neutral: white},
+      toneBg: {
+        ...toneBg,
+        Tone.brand: pane,
+        Tone.info: pane,
+        Tone.neutral: pane,
+      },
+      chipTop: chipTop,
+      chipBot: chipBot,
+      chipInk: chipInk,
+      bandA: bandA,
+      bandB: bandB,
+    );
+  }
+
   @override
   SRColors copyWith() => this;
 
@@ -233,8 +285,39 @@ class SRColors extends ThemeExtension<SRColors> {
   SRColors lerp(SRColors? other, double t) => t < 0.5 ? this : (other ?? this);
 }
 
+/// Marks a subtree as sitting on the navy band, so every `context.sr` inside
+/// it answers with [SRColors.onBand].
+///
+/// ── Why this is not a [Theme] ────────────────────────────────────────────
+/// A dialog, a sheet or a popup menu copies the [Theme]s (every
+/// `InheritedTheme`) above the widget that opened it. Headers open plenty of
+/// them — the account sheet from the avatar, the year picker from its chip —
+/// and a band theme carried into those would have drawn white ink on a white
+/// sheet. A plain [InheritedWidget] is not copied, so a popup opened from the
+/// band is drawn in the app's ordinary colours.
+class SRBandScope extends InheritedWidget {
+  const SRBandScope({super.key, required this.colors, required super.child});
+
+  /// The colours inside, or null to step back OFF the band (a white card
+  /// that straddles the hero's lower edge).
+  final SRColors? colors;
+
+  static SRColors? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SRBandScope>()?.colors;
+
+  @override
+  bool updateShouldNotify(SRBandScope old) => old.colors != colors;
+}
+
 extension SRContext on BuildContext {
-  SRColors get sr => Theme.of(this).extension<SRColors>()!;
+  /// The colours for wherever this context sits: the band's when it is on
+  /// the navy band, the theme's everywhere else.
+  SRColors get sr => SRBandScope.maybeOf(this) ?? srBase;
+
+  /// The theme's own colours, whatever this context sits on. For anything
+  /// that opens a surface of its own (a sheet's background) from a widget
+  /// that may be on the band.
+  SRColors get srBase => Theme.of(this).extension<SRColors>()!;
 }
 
 ThemeData srTheme(Brightness brightness) {
@@ -268,8 +351,8 @@ ThemeData srTheme(Brightness brightness) {
   // FilledButton read as dark text on a dark fill, and every TextButton /
   // OutlinedButton as a mid tone on a near-black page. The label colour now
   // comes from the tokens, never from the seed.
-  const radius = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(14)));
+  // Pill-shaped, as every button in the redesign is (see `BrandButton`).
+  const radius = StadiumBorder();
   const label = TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5);
   final disabledBg = c.muted.withValues(alpha: 0.22);
   final disabledFg = c.muted;

@@ -898,6 +898,8 @@ class _AdmissionRecordScreenState extends State<AdmissionRecordScreen> {
         trailing: canEdit
             ? IconButton(
                 tooltip: 'Edit',
+                // White: the page head sits on the navy band.
+                color: Colors.white,
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () async {
                   await openAdmissionForm(context, record: r);

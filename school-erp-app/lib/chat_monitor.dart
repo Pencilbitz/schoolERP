@@ -236,53 +236,30 @@ class _MonitoredChatsScreenState extends State<MonitoredChatsScreen> {
     final uniformIntervene = intervenes.length == 1 ? intervenes.first : null;
 
     return SRScaffold(
-      header: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 2),
-        child: Row(children: [
-          _backButton(context, c),
-          const SizedBox(width: 12),
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: c.toneBg[Tone.info],
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: Icon(Icons.visibility_outlined, size: 21, color: c.tone[Tone.info]),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Monitored chats',
-                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
-              Text(
-                _loading
-                    ? 'Loading what you can watch…'
-                    : _total == 0
-                        ? 'Nothing assigned to you'
-                        : '$_total conversation${_total == 1 ? '' : 's'} you can watch',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12.5, color: c.muted),
+      header: PageHead(
+        title: 'Monitored chats',
+        sub: _loading
+            ? 'Loading what you can watch…'
+            : _total == 0
+                ? 'Nothing assigned to you'
+                : '$_total conversation${_total == 1 ? '' : 's'} you can watch',
+        icon: Icons.visibility_outlined,
+        // The web's monitor list has no refresh control.
+        trailing: !appOnlyExtras
+            ? null
+            : GestureDetector(
+                onTap: () => _load(),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: c.card,
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(color: c.hairline),
+                  ),
+                  child: Icon(Icons.refresh, size: 18, color: c.muted),
+                ),
               ),
-            ]),
-          ),
-          // The web's monitor list has no refresh control.
-          if (appOnlyExtras)
-          GestureDetector(
-            onTap: () => _load(),
-            child: Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: c.hairline),
-              ),
-              child: Icon(Icons.refresh, size: 18, color: c.muted),
-            ),
-          ),
-        ]),
       ),
       dock: staffDock,
       children: [

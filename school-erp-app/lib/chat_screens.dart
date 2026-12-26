@@ -1101,7 +1101,7 @@ class _LiveChatHubState extends State<LiveChatHub> {
         ],
 
         // ── what was SAID, under the names: the common question first ──
-        const AccordionBreak(),
+        const SectionBreak(),
         if (_q.length >= 2) ...[
           const SizedBox(height: 14),
           _hitList(c),

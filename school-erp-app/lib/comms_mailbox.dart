@@ -883,8 +883,8 @@ class _MailboxState extends State<_Mailbox> {
     );
   }
 
-  Widget _sectionLabel(SRColors c, String text) =>
-      SectionLabel(text.toUpperCase());
+  // Sentence case, as every section heading is now.
+  Widget _sectionLabel(SRColors c, String text) => SectionLabel(text);
 
   Widget _hubHero(SRColors c, int waiting) {
     Widget figure(String label, int n, Tone tone, MailFolder f) => Expanded(

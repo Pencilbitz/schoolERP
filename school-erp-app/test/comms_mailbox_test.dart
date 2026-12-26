@@ -35,10 +35,11 @@ void main() {
 
       expect(find.text('Messages'), findsWidgets);
       // The hub names every pile, received and sent, each as its own door.
-      expect(find.text('RECEIVED'), findsOneWidget);
+      // Section headings are sentence case since the hero redesign.
+      expect(find.text('Received'), findsOneWidget);
       expect(find.text('Inbox'), findsOneWidget);
       expect(find.text('Alerts'), findsOneWidget);
-      expect(find.text('SENT BY THE SCHOOL'), findsOneWidget);
+      expect(find.text('Sent by the school'), findsOneWidget);
       expect(find.text('Sent'), findsOneWidget);
       expect(find.text('Scheduled'), findsOneWidget);
       expect(find.text('Drafts'), findsOneWidget);

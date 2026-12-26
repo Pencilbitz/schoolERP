@@ -1247,7 +1247,7 @@ class _Banner extends StatelessWidget {
   }
 }
 
-/// The sign-in card. GlassPanel's shape, lit: a brand-tinted sheen down the
+/// The sign-in card. A frosted panel, lit: a brand-tinted sheen down the
 /// glass, a highlight along the top edge and a deeper lift off the canvas.
 class _AuthCard extends StatelessWidget {
   const _AuthCard({required this.child, required this.padding});

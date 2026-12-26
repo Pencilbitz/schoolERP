@@ -350,94 +350,90 @@ class _HomeScreenState extends State<HomeScreen> {
         final next = _app.isShowroom || !_app.canRoute('/calendar')
             ? null
             : _upcoming.firstOrNull;
+        // Each figure only where the school lets this family open the screen
+        // behind it, as the web's home gates its panels. With fees closed,
+        // row-level security hides the bills and the Fees figure used to say
+        // "₹0 · nothing billed" in green.
+        //
+        // No Bus figure: the web's home has no transport panel. See
+        // `web_parity.dart`.
+        final stats = <Widget>[
+          // The web's home shows the month's attendance, not today's mark.
+          // See `web_parity.dart`.
+          if (appOnlyExtras && _app.canRoute('/attendance'))
+            _Stat('Today', todayValue, todaySub, todayColor,
+                onTap: () => Navigator.of(context).pushNamed('/attendance')),
+          if (_app.canRoute('/fees'))
+            _Stat('Fees', feeValue, feeSub, feeColor,
+                onTap: () => Navigator.of(context).pushNamed('/fees')),
+          // Read from the same record as the register tile, so it waits for
+          // it in the same way: "Walker · no bus opted" before the read lands
+          // is a confident answer about a child nobody has asked about yet.
+          if (appOnlyExtras && _app.canRoute('/transport'))
+            _Stat('Bus', busValue, busSub, c.brandInk,
+                onTap: () => Navigator.of(context).pushNamed('/transport')),
+        ];
         return SRScaffold(
           dock: parentDock,
           dockIndex: 0,
+          // The greeting and the children on the navy, carried down from the
+          // band, with the day's figures on a white card across its foot.
+          hero: HeroHeader(
+            floating: stats.isEmpty
+                ? null
+                : SRCard(
+                    padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 4),
+                    child: IntrinsicHeight(
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        for (final (i, s) in stats.indexed) ...[
+                          if (i > 0) _vr(c),
+                          s,
+                        ],
+                      ]),
+                    ),
+                  ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              WorkspaceGreeting(
+                date: _app.todayLabel,
+                name: _app.account.name,
+                // No bell where there is no Alerts screen: a pupil's own
+                // login, as on the web's student portal. See
+                // [AppState.canRoute].
+                trailing: _app.canRoute('/alerts')
+                    ? _Bell(
+                        onTap: () => Navigator.of(context).pushNamed('/alerts'))
+                    : null,
+              ),
+              // The children, right under the greeting — tap one to switch.
+              const ChildStrip(),
+            ]),
+          ),
           children: [
-            WorkspaceGreeting(
-              date: _app.todayLabel,
-              name: _app.account.name,
-              // No bell where there is no Alerts screen: a pupil's own login,
-              // as on the web's student portal. See [AppState.canRoute].
-              trailing: _app.canRoute('/alerts')
-                  ? _Bell(
-                      onTap: () => Navigator.of(context).pushNamed('/alerts'))
-                  : null,
-            ),
-            // The children, right under the greeting — tap one to switch.
-            const ChildStrip(),
-            const SizedBox(height: 14),
-            // The child's record is what two of the three tiles are read from,
-            // so this screen owes the family the same banner every other
+            // The child's record is what two of the three figures are read
+            // from, so this screen owes the family the same banner every other
             // record-driven screen carries: a read in flight, and a read that
             // failed, used to be indistinguishable here from a school that
             // holds nothing.
             ...recordGate(context),
-            // Each figure only where the school lets this family open the
-            // screen behind it, as the web's home gates its panels. With fees
-            // closed, row-level security hides the bills and the Fees figure
-            // used to say "₹0 · nothing billed" in green.
-            //
-            // No Bus figure: the web's home has no transport panel. See
-            // `web_parity.dart`.
-            Builder(builder: (context) {
-              final stats = <Widget>[
-                // The web's home shows the month's attendance, not today's
-                // mark. See `web_parity.dart`.
-                if (appOnlyExtras && _app.canRoute('/attendance'))
-                  _Stat('Today', todayValue, todaySub, todayColor,
-                      onTap: () => Navigator.of(context).pushNamed('/attendance')),
-                if (_app.canRoute('/fees'))
-                  _Stat('Fees', feeValue, feeSub, feeColor,
-                      onTap: () => Navigator.of(context).pushNamed('/fees')),
-                // Read from the same record as the register tile, so it
-                // waits for it in the same way: "Walker · no bus opted" before
-                // the read lands is a confident answer about a child nobody
-                // has asked about yet.
-                if (appOnlyExtras && _app.canRoute('/transport'))
-                  _Stat(
-                      'Bus',
-                      busValue,
-                      busSub,
-                      c.brandInk,
-                      onTap: () => Navigator.of(context).pushNamed('/transport')),
-              ];
-              if (stats.isEmpty) return const SizedBox.shrink();
-              return SRCard(
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                child: Row(children: [
-                  for (final (i, s) in stats.indexed) ...[
-                    if (i > 0) _vr(c),
-                    s,
-                  ],
-                ]),
-              );
-            }),
-            const SizedBox(height: 12),
-            // Today & upcoming rides in its own frosted-glass panel.
-            //
             // On the unread set, because the ribbon's dots and its pill are
             // both facts about the board: opening a notice and coming back
             // used to leave the strip saying what it said before.
             ValueListenableBuilder<Set<int>>(
               valueListenable: noticeUnread,
-              builder: (context, unread, _) => GlassPanel(
-                child: _TodayRibbon(
-                  inset: 14,
-                  // Built inside this builder, not above it: the cards carry
-                  // the unread dot, so a list assembled once outside would
-                  // keep the dots it was born with.
-                  items: _app.isShowroom ? _showroomRibbon : _liveRibbon(),
-                  unreadLabel: _app.isShowroom
-                      ? '3 unread'
-                      : (unread.isEmpty ? null : '${unread.length} unread'),
-                  empty: liveNoticesLoaded.value && _cal != null
-                      ? 'Nothing on the board, and nothing coming up on the calendar.'
-                      : 'Reading the board and the school calendar…',
-                ),
+              builder: (context, unread, _) => _TodayRibbon(
+                // Built inside this builder, not above it: the cards carry
+                // the unread dot, so a list assembled once outside would keep
+                // the dots it was born with.
+                items: _app.isShowroom ? _showroomRibbon : _liveRibbon(),
+                unreadLabel: _app.isShowroom
+                    ? '3 unread'
+                    : (unread.isEmpty ? null : '${unread.length} unread'),
+                empty: liveNoticesLoaded.value && _cal != null
+                    ? 'Nothing on the board, and nothing coming up on the calendar.'
+                    : 'Reading the board and the school calendar…',
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
             // Counts what is new and unread for the tiles below (chat).
             const HomeBadgeKick(),
             // Rebuilds on the notice board's unread set: the tile's badge used
@@ -579,7 +575,9 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _vr(SRColors c) => Container(width: 1, height: 44, color: c.hairline);
+  // Stretched to the row by the card's IntrinsicHeight, so the rule runs
+  // the full height of the tallest figure.
+  Widget _vr(SRColors c) => Container(width: 1, color: c.hairline);
 }
 
 /// The day at a glance, right under the greeting: unread alerts first,
@@ -589,7 +587,6 @@ class _TodayRibbon extends StatelessWidget {
     required this.items,
     this.unreadLabel,
     this.empty,
-    this.inset = 0,
   });
 
   /// What to draw. It used to be a `const items` list written into this
@@ -605,38 +602,30 @@ class _TodayRibbon extends StatelessWidget {
   /// is not the same sentence while the reads are still in flight.
   final String? empty;
 
-  /// Horizontal padding, for riding inside a card whose own padding is 0.
-  final double inset;
-
   @override
   Widget build(BuildContext context) {
     final c = context.sr;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(
-        padding: EdgeInsets.symmetric(horizontal: inset),
-        child: Row(children: [
-          const KLabel('Today & upcoming'),
-          const SizedBox(width: 8),
-          if (unreadLabel != null)
-            Pill(unreadLabel!, tone: Tone.destructive, dot: true),
-          const Spacer(),
-          GestureDetector(
-            onTap: () => Navigator.of(context).pushNamed('/calendar'),
-            child: Row(children: [
-              Text('Calendar',
-                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c.brandInk)),
-              Icon(Icons.chevron_right, size: 14, color: c.brandInk),
-            ]),
-          ),
-        ]),
+      SectionHeading(
+        title: 'Today & upcoming',
+        pill: unreadLabel,
+        pillTone: Tone.destructive,
+        trailing: GestureDetector(
+          onTap: () => Navigator.of(context).pushNamed('/calendar'),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text('Calendar',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.brandInk)),
+            Icon(Icons.chevron_right, size: 16, color: c.brandInk),
+          ]),
+        ),
       ),
-      const SizedBox(height: 9),
+      const SizedBox(height: 12),
       // A strip with no cards in it used to be impossible — the items were a
       // constant. An empty board says so in words, and says something else
       // again while the reads are still in flight.
       if (items.isEmpty)
         Padding(
-          padding: EdgeInsets.fromLTRB(inset, 2, inset, 8),
+          padding: const EdgeInsets.fromLTRB(0, 2, 0, 8),
           child: Text(empty ?? '',
               style: TextStyle(fontSize: 12.5, height: 1.45, color: c.muted)),
         )
@@ -645,7 +634,6 @@ class _TodayRibbon extends StatelessWidget {
         height: 92,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: inset),
           itemCount: items.length,
           separatorBuilder: (context, i) => const SizedBox(width: 10),
           itemBuilder: (context, i) {
@@ -653,21 +641,22 @@ class _TodayRibbon extends StatelessWidget {
             return GestureDetector(
               onTap: () => Navigator.of(context).pushNamed(route),
               child: Container(
-                width: 248,
+                width: 252,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [c.toneBg[tone]!.withValues(alpha: 0.5), c.card],
-                    stops: const [0, 0.65],
+                    colors: [c.toneBg[tone]!.withValues(alpha: 0.6), c.card],
+                    stops: const [0, 0.7],
                   ),
-                  borderRadius: BorderRadius.circular(19),
-                  border: Border.all(color: c.tone[tone]!.withValues(alpha: unread ? 0.45 : 0.22)),
+                  borderRadius: BorderRadius.circular(SRGap.card),
+                  border: Border.all(
+                      color: unread ? c.tone[tone]!.withValues(alpha: 0.4) : c.hairline),
                   boxShadow: [
                     BoxShadow(
-                        blurRadius: 20,
-                        offset: const Offset(0, 9),
-                        color: c.brandSolid2.withValues(alpha: 0.09)),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                        color: c.brandSolid2.withValues(alpha: 0.07)),
                   ],
                 ),
                 child: Stack(clipBehavior: Clip.none, children: [
@@ -746,39 +735,36 @@ class _Bell extends StatelessWidget {
       listenable: _app,
       builder: (context, _) {
         final n = _app.unreadAlerts;
-        return GestureDetector(
-          onTap: onTap,
-          child: Stack(clipBehavior: Clip.none, children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: c.hairline),
-              ),
-              child: Icon(
-                n == 0 ? Icons.notifications_none : Icons.notifications_active_outlined,
-                size: 19,
-                color: n == 0 ? c.muted : c.brandInk,
-              ),
-            ),
-            if (n > 0)
-              Positioned(
-                top: -5,
-                right: -5,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                  decoration: BoxDecoration(
-                      color: const Color(0xFFD64545), borderRadius: BorderRadius.circular(99)),
-                  child: Text('$n',
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700)),
+        // Round and frosted, as it sits on the hero's navy.
+        return Semantics(
+          button: true,
+          label: n == 0 ? 'Alerts' : 'Alerts, $n unread',
+          excludeSemantics: true,
+          child: PressScale(
+            onTap: onTap,
+            child: Stack(clipBehavior: Clip.none, children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: c.card,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: c.hairline),
+                ),
+                child: Icon(
+                  n == 0 ? Icons.notifications_none : Icons.notifications_active_outlined,
+                  size: 20,
+                  color: n == 0 ? c.muted : c.brandInk,
                 ),
               ),
-          ]),
+              if (n > 0)
+                Positioned(
+                  top: -4,
+                  right: -4,
+                  child: CountBubble(n > 99 ? '99+' : '$n', ring: c.bandA),
+                ),
+            ]),
+          ),
         );
       },
     );
@@ -795,14 +781,31 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.sr;
     return Expanded(
-      child: GestureDetector(
+      child: PressScale(
         onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Column(children: [
-          KLabel(label),
-          Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: color)),
-          Text(sub, style: TextStyle(fontSize: 11, color: c.muted)),
-        ]),
+        scale: 0.96,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Column(children: [
+            KLabel(label),
+            const SizedBox(height: 5),
+            Text(value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 18,
+                    height: 1.1,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                    color: color)),
+            const SizedBox(height: 3),
+            Text(sub,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11, height: 1.3, color: c.muted)),
+          ]),
+        ),
       ),
     );
   }
@@ -827,7 +830,7 @@ class _AppGrid extends StatelessWidget {
       for (final t in items)
         if (_app.canRoute(t.route)) t,
     ];
-    return LauncherAccordions(
+    return LauncherGroups(
       tiles: [
         for (final tile in visible)
           ModuleTile(
@@ -3579,21 +3582,13 @@ class _ShowroomChatThreadState extends State<ShowroomChatThread> {
     return ListenableBuilder(
       listenable: _app,
       builder: (context, _) => SRScaffold(
-        header: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+        // Drawn on the navy band, so its colours are read inside it.
+        header: Builder(builder: (context) {
+          final c = context.sr;
+          return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
           child: Row(children: [
-            GestureDetector(
-              onTap: () => Navigator.of(context).maybePop(),
-              child: Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                    color: c.card,
-                    borderRadius: BorderRadius.circular(11),
-                    border: Border.all(color: c.hairline)),
-                child: Icon(Icons.chevron_left, size: 20, color: c.muted),
-              ),
-            ),
+            BandBackButton(onTap: () => Navigator.of(context).maybePop()),
             const SizedBox(width: 12),
             Avatar(t.initials, size: 40, hueShift: t.hueShift),
             const SizedBox(width: 12),
@@ -3635,7 +3630,8 @@ class _ShowroomChatThreadState extends State<ShowroomChatThread> {
               ),
             ),
           ]),
-        ),
+        );
+        }),
         bottom: Row(children: [
             GestureDetector(
               onTap: _attach,

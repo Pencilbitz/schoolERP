@@ -2281,7 +2281,7 @@ class _StaffSettingsScreenState extends State<StaffSettingsScreen> {
 
             // Signs THIS account out and no other. Another login on the
             // phone stays signed in and the app lands in it.
-            const AccordionBreak(),
+            const SectionBreak(),
             BrandButton('Sign out', ghost: true, icon: Icons.logout, onTap: () async {
               final name = _app.account.name;
               final next = await _app.signOutAccount();
