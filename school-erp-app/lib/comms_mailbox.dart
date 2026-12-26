@@ -2997,9 +2997,8 @@ class _CommsApprovalsScreenState extends State<CommsApprovalsScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: c.canvas,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: c.hairline),
+              color: c.page,
+              borderRadius: BorderRadius.circular(SRGap.well),
             ),
             child: Text(
               campaign.body.trim(),

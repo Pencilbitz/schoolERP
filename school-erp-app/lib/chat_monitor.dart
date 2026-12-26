@@ -1044,9 +1044,8 @@ class _MonitoredThreadScreenState extends State<MonitoredThreadScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: c.canvas,
+            color: c.page,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: c.hairline),
           ),
           child: Row(children: [
             Icon(a.isAudio ? Icons.mic_none : a.isPdf ? Icons.picture_as_pdf_outlined : Icons.attach_file,

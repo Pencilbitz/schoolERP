@@ -200,9 +200,8 @@ class _PickBox extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
         decoration: BoxDecoration(
-          color: c.canvas,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: c.hairline),
+          color: c.page,
+          borderRadius: BorderRadius.circular(SRGap.well),
         ),
         child: Row(
           children: [

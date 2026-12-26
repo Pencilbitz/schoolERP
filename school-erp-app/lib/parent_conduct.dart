@@ -235,9 +235,8 @@ class _ConductScreenState extends State<ConductScreen> {
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(12, 9, 12, 10),
             decoration: BoxDecoration(
-              color: c.canvas,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: c.hairline),
+              color: c.page,
+              borderRadius: BorderRadius.circular(SRGap.well),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('What the school did',

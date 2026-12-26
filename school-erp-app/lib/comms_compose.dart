@@ -58,13 +58,13 @@ InputDecoration _field(SRColors c, String hint, {int? counter}) => InputDecorati
       hintText: hint,
       hintStyle: TextStyle(fontSize: 13.5, color: c.faint),
       filled: true,
-      fillColor: c.canvas,
+      fillColor: c.page,
       counterText: counter == null ? null : '',
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
       enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: c.brandSolid, width: 1.5)),
@@ -988,9 +988,8 @@ class _StaffComposeScreenState extends State<StaffComposeScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: c.canvas,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: c.hairline),
+                color: c.page,
+                borderRadius: BorderRadius.circular(SRGap.well),
               ),
               child: Wrap(spacing: 7, runSpacing: 7, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 for (final chip in _chips) _pickedChip(c, chip.label, chip.remove),
@@ -2589,9 +2588,8 @@ class _PreviewSheet extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(13),
                   decoration: BoxDecoration(
-                    color: c.canvas,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: c.hairline),
+                    color: c.page,
+                    borderRadius: BorderRadius.circular(SRGap.well),
                   ),
                   child: switch (channel) {
                     // A notification has room for a line and a half.

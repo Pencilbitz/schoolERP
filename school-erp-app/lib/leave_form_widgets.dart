@@ -45,10 +45,10 @@ class LeaveDateField extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(
-            color: c.canvas,
+            color: c.page,
             borderRadius: BorderRadius.circular(13),
             border: Border.all(
-                color: set ? c.brandSolid : c.hairline, width: set ? 1.5 : 1),
+                color: set ? c.brandSolid : Colors.transparent, width: set ? 1.5 : 1),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -137,9 +137,8 @@ class LeaveCostStrip extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: neutral ? c.canvas : c.toneBg[tone],
-        borderRadius: BorderRadius.circular(12),
-        border: neutral ? Border.all(color: c.hairline) : null,
+        color: neutral ? c.page : c.toneBg[tone],
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
@@ -188,9 +187,8 @@ class LeaveSpanPicker extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: c.canvas,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: c.hairline),
+        color: c.page,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(children: [
         for (final (key, label) in _options)
@@ -328,9 +326,8 @@ class LeaveAttachTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
             decoration: BoxDecoration(
-              color: c.canvas,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: c.hairline),
+              color: c.page,
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Row(children: [
               Container(
@@ -483,7 +480,7 @@ class LeaveDecisionNote extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
       decoration: BoxDecoration(
-        color: c.canvas,
+        color: c.page,
         borderRadius: BorderRadius.circular(12),
         border: Border(left: BorderSide(color: c.tone[tone]!, width: 3)),
       ),

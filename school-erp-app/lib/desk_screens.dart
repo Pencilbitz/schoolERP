@@ -33,12 +33,12 @@ InputDecoration _field(SRColors c, String hint) => InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(fontSize: 13.5, color: c.faint),
       filled: true,
-      fillColor: c.canvas,
+      fillColor: c.page,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
       enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: c.brandSolid, width: 1.5)),
@@ -251,9 +251,8 @@ class DeskAttachmentPicker extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: c.canvas,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: c.hairline),
+            color: c.page,
+            borderRadius: BorderRadius.circular(SRGap.well),
           ),
           child: Row(children: [
             if (f.mime.startsWith('image/'))
@@ -1160,9 +1159,8 @@ class _TicketThreadScreenState extends State<TicketThreadScreen> {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
             decoration: BoxDecoration(
-              color: c.canvas,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: c.hairline),
+              color: c.page,
+              borderRadius: BorderRadius.circular(SRGap.well),
             ),
             child: Row(children: [
               if (_file!.mime.startsWith('image/'))
@@ -1212,9 +1210,8 @@ class _TicketThreadScreenState extends State<TicketThreadScreen> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: c.canvas,
+                color: c.page,
                 shape: BoxShape.circle,
-                border: Border.all(color: c.hairline),
               ),
               child: Icon(Icons.attach_file, size: 20, color: c.muted),
             ),
@@ -1223,9 +1220,8 @@ class _TicketThreadScreenState extends State<TicketThreadScreen> {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: c.canvas,
+                color: c.page,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: c.hairline),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: TextField(
@@ -1306,11 +1302,7 @@ class TicketSearchField extends StatelessWidget {
       listenable: controller,
       builder: (context, _) => Container(
         height: 44,
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: c.hairline),
-        ),
+        decoration: cardDecoration(c, radius: 999),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(children: [
           Icon(Icons.search, size: 19, color: c.faint),

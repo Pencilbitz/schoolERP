@@ -1868,9 +1868,8 @@ class _PickTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
         decoration: BoxDecoration(
-          color: c.canvas,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: c.hairline),
+          color: c.page,
+          borderRadius: BorderRadius.circular(SRGap.well),
         ),
         child: Row(children: [
           Icon(icon, size: 18, color: c.brandInk),

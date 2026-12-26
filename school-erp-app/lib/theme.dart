@@ -117,9 +117,12 @@ class SRColors extends ThemeExtension<SRColors> {
   // --primary-strong #0f5f9e, the sidebar navy #0c3558, --ring #40a2e3), the
   // neutrals its blue-grey. Green survives only where it MEANS something —
   // Tone.success, "present", "paid".
+  // `page` is the WELL: the recessed fill of a field, an inner panel or a
+  // figure box. It sits a shade under the canvas, so it reads as sunk into a
+  // white card and still shows on the bare canvas.
   static const light = SRColors(
-    canvas: Color(0xFFF1F4F9),
-    page: Color(0xFFE9EEF5),
+    canvas: Color(0xFFEEF2F8),
+    page: Color(0xFFE5EBF3),
     card: Color(0xFFFFFFFF),
     hairline: Color(0xFFDCE3EC),
     cardLine: Color(0xFFC9D3DF),
@@ -409,6 +412,54 @@ ThemeData srTheme(Brightness brightness) {
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: c.brandSolid,
       foregroundColor: Colors.white,
+    ),
+    // ── The surfaces Material draws itself, in the card language ──────────
+    // Big radii and no tint wash. Fields are NOT themed here: the composers
+    // and search bars set only `border: InputBorder.none`, and a theme's
+    // fill and focus ring would reach into them. `fieldDeco` styles fields.
+    dialogTheme: DialogThemeData(
+      backgroundColor: c.card,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(26))),
+    ),
+    // Most sheets pass a transparent background and draw their own white
+    // body with a 24 top corner; this is that, for the ones that do not.
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.card,
+      surfaceTintColor: Colors.transparent,
+      dragHandleColor: c.cardLine,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    ),
+    // Floating, rounded and navy. A page with the floating tab bar lifts it
+    // clear of the bar (`_DockedSnackBars` in widgets.dart).
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: c.bandA,
+      // From the text theme, so it keeps the app's font: a snackbar's
+      // DefaultTextStyle replaces the inherited style rather than merging.
+      contentTextStyle: text.bodyMedium!.copyWith(
+          color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+      actionTextColor: const Color(0xFFA9D8F7),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16))),
+      insetPadding: const EdgeInsets.fromLTRB(16, 5, 16, 12),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: c.card,
+      selectedColor: c.toneBg[Tone.brand],
+      // A rim at rest; a picked chip is its fill alone.
+      side: WidgetStateBorderSide.resolveWith((s) => s.contains(WidgetState.selected)
+          ? const BorderSide(color: Colors.transparent)
+          : BorderSide(color: c.hairline)),
+      shape: const StadiumBorder(),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: c.card,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(18))),
     ),
     extensions: [c],
   );

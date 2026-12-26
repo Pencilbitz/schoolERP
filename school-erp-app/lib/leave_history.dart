@@ -503,9 +503,8 @@ class LeaveTrailView extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(14, 13, 14, 2),
         decoration: BoxDecoration(
-          color: c.canvas,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: c.hairline),
+          color: c.page,
+          borderRadius: BorderRadius.circular(SRGap.well),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -602,7 +601,7 @@ class _EventRow extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
                   decoration: BoxDecoration(
-                    color: c.canvas,
+                    color: c.page,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text('“${e.note}”',

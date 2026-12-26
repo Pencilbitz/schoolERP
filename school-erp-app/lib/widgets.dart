@@ -64,7 +64,10 @@ class NavChip extends StatelessWidget {
 class SRGap {
   SRGap._();
   static const double xs = 4, sm = 8, md = 12, lg = 16, xl = 24;
-  static const double card = 22, control = 14, chip = 12, page = 20;
+  static const double card = 24, control = 14, chip = 12, page = 20;
+
+  /// The corner of a WELL — a recessed panel inside a card. See [wellDecoration].
+  static const double well = 16;
 }
 
 /// The page's side margin for a body of [width]: 20 on a phone, and on a
@@ -335,25 +338,60 @@ class _LauncherGroup extends StatelessWidget {
   }
 }
 
-/// The surface every card in the app is drawn on: white, rounded, a hairline
-/// rim and one soft lift. Exposed so a screen's own container can match.
-BoxDecoration cardDecoration(SRColors c, {double radius = SRGap.card}) => BoxDecoration(
-      color: c.card,
-      borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: c.hairline),
-      boxShadow: [
-        BoxShadow(
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-          color: c.brandSolid2.withValues(alpha: 0.07),
-        ),
-        BoxShadow(
-          blurRadius: 3,
-          offset: const Offset(0, 1),
-          color: c.brandSolid2.withValues(alpha: 0.04),
-        ),
-      ],
-    );
+/// The surface every card in the app is drawn on. Exposed so a screen's own
+/// container can match.
+///
+/// A card FLOATS: white, no outline, a big round corner, and a soft navy
+/// shadow pooled under it — the same lift the floating tab bar has. Its edge
+/// is the shadow's tight first layer, not a drawn line. The dark theme cannot
+/// lift with a shadow on a near-black page, so there a faint light rim draws
+/// the edge instead. A translucent card (a pane on the navy band) gets the
+/// rim and no shadow, which would show through it.
+BoxDecoration cardDecoration(SRColors c, {double radius = SRGap.card}) {
+  final pane = c.card.a < 1;
+  final dark = !pane && c.card.computeLuminance() < 0.3;
+  return BoxDecoration(
+    color: c.card,
+    borderRadius: BorderRadius.circular(radius),
+    border: pane
+        ? Border.all(color: c.cardLine)
+        : dark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.07))
+            : null,
+    boxShadow: pane
+        ? null
+        : dark
+            ? [
+                BoxShadow(
+                  blurRadius: 26,
+                  spreadRadius: -4,
+                  offset: const Offset(0, 12),
+                  color: Colors.black.withValues(alpha: 0.32),
+                ),
+              ]
+            : [
+                // The pool: wide, soft, pulled in at the sides.
+                BoxShadow(
+                  blurRadius: 34,
+                  spreadRadius: -8,
+                  offset: const Offset(0, 16),
+                  color: c.bandA.withValues(alpha: 0.13),
+                ),
+                // The contact: close and faint, so the edge is crisp.
+                BoxShadow(
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                  color: c.bandA.withValues(alpha: 0.07),
+                ),
+              ],
+  );
+}
+
+/// A WELL: a panel sunk into a card — a quoted message, a figure box, a
+/// picked file, a row of details. Filled a shade under the canvas, with no
+/// outline; the fill is the shape.
+BoxDecoration wellDecoration(SRColors c, {double radius = SRGap.well}) =>
+    BoxDecoration(color: c.page, borderRadius: BorderRadius.circular(radius));
 
 /// Shrinks a touch while it is held, so a tap on a tile or a tab is felt.
 class PressScale extends StatefulWidget {
@@ -1145,7 +1183,9 @@ class SRScaffold extends StatelessWidget {
             banded || dark ? Brightness.light : Brightness.dark,
         statusBarBrightness: banded || dark ? Brightness.dark : Brightness.light,
       ),
-      child: Scaffold(
+      child: _DockedSnackBars(
+        docked: bottom == null && visibleTabs.isNotEmpty,
+        child: Scaffold(
         backgroundColor: c.canvas,
         body: SafeArea(
           top: false,
@@ -1179,6 +1219,34 @@ class SRScaffold extends StatelessWidget {
           ),
         ),
       ),
+      ),
+    );
+  }
+}
+
+/// Lifts this page's snackbars clear of the floating tab bar, which sits in
+/// the page's own stack where the Scaffold cannot see it. A snackbar is built
+/// inside the Scaffold that shows it, so it reads this theme; a page without
+/// the bar keeps the app-wide inset.
+class _DockedSnackBars extends StatelessWidget {
+  const _DockedSnackBars({required this.docked, required this.child});
+  final bool docked;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!docked) return child;
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        snackBarTheme: theme.snackBarTheme.copyWith(
+          // The bar floats 10 above the home indicator and its raised
+          // button reaches [FloatingDock.reach] above that; the Scaffold
+          // already lifts a floating snackbar over the indicator.
+          insetPadding: const EdgeInsets.fromLTRB(16, 5, 16, FloatingDock.reach + 22),
+        ),
+      ),
+      child: child,
     );
   }
 }
@@ -1375,8 +1443,11 @@ class FloatingDock extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: c.card,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                        color: dark ? Colors.white.withValues(alpha: 0.08) : c.hairline),
+                    // Rimless in the light, like a card; a faint light rim in
+                    // the dark, where a shadow cannot draw the edge.
+                    border: dark
+                        ? Border.all(color: Colors.white.withValues(alpha: 0.08))
+                        : null,
                     boxShadow: [
                       BoxShadow(
                         color: (dark ? Colors.black : c.bandA)

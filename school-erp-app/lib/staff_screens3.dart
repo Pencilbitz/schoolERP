@@ -353,7 +353,7 @@ class _StaffTicketsScreenState extends State<StaffTicketsScreen> {
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: c.canvas, borderRadius: BorderRadius.circular(13)),
+                      decoration: BoxDecoration(color: c.page, borderRadius: BorderRadius.circular(13)),
                       child: Text(t.answer, style: TextStyle(fontSize: 12.5, height: 1.45, color: c.muted)),
                     ),
                   ],
@@ -401,11 +401,11 @@ class _ReplyBoxState extends State<_ReplyBox> {
           hintText: 'Write the answer the parent will see…',
           hintStyle: TextStyle(fontSize: 13, color: c.faint),
           filled: true,
-          fillColor: c.canvas,
+          fillColor: c.page,
           border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(13), borderSide: BorderSide(color: c.hairline)),
+              borderRadius: BorderRadius.circular(13), borderSide: BorderSide(color: Colors.transparent)),
           enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(13), borderSide: BorderSide(color: c.hairline)),
+              borderRadius: BorderRadius.circular(13), borderSide: BorderSide(color: Colors.transparent)),
           focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
               borderSide: BorderSide(color: c.brandSolid, width: 1.5)),
@@ -617,11 +617,11 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
                     hintText: 'Visitor name',
                     hintStyle: TextStyle(fontSize: 13.5, color: c.faint),
                     filled: true,
-                    fillColor: c.canvas,
+                    fillColor: c.page,
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
                     enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
                     focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide(color: c.brandSolid, width: 1.5)),
@@ -637,11 +637,11 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
                     hintText: 'Contact number',
                     hintStyle: TextStyle(fontSize: 13.5, color: c.faint),
                     filled: true,
-                    fillColor: c.canvas,
+                    fillColor: c.page,
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
                     enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
                     focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide(color: c.brandSolid, width: 1.5)),
@@ -656,11 +656,11 @@ class _FrontDeskScreenState extends State<FrontDeskScreen> {
                     hintText: 'Purpose of visit',
                     hintStyle: TextStyle(fontSize: 13.5, color: c.faint),
                     filled: true,
-                    fillColor: c.canvas,
+                    fillColor: c.page,
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
                     enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+                        borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
                     focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide(color: c.brandSolid, width: 1.5)),
@@ -1831,9 +1831,8 @@ class _StaffMyLeaveScreenState extends State<StaffMyLeaveScreen> with YearAware<
   Widget _balanceTile(SRColors c, LeaveKind k) => Container(
         padding: const EdgeInsets.fromLTRB(12, 11, 12, 12),
         decoration: BoxDecoration(
-          color: c.canvas,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: c.hairline),
+          color: c.page,
+          borderRadius: BorderRadius.circular(SRGap.well),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(k.name,
@@ -1998,9 +1997,8 @@ class _StaffMyLeaveScreenState extends State<StaffMyLeaveScreen> with YearAware<
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 11, 12, 12),
       decoration: BoxDecoration(
-        color: c.canvas,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: c.hairline),
+        color: c.page,
+        borderRadius: BorderRadius.circular(SRGap.well),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         KLabel('Goes to, in order'),
@@ -2142,11 +2140,11 @@ class _StaffMyLeaveScreenState extends State<StaffMyLeaveScreen> with YearAware<
               hintText: 'Optional — the person deciding reads this',
               hintStyle: TextStyle(fontSize: 13, color: c.faint),
               filled: true,
-              fillColor: c.canvas,
+              fillColor: c.page,
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              border: _ob(c, c.hairline),
-              enabledBorder: _ob(c, c.hairline),
+              border: _ob(c, Colors.transparent),
+              enabledBorder: _ob(c, Colors.transparent),
               focusedBorder: _ob(c, c.brandSolid, width: 1.5),
             ),
           ),
@@ -2396,7 +2394,7 @@ class _StaffMyLeaveScreenState extends State<StaffMyLeaveScreen> with YearAware<
           Container(
             padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
-              color: c.canvas,
+              color: c.page,
               borderRadius: BorderRadius.circular(12),
               border: Border(left: BorderSide(color: c.tone[tone]!, width: 3)),
             ),

@@ -155,7 +155,7 @@ class StaffStatStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.sr;
     // Three equal cards in a row rather than one card cut by rules: each
-    // figure is its own tappable surface, with its own tone along the top.
+    // figure is its own tappable, floating surface, its tone on its pill.
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,26 +165,15 @@ class StaffStatStrip extends StatelessWidget {
             Expanded(
               child: Container(
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: c.card,
-                  borderRadius: BorderRadius.circular(SRGap.card - 2),
-                  border: Border.all(color: c.cardLine.withValues(alpha: 0.85)),
-                  boxShadow: [
-                    BoxShadow(
-                      blurRadius: 14,
-                      offset: const Offset(0, 5),
-                      color: c.brandSolid2.withValues(alpha: 0.08),
-                    ),
-                  ],
-                ),
+                decoration: cardDecoration(c, radius: 20),
                 // The tap ripple needs a Material under it, and the card is
                 // not one.
                 child: Material(
                   type: MaterialType.transparency,
-                  child: Column(children: [
-                    Container(height: 3, color: c.tone[stat.tone]),
-                    Expanded(child: stat),
-                  ]),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: stat,
+                  ),
                 ),
               ),
             ),
@@ -317,13 +306,13 @@ class _RemarkDialogState extends State<RemarkDialog> {
               decoration: InputDecoration(
                 isDense: true,
                 filled: true,
-                fillColor: c.canvas,
+                fillColor: c.page,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: c.hairline)),
+                    borderSide: BorderSide(color: Colors.transparent)),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: c.hairline)),
+                    borderSide: BorderSide(color: Colors.transparent)),
                 focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(color: c.brandSolid, width: 1.5)),
@@ -1003,9 +992,8 @@ class _StaffRegisterScreenState extends State<StaffRegisterScreen> with YearAwar
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: c.canvas,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: c.hairline),
+                  color: c.page,
+                  borderRadius: BorderRadius.circular(SRGap.well),
                 ),
                 child: Text(
                     'Everyone starts present. Tap only the children who are '
@@ -1381,9 +1369,8 @@ class RegisterLegend extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: c.canvas,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: c.hairline),
+        color: c.page,
+        borderRadius: BorderRadius.circular(SRGap.well),
       ),
       child: Wrap(spacing: 12, runSpacing: 6, children: [
         for (final t in statuses)
@@ -1621,9 +1608,8 @@ class RegisterModeSwitch extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: c.canvas,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: c.hairline),
+        color: c.page,
+        borderRadius: BorderRadius.circular(SRGap.well),
       ),
       child: Row(children: [
         segment(true, Icons.grid_view_rounded, 'Quick', 'Tap only the absentees'),
@@ -2385,7 +2371,7 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
           Container(
             padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
-              color: c.canvas,
+              color: c.page,
               borderRadius: BorderRadius.circular(12),
               border: Border(left: BorderSide(color: c.hairline, width: 3)),
             ),
@@ -2481,15 +2467,15 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
           hintText: hint,
           hintStyle: TextStyle(fontSize: 12.5, color: c.faint),
           filled: true,
-          fillColor: c.canvas,
+          fillColor: c.page,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
-              borderSide: BorderSide(color: c.hairline)),
+              borderSide: BorderSide(color: Colors.transparent)),
           enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
-              borderSide: BorderSide(color: c.hairline)),
+              borderSide: BorderSide(color: Colors.transparent)),
           focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
               borderSide: BorderSide(color: c.brandSolid, width: 1.5)),
@@ -2730,7 +2716,7 @@ class _StaffApprovalsScreenState extends State<StaffApprovalsScreen> with YearAw
             Container(
               padding: const EdgeInsets.all(11),
               decoration: BoxDecoration(
-                color: c.canvas,
+                color: c.page,
                 borderRadius: BorderRadius.circular(12),
                 border: Border(left: BorderSide(color: c.tone[tone]!, width: 3)),
               ),

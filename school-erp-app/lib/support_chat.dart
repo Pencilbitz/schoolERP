@@ -11,6 +11,7 @@ import 'app_state.dart';
 import 'brand.dart';
 import 'desk_data.dart' show deskMimeOf, deskSafeFileName;
 import 'theme.dart';
+import 'widgets.dart' show cardDecoration;
 
 /// 0708 — files on a support chat live in this private bucket; links are signed.
 const _bucket = 'support-attachments';
@@ -460,7 +461,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                 hintText: 'Type your message…',
                 counterText: '',
                 filled: true,
-                fillColor: c.canvas,
+                fillColor: c.page,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
               ),
@@ -532,11 +533,7 @@ class _RateCardState extends State<_RateCard> {
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: c.hairline),
-      ),
+      decoration: cardDecoration(c),
       child: Column(children: [
         Text('This chat is closed.', style: TextStyle(color: c.muted, fontSize: 12)),
         const SizedBox(height: 8),

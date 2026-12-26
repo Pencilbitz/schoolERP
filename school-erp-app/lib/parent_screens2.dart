@@ -1191,7 +1191,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
             hintText: 'Optional — e.g. Family function',
             hintStyle: TextStyle(fontSize: 13, color: c.faint),
             filled: true,
-            fillColor: c.canvas,
+            fillColor: c.page,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
@@ -1199,11 +1199,11 @@ class _LeaveScreenState extends State<LeaveScreen> {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
-              borderSide: BorderSide(color: c.hairline),
+              borderSide: BorderSide(color: Colors.transparent),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
-              borderSide: BorderSide(color: c.hairline),
+              borderSide: BorderSide(color: Colors.transparent),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
@@ -1523,10 +1523,10 @@ class _DateBox extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: c.canvas,
+          color: c.page,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: value != null ? c.brandSolid : c.hairline,
+            color: value != null ? c.brandSolid : Colors.transparent,
             width: value != null ? 1.5 : 1,
           ),
         ),
@@ -5234,7 +5234,7 @@ class _ParentFormScreenState extends State<ParentFormScreen> {
     decoration: InputDecoration(
       isDense: true,
       filled: true,
-      fillColor: c.canvas,
+      fillColor: c.page,
       hintText: _readOnly
           ? 'Nothing was entered'
           : (number ? 'Type a number' : 'Type your answer'),
@@ -5242,11 +5242,11 @@ class _ParentFormScreenState extends State<ParentFormScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: BorderSide(color: c.hairline),
+        borderSide: BorderSide(color: Colors.transparent),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: BorderSide(color: c.hairline),
+        borderSide: BorderSide(color: Colors.transparent),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
@@ -5314,9 +5314,8 @@ class _ParentFormScreenState extends State<ParentFormScreen> {
             child: Container(
               padding: const EdgeInsets.fromLTRB(11, 8, 6, 8),
               decoration: BoxDecoration(
-                color: c.canvas,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: c.hairline),
+                color: c.page,
+                borderRadius: BorderRadius.circular(SRGap.well),
               ),
               child: Row(
                 children: [
@@ -5700,11 +5699,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           Container(
             height: 42,
             padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: c.card,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: c.hairline),
-            ),
+            decoration: cardDecoration(c, radius: 16),
             child: Stack(
               children: [
                 AnimatedAlign(
@@ -5720,7 +5715,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     heightFactor: 1,
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                         gradient: LinearGradient(
                           colors: [c.brandSolid, c.brandSolid2],
                         ),
@@ -5830,7 +5825,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ? c.brandSolid
                     : (_isToday(d)
                           ? c.brandSolid.withValues(alpha: 0.45)
-                          : c.hairline),
+                          // A plain day is its number alone: no box.
+                          : Colors.transparent),
                 width: isSel ? 2 : 1,
               ),
             ),
@@ -7244,9 +7240,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color: c.canvas,
+                  color: c.page,
                   borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: c.hairline),
                 ),
                 child: Text(
                   _sending == d.name ? 'Sending…' : 'Replace copy',
@@ -7919,12 +7914,11 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                                     vertical: 7,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: c.canvas,
+                                    color: c.page,
                                     borderRadius: BorderRadius.circular(999),
                                     border: Border.all(
                                       color: _queueCategoryId == cat.id
-                                          ? c.brandSolid
-                                          : c.hairline,
+                                          ? c.brandSolid : Colors.transparent,
                                       width: 1.5,
                                     ),
                                   ),
@@ -8144,16 +8138,16 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
       hintText: hint,
       hintStyle: TextStyle(fontSize: 13, color: c.faint),
       filled: true,
-      fillColor: c.canvas,
+      fillColor: c.page,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: c.hairline),
+        borderSide: BorderSide(color: Colors.transparent),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: c.hairline),
+        borderSide: BorderSide(color: Colors.transparent),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -8215,7 +8209,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: c.canvas,
+                color: c.page,
                 borderRadius: BorderRadius.circular(13),
                 border: Border(
                   left: BorderSide(color: c.tone[Tone.success]!, width: 3),

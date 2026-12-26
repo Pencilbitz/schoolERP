@@ -650,13 +650,22 @@ class _TodayRibbon extends StatelessWidget {
                     stops: const [0, 0.7],
                   ),
                   borderRadius: BorderRadius.circular(SRGap.card),
-                  border: Border.all(
-                      color: unread ? c.tone[tone]!.withValues(alpha: 0.4) : c.hairline),
+                  // Floating like every card; only an unread one is rimmed.
+                  // The lift is tighter than [cardDecoration]'s, because the
+                  // row clips at its own edges.
+                  border: unread
+                      ? Border.all(color: c.tone[tone]!.withValues(alpha: 0.4))
+                      : null,
                   boxShadow: [
                     BoxShadow(
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
-                        color: c.brandSolid2.withValues(alpha: 0.07)),
+                        blurRadius: 16,
+                        spreadRadius: -4,
+                        offset: const Offset(0, 8),
+                        color: c.bandA.withValues(alpha: 0.14)),
+                    BoxShadow(
+                        blurRadius: 3,
+                        offset: const Offset(0, 1),
+                        color: c.bandA.withValues(alpha: 0.06)),
                   ],
                 ),
                 child: Stack(clipBehavior: Clip.none, children: [
@@ -1684,11 +1693,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
             Container(
               height: 42,
               padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: c.hairline),
-              ),
+              decoration: cardDecoration(c, radius: 16),
               child: Stack(children: [
                 AnimatedAlign(
                   duration: const Duration(milliseconds: 220),
@@ -1699,7 +1704,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                     heightFactor: 1,
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                         gradient: LinearGradient(colors: [c.brandSolid, c.brandSolid2]),
                       ),
                     ),
@@ -3023,7 +3028,7 @@ class _Calendar extends StatelessWidget {
             border: Border.all(
               color: isSel
                   ? c.brandSolid
-                  : (d == today ? c.brandSolid.withValues(alpha: 0.45) : (bg == null ? c.hairline : Colors.transparent)),
+                  : (d == today ? c.brandSolid.withValues(alpha: 0.45) : Colors.transparent),
               width: isSel ? 2 : 1,
             ),
             boxShadow: isSel
@@ -3157,11 +3162,7 @@ class _ShowroomChatHubState extends State<ShowroomChatHub> {
             // ── search ──
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: c.hairline),
-              ),
+              decoration: cardDecoration(c, radius: 999),
               child: Row(children: [
                 Icon(Icons.search, size: 18, color: c.faint),
                 const SizedBox(width: 9),
@@ -3256,11 +3257,11 @@ class _ShowroomChatHubState extends State<ShowroomChatHub> {
               hintText: 'Group name — e.g. Class V A parents',
               hintStyle: TextStyle(fontSize: 13, color: c.faint),
               filled: true,
-              fillColor: c.canvas,
+              fillColor: c.page,
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-              border: _ob(c, c.hairline),
-              enabledBorder: _ob(c, c.hairline),
+              border: _ob(c, Colors.transparent),
+              enabledBorder: _ob(c, Colors.transparent),
               focusedBorder: _ob(c, c.brandSolid, width: 1.5),
             ),
           ),
@@ -5629,11 +5630,7 @@ class _NoticesPaneState extends State<NoticesPane> {
         // ── search ──
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: c.card,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: c.hairline),
-          ),
+          decoration: cardDecoration(c, radius: 999),
           child: Row(children: [
             Icon(Icons.search, size: 18, color: c.faint),
             const SizedBox(width: 9),

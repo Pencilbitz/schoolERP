@@ -145,13 +145,13 @@ InputDecoration fieldDeco(SRColors c, String hint, {Widget? prefix, Widget? suff
       hintText: hint,
       hintStyle: TextStyle(fontSize: 13.5, color: c.faint),
       filled: true,
-      fillColor: c.canvas,
+      fillColor: c.page,
       isDense: true,
       prefixIcon: prefix,
       suffixIcon: suffix,
       contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
-      border: _ob(c, c.hairline),
-      enabledBorder: _ob(c, c.hairline),
+      border: _ob(c, Colors.transparent),
+      enabledBorder: _ob(c, Colors.transparent),
       focusedBorder: _ob(c, c.brandSolid, width: 1.5),
     );
 
@@ -1211,11 +1211,7 @@ class _LiveChatHubState extends State<LiveChatHub> {
         behavior: HitTestBehavior.opaque,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: c.card,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: c.cardLine),
-          ),
+          decoration: cardDecoration(c, radius: 18),
           child: Column(children: [
             Stack(clipBehavior: Clip.none, children: [
               Container(
@@ -1481,7 +1477,7 @@ class _ListSkeleton extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(color: c.canvas, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: c.page, shape: BoxShape.circle),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1490,13 +1486,13 @@ class _ListSkeleton extends StatelessWidget {
                     height: 11,
                     width: 140,
                     decoration: BoxDecoration(
-                        color: c.canvas, borderRadius: BorderRadius.circular(99)),
+                        color: c.page, borderRadius: BorderRadius.circular(99)),
                   ),
                   const SizedBox(height: 7),
                   Container(
                     height: 9,
                     decoration: BoxDecoration(
-                        color: c.canvas, borderRadius: BorderRadius.circular(99)),
+                        color: c.page, borderRadius: BorderRadius.circular(99)),
                   ),
                 ]),
               ),
@@ -2560,7 +2556,7 @@ class _LiveChatThreadState extends State<LiveChatThread> {
                             height: 42,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: c.canvas,
+                              color: c.page,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Text(e, style: const TextStyle(fontSize: 21)),
@@ -2576,7 +2572,7 @@ class _LiveChatThreadState extends State<LiveChatThread> {
                           height: 42,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: c.canvas,
+                            color: c.page,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Icon(Icons.add, size: 19, color: c.muted),
@@ -2667,7 +2663,7 @@ class _LiveChatThreadState extends State<LiveChatThread> {
                   height: 46,
                   alignment: Alignment.center,
                   decoration:
-                      BoxDecoration(color: c.canvas, borderRadius: BorderRadius.circular(14)),
+                      BoxDecoration(color: c.page, borderRadius: BorderRadius.circular(14)),
                   child: Text(e, style: const TextStyle(fontSize: 22)),
                 ),
               ),
@@ -3805,9 +3801,8 @@ class _LiveChatThreadState extends State<LiveChatThread> {
             margin: const EdgeInsets.only(bottom: 8),
             constraints: const BoxConstraints(maxHeight: 180),
             decoration: BoxDecoration(
-              color: c.canvas,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: c.hairline),
+              color: c.page,
+              borderRadius: BorderRadius.circular(SRGap.well),
             ),
             child: ListView(
               shrinkWrap: true,
@@ -3844,7 +3839,7 @@ class _LiveChatThreadState extends State<LiveChatThread> {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(10, 7, 8, 7),
             decoration: BoxDecoration(
-              color: c.canvas,
+              color: c.page,
               borderRadius: BorderRadius.circular(12),
               border: Border(left: BorderSide(color: c.brandSolid, width: 2.5)),
             ),
@@ -3879,9 +3874,8 @@ class _LiveChatThreadState extends State<LiveChatThread> {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
             decoration: BoxDecoration(
-              color: c.canvas,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: c.hairline),
+              color: c.page,
+              borderRadius: BorderRadius.circular(SRGap.well),
             ),
             child: Row(children: [
               Icon(
@@ -3955,9 +3949,8 @@ class _LiveChatThreadState extends State<LiveChatThread> {
         //    the web composer learned.
         Container(
           decoration: BoxDecoration(
-            color: c.canvas,
+            color: c.page,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: c.hairline),
           ),
           padding: const EdgeInsets.fromLTRB(12, 2, 6, 4),
           child: Column(children: [
@@ -4057,7 +4050,7 @@ class _LiveChatThreadState extends State<LiveChatThread> {
                   height: 46,
                   alignment: Alignment.center,
                   decoration:
-                      BoxDecoration(color: c.canvas, borderRadius: BorderRadius.circular(14)),
+                      BoxDecoration(color: c.page, borderRadius: BorderRadius.circular(14)),
                   child: Text(e, style: const TextStyle(fontSize: 22)),
                 ),
               ),
@@ -4198,9 +4191,8 @@ class FamilyFilterRow extends StatelessWidget {
           height: 34,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: c.canvas,
+            color: c.page,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: c.hairline),
           ),
           child: DropdownButtonHideUnderline(child: child),
         );
@@ -4962,9 +4954,8 @@ class _NewGroupSheetState extends State<_NewGroupSheet> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: c.canvas,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: c.hairline),
+                      color: c.page,
+                      borderRadius: BorderRadius.circular(SRGap.well),
                     ),
                     child: Row(children: [
                       Icon(Icons.group_outlined, size: 17, color: c.muted),
@@ -5549,12 +5540,11 @@ class _ScheduledSheetState extends State<_ScheduledSheet> {
                             margin: const EdgeInsets.only(bottom: 10),
                             padding: const EdgeInsets.all(13),
                             decoration: BoxDecoration(
-                              color: c.canvas,
+                              color: c.page,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                   color: row.status == 'failed'
-                                      ? c.tone[Tone.destructive]!
-                                      : c.hairline),
+                                      ? c.tone[Tone.destructive]! : Colors.transparent),
                             ),
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -5917,9 +5907,8 @@ class _SavedRepliesSheetState extends State<_SavedRepliesSheet> {
                       margin: const EdgeInsets.only(bottom: 9),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: c.canvas,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: c.hairline),
+                        color: c.page,
+                        borderRadius: BorderRadius.circular(SRGap.well),
                       ),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
@@ -6254,9 +6243,8 @@ class _GroupInfoSheetState extends State<_GroupInfoSheet> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: c.canvas,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: c.hairline),
+                      color: c.page,
+                      borderRadius: BorderRadius.circular(SRGap.well),
                     ),
                     child: Row(children: [
                       Icon(Icons.sync, size: 17, color: c.muted),
@@ -6548,7 +6536,7 @@ Widget _fileList(SRColors c, List<Att> files) {
               height: 36,
               alignment: Alignment.center,
               decoration:
-                  BoxDecoration(color: c.canvas, borderRadius: BorderRadius.circular(11)),
+                  BoxDecoration(color: c.page, borderRadius: BorderRadius.circular(11)),
               child: Icon(
                 att.isImage
                     ? Icons.image_outlined

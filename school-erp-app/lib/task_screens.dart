@@ -28,13 +28,13 @@ InputDecoration _field(SRColors c, String hint, {Widget? prefix}) => InputDecora
       hintStyle: TextStyle(fontSize: 13.5, color: c.faint),
       prefixIcon: prefix,
       filled: true,
-      fillColor: c.canvas,
+      fillColor: c.page,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
       enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.hairline)),
+          borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.transparent)),
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: c.brandSolid, width: 1.5)),
@@ -1815,7 +1815,7 @@ class TaskHeaderCard extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(color: c.canvas, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: c.page, borderRadius: BorderRadius.circular(14)),
             child: Text(t.details!, style: TextStyle(fontSize: 13, height: 1.45, color: c.muted)),
           ),
         ],
@@ -2491,9 +2491,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
-              color: c.canvas,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: c.hairline),
+              color: c.page,
+              borderRadius: BorderRadius.circular(SRGap.well),
             ),
             child: Row(children: [
               if (name != null)
@@ -2545,9 +2544,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
-              color: c.canvas,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: c.hairline),
+              color: c.page,
+              borderRadius: BorderRadius.circular(SRGap.well),
             ),
             child: Row(children: [
               Icon(Icons.event, size: 16, color: c.faint),
